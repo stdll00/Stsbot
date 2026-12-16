@@ -6,23 +6,10 @@ from pathlib import Path
 
 import torch
 
+from .cli import positive, seed_value
 from .combat import ENCOUNTERS
 from .evaluate import Result, evaluate
 from .ppo import Policy, TrainConfig, train
-
-
-def positive(value):
-    n = int(value)
-    if n <= 0:
-        raise argparse.ArgumentTypeError("expected a positive integer")
-    return n
-
-
-def seed_value(value):
-    n = int(value)
-    if not 0 <= n < 2**63:
-        raise argparse.ArgumentTypeError("expected an integer between 0 and 2^63 - 1")
-    return n
 
 
 def parser():

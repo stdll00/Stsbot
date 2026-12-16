@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   combat:
-    name: Tests and 100-fight evaluation
+    name: Tests, 100 fights and 100 A20H runs
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -38,5 +38,13 @@ jobs:
         with:
           name: combat-100
           path: runs/ci/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Compare imitation and PPO students over 100 A20 Heart runs
+        run: bash scripts/benchmark-a20.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a20h-100
+          path: runs/ci-a20/
           if-no-files-found: error
           retention-days: 14

@@ -1,0 +1,99 @@
+"""Collect action distributions from Apotheosis pi3c10. No teacher needed for training or play."""
+
+import hashlib
+import importlib.util
+import sys
+import tempfile
+import urllib.request
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from sts_env import train_seed
+
+from .environment import CONFIG, Runs
+
+REVISION = "df4348f0e94eaafabfbe32b413aed5c700b8daee"
+BASE = f"https://raw.githubusercontent.com/StS-Apotheosis/Apotheosis/{REVISION}"
+FILES = {
+    "LICENSE": "c6bfb282ce6b8eb2a5b97f9a3f8571616896b895a12344c17987d5139bdbad36",
+    "NOTICE.md": "c66e942881ba8c32b00e93453dd05391293a0407611a7798da6dfd24cb9cf42c",
+    "python/sts_bridge/net.py": "6a15f4a550a56b2bd98f4931faadb37d2892085bfac96fd14f4bcc2de27b1181",
+    "models/pi3c10/agent.json": "226ba17115712bf5419be34117cd9790858f21f42f86ebe576f33b794f029cfd",
+    "models/pi3c10/agent.npz": "c2013b6a9f78f9ae303b4f5d781064c20a7915caa0cbe88c8f6d22eff7f91a65",
+}
+
+
+def prepare(root: Path):
+    for name, expected in FILES.items():
+        path = root / name
+        if path.is_file():
+            data = path.read_bytes()
+        else:
+            with urllib.request.urlopen(f"{BASE}/{name}", timeout=120) as response:
+                data = response.read()
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise ValueError(f"Apotheosis SHA-256 mismatch for {name}")
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+
+def _load(root):
+    global net, greedy
+    spec = importlib.util.spec_from_file_location(
+        "apotheosis_net", root / "python/sts_bridge/net.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    net = module.Net.load(root / "models/pi3c10")
+    greedy = module.greedy_action
+
+
+def _collect(task):
+    seed, path = task
+    if path.is_file():
+        with np.load(path) as prior:
+            if int(prior["seed"]) != seed or str(prior["revision"]) != REVISION:
+                raise ValueError(f"Incompatible existing demonstration {path}")
+            return len(prior["actions"]), int(prior["heart_killed"])
+
+    game = Runs(1, seed, [seed])
+    actions, targets = [], []
+    for _ in range(CONFIG["decision_cap"]):
+        obs = {k: v[0] for k, v in game.observe().items()}
+        logits = net.logits(obs, obs["mask"])
+        action = greedy(logits)
+        actions.append(action)
+        targets.append(logits)
+        if game.step([action])["terminated"][0]:
+            break
+    else:
+        raise RuntimeError(f"Teacher exceeded decision cap for {seed}")
+    result = game.result(0)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        np.savez_compressed(
+            f,
+            revision=REVISION,
+            seed=seed,
+            actions=np.asarray(actions, dtype=np.uint8),
+            logits=np.stack(targets),
+            **result,
+        )
+    Path(f.name).replace(path)
+    return len(actions), result["heart_killed"]
+
+
+def collect(root, output, seed, episodes, workers):
+    prepare(root)
+    output.mkdir(parents=True, exist_ok=True)
+    tasks = [(train_seed(seed, 0, i), output / f"{i:06d}.npz") for i in range(episodes)]
+    steps = wins = 0
+    with ProcessPoolExecutor(max_workers=workers, initializer=_load, initargs=(root,)) as pool:
+        for i, (n, killed) in enumerate(pool.map(_collect, tasks), 1):
+            steps += n
+            wins += killed
+            print(
+                f"teacher: {i}/{episodes} runs, {steps} decisions, {wins} Heart kills", flush=True
+            )
