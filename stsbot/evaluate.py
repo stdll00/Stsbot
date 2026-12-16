@@ -44,20 +44,54 @@ def random_actions(state: State, generators) -> np.ndarray:
     return (draws[:, None] >= cumulative).sum(axis=1)
 
 
-def _trace(state: State, action: int):
+def take_lethal(state: State, proposed: np.ndarray) -> np.ndarray:
+    """Take a guaranteed win this turn, otherwise keep the policy's move.
+
+    At most three energy and a single Bash: the only sequences to check are
+    Strikes, Bash alone, or Bash followed by one Strike. Recheck after each play.
+    """
+    target = state.enemy_hp + state.enemy_block
+    strikes = np.minimum(state.copies[:, STRIKE], state.energy)
+    bash = state.legal[:, BASH]
+    strike_damage = state.damage[:, STRIKE]
+    bash_damage = state.damage[:, BASH]
+    # The engine's preview already includes Vulnerable if it is active.
+    after_bash = np.where(state.vulnerable > 0, strike_damage, strike_damage * 3 // 2)
+    return np.select(
+        [
+            (strikes > 0) & (strike_damage >= target),
+            bash & (bash_damage >= target),
+            (strikes * strike_damage >= target),
+            bash & (strikes > 0) & (state.energy >= 3) & (bash_damage + after_bash >= target),
+        ],
+        [STRIKE, BASH, STRIKE, BASH],
+        default=proposed,
+    )
+
+
+def _trace(state: State, action: int, proposed: int):
+    note = f" (finish this turn, PPO chose {ACTIONS[proposed]})" if action != proposed else ""
     print(
         f"turn={state.turn[0]} hp={state.hp[0]} block={state.block[0]} "
         f"energy={state.energy[0]} enemy_hp={state.enemy_hp[0]} "
         f"enemy_block={state.enemy_block[0]} incoming={state.incoming[0]} "
-        f"vulnerable={state.vulnerable[0]} hand={state.hand[0].tolist()} -> {ACTIONS[action]}"
+        f"vulnerable={state.vulnerable[0]} hand={state.hand[0].tolist()} -> {ACTIONS[action]}{note}"
     )
 
 
 @torch.inference_mode()
 def evaluate(
-    policy: Policy | str, episodes: int, seed: int, start: int = 0, *, trace: bool = False
+    policy: Policy | str,
+    episodes: int,
+    seed: int,
+    start: int = 0,
+    *,
+    hybrid: bool = False,
+    trace: bool = False,
 ) -> list[Result]:
     """Use the engine's reserved evaluation seed space (high bit set)."""
+    if hybrid and isinstance(policy, str):
+        raise ValueError("Hybrid mode requires a trained policy")
     results = []
     for offset in range(start, start + episodes, 128):
         size = min(128, start + episodes - offset)
@@ -79,8 +113,11 @@ def evaluate(
                 x = torch.from_numpy(state.features())
                 dist = policy.distribution(x, torch.from_numpy(state.legal))
                 actions = dist.logits.argmax(dim=1).numpy()
+            proposed = actions
+            if hybrid:
+                actions = take_lethal(state, proposed)
             if trace:
-                _trace(state, actions[0])
+                _trace(state, actions[0], proposed[0])
             step = env.step(actions)
             decisions += 1
             for i in np.flatnonzero(step.done & pending):

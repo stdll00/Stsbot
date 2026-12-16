@@ -38,12 +38,15 @@ def parser():
     training.add_argument("--envs", type=positive, default=TrainConfig.envs)
     training.add_argument("--horizon", type=positive, default=TrainConfig.horizon)
 
-    evaluation = commands.add_parser("eval", help="compare models against both baselines")
+    evaluation = commands.add_parser(
+        "eval", help="compare PPO and hybrid play against both baselines"
+    )
     evaluation.add_argument("models", nargs="*", type=Path)
     evaluation.add_argument("--episodes", type=positive, default=1000)
     evaluation.add_argument("--csv", type=Path, help="write one row per policy and seed index")
     play = commands.add_parser("play", help="trace a single fight in the evaluation set")
     play.add_argument("model", type=Path)
+    play.add_argument("--ppo-only", action="store_true", help="disable the lethal check")
     for cmd in (evaluation, play):
         cmd.add_argument("--seed", type=seed_value, default=2026)
         cmd.add_argument("--start", type=seed_value, default=0, help="first evaluation seed index")
@@ -64,6 +67,15 @@ def report(name: str, results: list[Result]):
         )
 
 
+def policies(models: list[Path]):
+    yield "random", "random", False
+    yield "rules", "rules", False
+    for path in models:
+        model = Policy.load(path)
+        yield str(path), model, False
+        yield f"{path}+hybrid", model, True
+
+
 def main():
     cli = parser()
     args = cli.parse_args()
@@ -75,7 +87,9 @@ def main():
         train(config).save(args.output or Path("runs") / f"{config.reward}.pt", config)
     elif args.command == "play":
         print("Hand counts are [Strike, Defend, Bash].")
-        (row,) = evaluate(Policy.load(args.model), 1, args.seed, args.start, trace=True)
+        (row,) = evaluate(
+            Policy.load(args.model), 1, args.seed, args.start, hybrid=not args.ppo_only, trace=True
+        )
         print(row)
     else:
         print(
@@ -85,10 +99,9 @@ def main():
             f"{'policy':<24} {'enemy':<9} {'wins':>11} {'rate':>7} {'mean HP':>8} {'decisions':>9}"
         )
         rows = []
-        for name in ("random", "rules", *args.models):
-            policy = Policy.load(name) if isinstance(name, Path) else name
-            results = evaluate(policy, args.episodes, args.seed, args.start)
-            report(str(name), results)
+        for name, policy, hybrid in policies(args.models):
+            results = evaluate(policy, args.episodes, args.seed, args.start, hybrid=hybrid)
+            report(name, results)
             if args.csv:
                 rows.extend(
                     (name, args.seed, r.index, r.encounter, int(r.won), r.hp, r.decisions)
