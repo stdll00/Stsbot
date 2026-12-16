@@ -1,8 +1,34 @@
 # A20H の教師データ収集と学習
 
-アイアンクラッドでネオーから始め、3 色の鍵をそろえて Act 4 の心臓撃破を目指す。シミュレーターは `self-sts-engine==1.6.0`。教師は [Apotheosis の公開モデル pi3c10](https://github.com/StS-Apotheosis/Apotheosis/tree/df4348f0e94eaafabfbe32b413aed5c700b8daee/models/pi3c10)。自作モデルには教師のプレイを学習させる。重みはランダムに初期化する。
+アイアンクラッドでネオーから始め、3 色の鍵をそろえて Act 4 の心臓撃破を目指す。シミュレーターは `self-sts-engine==1.6.0`。教師は [Apotheosis の公開モデル pi3c10](https://github.com/StS-Apotheosis/Apotheosis/tree/df4348f0e94eaafabfbe32b413aed5c700b8daee/models/pi3c10)。教師のプレイから学習するモデルは、特徴抽出を引き継ぐ転移学習版と、全体をゼロから学習する小型版の 2 系統がある。
 
-## 評価だけ行う
+## 転移学習版で心臓を目指す
+
+```sh
+uv sync --locked
+uv run --locked python -m stsbot.a20 replay models/a20/heart.jsonl
+uv run --locked python -m stsbot.a20 heart --episodes 1 --seed 2026 --start 0
+uv run --locked python -m stsbot.a20 replay runs/a20/heart.jsonl --model models/a20/transfer.npz
+```
+
+[特徴抽出](../stsbot/a20/backbone.py)には固定した公開モデルの入力処理、埋め込み、Transformer 8 層を使う。初回に教師の配布ファイルを取得し SHA-256 を検証する。元の方策、価値推定器、追加の価値推定用 Transformer の重みは読み込まない。推論時にも共有の特徴抽出器が必要。
+
+[新しい方策](../stsbot/a20/transfer.py)は、盤面と各合法手をそれぞれ 256 次元の特徴量で受け取る。各局面で候補間の平均を引いて教師のスコア差を学習する。16 種の判断ごとの採点係数をリッジ回帰で学び、データが少ない種類は共通係数に近づける。さらに盤面に応じた補正を 48 次元の中間層を通じて 16 エポック学習する。小型版の PPO と 2 枚先読みはこのモデルでは使用しない。
+
+```sh
+# 同じ教師データがあれば collect は再利用する
+uv run --locked python -m stsbot.a20 collect
+uv run --locked python -m stsbot.a20 transfer --seed 777 --episodes 52 --holdout 4 --epochs 16
+uv run --locked python -m stsbot.a20 heart runs/a20/transfer.npz --episodes 100 --workers 4
+uv run --locked python -m stsbot.a20 replay runs/a20/heart.jsonl --episodes 100 --seed 2026 \
+    --model runs/a20/transfer.npz --csv runs/a20/heart.csv
+```
+
+合法手が複数ある判断のうち 48 ランの 49,451 手で学び、別の 4 ランの 3,762 手で一致率 82.59% を記録した。学習用の一時ファイルには空き容量が約 500 MB 必要。
+
+[評価と再生](../stsbot/a20/heart.py)では、心臓撃破フラグに加え、Act 4、鍵 3 個、最終戦の相手、勝利判定も確認する。CI は評価シード 2026 のインデックス 0〜99 を 25 ランずつ分担し、全件を行動列から再生する。モデルの SHA-256、評価シード、インデックスの範囲と重複、記録と再生の結果を検査する。再生は行動列の検証に使い、推論は行わない。CPU や数値演算の違いで再推論時の選択が変わる可能性がある。
+
+## 小型版の評価だけ行う
 
 ```sh
 uv sync --locked
@@ -18,7 +44,7 @@ uv run --locked python -m stsbot.a20 eval models/a20/student.npz --start 12 --ep
 
 [同梱のモデル](../models/a20)はどちらも自作の 32,906 パラメーターのネットワーク。NPZ には次元と重みの数値配列を保存し、読み込み時の pickle は無効にしている。教師のダウンロードや再学習は不要。
 
-## 教師の収集から再現する
+## 小型版を教師の収集から再現する
 
 `bash scripts/train-a20.sh` で以下を順に実行できる。学習ログと新しいモデルは `runs/a20/` に出力する。同梱のモデルは変更しない。
 

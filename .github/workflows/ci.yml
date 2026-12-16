@@ -16,10 +16,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - &uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.9"
           python-version: "3.12"
@@ -46,5 +48,48 @@ jobs:
         with:
           name: a20h-100
           path: runs/ci-a20/
+          if-no-files-found: error
+          retention-days: 14
+
+  transfer:
+    name: A20H transfer policy from index ${{ matrix.start }}
+    strategy:
+      matrix:
+        start: [0, 25, 50, 75]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - *checkout
+      - *uv
+      - name: Play from Neow and record each action
+        run: |
+          uv run --locked python -m stsbot.a20 heart --workers 4 --episodes 25 \
+            --seed 2026 --start ${{ matrix.start }} --output runs/part-${{ matrix.start }}.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: heart-part-${{ matrix.start }}
+          path: runs/part-*.jsonl
+          if-no-files-found: error
+          retention-days: 1
+
+  verify:
+    name: Verify 100 transfer runs and report Heart kills
+    needs: transfer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *uv
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: heart-part-*
+          path: runs/transfer
+          merge-multiple: true
+      - name: Replay all 100 runs without a model
+        run: bash scripts/verify-heart.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a20h-transfer-100
+          path: runs/transfer/
           if-no-files-found: error
           retention-days: 14

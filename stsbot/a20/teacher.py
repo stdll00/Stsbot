@@ -39,14 +39,19 @@ def prepare(root: Path):
             path.write_bytes(data)
 
 
-def _load(root):
-    global net, greedy
+def network_module(root):
     spec = importlib.util.spec_from_file_location(
         "apotheosis_net", root / "python/sts_bridge/net.py"
     )
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
+    return module
+
+
+def _load(root):
+    global net, greedy
+    module = network_module(root)
     net = module.Net.load(root / "models/pi3c10")
     greedy = module.greedy_action
 

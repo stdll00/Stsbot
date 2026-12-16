@@ -19,7 +19,7 @@ class Examples:
     targets: torch.Tensor
 
 
-def replay(path, schema, encode):
+def replay_observations(path, schema, tables):
     with np.load(path, allow_pickle=False) as demo:
         seed = int(demo["seed"])
         outcome = str(demo["outcome"])
@@ -27,7 +27,7 @@ def replay(path, schema, encode):
         if str(demo["revision"]) != REVISION or seed & EVAL_BIT:
             raise ValueError(f"Unexpected teacher or evaluation seed in {path}")
     n = len(actions)
-    obs = schema.alloc_rows(n, tables=TABLES)
+    obs = schema.alloc_rows(n, tables=tables)
     result = replay_games(CONFIG, [seed], actions, [0, n], None, obs, num_threads=1)
     if (
         result["status"][0]
@@ -40,6 +40,11 @@ def replay(path, schema, encode):
         or not obs["mask"][np.arange(n), actions].all()
     ):
         raise ValueError(f"Teacher replay mismatch in {path}")
+    return seed, obs, actions, logits
+
+
+def replay(path, schema, encode):
+    seed, obs, actions, logits = replay_observations(path, schema, TABLES)
     x = encode(obs)
     chosen = (x.actions == torch.from_numpy(actions)[:, None]).long().argmax(1)
     scores = torch.from_numpy(logits).gather(1, x.actions.clamp_min(0))
