@@ -102,7 +102,11 @@ def imitate(directory, output, episodes, holdout, epochs, seed, character=DEFAUL
     seen = set()
     train = dataset(paths[:-holdout], seen, character)
     validation = dataset(paths[-holdout:], seen, character)
-    model = Student(train.x.state.size(1), train.x.moves.size(2), character)
+    return fit(train, validation, output, epochs, character)
+
+
+def fit(train, validation, output, epochs, character, tactical=False):
+    model = Student(train.x.state.size(1), train.x.moves.size(2), character, tactical)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.003)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs, eta_min=0.0003)
     print("epoch,train_steps,held_out_steps,loss,agreement,multi_choice_agreement", flush=True)

@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from ..cli import positive, seed_value
-from .characters import DEFAULT, PROFILES
+from .characters import DEFAULT, PROFILES, SEARCH_CHARACTERS
 
 
 def main():
@@ -50,9 +50,21 @@ def main():
     for cmd in (test, heart, replay):
         cmd.add_argument("--start", type=seed_value, default=0)
     test.add_argument("--csv", type=Path)
-    test.add_argument(
-        "--no-assist", action="store_true", help="disable one- and two-card combat assists"
+    test.add_argument("--strategy", choices=("auto", "basic", "rules", "search"), default="auto")
+    train_search = commands.add_parser(
+        "search-train", help="collect turn search examples, imitate and fine-tune with PPO"
     )
+    train_search.add_argument("--character", choices=SEARCH_CHARACTERS, required=True)
+    train_search.add_argument("--output", type=Path)
+    train_search.add_argument("--episodes", type=positive, default=512)
+    train_search.add_argument("--holdout", type=positive, default=32)
+    train_search.add_argument("--epochs", type=positive, default=16)
+    train_search.add_argument("--updates", type=positive, default=64)
+    train_search.add_argument("--seed", type=seed_value, default=6719)
+    train_search.add_argument(
+        "--reuse", action="store_true", help="train from existing games.jsonl"
+    )
+    test.add_argument("--no-assist", action="store_true", help="disable all action overrides")
     for cmd, seed in (
         (teacher, 731),
         (bc, 42),
@@ -110,7 +122,7 @@ def main():
     profile = PROFILES[char or DEFAULT]
     folder = profile.directory(Path("runs/a20"))
     if args.command in ("collect", "transfer") and not profile.teacher:
-        cli.error(f"No teacher registered for {char}. Use tune --character {char} --from-scratch.")
+        cli.error(f"No public teacher registered for {char}. Use search-train --character {char}.")
     if args.command in ("collect", "transfer", "heart", "confirm"):
         args.teacher = args.teacher or folder / "teacher"
     if args.command in ("collect", "transfer", "imitate"):
@@ -124,11 +136,27 @@ def main():
     import torch
 
     torch.set_num_threads(1)
-    if args.command in ("imitate", "transfer") and args.holdout >= args.episodes:
+    if args.command in ("imitate", "transfer", "search-train") and args.holdout >= args.episodes:
         cli.error("holdout must be smaller than episodes")
+    if args.command == "search-train":
+        from .apprentice import train_search
+
+        train_search(
+            args.output or folder / "search",
+            char,
+            args.seed,
+            args.episodes,
+            args.holdout,
+            args.epochs,
+            args.updates,
+            args.reuse,
+        )
+        return
     if args.command in ("heart", "confirm"):
         packaged = profile.directory(Path("models/a20"))
-        args.model = args.model or packaged / ("transfer.npz" if profile.teacher else "student.npz")
+        args.model = args.model or packaged / (
+            "transfer.npz" if profile.teacher else "tactical.npz"
+        )
         if not args.model.is_file():
             cli.error(
                 f"Missing {args.model}. Train using tune --character {char} --from-scratch or supply a checkpoint."
@@ -222,6 +250,7 @@ def main():
             args.start,
             not args.no_assist,
             char,
+            args.strategy,
         )
 
 

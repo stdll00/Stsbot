@@ -13,7 +13,7 @@ from .backbone import Backbone
 from .characters import DEFAULT, PROFILES
 from .environment import CONFIG, Runs
 from .evaluate import summarize
-from .student import Encoder, Student
+from .student import Student
 from .teacher import prepare
 from .transfer import PolicyHead
 
@@ -30,8 +30,8 @@ def _init(root, path, character):
         encoder = Backbone(root, character)
         model = PolicyHead.load(path, character)
     else:
-        encoder = Encoder(Runs(1, 0, character=character).schema, character)
         model = Student.load(path, character)
+        encoder = model.encoder(Runs(1, 0, character=character).schema)
 
 
 @torch.no_grad()

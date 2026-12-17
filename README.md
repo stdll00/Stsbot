@@ -29,18 +29,22 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 
 ## 4 キャラで学習・評価する
 
-`--character` でキャラを指定する。省略するとアイアンクラッドを使う。ほかの 3 キャラにも動作確認用の小型モデルを同梱した。これらは教師なしで 131,072 手ずつ学んだ初期モデルで、各 100 ランの評価では全員が最高 16 階、心臓撃破 0 回だった。[キャラ別の設定と再学習](docs/a20-ja.md#キャラを切り替える)も参照。
+省略時はアイアンクラッドの転移学習モデルを使う。ほかの 3 キャラは、ターン内の先読みを教師にして模倣学習し、PPO で調整した。モデルと補助ルールの効果を分けるため、同一の未使用 300 シードで比較した。
 
-| キャラ | 指定値 | 同梱モデル |
-| --- | --- | --- |
-| アイアンクラッド | `ironclad` | 転移学習、小型 PPO |
-| サイレント | `silent` | 小型 PPO |
-| ディフェクト | `defect` | 小型 PPO |
-| ウォッチャー | `watcher` | 小型 PPO |
+| キャラ | 指定値 | 従来の Act 2 到達 | 旧モデル＋新ルール | 新モデル＋新ルール |
+| --- | --- | ---: | ---: | ---: |
+| ディフェクト | `defect` | 2 | 6 | **98** |
+| ウォッチャー | `watcher` | 0 | 3 | **30** |
+| サイレント | `silent` | 0 | 0 | **22** |
+
+3 キャラとも今回の評価では Act 3 到達と心臓撃破は 0 回。[4 条件の比較・行動記録](experiments/characters/README.md)と[再学習の手順](docs/a20-ja.md#先読みを教師にする)を参照。
 
 ```sh
+# 同梱した新モデルを使い、補助ありで評価する
+uv run --locked python -m stsbot.a20 eval models/a20/defect/tactical.npz --character defect --episodes 100
+# 追加の補助を使わずにプレイし、行動列を検証する
 uv run --locked python -m stsbot.a20 heart --character silent
-uv run --locked python -m stsbot.a20 replay runs/a20/silent/heart.jsonl
+uv run --locked python -m stsbot.a20 replay runs/a20/silent/heart.jsonl --model models/a20/silent/tactical.npz
 ```
 
 ## 定石の候補を探す

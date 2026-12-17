@@ -10,7 +10,9 @@ from sts_env import eval_seeds
 from .characters import DEFAULT
 from .environment import CONFIG, Runs
 from .search import two_card_wins
-from .student import Encoder, Student
+from .student import Student
+from .tactics import Tactics
+from .turn import TurnSearch
 
 
 def choose(logits, choices, assist, openers=None):
@@ -27,20 +29,50 @@ def choose(logits, choices, assist, openers=None):
 
 
 @torch.no_grad()
-def play(model, seed, episodes, start, assist):
+def play(model, seed, episodes, start, assist, strategy="auto"):
     seeds = eval_seeds(seed, episodes, start=start)
     games = Runs(episodes, seed, seeds, model.character)
-    encode = Encoder(games.schema, model.character)
+    encode = model.encoder(games.schema)
+    if strategy == "auto":
+        strategy = "rules" if model.tactical else "basic"
+    rules = Tactics(games.schema, model.character) if assist and strategy != "basic" else None
+    search = TurnSearch(games) if assist and strategy == "search" else None
     remaining = np.ones(episodes, dtype=bool)
     corrections = np.zeros(episodes, dtype=int)
+    stats = games.schema
+    fields = {c.name: c.offset for c in stats["scalars"].columns}
+    boss = stats.code("room_symbol", "BOSS")
+    combat = stats.code("decision_kind", "COMBAT_TURN")
+    boss_hp = np.full(episodes, -1)
+    elites = np.zeros(episodes, dtype=int)
+    elite_won = stats.col("events", "elite_won")
+    keys = [fields[f"{color}_key"] for color in ("ruby", "sapphire", "emerald")]
     records = []
     for _ in range(CONFIG["decision_cap"]):
-        choices = encode(games.observe())
+        obs = games.observe()
+        state = obs["scalars"]
+        arrived = (
+            (state[:, fields["act"]] == 1)
+            & (state[:, fields["room_kind"]] == boss)
+            & (state[:, fields["decision_kind"]] == combat)
+            & (boss_hp < 0)
+        )
+        boss_hp[arrived] = state[arrived, fields["hp"]]
+        choices = encode(obs)
         logits, _ = model(choices)
         openers = two_card_wins(games, choices, remaining) if assist else None
-        picks, changes = choose(logits, choices, assist, openers)
-        corrections += changes.numpy()
-        result = games.step(choices.engine_actions(picks))
+        picks, _ = choose(logits, choices, assist, openers)
+        actions = choices.engine_actions(picks)
+        if rules:
+            rules.apply(obs, actions, logits, choices, remaining)
+        if search:
+            certain = (choices.free_kills | openers).any(1).numpy()
+            plans = search.plan(remaining & ~certain)
+            planned = plans >= 0
+            actions[planned] = plans[planned]
+        corrections += actions != choices.engine_actions(logits.argmax(1))
+        result = games.step(actions)
+        elites += result["events"][:, elite_won]
         for i in np.flatnonzero(result["terminated"] & remaining):
             records.append(
                 dict(
@@ -49,6 +81,10 @@ def play(model, seed, episodes, start, assist):
                     index=start + int(i),
                     game_seed=int(seeds[i]),
                     assists=int(corrections[i]),
+                    strategy=strategy if assist else "none",
+                    elite_wins=int(elites[i]),
+                    act1_boss_hp=int(boss_hp[i]) if boss_hp[i] >= 0 else None,
+                    keys=int(state[i, keys].sum()),
                     **games.result(i),
                 )
             )
@@ -72,17 +108,22 @@ def summarize(records):
     )
 
 
-def evaluate(paths, output, seed, episodes, start, assist, character=DEFAULT):
+def score(model, seed, episodes, start, assist=True, strategy="auto"):
+    records = []
+    for offset in range(0, episodes, 100):
+        records.extend(
+            play(model, seed, min(100, episodes - offset), start + offset, assist, strategy)
+        )
+    return records
+
+
+def evaluate(paths, output, seed, episodes, start, assist, character=DEFAULT, strategy="auto"):
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="") as f:
         writer = None
         for path in paths:
             model = Student.load(path, character)
-            records = []
-            for offset in range(0, episodes, 100):
-                records.extend(
-                    play(model, seed, min(100, episodes - offset), start + offset, assist)
-                )
+            records = score(model, seed, episodes, start, assist, strategy)
             print(f"{path.name} | {summarize(records)}", flush=True)
             if writer is None:
                 writer = csv.DictWriter(f, fieldnames=["model", "assist", *records[0]])

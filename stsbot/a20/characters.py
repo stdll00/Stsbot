@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT = "ironclad"
+SEARCH_CHARACTERS = ("defect", "watcher", "silent")
 
 
 @dataclass(frozen=True)

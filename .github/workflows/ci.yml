@@ -98,3 +98,30 @@ jobs:
           path: runs/transfer/
           if-no-files-found: error
           retention-days: 14
+
+  characters:
+    name: A20H • 100 paired runs • ${{ matrix.character }}
+    strategy:
+      fail-fast: false
+      matrix:
+        character: [defect, watcher, silent]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - *checkout
+      - *uv
+      - name: Compare original and search-trained policies with and without assistance
+        run: |
+          uv run --locked python -m stsbot.a20.benchmark --character ${{ matrix.character }} \
+            --seed 2026 --start 51000 --episodes 100
+          cat runs/characters/${{ matrix.character }}/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a20h-${{ matrix.character }}-100
+          path: runs/characters/${{ matrix.character }}/
+          if-no-files-found: error
+          retention-days: 14

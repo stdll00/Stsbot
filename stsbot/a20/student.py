@@ -10,6 +10,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from .characters import DEFAULT, PROFILES
+from .features import TacticalFeatures
 
 TABLES = [
     "mask",
@@ -72,7 +73,8 @@ class Choices(NamedTuple):
 class Encoder:
     """Use only the public, pre-decision observation. Rows in paths follow map option order."""
 
-    def __init__(self, schema, character=DEFAULT):
+    def __init__(self, schema, character=DEFAULT, tactical=False):
+        self.extra = TacticalFeatures(schema, character) if tactical else None
         self.character = character
         self.stances = np.eye(len(schema.enums["stance"]), dtype=np.float32)
         self.orbs_onehot = np.eye(len(vocab_names()["orb"]) + 1, dtype=np.float32)
@@ -276,13 +278,17 @@ class Encoder:
             ],
             axis=1,
         )
+        if self.extra:
+            extra = self.extra(obs, row, card, target, path)
+            features = np.concatenate([features, extra], axis=1)
         moves = np.zeros((n, width, features.shape[1]), dtype=np.float32)
         moves[row, col] = features.clip(-4, 4)
         return Choices(*map(torch.from_numpy, (globals_, moves, ids, actions)))
 
 
 class Student(nn.Module):
-    def __init__(self, states, moves, character=DEFAULT):
+    def __init__(self, states, moves, character=DEFAULT, tactical=False):
+        self.tactical = tactical
         self.character = character
         super().__init__()
         self.dims = (states, moves)
@@ -293,6 +299,9 @@ class Student(nn.Module):
         self.context = nn.Sequential(nn.Linear(states + 64, 64), nn.SiLU(), nn.Linear(64, 64))
         self.policy = nn.Sequential(nn.SiLU(), nn.Linear(64, 32), nn.SiLU(), nn.Linear(32, 1))
         self.critic = nn.Sequential(nn.SiLU(), nn.Linear(64, 1))
+
+    def encoder(self, schema):
+        return Encoder(schema, self.character, self.tactical)
 
     def forward(self, x):
         embedding = self.embedding(x.ids).flatten(2)
@@ -309,6 +318,7 @@ class Student(nn.Module):
             np.savez_compressed(
                 f,
                 dims=self.dims,
+                tactical=self.tactical,
                 character=self.character,
                 **{k: v.numpy() for k, v in self.state_dict().items()},
             )
@@ -317,8 +327,16 @@ class Student(nn.Module):
     def load(cls, path, character=DEFAULT):
         with np.load(path, allow_pickle=False) as data:
             PROFILES[character].check(data)
-            model = cls(*map(int, data["dims"]), character=character)
+            model = cls(
+                *map(int, data["dims"]),
+                character=character,
+                tactical=bool(data.get("tactical", False)),
+            )
             model.load_state_dict(
-                {k: torch.from_numpy(data[k]) for k in data.files if k not in ("dims", "character")}
+                {
+                    k: torch.from_numpy(data[k])
+                    for k in data.files
+                    if k not in ("dims", "character", "tactical")
+                }
             )
         return model.eval()

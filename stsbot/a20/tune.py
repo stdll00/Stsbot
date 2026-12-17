@@ -100,13 +100,14 @@ def update(batch, model, anchor, optimizer):
 def tune(path, output, seed, updates, envs, horizon, character=DEFAULT):
     torch.manual_seed(seed)
     games = Runs(envs, seed, character=character)
-    encode = Encoder(games.schema, character)
     if path is None:
+        encode = Encoder(games.schema, character)
         x = encode(games.observe())
         model = Student(x.state.size(1), x.moves.size(2), character)
         anchor = None
     else:
         model = Student.load(path, character).train()
+        encode = model.encoder(games.schema)
         anchor = deepcopy(model).requires_grad_(False).eval()
     optimizer = torch.optim.Adam(model.parameters(), lr=0.0002)
     print("update,decisions,finished,mean_floor,hearts", flush=True)
