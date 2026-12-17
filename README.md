@@ -2,6 +2,8 @@
 
 初代 Slay the Spire の 4 キャラで学習・評価・対戦の再生ができる Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
 
+[開発方針と次の課題](docs/strategy-ja.md)に、キャラごとの教師の選び方、採用した判断とその根拠、勝率の読み方、Act 3 の敗戦分析の進め方をまとめた。実行コマンドは[学習と検証の手順](docs/a20-ja.md)を参照。
+
 ## 全 4 キャラで A20H の心臓撃破を確認
 
 **ディフェクトがパンドラの箱なしで [心臓を撃破](experiments/characters/adaptive/defect-win.jsonl)した。** ネオーで最大 HP ＋10% を選び、3 色の鍵を集め、14 ターンで心臓を倒した。追加学習後に敗戦を調べてルールを調整した開発例。調整後に未使用のシードで各 300 ランを試したところ、ディフェクト、ウォッチャー、サイレントの撃破は計 0 / 900 だった。[検証結果と再現手順](experiments/characters/adaptive/README.md)を参照。
