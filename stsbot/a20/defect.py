@@ -84,6 +84,12 @@ class DefectSearch(TurnSearch):
                     - 2 * np.minimum(remaining, 250) * stacks
                 )
             if self.adaptive:
+                # Against the Heart a single Buffer charge can stop an entire
+                # heavy hit. Preserve it by blocking Beat of Death first.
+                heart = (act == 4) & (state[:, self.s["room_kind"]] == self.boss)
+                if heart.any():
+                    buffer = (p[:, :, 0] == 0) & (p[:, :, 1] == self.powers["Buffer"])
+                    value += 15 * heart * (buffer * p[:, :, 2]).sum(1)
                 # A full board of Frost can block every hit yet still lose to
                 # the turn cap. Shift toward damage over turns 12 through 17.
                 turns = state[:, self.s["turn"]]

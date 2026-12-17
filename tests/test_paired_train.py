@@ -193,3 +193,28 @@ def test_silent_finishes_the_last_gremlin_in_two_turns():
             break
     else:
         pytest.fail("Stuck defending against a lone Mad Gremlin")
+
+
+def test_adaptive_defect_wins_without_a_boss_swap_or_a_recorded_policy():
+    from stsbot.a20.route import NEOW
+    from stsbot.a20.tactics import RELICS
+
+    model = Path("models/a20/defect/paired.npz")
+    path = Path("experiments/characters/adaptive/defect-win.jsonl")
+    (record,) = heart.read_records([path], model, seed=2033, start=187, episodes=1)
+    result = heart.replay(record)
+    assert result["ascension"] == 20 and result["start_floor"] == 0
+    assert result["keys"] == 3 and result["last_encounter"] == "The Heart"
+    assert result["heart_killed"] == 1 and result["outcome"] == "VICTORY"
+    assert result["hp"] == 14 and result["illegal_actions"] == 0
+
+    heart._init(None, model, "defect")
+    actual = heart._play((2033, 187, "defect", "adaptive"))
+    assert actual["actions"] == record["actions"]
+    game = Runs(1, 2033, [actual["game_seed"]], "defect")
+    game.step(actual["actions"][:1])
+    offer = game.observe()["options"][0, SOURCE[actual["actions"][1]], 1]
+    assert NEOW[offer] == "TEN_PERCENT_HP_BONUS"
+    for action in actual["actions"][1:-1]:
+        game.step([action])
+    assert RELICS.index("Pandora's Box") not in game.observe()["relics"][0, :, 0]

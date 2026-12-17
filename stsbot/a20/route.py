@@ -3,7 +3,7 @@
 import numpy as np
 from sts_env import vocab_names
 
-from .tactics import RELICS, SOURCE, VERB
+from .tactics import CARDS, RELICS, SOURCE, VERB
 
 EVENTS = ("", *vocab_names()["event"])
 NEOW = ("", *vocab_names()["neow_type"])
@@ -129,6 +129,17 @@ def _path(rules, paths, choices, state, action):
 
 def adjust(rules, obs, i, kind, state, action):
     """Apply survival priorities after drafting. Use the original legal fallback."""
+    if kind == "CARD_REWARD" and rules.character == "defect" and state[rules.s["act"]] == 4:
+        # Dark can store damage between Heart attacks. Multi-Cast can
+        # release it repeatedly without needing more copies of the orb.
+        rows = obs["cards"][i]
+        deck = {CARDS[c] for c in rows[rows[:, 1] == rules.schema.code("loc", "DECK"), 0]}
+        if "Multi-Cast" not in deck and deck.intersection(
+            {"Doom and Gloom", "Darkness", "Rainbow"}
+        ):
+            for a in np.flatnonzero(obs["mask"][i]):
+                if VERB[a] == "SELECT_CARD" and CARDS[rows[SOURCE[a], 0]] == "Multi-Cast":
+                    return a
     if kind not in ("MAP", "NEOW", "EVENT", "CAMPFIRE", "SHOP"):
         return action
     choices = [a for a in np.flatnonzero(obs["mask"][i]) if VERB[a] == "CHOOSE_OPTION"]

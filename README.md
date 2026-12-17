@@ -4,17 +4,21 @@
 
 ## 全 4 キャラで A20H の心臓撃破を確認
 
-ディフェクト、ウォッチャー、サイレントでもネオーから鍵を 3 個集めて心臓を倒した。3 キャラの戦略 `ascent` は選別した初期デッキで調整した。**未使用のシードで各 100 ランを選別せずに試したところ、3 キャラとも撃破は 0 件だった。** [勝利記録・追加検証・再生手順](experiments/characters/ascent/README.md)を参照。
+**ディフェクトがパンドラの箱なしで [心臓を撃破](experiments/characters/adaptive/defect-win.jsonl)した。** ネオーで最大 HP ＋10% を選び、3 色の鍵を集め、14 ターンで心臓を倒した。追加学習後に敗戦を調べてルールを調整した開発例。調整後に未使用のシードで各 300 ランを試したところ、ディフェクト、ウォッチャー、サイレントの撃破は計 0 / 900 だった。[検証結果と再現手順](experiments/characters/adaptive/README.md)を参照。
 
-| キャラ | 戦略 | 評価シード 2026 のインデックス | 残り HP |
+| キャラ | 戦略 | 評価シード / インデックス | 残り HP |
 | --- | --- | ---: | ---: |
-| [アイアンクラッド](models/a20/heart.jsonl) | 転移学習モデル単体 | 0 | 145 |
-| [ディフェクト](experiments/characters/ascent/defect.jsonl) | `ascent` | 294704 | 13 |
-| [ウォッチャー](experiments/characters/ascent/watcher.jsonl) | `ascent` | 126125 | 36 |
-| [サイレント](experiments/characters/ascent/silent.jsonl) | `ascent` | 499389 | 12 |
+| [アイアンクラッド](models/a20/heart.jsonl) | 転移学習モデル単体 | 2026 / 0 | 145 |
+| [ディフェクト](experiments/characters/adaptive/defect-win.jsonl) | `adaptive` | 2033 / 187 | 14 |
+| [ディフェクト](experiments/characters/ascent/defect.jsonl) | `ascent` | 2026 / 294704 | 13 |
+| [ウォッチャー](experiments/characters/ascent/watcher.jsonl) | `ascent` | 2026 / 126125 | 36 |
+| [サイレント](experiments/characters/ascent/silent.jsonl) | `ascent` | 2026 / 499389 | 12 |
+
+従来の [`ascent` の 3 勝](experiments/characters/ascent/README.md)では、パンドラの箱から得られるデッキを選別した。
 
 ```sh
 # ネオーから AI にプレイさせる
+uv run --locked python -m stsbot.a20 heart --character defect --seed 2033 --start 187
 uv run --locked python -m stsbot.a20 heart --character defect --strategy ascent --start 294704
 uv run --locked python -m stsbot.a20 heart --character watcher --strategy ascent --start 126125
 uv run --locked python -m stsbot.a20 heart --character silent --strategy ascent --start 499389
@@ -53,19 +57,19 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 
 キャラを省略するとアイアンクラッドを使う。他の 3 キャラの `heart` は、2 段階の追加学習を行った `paired.npz` と `adaptive` が既定。序盤では HP と経路を重視し、Act 2 以降は上の勝利例で使った戦闘・報酬選択を取り入れる。
 
-**初期デッキを選別しない各 300 ランの比較**。評価シード 2032 のインデックス 0〜299 で、旧設定の `specialist.npz` ＋ `specialist` と追加学習・ターン判定修正後の `paired.npz` ＋ `adaptive` を比較した。
+**初期デッキを選別しない各 300 ランの比較**。評価シード 2033 のインデックス 0〜299 で、旧設定の `specialist.npz` ＋ `specialist` と追加学習・停滞対策後の `paired.npz` ＋ `adaptive` を比較した。
 
 | キャラ | 指定値 | Act 2 到達 | Act 3 到達 | 平均到達階 |
 | --- | --- | ---: | ---: | ---: |
-| ディフェクト | `defect` | 196 → 208 | 16 → 22 | 22.45 → 23.61 |
-| ウォッチャー | `watcher` | 131 → 146 | 1 → 2 | 17.80 → 18.43 |
-| サイレント | `silent` | 124 → 164 | 1 → 1 | 17.33 → 20.24 |
+| ディフェクト | `defect` | 219 → 239 | 8 → 23 | 23.47 → 25.92 |
+| ウォッチャー | `watcher` | 135 → 147 | 7 → 11 | 18.56 → 20.36 |
+| サイレント | `silent` | 122 → 167 | 3 → 3 | 17.81 → 20.87 |
 
-この比較では全条件で Act 4 到達・心臓撃破は 0 件。Act 2 到達には新しいルールの寄与が大きかった。[重みとルールを分けた比較・敗因の分析](experiments/characters/adaptive/README.md)、[従来のモデル](experiments/characters/specialist/README.md)、[追加学習の手順](docs/a20-ja.md#2-つの戦略を比較して追加学習する)を参照。
+ディフェクトの長期戦対策と心臓戦の評価はこの 300 件の敗戦を見て調整した。撃破はディフェクトの 1 件。調整後の評価シード 2035 では、Act 3 到達は表の順に 23 件、9 件、7 件で、Act 4 到達は全キャラ 0 件だった。[全ランの結果](experiments/characters/adaptive/final.csv)、[重みとルールを分けた比較・敗因の分析](experiments/characters/adaptive/README.md)、[従来のモデル](experiments/characters/specialist/README.md)、[追加学習の手順](docs/a20-ja.md#2-つの戦略を比較して追加学習する)を参照。
 
 ```sh
 # 追加学習したモデルと補助を使う
-uv run --locked python -m stsbot.a20 heart --character defect --seed 2031 --start 145
+uv run --locked python -m stsbot.a20 heart --character defect --seed 2033 --start 187
 uv run --locked python -m stsbot.a20 replay runs/a20/defect/heart.jsonl --model models/a20/defect/paired.npz
 uv run --locked python -m stsbot.a20 eval models/a20/defect/paired.npz --character defect --strategy adaptive --episodes 100
 # サイレントの新モデル単体でプレイする

@@ -5,7 +5,7 @@ import pytest
 
 from stsbot.a20.environment import Runs
 from stsbot.a20.route import COST, EVENTS, NEOW, adjust
-from stsbot.a20.tactics import RELICS, SOURCE, VERB, Tactics
+from stsbot.a20.tactics import CARDS, RELICS, SOURCE, VERB, Tactics
 
 
 @pytest.fixture
@@ -77,3 +77,31 @@ def test_shop_does_not_buy_unavailable_membership(board):
     assert adjust(rules, obs, 0, "SHOP", state, leave) == discount
     obs["mask"][0, discount] = 0
     assert adjust(rules, obs, 0, "SHOP", state, leave) == buy
+
+
+def test_multi_cast_needs_dark_in_the_deck_and_a_legal_final_offer():
+    game = Runs(1, 2035, character="defect")
+    rules = Tactics(game.schema, game.character)
+    obs = game.observe()
+    state = obs["scalars"][0]
+    cards = obs["cards"][0]
+    cards[:] = 0
+    pick = np.flatnonzero((VERB == "SELECT_CARD") & (SOURCE >= 10))[0]
+    skip = np.flatnonzero(VERB == "SKIP")[0]
+    obs["mask"][:] = 0
+    obs["mask"][0, [pick, skip]] = 1
+    cards[SOURCE[pick], :2] = [CARDS.index("Multi-Cast"), game.schema.code("loc", "OFFER_REWARD")]
+    cards[0, :2] = [CARDS.index("Darkness"), game.schema.code("loc", "OFFER_REWARD")]
+
+    def decide():
+        return adjust(rules, obs, 0, "CARD_REWARD", state, skip)
+
+    state[rules.s["act"]] = 4
+    assert decide() == skip
+    cards[0, 1] = game.schema.code("loc", "DECK")
+    assert decide() == pick
+    state[rules.s["act"]] = 3
+    assert decide() == skip
+    state[rules.s["act"]] = 4
+    obs["mask"][0, pick] = 0
+    assert decide() == skip
