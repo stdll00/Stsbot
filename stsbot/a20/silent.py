@@ -39,13 +39,37 @@ class SilentSearch(TurnSearch):
             for name, value in effects.items():
                 self.weights[owner, self.powers[name]] = value
 
+        # Intangible can cover several turns of poison ticks. Losing Dexterity
+        # in the process matters less when those attacks hit for one.
+        self.ascent_weights = self.weights.copy()
+        for name, value in {
+            "IntangiblePlayer": 29,
+            "Dexterity": 5,
+            "Noxious Fumes": 13,
+            "After Image": 21,
+            "Night Terror": 7,
+            "Tools Of The Trade": 8,
+            "Burst": 5,
+        }.items():
+            self.ascent_weights[0, self.powers[name]] = value
+        self.ascent_weights[1, self.powers["Strength"]] = -2.5
+        self.ascent_weights[1, self.powers["Vulnerable"]] = 0.9
+
     def _potential(self, out):
         powers = out["powers"]
         # Cap long-duration effects (e.g. Terror) to avoid drowning out actual HP loss.
-        weight = self.weights[(powers[:, :, 0] != 0).astype(int), powers[:, :, 1]]
-        return (weight * np.minimum(powers[:, :, 2], 20)).sum(1) + 0.05 * out["scalars"][
-            :, self.s["hp"]
-        ]
+        weights = self.ascent_weights if self.ascent else self.weights
+        weight = weights[(powers[:, :, 0] != 0).astype(int), powers[:, :, 1]]
+        # Retain an incentive to multiply poison with Catalyst on high-HP bosses.
+        cap = np.where(powers[:, :, 1] == self.powers["Poison"], 100, 10) if self.ascent else 20
+        value = (weight * np.minimum(powers[:, :, 2], cap)).sum(1)
+        state = out["scalars"]
+        if not self.ascent:
+            return value + 0.05 * state[:, self.s["hp"]]
+        # The Heart caps damage per turn. Preserve HP and Intangible while
+        # building up poison to keep damaging it during its multi-attacks.
+        heart = (state[:, self.s["act"]] == 4) & (state[:, self.s["room_kind"]] == self.boss)
+        return (value + state[:, self.s["hp"]]) * np.where(heart, 2.5, 1.0)
 
 
 DRAFT = (
@@ -113,6 +137,34 @@ BOSS = (
 )
 
 
+REMOVE = (
+    "Regret",
+    "Pain",
+    "Doubt",
+    "Normality",
+    "Clumsy",
+    "Injury",
+    "Decay",
+    "Shame",
+    "Parasite",
+    "Grand Finale",
+    "Setup",
+    "Doppelganger",
+    "Finisher",
+    "Eviscerate",
+    "Riddle With Holes",
+    "Choke",
+    "Storm of Steel",
+    "Reflex",
+    "Outmaneuver",
+    "Concentrate",
+    "Tactician",
+    "Infinite Blades",
+    "Strike_G",
+    "Defend_G",
+)
+
+
 def draft_order(deck):
     """Cover groups early and require the relevant enabler for Catalyst or Accuracy."""
     order = list(DRAFT)
@@ -122,6 +174,17 @@ def draft_order(deck):
         order.remove("Catalyst")
     if "Blade Dance" in deck:
         order.insert(4, "Accuracy")
+    return order
+
+
+def poison_order(deck):
+    """Keep the rotation small once the deck can apply poison."""
+    order = ["Wraith Form v2", "Catalyst", "Adrenaline", "Apotheosis", "Burst", "After Image"]
+    if deck.isdisjoint(("Noxious Fumes", "Corpse Explosion")):
+        order += ["Noxious Fumes", "Corpse Explosion"]
+    if deck.isdisjoint(("Crippling Poison", "Corpse Explosion", "Bouncing Flask")):
+        order += ["Crippling Poison", "Bouncing Flask"]
+    order += ["PiercingWail", "Leg Sweep", "Malaise", "Backflip", "Escape Plan"]
     return order
 
 
@@ -158,12 +221,40 @@ def route(rules, obs, i, kind, state, fallback):
         cards = obs["cards"][i]
         offers = {CARDS[cards[SOURCE[a], 0]]: a for a in legal if VERB[a] == "SELECT_CARD"}
         if kind == "DECK_SELECT":
+            if rules.ascent and state[s["select_purpose"]] == rules.schema.code(
+                "select_purpose", "REMOVE"
+            ):
+                return next((offers[k] for k in REMOVE if k in offers), fallback)
             if state[s["select_purpose"]] != rules.schema.code("select_purpose", "UPGRADE"):
                 return fallback
             order = UPGRADE + DRAFT
+            if rules.ascent:
+                order = (
+                    "Wraith Form v2",
+                    "Catalyst",
+                    "Burst",
+                    "Noxious Fumes",
+                    "Crippling Poison",
+                    *order,
+                )
         else:
             deck_slot = rules.schema.code("loc", "DECK")
             deck = {CARDS[c[0]] for c in cards if c[1] == deck_slot}
+            if rules.ascent and not deck.isdisjoint(POISON):
+                order = poison_order(deck)
+                skip = next((a for a in legal if VERB[a] == "SKIP"), fallback)
+                if kind == "SHOP":
+                    purge = rules.schema.code("option_kind", "SHOP_PURGE")
+                    skip = next(
+                        (
+                            a
+                            for a in legal
+                            if VERB[a] == "CHOOSE_OPTION"
+                            and obs["options"][i, SOURCE[a], 0] == purge
+                        ),
+                        skip,
+                    )
+                return next((offers[k] for k in order if k in offers), skip)
             order = draft_order(deck)
             if kind == "SHOP":
                 order = order[:15]

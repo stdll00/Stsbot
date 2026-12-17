@@ -8,6 +8,7 @@ from .tactics import VERB
 
 class TurnSearch:
     def __init__(self, games, width=4, depth=7):
+        self.ascent = False
         self.games = games
         self.width = width
         self.depth = depth
@@ -16,6 +17,7 @@ class TurnSearch:
         self.e = {c.name: c.offset for c in schema["events"].columns}
         self.combat = schema.code("decision_kind", "COMBAT_TURN")
         self.normal = schema.code("room_symbol", "MONSTER")
+        self.boss = schema.code("room_symbol", "BOSS")
         self.wrath = schema.code("stance", "WRATH")
         self.calm = schema.code("stance", "CALM")
         self.frost = vocab_names()["orb"].index("Frost") + 1

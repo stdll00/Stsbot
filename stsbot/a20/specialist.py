@@ -3,7 +3,7 @@
 from .tactics import Tactics
 
 
-def build(games):
+def build(games, *, ascent=False):
     if games.character == "defect":
         from .defect import DefectSearch as Planner
         from .defect import route
@@ -15,4 +15,7 @@ def build(games):
         from .silent import route
     else:
         raise ValueError("No small-policy specialist for this character")
-    return Tactics(games.schema, games.character, expedition=True, route=route), Planner(games)
+    rules = Tactics(games.schema, games.character, expedition=True, route=route)
+    search = Planner(games)
+    rules.ascent = search.ascent = ascent
+    return rules, search

@@ -10,6 +10,7 @@ CARDS = ("", *vocab_names()["card"])
 VERB = np.asarray(layout.VERBS)[LAYOUT["verb"]]
 SOURCE = LAYOUT["src_row"]
 RELICS = ("", *vocab_names()["relic"])
+BOSS_SWAP = vocab_names()["neow_type"].index("BOSS_RELIC") + 1
 REWARDS = ("", *vocab_names()["reward_type"])
 
 # The rollout policy supplies examples for drafting and smithing. These are
@@ -88,8 +89,17 @@ PRIORITY = {
 UPGRADE = {"defect": "Zap", "silent": "Neutralize", "watcher": "Eruption"}
 
 
+def boss_swap(obs, i, fallback):
+    """Trade the starter relic only when Neow actually offers a swap."""
+    for action in np.flatnonzero(obs["mask"][i]):
+        if VERB[action] == "CHOOSE_OPTION" and obs["options"][i, SOURCE[action], 1] == BOSS_SWAP:
+            return action
+    return fallback
+
+
 class Tactics:
     def __init__(self, schema, character, expedition=False, route=None):
+        self.ascent = False
         self.route = route
         self.expedition = expedition
         self.schema = schema
@@ -120,7 +130,9 @@ class Tactics:
             ):
                 if kind != "NEOW":
                     actions[i] = self._route(obs, i, kind, state, actions[i])
-                if self.route is not None:
+                if self.ascent and kind == "NEOW":
+                    actions[i] = boss_swap(obs, i, actions[i])
+                elif self.route is not None:
                     actions[i] = self.route(self, obs, i, kind, state, actions[i])
             elif kind == "COMBAT_REWARD" and verb == "CONFIRM":
                 for a in np.flatnonzero(obs["mask"][i]):

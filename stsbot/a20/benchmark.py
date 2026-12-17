@@ -44,6 +44,7 @@ def benchmark(character, folder, episodes, start, seed):
         "specialist": (trained, True, "specialist"),
         "distilled": (new, False, "none"),
         "distilled+specialist": (new, True, "specialist"),
+        "distilled+ascent": (new, True, "ascent"),
     }
     results = {}
     expected = [int(eval_seed(seed, start + i)) for i in range(episodes)]
@@ -113,6 +114,7 @@ def benchmark(character, folder, episodes, start, seed):
         [
             "",
             "distilled はキャラ別の判断を模倣した小型モデル単体。distilled+specialist は同じモデルにキャラ別の補助を追加。",
+            "distilled+ascent は同じ重みでボスレリック交換、デッキ選択と終盤の戦闘判断を評価。初期デッキによるシードの選別は行わない。",
             "",
         ]
     )

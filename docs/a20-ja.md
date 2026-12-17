@@ -62,6 +62,7 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/search/bc.npz runs/a20
 | `--strategy search` | rules に加えて、1〜2 枚での撃破が確認できない戦闘でターン内の再探索を使用。ポーションを含む探索結果を優先 |
 | `--strategy expedition` | ディフェクト、ウォッチャー、サイレントで search に宝箱、ボスレリック、店、経路などの選択を追加 |
 | `--strategy specialist` | キャラ別にオーブ、スタンス、毒やパワーを評価し、デッキと経路の選択も調整。3 キャラの `heart` の既定 |
+| `--strategy ascent` | 3 キャラでネオーのボスレリック交換を選び、デッキと終盤の戦闘を調整。[心臓撃破の再現と未使用シードでの検証](../experiments/characters/ascent/README.md) |
 | `--strategy auto`（`eval` の既定） | tactical・specialist の重みは rules、従来の student は basic |
 
 比較結果と各シードの再現方法は[実験記録](../experiments/characters/README.md)を参照。

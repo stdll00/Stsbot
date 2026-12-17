@@ -1,5 +1,7 @@
 """Defect combat search and deck selection for sustained orb damage and block."""
 
+from collections import Counter
+
 import numpy as np
 from sts_env import vocab_names
 
@@ -63,6 +65,24 @@ class DefectSearch(TurnSearch):
         remaining = out["monsters"][:, :, self.monster_hp].sum(1)
         bias = (p[:, :, 1] == self.powers["Bias"]).any(1)
         value -= np.minimum(remaining * 0.5, 95) * bias
+        if self.ascent:
+            # Even an empty slot has an orb ID. Reward permanent extra capacity
+            # and preserve HP while waiting for powers and Frost to come online.
+            value += 8 * np.count_nonzero(ids, axis=1)
+            state = out["scalars"]
+            value += 1.1 * state[:, self.s["hp"]]
+            # During the double boss and Act 4, protect HP and favor
+            # sustained Lightning damage. Do not spend Focus too early.
+            act = state[:, self.s["act"]]
+            late = ((act == 3) & (state[:, self.s["room_kind"]] == self.boss)) | (act == 4)
+            if late.any():
+                stacks = ((p[:, :, 1] == self.powers["Bias"]) * p[:, :, 2]).sum(1)
+                value += late * (
+                    2 * state[:, self.s["hp"]]
+                    + 1.5 * (orbs[:, :, 1] * (ids == self.lightning)).sum(1)
+                    - (orbs[:, :, 1] * (ids == self.frost)).sum(1)
+                    - 2 * np.minimum(remaining, 250) * stacks
+                )
         return value + 0.9 * out["scalars"][:, self.s["hp"]]
 
 
@@ -166,6 +186,18 @@ def route(rules, obs, i, kind, state, fallback):
         return max(choices, key=score)
     if kind == "BOSS_RELIC":
         offers = {RELICS[obs["options"][i, SOURCE[a], 1]]: a for a in choices}
+        if rules.ascent:
+            for name in (
+                "Inserter",
+                "Nuclear Battery",
+                "SlaversCollar",
+                "Fusion Hammer",
+                "Cursed Key",
+                "Sozu",
+                "Velvet Choker",
+            ):
+                if name in offers:
+                    return offers[name]
         return next(
             (
                 offers[k]
@@ -189,6 +221,8 @@ def route(rules, obs, i, kind, state, fallback):
         )
     cards = obs["cards"][i]
     offers = {CARDS[cards[SOURCE[a], 0]]: a for a in legal if VERB[a] == "SELECT_CARD"}
+    if rules.ascent:
+        return _ascent_draft(rules, obs, i, kind, state, fallback, choices, offers)
     if kind == "DECK_SELECT":
         if state[s["select_purpose"]] != rules.schema.code("select_purpose", "UPGRADE"):
             return fallback
@@ -210,4 +244,123 @@ def route(rules, obs, i, kind, state, fallback):
         order = ORDER[:19]
     else:
         order = ORDER[:28] if act > 1 else ORDER
+    return next((offers[k] for k in order if k in offers), fallback)
+
+
+def _ascent_draft(rules, obs, i, kind, state, fallback, choices, offers):
+    """Keep a focused orb deck after a large transform, but allow early attacks."""
+    if kind == "DECK_SELECT":
+        purpose = rules.schema.enums["select_purpose"][state[rules.s["select_purpose"]]]
+        if purpose == "UPGRADE":
+            order = (
+                "Defragment",
+                "Loop",
+                "Seek",
+                "Static Discharge",
+                "Buffer",
+                "Biased Cognition",
+                "Chill",
+                "Capacitor",
+                "Zap",
+                "Dualcast",
+                "Coolheaded",
+                "Rainbow",
+                "Darkness",
+            )
+        elif purpose in ("REMOVE", "TRANSFORM"):
+            order = (
+                "Regret",
+                "Pain",
+                "Doubt",
+                "Normality",
+                "Shame",
+                "Decay",
+                "Injury",
+                "Parasite",
+                "Clumsy",
+                "Reprogram",
+                "Hyperbeam",
+                "Gash",
+                "Strike_B",
+                "Scrape",
+                "All For One",
+                "Blizzard",
+                "Barrage",
+                "Defend_B",
+            )
+        elif purpose in ("BOTTLE", "DUPLICATE"):
+            order = (
+                "Defragment",
+                "Echo Form",
+                "Seek",
+                "Glacier",
+                "Loop",
+                "Chill",
+                "Creative AI",
+                "Electrodynamics",
+            )
+        else:
+            return fallback
+        return next((offers[k] for k in order if k in offers), fallback)
+
+    cards = obs["cards"][i]
+    deck = Counter()
+    for card in cards[cards[:, 1] == rules.schema.code("loc", "DECK")]:
+        deck[CARDS[card[0]]] += int(card[3])
+    relics = {RELICS[r] for r in obs["relics"][i, :, 0] if r}
+    act = state[rules.s["act"]]
+    # Core Surge and the two relics can prevent or remove Bias so that Focus
+    # still protects the player on the later turns of a long boss fight.
+    scaling = deck["Defragment"] or deck["Biased Cognition"] or "DataDisk" in relics
+    frost = sum(deck[c] for c in ("Glacier", "Coolheaded", "Cold Snap", "Chill", "Rainbow"))
+    standard = ("Seek", "Defragment", "Echo Form", "Glacier", "Loop", "Chill", "Buffer")
+    conditional = {
+        "Core Surge": deck["Biased Cognition"] > 0,
+        "Biased Cognition": "OrangePellets" in relics
+        or "ClockworkSouvenir" in relics
+        or deck["Core Surge"] > 0
+        or not scaling,
+        "Capacitor": scaling and frost >= 2 and not deck["Capacitor"],
+        "Electrodynamics": not deck["Electrodynamics"],
+        "Self Repair": not deck["Self Repair"] and act < 3,
+        "Coolheaded": frost < 4,
+        "Static Discharge": not deck["Static Discharge"],
+        "Creative AI": not deck["Creative AI"] and not scaling,
+        "Rainbow": not deck["Rainbow"] and frost < 3,
+        "Cold Snap": frost < 2,
+        "Ball Lightning": not (deck["Ball Lightning"] or deck["Electrodynamics"]) and act == 1,
+        "Doom and Gloom": not (deck["Doom and Gloom"] or deck["Electrodynamics"]) and act == 1,
+        "Reinforced Body": not deck["Reinforced Body"],
+        "BootSequence": not deck["BootSequence"],
+    }
+    order = (*standard, *(k for k, v in conditional.items() if v))
+    if kind == "SHOP":
+        option = rules.schema.code("option_kind", "SHOP_RELIC")
+        items = {
+            RELICS[obs["options"][i, SOURCE[a], 1]]: a
+            for a in choices
+            if obs["options"][i, SOURCE[a], 0] == option
+        }
+        for name in (
+            "DataDisk",
+            "Runic Capacitor",
+            "Incense Burner",
+            "FossilizedHelix",
+            "Mummified Hand",
+            "Bird Faced Urn",
+            "ClockworkSouvenir",
+            "OrangePellets",
+            "Thread and Needle",
+            "Calipers",
+            "Cables",
+            "Bag of Preparation",
+            "Anchor",
+            "HornCleat",
+            "Torii",
+            "TungstenRod",
+        ):
+            if name in items:
+                return items[name]
+    elif "Pandora's Box" in relics or state[rules.s["deck_size"]] >= 18:
+        fallback = next((a for a in np.flatnonzero(obs["mask"][i]) if VERB[a] == "SKIP"), fallback)
     return next((offers[k] for k in order if k in offers), fallback)

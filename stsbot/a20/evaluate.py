@@ -5,7 +5,7 @@ from collections import Counter
 
 import numpy as np
 import torch
-from sts_env import eval_seeds
+from sts_env import eval_seed
 
 from .characters import DEFAULT
 from .environment import CONFIG, Runs
@@ -37,8 +37,8 @@ class SmallPolicy:
         self.model = model
         self.encode = model.encoder(games.schema)
         self.assist = strategy != "none"
-        if strategy == "specialist":
-            self.rules, self.search = specialist(games)
+        if strategy in ("specialist", "ascent"):
+            self.rules, self.search = specialist(games, ascent=strategy == "ascent")
             return
         self.rules = (
             Tactics(games.schema, model.character, expedition=strategy == "expedition")
@@ -70,7 +70,15 @@ class SmallPolicy:
 
 
 def play(model, seed, episodes, start, assist, strategy="auto"):
-    seeds = eval_seeds(seed, episodes, start=start)
+    return play_indices(model, seed, range(start, start + episodes), assist, strategy)
+
+
+def play_indices(model, seed, indices, assist, strategy):
+    """Play each requested index from Neow, including noncontiguous opening samples."""
+    episodes = len(indices)
+    if not episodes or len(set(indices)) != episodes:
+        raise ValueError("Missing or duplicate evaluation indices")
+    seeds = [int(eval_seed(seed, i)) for i in indices]
     games = Runs(episodes, seed, seeds, model.character)
     if strategy == "auto":
         strategy = "rules" if model.tactical else "basic"
@@ -105,7 +113,7 @@ def play(model, seed, episodes, start, assist, strategy="auto"):
                 dict(
                     character=model.character,
                     seed=seed,
-                    index=start + int(i),
+                    index=indices[int(i)],
                     game_seed=int(seeds[i]),
                     assists=int(corrections[i]),
                     strategy=strategy if assist else "none",

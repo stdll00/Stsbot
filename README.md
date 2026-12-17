@@ -2,7 +2,25 @@
 
 初代 Slay the Spire の 4 キャラで学習・評価・対戦の再生ができる Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
 
-## A20H で心臓を撃破した転移学習モデル
+## 全 4 キャラで A20H の心臓撃破を確認
+
+ディフェクト、ウォッチャー、サイレントでもネオーから鍵を 3 個集めて心臓を倒した。3 キャラの新戦略 `ascent` は選別した初期デッキで調整した。**未使用のシードで各 100 ランを選別せずに試したところ、3 キャラとも撃破は 0 件だった。** [勝利記録・追加検証・再生手順](experiments/characters/ascent/README.md)を参照。
+
+| キャラ | 戦略 | 評価シード 2026 のインデックス | 残り HP |
+| --- | --- | ---: | ---: |
+| [アイアンクラッド](models/a20/heart.jsonl) | 転移学習モデル単体 | 0 | 145 |
+| [ディフェクト](experiments/characters/ascent/defect.jsonl) | `ascent` | 294704 | 13 |
+| [ウォッチャー](experiments/characters/ascent/watcher.jsonl) | `ascent` | 126125 | 36 |
+| [サイレント](experiments/characters/ascent/silent.jsonl) | `ascent` | 499389 | 12 |
+
+```sh
+# ネオーから AI にプレイさせる
+uv run --locked python -m stsbot.a20 heart --character defect --strategy ascent --start 294704
+uv run --locked python -m stsbot.a20 heart --character watcher --strategy ascent --start 126125
+uv run --locked python -m stsbot.a20 heart --character silent --strategy ascent --start 499389
+```
+
+## アイアンクラッドの転移学習モデル
 
 アイアンクラッドの転移学習モデルは補助なしで 100 ラン中 95 回心臓を撃破した。[CI の実測値](https://github.com/stdll00/Stsbot/actions/runs/49935134413)は平均到達 55.80 階、Act 4 到達 97 回。評価シード 2026 のインデックス 0〜99 を使用し、[全行動記録](experiments/ironclad/records.jsonl)を再生して検証した。
 
@@ -21,7 +39,7 @@ uv run --locked python -m stsbot.a20 replay models/a20/heart.jsonl
 uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 ```
 
-同梱の勝利記録は評価シード 2026 のインデックス 0。鍵を 3 個集め、57 階で心臓を倒した。1,090 手、残り HP 145、違法手 0。再生時には AI を使わない。
+上で再生したアイアンクラッドの勝利記録は評価シード 2026 のインデックス 0。鍵を 3 個集め、57 階で心臓を倒した。1,090 手、残り HP 145、違法手 0。再生時には AI を使わない。
 
 新しいモデルは、Apotheosis の `pi3c10` の盤面を読み取る部分を固定し、行動の採点部分を独自に学習した。`heart` では初回に公開モデル一式（約 50 MB）を取得する。教師の方策や価値判定の重みは読み込まない。CI では 100 ランの行動記録を再生し、心臓撃破率と各ランの結果を成果物 `a20h-transfer-100` に保存する。[学習と検証の手順](docs/a20-ja.md)も参照。
 
@@ -41,7 +59,7 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 | ウォッチャー | `watcher` | 100 → 149 | 0 → 1 | 38 |
 | サイレント | `silent` | 53 → 133 | 0 → 1 | 41 |
 
-3 キャラの Act 4 到達と心臓撃破はまだ 0 件。[再学習と補助の効果を分けた比較](experiments/characters/specialist/README.md)、[従来の経路選択](experiments/characters/expedition/README.md)、[学習手順](docs/a20-ja.md#先読みを教師にする)を参照。
+この 300 ランでは 3 キャラの Act 4 到達と心臓撃破は 0 件。[再学習と補助の効果を分けた比較](experiments/characters/specialist/README.md)、[従来の経路選択](experiments/characters/expedition/README.md)、[学習手順](docs/a20-ja.md#先読みを教師にする)を参照。
 
 ```sh
 # ディフェクトの最高到達例をプレイし、行動列を検証する

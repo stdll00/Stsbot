@@ -29,6 +29,7 @@ def main():
             "search",
             "expedition",
             "specialist",
+            "ascent",
             "keys",
             "rescue",
             "defend",
@@ -68,7 +69,7 @@ def main():
     test.add_argument("--csv", type=Path)
     test.add_argument(
         "--strategy",
-        choices=("auto", "basic", "rules", "search", "expedition", "specialist"),
+        choices=("auto", "basic", "rules", "search", "expedition", "specialist", "ascent"),
         default="auto",
     )
     train_search = commands.add_parser(
@@ -150,7 +151,7 @@ def main():
             cli.error("rescue, survival and defend are for Ironclad")
     if (
         args.command in ("eval", "heart")
-        and args.strategy in ("expedition", "specialist")
+        and args.strategy in ("expedition", "specialist", "ascent")
         and char not in SEARCH_CHARACTERS
     ):
         cli.error(f"{args.strategy} requires Defect, Watcher or Silent")

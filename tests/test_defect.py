@@ -1,10 +1,11 @@
 """Exercise Defect decisions that have no immediate damage payoff."""
 
 import numpy as np
+from sts_env import vocab_names
 
 from stsbot.a20.defect import ORDER, DefectSearch, route
 from stsbot.a20.environment import Runs
-from stsbot.a20.tactics import CARDS, SOURCE, VERB, Tactics
+from stsbot.a20.tactics import CARDS, RELICS, SOURCE, VERB, Tactics
 
 
 def test_defect_powers_and_orbs_affect_the_continuation_value():
@@ -56,3 +57,52 @@ def test_defect_defer_bias_during_a_long_fight():
     out["powers"][:2, 1, 1:3] = [planner.powers["Bias"], 1]
     long, short, protected = planner._potential(out)
     assert long < short < protected
+
+
+def test_ascent_values_extra_orb_capacity_and_health():
+    game = Runs(3, 42, character="defect")
+    planner = DefectSearch(game)
+    out = game.observe()
+    for name in ("scalars", "powers", "monsters", "orbs"):
+        out[name][:] = 0
+    out["orbs"][1, 0, 0] = vocab_names()["orb"].index("Empty") + 1
+    out["scalars"][2, planner.s["hp"]] = 5
+    usual = planner._potential(out)
+    planner.ascent = True
+    ascent = planner._potential(out)
+    assert usual[0] == usual[1]
+    assert ascent[1] > ascent[0]
+    assert ascent[2] - ascent[0] > usual[2] - usual[0]
+
+
+def test_ascent_draft_considers_focus_protection_and_frost_counts():
+    game = Runs(1, 42, character="defect")
+    rules = Tactics(game.schema, "defect", expedition=True, route=route)
+    rules.ascent = True
+    obs = game.observe()
+    state = obs["scalars"][0]
+    cards = obs["cards"][0]
+    cards[:] = 0
+    deck = game.schema.code("loc", "DECK")
+    cards[0, :4] = [CARDS.index("Defragment"), deck, -1, 1]
+    cards[1, :4] = [CARDS.index("Glacier"), deck, -1, 1]
+    obs["relics"][0, 0, 0] = RELICS.index("Pandora's Box")
+    bias, slots = np.flatnonzero((VERB == "SELECT_CARD") & (SOURCE >= 10))[:2]
+    skip = np.flatnonzero(VERB == "SKIP")[0]
+    obs["mask"][0] = 0
+    obs["mask"][0, [bias, slots, skip]] = 1
+    cards[SOURCE[bias], 0] = CARDS.index("Biased Cognition")
+    cards[SOURCE[slots], 0] = CARDS.index("Capacitor")
+
+    def pick():
+        return route(rules, obs, 0, "CARD_REWARD", state, bias)
+
+    assert pick() == skip
+    cards[1, 3] = 2
+    assert pick() == slots
+    cards[2, :4] = [CARDS.index("Core Surge"), deck, -1, 1]
+    assert pick() == bias
+    cards[2, 1] = game.schema.code("loc", "OFFER_REWARD")
+    assert pick() == slots
+    obs["relics"][0, 1, 0] = RELICS.index("OrangePellets")
+    assert pick() == bias

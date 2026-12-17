@@ -1,0 +1,101 @@
+opening_score,initial_deck,character,seed,index,game_seed,assists,strategy,elite_wins,act1_boss_hp,keys,ascension,start_floor,act,floor,hp,decisions,heart_killed,illegal_actions,outcome
+78,AscendersBane|Blizzard|Capacitor|Defragment|Defragment|Dualcast|Glacier|Glacier|Steam Power|Undo|Zap,defect,2027,338153,10678648460476581791,55,ascent,0,44,0,20,0,2,18,0,214,0,0,STALLED
+78,AscendersBane|Chill|Defragment|Defragment|Dualcast|Electrodynamics|Fusion|Glacier|Lockon|Reprogram|Zap,defect,2027,899205,17569864629543846295,79,ascent,0,69,0,20,0,2,29,0,327,0,0,STALLED
+77,AscendersBane|Barrage|Darkness|Defragment|Defragment|Dualcast|Lockon|Rainbow|Rainbow|Self Repair|Zap,defect,2027,928585,11965021720839265534,50,ascent,0,47,0,20,0,2,19,0,170,0,0,DEATH
+76,AscendersBane|Buffer|Chill|Defragment|Defragment|Double Energy|Dualcast|Genetic Algorithm|Glacier|Steam|Zap,defect,2027,779365,15070729704446464095,20,ascent,0,,0,20,0,1,5,0,124,0,0,TURN_CAP
+75,AscendersBane|All For One|Chill|Coolheaded|Defragment|Defragment|Dualcast|Glacier|Stack|Storm|Zap,defect,2027,293259,17482009209443680247,164,ascent,1,71,0,20,0,3,42,0,519,0,0,DEATH
+74,AscendersBane|Conserve Battery|Consume|Defragment|Defragment|Dualcast|Gash|Glacier|Rainbow|Reinforced Body|Zap,defect,2027,232039,13025866637479583901,58,ascent,1,35,0,20,0,1,16,0,188,0,0,DEATH
+74,AscendersBane|Aggregate|Defragment|Dualcast|Echo Form|Electrodynamics|Glacier|Glacier|Rainbow|Steam Power|Zap,defect,2027,628344,17976297363719432978,68,ascent,1,61,0,20,0,2,21,0,248,0,0,STALLED
+74,AscendersBane|All For One|Amplify|Defragment|Defragment|Dualcast|Fusion|Glacier|Heatsinks|Rainbow|Zap,defect,2027,857823,14807260421237898468,43,ascent,1,62,0,20,0,1,16,0,172,0,0,DEATH
+74,AscendersBane|Cold Snap|Coolheaded|Defragment|Defragment|Dualcast|Echo Form|Hello World|Meteor Strike|Storm|Zap,defect,2027,911854,17586612344789099746,16,ascent,0,,0,20,0,1,8,0,69,0,0,DEATH
+71,AscendersBane|Coolheaded|Core Surge|Defragment|Defragment|Dualcast|Glacier|Melter|Scrape|White Noise|Zap,defect,2027,916065,9660846883438317404,232,ascent,1,65,3,20,0,3,51,0,802,0,0,DEATH
+71,AscendersBane|Compile Driver|Coolheaded|Coolheaded|Defragment|Defragment|Dualcast|Electrodynamics|Heatsinks|Sunder|Zap,defect,2027,918775,16714144943320630793,56,ascent,0,49,0,20,0,2,23,0,219,0,0,DEATH
+69,AscendersBane|Beam Cell|Cold Snap|Cold Snap|Defragment|Defragment|Dualcast|Gash|Meteor Strike|Static Discharge|Zap,defect,2027,951325,14595541797258434669,199,ascent,0,63,0,20,0,3,40,0,662,0,0,DEATH
+68,AscendersBane|Chill|Cold Snap|Coolheaded|Defragment|Defragment|Dualcast|Gash|Meteor Strike|Rip and Tear|Zap,defect,2027,733528,13558740909265074654,280,ascent,1,71,1,20,0,3,46,0,767,0,0,TURN_CAP
+67,AscendersBane|Auto Shields|Ball Lightning|Coolheaded|Coolheaded|Defragment|Defragment|Dualcast|Meteor Strike|Multi-Cast|Zap,defect,2027,436062,16956902681819961608,81,ascent,2,81,1,20,0,2,23,0,291,0,0,DEATH
+67,AscendersBane|Auto Shields|Core Surge|Defragment|Dualcast|Echo Form|Electrodynamics|FTL|Glacier|Glacier|Zap,defect,2027,616625,10367784831821775622,89,ascent,1,78,0,20,0,2,29,0,341,0,0,TURN_CAP
+67,AscendersBane|Cold Snap|Defragment|Defragment|Dualcast|FTL|Meteor Strike|Rainbow|Recycle|Steam|Zap,defect,2027,754162,17104597801796278936,48,ascent,0,56,0,20,0,1,16,0,183,0,0,DEATH
+67,AscendersBane|Capacitor|Cold Snap|Consume|Defragment|Defragment|Dualcast|FTL|Rainbow|Sweeping Beam|Zap,defect,2027,818484,17479794432741363530,172,ascent,0,30,0,20,0,2,33,0,429,0,0,TURN_CAP
+66,AscendersBane|Biased Cognition|Consume|Coolheaded|Core Surge|Defragment|Dualcast|Electrodynamics|Rainbow|Reboot|Zap,defect,2027,387702,17078584371870071400,175,ascent,4,71,3,20,0,3,50,0,513,0,0,DEATH
+66,AscendersBane|Creative AI|Defragment|Dualcast|Echo Form|Echo Form|Electrodynamics|Rainbow|Self Repair|Self Repair|Zap,defect,2027,825971,18263482521473734578,112,ascent,2,71,2,20,0,3,44,0,432,0,0,DEATH
+65,AscendersBane|Defragment|Dualcast|Electrodynamics|Glacier|Loop|Machine Learning|Rainbow|Rebound|Self Repair|Zap,defect,2027,76703,10858122435579902103,98,ascent,1,55,0,20,0,2,30,0,330,0,0,DEATH
+64,AscendersBane|Cold Snap|Consume|Defragment|Dualcast|Echo Form|Glacier|Glacier|Multi-Cast|Steam Power|Zap,defect,2027,43883,10945535261916929174,76,ascent,0,,0,20,0,1,8,0,171,0,0,TURN_CAP
+64,AscendersBane|Aggregate|Defragment|Dualcast|Glacier|Glacier|Hologram|Rainbow|Scrape|Self Repair|Zap,defect,2027,62399,15599447709532885108,72,ascent,0,69,0,20,0,2,19,0,264,0,0,STALLED
+64,AscendersBane|Chill|Cold Snap|Defragment|Defragment|Dualcast|FTL|Heatsinks|Reinforced Body|Scrape|Zap,defect,2027,157320,11311208215031399190,114,ascent,0,71,0,20,0,2,21,0,313,0,0,TURN_CAP
+64,AscendersBane|Cold Snap|Cold Snap|Defragment|Defragment|Dualcast|Lockon|Meteor Strike|Steam|Undo|Zap,defect,2027,435474,11172239623900959033,190,ascent,1,76,1,20,0,3,42,0,597,0,0,DEATH
+64,AscendersBane|Chaos|Cold Snap|Cold Snap|Defragment|Defragment|Dualcast|Rebound|Skim|Turbo|Zap,defect,2027,474936,17624751084066126332,271,ascent,2,78,1,20,0,3,46,0,769,0,0,DEATH
+63,AscendersBane|Chill|Conserve Battery|Defragment|Dualcast|Echo Form|Echo Form|Genetic Algorithm|Glacier|Meteor Strike|Zap,defect,2027,754389,18417964233767888989,233,ascent,3,48,3,20,0,3,51,0,671,0,0,DEATH
+63,AscendersBane|Biased Cognition|Coolheaded|Core Surge|Defragment|Dualcast|FTL|Glacier|Machine Learning|Thunder Strike|Zap,defect,2027,805884,14190425020848655323,174,ascent,1,36,0,20,0,2,21,0,456,0,0,TURN_CAP
+62,AscendersBane|Amplify|Defragment|Defragment|Dualcast|Rainbow|Reboot|Seek|Self Repair|Self Repair|Zap,defect,2027,870475,16541531397692020357,89,ascent,1,59,0,20,0,2,18,0,256,0,0,TURN_CAP
+61,AscendersBane|Coolheaded|Defragment|Dualcast|Electrodynamics|Glacier|Glacier|Multi-Cast|Steam Power|Sunder|Zap,defect,2027,235838,9759931085775509291,148,ascent,2,28,0,20,0,2,33,0,439,0,0,DEATH
+60,AscendersBane|Ball Lightning|Cold Snap|Defragment|Dualcast|Electrodynamics|Gash|Glacier|Rainbow|Tempest|Zap,defect,2027,31021,11749397017312389381,53,ascent,0,62,0,20,0,2,19,0,199,0,0,STALLED
+60,AscendersBane|Buffer|Buffer|Cold Snap|Cold Snap|Coolheaded|Defragment|Dualcast|Glacier|Rainbow|Zap,defect,2027,69033,13388399270638862890,110,ascent,0,67,0,20,0,2,20,0,305,0,0,STALLED
+60,AscendersBane|Cold Snap|Defragment|Dualcast|Echo Form|Fission|Glacier|Hologram|Rainbow|White Noise|Zap,defect,2027,97124,12657548885920471358,73,ascent,1,40,0,20,0,2,23,0,243,0,0,DEATH
+60,AscendersBane|Conserve Battery|Coolheaded|Defragment|Dualcast|Echo Form|Electrodynamics|Glacier|Reinforced Body|Rip and Tear|Zap,defect,2027,138709,17291696125849395037,37,ascent,1,,0,20,0,1,13,0,126,0,0,DEATH
+60,AscendersBane|Buffer|Defragment|Dualcast|Fusion|Gash|Glacier|Glacier|Loop|Streamline|Zap,defect,2027,543646,11889314934978917220,68,ascent,0,64,0,20,0,2,19,0,238,0,0,STALLED
+60,AscendersBane|Aggregate|Buffer|Buffer|Chill|Defragment|Dualcast|Electrodynamics|Glacier|Thunder Strike|Zap,defect,2027,591976,13065382608904142149,45,ascent,0,71,0,20,0,2,25,0,228,0,0,DEATH
+60,AscendersBane|Chaos|Defragment|Dualcast|Electrodynamics|Glacier|Rainbow|Reprogram|Self Repair|Undo|Zap,defect,2027,689483,16040619215920367770,67,ascent,1,67,0,20,0,2,27,0,255,0,0,TURN_CAP
+60,AscendersBane|Capacitor|Chill|Defragment|Dualcast|Echo Form|Glacier|Rainbow|Scrape|Sweeping Beam|Zap,defect,2027,858002,11382457950984821770,70,ascent,0,61,0,20,0,2,27,0,267,0,0,DEATH
+60,AscendersBane|Coolheaded|Core Surge|Defragment|Dualcast|Echo Form|Glacier|Lockon|Meteor Strike|Rainbow|Zap,defect,2027,934301,14895012426618162115,99,ascent,0,70,0,20,0,2,25,0,331,0,0,TURN_CAP
+59,AscendersBane|Capacitor|Coolheaded|Defragment|Dualcast|Fusion|Glacier|Glacier|Loop|Steam|Zap,defect,2027,187153,16645487365775141139,61,ascent,0,,0,20,0,1,8,0,143,0,0,DEATH
+58,AscendersBane|Ball Lightning|Barrage|Defragment|Dualcast|Glacier|Glacier|Rip and Tear|Stack|Static Discharge|Zap,defect,2027,2529,14644399356909203571,98,ascent,1,22,1,20,0,2,30,0,336,0,0,DEATH
+58,AscendersBane|Barrage|Cold Snap|Defragment|Defragment|Defragment|Dualcast|Echo Form|Genetic Algorithm|Stack|Zap,defect,2027,28834,13658413418988286229,23,ascent,0,,0,20,0,1,13,0,127,0,0,DEATH
+58,AscendersBane|Cold Snap|Defragment|Dualcast|Echo Form|Gash|Glacier|Loop|Stack|Steam Power|Zap,defect,2027,40446,11738662119003055043,42,ascent,0,,0,20,0,1,6,0,101,0,0,TURN_CAP
+58,AscendersBane|Blizzard|Buffer|Buffer|Coolheaded|Defragment|Dualcast|Glacier|Leap|Loop|Zap,defect,2027,104620,12279737999509938234,35,ascent,0,,0,20,0,1,7,0,96,0,0,DEATH
+58,AscendersBane|Chill|Coolheaded|Defragment|Dualcast|Echo Form|Rainbow|Rip and Tear|Scrape|Seek|Zap,defect,2027,276374,11925542782599233598,148,ascent,2,66,1,20,0,3,42,0,536,0,0,DEATH
+58,AscendersBane|Auto Shields|Barrage|Chill|Defragment|Dualcast|Echo Form|FTL|Glacier|Loop|Zap,defect,2027,627964,17319497661314474785,65,ascent,0,59,0,20,0,2,23,0,241,0,0,DEATH
+58,AscendersBane|Coolheaded|Defragment|Dualcast|Glacier|Go for the Eyes|Leap|Rainbow|Rainbow|Static Discharge|Zap,defect,2027,647510,15927531258537679400,70,ascent,0,57,0,20,0,1,16,0,202,0,0,TURN_CAP
+58,AscendersBane|Chill|Defragment|Dualcast|Echo Form|Glacier|Recycle|Seek|Storm|Tempest|Zap,defect,2027,831957,16070890502978219161,339,ascent,3,65,3,20,0,3,51,0,878,0,0,DEATH
+58,AscendersBane|Buffer|Chill|Defragment|Dualcast|Electrodynamics|Electrodynamics|Heatsinks|Rainbow|Reinforced Body|Zap,defect,2027,998325,12230522622289572168,89,ascent,0,56,0,20,0,2,27,0,284,0,0,DEATH
+57,AscendersBane|Ball Lightning|Chill|Core Surge|Creative AI|Defragment|Doom and Gloom|Dualcast|Glacier|Glacier|Zap,defect,2027,397769,18416073344616319590,89,ascent,0,71,0,20,0,2,19,0,252,0,0,DEATH
+57,AscendersBane|Conserve Battery|Defragment|Dualcast|Electrodynamics|Gash|Glacier|Glacier|Meteor Strike|Reprogram|Zap,defect,2027,437388,10102230422351585043,259,ascent,3,71,3,20,0,3,50,0,782,0,0,DEATH
+57,AscendersBane|All For One|Chill|Defragment|Defragment|Dualcast|Loop|Redo|Seek|Self Repair|Zap,defect,2027,631762,17223515189628651935,58,ascent,2,37,0,20,0,1,16,0,206,0,0,DEATH
+57,AscendersBane|Darkness|Defragment|Dualcast|Electrodynamics|Glacier|Glacier|Go for the Eyes|Leap|Streamline|Zap,defect,2027,650378,14971039536807977931,154,ascent,2,71,0,20,0,3,42,0,556,0,0,DEATH
+57,AscendersBane|Defragment|Double Energy|Dualcast|Glacier|Glacier|Leap|Meteor Strike|Multi-Cast|Rainbow|Zap,defect,2027,661876,16482116819826194515,30,ascent,0,,0,20,0,1,11,0,111,0,0,DEATH
+57,AscendersBane|Chill|Defragment|Defragment|Doom and Gloom|Dualcast|Echo Form|Hello World|Self Repair|Turbo|Zap,defect,2027,886134,10098413138389269033,189,ascent,0,71,1,20,0,3,40,0,577,0,0,DEATH
+57,AscendersBane|All For One|Defragment|Dualcast|Electrodynamics|FTL|Glacier|Glacier|Machine Learning|Multi-Cast|Zap,defect,2027,997782,15480387500858958896,91,ascent,2,76,0,20,0,2,21,0,330,0,0,TURN_CAP
+56,AscendersBane|Aggregate|Biased Cognition|Chill|Coolheaded|Core Surge|Defragment|Dualcast|Lockon|Reprogram|Zap,defect,2027,255537,9583930472843013886,83,ascent,0,71,0,20,0,2,23,0,285,0,0,DEATH
+56,AscendersBane|Ball Lightning|Chaos|Chill|Defragment|Dualcast|Echo Form|FTL|Glacier|Sweeping Beam|Zap,defect,2027,367557,9359856933486254279,221,ascent,1,71,0,20,0,3,38,0,616,0,0,DEATH
+55,AscendersBane|Biased Cognition|Buffer|Coolheaded|Defragment|Defragment|Dualcast|Echo Form|Heatsinks|Stack|Zap,defect,2027,14739,11761442441459209471,156,ascent,1,65,0,20,0,2,30,0,453,0,0,DEATH
+55,AscendersBane|Defragment|Dualcast|Gash|Glacier|Glacier|Heatsinks|Lockon|Redo|Static Discharge|Zap,defect,2027,64038,17482712406032131188,95,ascent,0,62,0,20,0,2,30,0,349,0,0,STALLED
+55,AscendersBane|Defragment|Dualcast|Glacier|Glacier|Hologram|Leap|Scrape|Seek|Turbo|Zap,defect,2027,455152,17929174719821628661,68,ascent,0,61,0,20,0,1,16,0,271,0,0,TURN_CAP
+55,AscendersBane|Barrage|Chill|Defragment|Defragment|Dualcast|Echo Form|FTL|Loop|Melter|Zap,defect,2027,571561,12338541087886704974,75,ascent,0,70,0,20,0,2,22,0,257,0,0,STALLED
+55,AscendersBane|Amplify|Chill|Defragment|Dualcast|Electrodynamics|Glacier|Heatsinks|Seek|Streamline|Zap,defect,2027,735873,11395132418992599987,238,ascent,2,71,3,20,0,3,51,0,745,0,0,DEATH
+55,AscendersBane|Defragment|Dualcast|Glacier|Glacier|Hyperbeam|Loop|Redo|Reprogram|Steam Power|Zap,defect,2027,981699,15434161088371911603,161,ascent,1,63,2,20,0,3,48,0,566,0,0,DEATH
+54,AscendersBane|Auto Shields|Chill|Consume|Coolheaded|Defragment|Doom and Gloom|Dualcast|Glacier|Self Repair|Zap,defect,2027,41982,11836013080869755482,104,ascent,2,65,1,20,0,2,18,0,257,0,0,TURN_CAP
+54,AscendersBane|Ball Lightning|Coolheaded|Defragment|Dualcast|Electrodynamics|Fission|Rainbow|Reboot|Seek|Zap,defect,2027,133974,11597947305920021865,56,ascent,1,63,0,20,0,2,28,0,234,0,0,DEATH
+54,AscendersBane|Ball Lightning|Buffer|Chill|Defragment|Dualcast|Rainbow|Self Repair|Skim|Storm|Zap,defect,2027,586915,13325709465760772057,182,ascent,1,64,2,20,0,3,46,0,637,0,0,DEATH
+54,AscendersBane|Ball Lightning|Buffer|Defragment|Dualcast|Force Field|Glacier|Hello World|Rainbow|Sweeping Beam|Zap,defect,2027,713383,9515477454591903215,40,ascent,1,67,0,20,0,1,16,0,152,0,0,DEATH
+54,AscendersBane|Ball Lightning|Chill|Chill|Defragment|Dualcast|Echo Form|Fusion|Loop|Undo|Zap,defect,2027,953776,13822028363955484733,97,ascent,0,61,0,20,0,3,40,0,398,0,0,DEATH
+54,AscendersBane|Chill|Cold Snap|Defragment|Doom and Gloom|Dualcast|Electrodynamics|Fission|Glacier|Streamline|Zap,defect,2027,975183,14948645441454350504,96,ascent,1,71,0,20,0,2,33,0,368,0,0,DEATH
+53,AscendersBane|Coolheaded|Defragment|Doom and Gloom|Double Energy|Dualcast|Electrodynamics|Electrodynamics|Rainbow|Turbo|Zap,defect,2027,139808,10792472402088656736,187,ascent,3,35,3,20,0,3,51,0,659,0,0,DEATH
+53,AscendersBane|Beam Cell|Chill|Coolheaded|Defragment|Dualcast|Echo Form|FTL|Rainbow|Tempest|Zap,defect,2027,142328,11454323269364116076,80,ascent,2,57,0,20,0,2,28,0,278,0,0,DEATH
+53,AscendersBane|Blizzard|Defragment|Dualcast|Glacier|Rainbow|Self Repair|Steam|Storm|Thunder Strike|Zap,defect,2027,210792,15559124876776564796,157,ascent,0,65,0,20,0,3,42,0,490,0,0,DEATH
+53,AscendersBane|All For One|Barrage|Buffer|Coolheaded|Defragment|Dualcast|Glacier|Loop|Meteor Strike|Zap,defect,2027,215454,9403124015526940786,54,ascent,1,,0,20,0,1,10,0,137,0,0,DEATH
+53,AscendersBane|Auto Shields|Defragment|Dualcast|Electrodynamics|Glacier|Hologram|Hologram|Rainbow|Rebound|Zap,defect,2027,224974,15102516298599142596,154,ascent,3,63,2,20,0,3,46,0,548,0,0,DEATH
+53,AscendersBane|Auto Shields|Buffer|Buffer|Cold Snap|Defragment|Dualcast|Fusion|Glacier|Thunder Strike|Zap,defect,2027,240574,10085972599619489745,39,ascent,0,,0,20,0,1,8,0,124,0,0,TURN_CAP
+53,AscendersBane|Buffer|Cold Snap|Defragment|Dualcast|Glacier|Heatsinks|Loop|Thunder Strike|Thunder Strike|Zap,defect,2027,267444,12989504482420330202,56,ascent,1,69,0,20,0,1,16,0,254,0,0,DEATH
+53,AscendersBane|Barrage|Beam Cell|Defragment|Defragment|Dualcast|Echo Form|Meteor Strike|Rainbow|Steam Power|Zap,defect,2027,287659,13862465069786670917,33,ascent,0,23,0,20,0,1,16,0,129,0,0,DEATH
+53,AscendersBane|Auto Shields|Defragment|Dualcast|Electrodynamics|Glacier|Seek|Seek|Self Repair|Thunder Strike|Zap,defect,2027,398363,15833747785920997712,31,ascent,0,71,0,20,0,1,16,0,152,0,0,DEATH
+53,AscendersBane|Defragment|Dualcast|Electrodynamics|Gash|Glacier|Meteor Strike|Rainbow|Rebound|Rip and Tear|Zap,defect,2027,483167,15713770473668982031,77,ascent,0,66,0,20,0,2,27,0,303,0,0,DEATH
+53,AscendersBane|Chill|Darkness|Defragment|Dualcast|Echo Form|Genetic Algorithm|Glacier|Lockon|Redo|Zap,defect,2027,567715,15335816085016922947,49,ascent,0,,0,20,0,1,11,0,148,0,0,TURN_CAP
+53,AscendersBane|Capacitor|Cold Snap|Conserve Battery|Defragment|Dualcast|Echo Form|Glacier|Redo|Stack|Zap,defect,2027,587979,15997097651089162586,122,ascent,1,64,0,20,0,3,38,0,436,0,0,DEATH
+53,AscendersBane|Barrage|Chill|Coolheaded|Defragment|Dualcast|Echo Form|Lockon|Meteor Strike|Self Repair|Zap,defect,2027,645251,15274138889110148903,84,ascent,2,71,0,20,0,2,22,0,252,0,0,STALLED
+53,AscendersBane|Aggregate|Cold Snap|Defragment|Dualcast|Glacier|Loop|Rebound|Static Discharge|Tempest|Zap,defect,2027,647619,15942433386858939880,68,ascent,0,54,0,20,0,2,18,0,200,0,0,STALLED
+53,AscendersBane|Defragment|Dualcast|Echo Form|Electrodynamics|Glacier|Hologram|Self Repair|Skim|Stack|Zap,defect,2027,673726,15521647170215713261,51,ascent,0,62,0,20,0,1,16,0,165,0,0,DEATH
+53,AscendersBane|All For One|Biased Cognition|Defragment|Defragment|Dualcast|Echo Form|Hello World|Rainbow|Tempest|Zap,defect,2027,767128,17795823297110260508,10,ascent,0,,0,20,0,1,7,0,62,0,0,DEATH
+52,AscendersBane|Buffer|Buffer|Cold Snap|Defragment|Dualcast|Echo Form|Echo Form|Recycle|Streamline|Zap,defect,2027,67846,11664610609423627188,114,ascent,0,59,0,20,0,2,22,0,325,0,0,TURN_CAP
+52,AscendersBane|Buffer|Chill|Cold Snap|Defragment|Dualcast|Glacier|Reprogram|Streamline|Tempest|Zap,defect,2027,98534,16360064896928796962,101,ascent,1,67,0,20,0,2,19,0,269,0,0,TURN_CAP
+52,AscendersBane|Chill|Creative AI|Defragment|Defragment|Dualcast|Electrodynamics|Reinforced Body|Static Discharge|Sunder|Zap,defect,2027,166758,16932189205468475640,20,ascent,0,,0,20,0,1,11,0,81,0,0,DEATH
+52,AscendersBane|Biased Cognition|Chill|Cold Snap|Defragment|Dualcast|FTL|Glacier|Reprogram|Static Discharge|Zap,defect,2027,253834,9725263118442945191,52,ascent,1,67,0,20,0,1,16,0,171,0,0,DEATH
+52,AscendersBane|Ball Lightning|Buffer|Capacitor|Chill|Defragment|Dualcast|Gash|Rainbow|Static Discharge|Zap,defect,2027,266924,15018517932694376791,53,ascent,2,78,1,20,0,2,21,0,199,0,0,DEATH
+52,AscendersBane|Chaos|Defragment|Defragment|Double Energy|Dualcast|Glacier|Heatsinks|Rebound|Seek|Zap,defect,2027,420787,13954507273942074694,123,ascent,1,71,1,20,0,2,30,0,408,0,0,DEATH
+52,AscendersBane|Chill|Cold Snap|Darkness|Defragment|Doom and Gloom|Double Energy|Dualcast|Glacier|Static Discharge|Zap,defect,2027,471375,18307241984639686526,80,ascent,0,41,0,20,0,2,22,0,256,0,0,DEATH
+52,AscendersBane|Buffer|Chill|Chill|Consume|Defragment|Dualcast|Glacier|Lockon|Multi-Cast|Zap,defect,2027,548653,18114129554812189064,33,ascent,0,,0,20,0,1,6,0,91,0,0,TURN_CAP
+52,AscendersBane|Cold Snap|Conserve Battery|Coolheaded|Defragment|Dualcast|Glacier|Leap|Static Discharge|Storm|Zap,defect,2027,614596,11071698019268129487,105,ascent,0,71,0,20,0,2,33,0,385,0,0,TURN_CAP
+52,AscendersBane|Amplify|Chill|Cold Snap|Creative AI|Defragment|Dualcast|Glacier|Go for the Eyes|Loop|Zap,defect,2027,620933,15998286103215172542,179,ascent,3,77,3,20,0,3,50,0,594,0,0,DEATH
+52,AscendersBane|Aggregate|Ball Lightning|Coolheaded|Defragment|Dualcast|Echo Form|Rainbow|Storm|Sweeping Beam|Zap,defect,2027,799808,10399769960029067804,90,ascent,1,71,0,20,0,2,25,0,290,0,0,DEATH
+52,AscendersBane|Chill|Cold Snap|Defragment|Dualcast|Glacier|Reboot|Static Discharge|Steam|Thunder Strike|Zap,defect,2027,932026,12988457857808175718,287,ascent,2,64,3,20,0,3,51,0,787,0,0,DEATH
+52,AscendersBane|Buffer|Chill|Cold Snap|Cold Snap|Conserve Battery|Defragment|Dualcast|Machine Learning|Self Repair|Zap,defect,2027,990022,15447713380714235178,198,ascent,1,71,1,20,0,3,44,0,586,0,0,DEATH
+51,AscendersBane|Buffer|Coolheaded|Defragment|Dualcast|Meteor Strike|Rainbow|Reboot|Self Repair|Steam Power|Zap,defect,2027,122572,11344295443798948008,204,ascent,2,39,2,20,0,3,48,0,610,0,0,DEATH
+51,AscendersBane|Buffer|Chill|Cold Snap|Defragment|Double Energy|Dualcast|Echo Form|Rebound|Reprogram|Zap,defect,2027,565839,17660007609956229859,122,ascent,0,66,0,20,0,3,39,0,505,0,0,TURN_CAP
