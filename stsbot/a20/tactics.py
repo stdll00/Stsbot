@@ -9,6 +9,8 @@ from .student import LAYOUT
 CARDS = ("", *vocab_names()["card"])
 VERB = np.asarray(layout.VERBS)[LAYOUT["verb"]]
 SOURCE = LAYOUT["src_row"]
+RELICS = ("", *vocab_names()["relic"])
+REWARDS = ("", *vocab_names()["reward_type"])
 
 # The rollout policy supplies examples for drafting and smithing. These are
 # priors, never a constraint on what the trained model may take or skip.
@@ -87,7 +89,8 @@ UPGRADE = {"defect": "Zap", "silent": "Neutralize", "watcher": "Eruption"}
 
 
 class Tactics:
-    def __init__(self, schema, character):
+    def __init__(self, schema, character, expedition=False):
+        self.expedition = expedition
         self.schema = schema
         self.character = character
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
@@ -104,7 +107,17 @@ class Tactics:
             state = obs["scalars"][i]
             kind = self.schema.enums["decision_kind"][state[s["decision_kind"]]]
             verb = VERB[actions[i]]
-            if kind == "COMBAT_REWARD" and verb == "CONFIRM":
+            if self.expedition and kind in (
+                "COMBAT_REWARD",
+                "BOSS_RELIC",
+                "SHOP",
+                "CAMPFIRE",
+                "DECK_SELECT",
+                "CARD_REWARD",
+                "MAP",
+            ):
+                actions[i] = self._route(obs, i, kind, state, actions[i])
+            elif kind == "COMBAT_REWARD" and verb == "CONFIRM":
                 for a in np.flatnonzero(obs["mask"][i]):
                     if VERB[a] != "CHOOSE_OPTION":
                         continue
@@ -182,3 +195,121 @@ class Tactics:
                         return best
                 return next((a for a in legal if VERB[a] == "SKIP"), fallback)
         return fallback
+
+    def _route(self, obs, i, kind, state, fallback):
+        """Collect rewards, spend at shops and route around forced fights in Act 2."""
+        s = self.s
+        act = state[s["act"]]
+        legal = np.flatnonzero(obs["mask"][i])
+        options = [a for a in legal if VERB[a] == "CHOOSE_OPTION"]
+
+        def option(a):
+            return obs["options"][i, SOURCE[a]]
+
+        def preferred(offers, names, default=fallback):
+            return next((offers[k] for k in names if k in offers), default)
+
+        if kind == "COMBAT_REWARD":
+            rewards = {REWARDS[option(a)[1]]: a for a in options if option(a)[0] == self.reward}
+            # The blue key replaces the linked relic. Leave it for the last Act.
+            order = ["EMERALD_KEY", "STOLEN_GOLD", "GOLD", "RELIC", "CARD"]
+            if act >= 3 and not state[s["sapphire_key"]]:
+                order.insert(0, "SAPPHIRE_KEY")
+            return preferred(rewards, order)
+        if kind == "BOSS_RELIC":
+            offers = {RELICS[option(a)[1]]: a for a in options}
+            return preferred(
+                offers,
+                (
+                    "Pandora's Box",
+                    "Fusion Hammer",
+                    "Cursed Key",
+                    "Nuclear Battery",
+                    "VioletLotus",
+                    "SlaversCollar",
+                    "Sozu",
+                    "Astrolabe",
+                    "Calling Bell",
+                    "HolyWater",
+                    "Inserter",
+                    "Runic Pyramid",
+                    "Ectoplasm",
+                    "Black Star",
+                    "Empty Cage",
+                    "Tiny House",
+                ),
+            )
+        if kind == "MAP":
+            if act < 2 or not options:
+                return fallback
+
+            def score(a):
+                route = obs["paths"][i, SOURCE[a] + 1]
+
+                def path(k):
+                    return int(route[self.schema.col("paths", k)])
+
+                room = self.schema.enums["room_symbol"][path("symbol")]
+                priority = {
+                    "REST": 3,
+                    "EVENT": 2,
+                    "SHOP": 1 if state[s["gold"]] >= 75 else -0.3,
+                    "ELITE": -2,
+                    "EMERALD": -2,
+                }.get(room, 0)
+                if act == 3 and not state[s["emerald_key"]]:
+                    priority += 10 * (path("green_key") == 1) + 12 * (room == "EMERALD")
+                return (
+                    priority
+                    + path("end_rest_max")
+                    - 0.8 * path("end_elite_min")
+                    - 0.5 * path("end_monster_min")
+                )
+
+            return max(options, key=score)
+        cards = {CARDS[obs["cards"][i, SOURCE[a], 0]]: a for a in legal if VERB[a] == "SELECT_CARD"}
+        if kind == "SHOP":
+            relic = self.schema.code("option_kind", "SHOP_RELIC")
+            purge = self.schema.code("option_kind", "SHOP_PURGE")
+            offers = {RELICS[option(a)[1]]: a for a in options if option(a)[0] == relic}
+            leave = next((a for a in legal if VERB[a] == "SKIP"), fallback)
+            remove = next((a for a in options if option(a)[0] == purge), leave)
+            purchase = preferred(
+                offers,
+                (
+                    "Incense Burner",
+                    "PreservedInsect",
+                    "Membership Card",
+                    "Vajra",
+                    "Oddly Smooth Stone",
+                    "Toxic Egg 2",
+                    "Orichalcum",
+                    "DataDisk",
+                    "Kunai",
+                    "Shuriken",
+                    "Pantograph",
+                ),
+                remove,
+            )
+            return preferred(cards, PRIORITY[self.character][:12], purchase)
+        if kind == "DECK_SELECT" and state[s["select_purpose"]] == self.schema.code(
+            "select_purpose", "REMOVE"
+        ):
+            return preferred(
+                cards,
+                (
+                    "Regret",
+                    "Pain",
+                    "Doubt",
+                    "Normality",
+                    "Clumsy",
+                    "Injury",
+                    "Decay",
+                    "Shame",
+                    "Parasite",
+                    "Strike_B",
+                    "Strike_G",
+                    "Defend_P",
+                ),
+            )
+        return self._example(obs, i, kind, state, fallback)

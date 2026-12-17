@@ -17,6 +17,8 @@ SEED = 2026
 
 def compare(folder):
     records = read_records(folder.glob("part-*.jsonl"), MODEL, SEED, START, COUNT, "ironclad")
+    if records[0].get("strategy", "none") != "none":
+        raise ValueError("Expected unassisted records")
     with REFERENCE.open() as f:
         rows = list(csv.DictReader(f))
     for row, record in zip(rows, records, strict=True):

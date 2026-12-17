@@ -43,7 +43,7 @@ jobs:
         run: |
           start="$((10000 + 250 * ${{ matrix.shard }}))"
           part="runs/rescore/part-$start.jsonl"
-          uv run --locked python -m stsbot.a20 heart models/a20/dagger.npz \
+          uv run --locked python -m stsbot.a20 heart models/a20/dagger.npz --strategy none \
             --seed 2026 --start "$start" --episodes 250 --workers 4 --output "$part"
           uv run --locked python -m stsbot.a20 replay "$part" --model models/a20/dagger.npz \
             --seed 2026 --start "$start" --episodes 250 --character ironclad

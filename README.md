@@ -4,7 +4,11 @@
 
 ## A20H で心臓を撃破した転移学習モデル
 
-**アイアンクラッドで心臓を 100 ラン中 95 回撃破**した。[CI の実測値](https://github.com/stdll00/Stsbot/actions/runs/49935134413)は平均到達 55.80 階、Act 4 到達 97 回。評価シード 2026 のインデックス 0〜99 を使用し、[全行動記録](experiments/ironclad/records.jsonl)を再生して検証した。
+アイアンクラッドの転移学習モデルは補助なしで 100 ラン中 95 回心臓を撃破した。[CI の実測値](https://github.com/stdll00/Stsbot/actions/runs/49935134413)は平均到達 55.80 階、Act 4 到達 97 回。評価シード 2026 のインデックス 0〜99 を使用し、[全行動記録](experiments/ironclad/records.jsonl)を再生して検証した。
+
+**1 万ランの行動記録で、Act 3 の鍵の取り逃しを防ぐと心臓撃破が 9,241 → 9,261 件になった。** 同じシードの Apotheosis は 9,381 件。鍵の補助を `heart` のアイアンクラッドの既定にした。補助を作る際に同じ敗戦記録を参照している。[敗因と別の手順の検証](experiments/ironclad/losses/README.md)には無駄な被弾、心臓のダメージ上限、敵の次の行動を利用した例と再生用の記録がある。
+
+[5 時間の追加学習](experiments/ironclad/comparison/README.md)の検証最良モデルと最終モデルも同梱した。旧モデルと同じ条件での比較には `--strategy none` を指定する。
 
 アセンション 20 でネオーから開始し、戦闘、報酬、ルート、イベント、店、休憩所などを自動で選ぶ。目標は Act 4 の心臓撃破。[uv](https://docs.astral.sh/uv/) を使い、リポジトリのルートで実行する。初回は依存パッケージをダウンロードする。Linux x86_64、Python 3.12、CPU で動作確認済み。
 
@@ -37,7 +41,9 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 | ウォッチャー | `watcher` | 0 | 3 | 30 | **53** |
 | サイレント | `silent` | 0 | 0 | 22 | **34** |
 
-3 キャラとも今回の評価では Act 3 到達と心臓撃破は 0 回。[5 条件の比較・行動記録](experiments/characters/README.md)と[再学習の手順](docs/a20-ja.md#先読みを教師にする)を参照。
+上の 5 条件では全員 Act 2 まで到達した。[追加実験](experiments/characters/expedition/README.md)で `--strategy expedition` を使うと、別の 300 シードでの Act 2 到達がディフェクト 128 → 143 件、ウォッチャー 57 → 88 件、サイレント 43 → 69 件に増えた。3 キャラとも Act 3 に 1 回ずつ到達。Act 4 到達と心臓撃破は 0 件。
+
+[5 条件の比較・行動記録](experiments/characters/README.md)と[再学習の手順](docs/a20-ja.md#先読みを教師にする)を参照。
 
 ```sh
 # 戦闘時にも探索してプレイし、記録を再生する

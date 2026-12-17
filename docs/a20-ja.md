@@ -8,7 +8,7 @@
 
 - `ironclad` は従来の `runs/a20/` と `models/a20/` を使用する。キャラ情報のない旧ファイルもアイアンクラッドとして扱う。
 - `silent`、`defect`、`watcher` は各ディレクトリの下にキャラ名のサブディレクトリを作る。小型モデルの入力には、それぞれ毒・手札破棄など、集中・オーブ各スロット、スタンス・マントラを加える。
-- `heart` と `confirm` は既定で同梱モデルを使う。再学習したモデルを試す場合、`heart` にはパスを直接、`confirm` には `--model` で渡す。小型版の `eval` では既定で 2 枚先読みも使う。`heart` は既定でモデル単体を使う。小型モデルでは `--strategy basic`、`--strategy rules`、`--strategy search` で補助を追加できる。
+- `heart` と `confirm` は既定で同梱モデルを使う。再学習したモデルを試す場合、`heart` にはパスを直接、`confirm` には `--model` で渡す。小型版の `eval` では既定で 2 枚先読みも使う。`heart` はアイアンクラッドでは既定で Act 3 の鍵の取得を補助し、他のキャラはモデル単体を使う。全キャラで `--strategy none` にすると補助を無効にできる。小型モデルでは `--strategy basic`、`--strategy rules`、`--strategy search` で補助を追加できる。
 - `replay` と `discover` は記録内のキャラを自動判別する。異なるキャラ、モデル、補助設定が混ざった記録は集計しない。`discover` で初手を変更した後も、記録と同じ補助を使う。
 
 ```sh
@@ -51,9 +51,21 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/search/bc.npz runs/a20
 | `--strategy basic` | 1〜2 枚で戦闘を終えられる手を優先 |
 | `--strategy rules` | basic に加えて、立ち去る前にカード報酬を開く。ウォッチャーとサイレントでは通常敵の予告最大ダメージが HP とブロックの合計未満なら、ポーション以外のプレイかターン終了を優先 |
 | `--strategy search` | rules に加えて、1〜2 枚での撃破が確認できない戦闘でターン内の再探索を使用。ポーションを含む探索結果を優先 |
+| `--strategy expedition` | ディフェクト、ウォッチャー、サイレントで search に宝箱、ボスレリック、店、経路などの選択を追加 |
 | `--strategy auto`（既定） | 新モデルは rules、従来モデルは basic |
 
 比較結果と各シードの再現方法は[実験記録](../experiments/characters/README.md)を参照。
+
+## アイアンクラッドの補助
+
+`heart` では同じ重みで次の補助を切り替えられる。[敗戦を再生した結果と実行手順](../experiments/ironclad/losses/README.md)も参照。
+
+| `--strategy` | 行動 |
+| --- | --- |
+| `none` | モデル単体。旧モデル・DAgger・教師の比較に使用 |
+| `keys`（既定） | Act 3 で鍵を取り逃す選択を除外し、残る合法手からモデルが選び直す |
+| `defend` | keys に、心臓戦で余った防御を使うかの検証と「後悔」による致死リスクの回避を追加 |
+| `rescue`（実験用） | keys と防御補助に加え、Act 4 で致死量の攻撃を受けるターンの探索、停滞やイベント死の回避を使用。防御補助は全戦闘で有効 |
 
 ## 転移学習版で心臓を目指す
 
@@ -72,7 +84,7 @@ uv run --locked python -m stsbot.a20 replay runs/a20/heart.jsonl --model models/
 # 同じ教師データがあれば collect は再利用する
 uv run --locked python -m stsbot.a20 collect
 uv run --locked python -m stsbot.a20 transfer --seed 777 --episodes 52 --holdout 4 --epochs 16
-uv run --locked python -m stsbot.a20 heart runs/a20/transfer.npz --episodes 100 --workers 4
+uv run --locked python -m stsbot.a20 heart runs/a20/transfer.npz --strategy none --episodes 100 --workers 4
 uv run --locked python -m stsbot.a20 replay runs/a20/heart.jsonl --episodes 100 --seed 2026 \
     --model runs/a20/transfer.npz --csv runs/a20/heart.csv
 ```

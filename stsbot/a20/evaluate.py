@@ -37,9 +37,11 @@ class SmallPolicy:
         self.encode = model.encoder(games.schema)
         self.assist = strategy != "none"
         self.rules = (
-            Tactics(games.schema, model.character) if strategy in ("rules", "search") else None
+            Tactics(games.schema, model.character, expedition=strategy == "expedition")
+            if strategy in ("rules", "search", "expedition")
+            else None
         )
-        self.search = TurnSearch(games) if strategy == "search" else None
+        self.search = TurnSearch(games) if strategy in ("search", "expedition") else None
 
     @torch.no_grad()
     def actions(self, active):

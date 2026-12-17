@@ -7,3 +7,13 @@
 - `models/a20/dagger.npz` は検証一致率が最高の時点。撃破率を見る前に比較対象として選択した。
 - `models/a20/dagger-final.npz` は最終更新時点。追加学習を続ける際に使える。
 - [A20H DAgger](../../../.github/workflows/dagger-a20.yml) を手動実行すると、同じ 1 万シードで新モデルをプレイし、全行動を再生してから、上記の保存済みの両者とシード単位で比較する。成果物は `a20h-dagger-10000`。いずれもネオー開始、アセンション 20、探索補助なし。
+
+## 追加学習後の確認
+
+評価シード 2026、インデックス 0〜99 の 100 ランで両方のモデルを補助なしで比較した。[旧モデル](../records.jsonl)は 95 勝、[DAgger 検証最良モデル](dagger100.jsonl.gz)は 91 勝。後者のみ勝利 3 件、前者のみ勝利 7 件。検証用の行動一致率と心臓撃破率は別に評価する。100 件の比較だけでは強さを確定できないため、既定の重みは `transfer.npz` のままとした。[1 万ランの追加比較](https://github.com/stdll00/Stsbot/actions/runs/50000201227)は同じ 10000〜19999 のインデックスで旧モデルおよび教師と比較する。
+
+```sh
+uv run --locked python -m stsbot.a20 replay experiments/ironclad/comparison/dagger100.jsonl.gz \
+    --model models/a20/dagger.npz --episodes 100 --seed 2026
+uv run --locked python -m stsbot.a20 heart models/a20/dagger.npz --strategy none --episodes 1
+```

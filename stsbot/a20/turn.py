@@ -47,6 +47,9 @@ class TurnSearch:
             value += 5 * (stance == self.calm) - 3 * (stance == self.wrath)
         return value
 
+    def _forecast_cost(self, out, owners, ended):
+        return 0
+
     def plan(self, active):
         """Return an engine action or -1 per slot. Never expand a live hidden world."""
         obs = self.games.observe()
@@ -103,7 +106,7 @@ class TurnSearch:
                 - potion_cost[owners] * events[:, e["potions_used"]]
             )
             spent = spent[row] + 10 * events[:, e["potions_used"]] + events[:, e["hp_lost"]]
-            score = total + self._potential(out)
+            score = total + self._potential(out) - self._forecast_cost(out, owners, ended)
             # Lethal lines dominate chip damage. Prefer conserving HP and potions on a win.
             score[won] = 1000 - spent[won]
             score[(out["terminated"] > 0) & ~won] -= 10000
@@ -129,3 +132,59 @@ class TurnSearch:
             env.pool_release(np.delete(children, keep))
             parents, owners, masks = children[keep], owners[keep], out["mask"][keep]
             total, opening, spent = total[keep], opening[keep], spent[keep]
+
+
+class PatternSearch(TurnSearch):
+    """Price the next attack only for enemies with a publicly determined move."""
+
+    def __init__(self, games, width=8, depth=10):
+        super().__init__(games, width, depth)
+        schema = games.schema
+        self.now = schema.code("intent_when", "NOW")
+        self.upcoming = schema.code("intent_when", "NEXT")
+        self.fields = {c.name: c.offset for c in schema["intents"].columns}
+        self.n_enemies = games.observe()["monsters"].shape[1]
+
+    def attacks(self, obs):
+        f = self.fields
+        intents = obs["intents"]
+        return (
+            (intents[:, :, f["when"]] == self.upcoming)
+            & (intents[:, :, f["p"]] == 10000)
+            & (intents[:, :, f["dmg"]] > 0)
+            & (intents[:, :, f["hits"]] > 0)
+            & (obs["scalars"][:, None, self.s["runic_dome"]] == 0)
+        )
+
+    def plan(self, active):
+        obs = self.games.observe()
+        slots, rows = np.nonzero(self.attacks(obs))
+        if not len(slots):
+            self.known = None
+        else:
+            moves = obs["intents"][slots, rows]
+            self.known = np.zeros((len(active), self.n_enemies), dtype=int)
+            self.known[slots, moves[:, self.fields["monster"]]] = moves[:, self.fields["move_id"]]
+        return super().plan(active)
+
+    def _forecast_cost(self, out, owners, ended):
+        if self.known is None:
+            return 0
+        # Only match the move ID and enemy announced before this expansion.
+        # A simulated RNG choice cannot turn a probability into advance knowledge.
+        f = self.fields
+        intents = out["intents"]
+        when = np.where(ended, self.now, self.upcoming)
+        rows, cols = np.nonzero(
+            (intents[:, :, f["when"]] == when[:, None])
+            & (intents[:, :, f["p"]] == 10000)
+            & (intents[:, :, f["dmg"]] > 0)
+        )
+        moves = intents[rows, cols]
+        known = self.known[owners[rows], moves[:, f["monster"]]]
+        dmg = moves[:, f["dmg"]].astype(float) * moves[:, f["hits"]]
+        damage = np.bincount(
+            rows, weights=dmg * (moves[:, f["move_id"]] == known), minlength=len(owners)
+        )
+        block = np.where(ended, out["scalars"][:, self.s["block"]], 0)
+        return 1.6 * np.maximum(0, damage - block)

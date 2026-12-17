@@ -20,7 +20,11 @@ def main():
     heart.add_argument("model", type=Path, nargs="?")
     heart.add_argument("--output", type=Path)
     heart.add_argument("--episodes", type=positive, default=1)
-    heart.add_argument("--strategy", choices=("none", "basic", "rules", "search"), default="none")
+    heart.add_argument(
+        "--strategy",
+        choices=("none", "basic", "rules", "search", "expedition", "keys", "rescue", "defend"),
+        help="defaults to keys for Ironclad, none for other characters",
+    )
     replay = commands.add_parser(
         "replay", help="verify action records in the engine without a network"
     )
@@ -51,7 +55,9 @@ def main():
     for cmd in (test, heart, replay):
         cmd.add_argument("--start", type=seed_value, default=0)
     test.add_argument("--csv", type=Path)
-    test.add_argument("--strategy", choices=("auto", "basic", "rules", "search"), default="auto")
+    test.add_argument(
+        "--strategy", choices=("auto", "basic", "rules", "search", "expedition"), default="auto"
+    )
     train_search = commands.add_parser(
         "search-train", help="collect turn search examples, imitate and fine-tune with PPO"
     )
@@ -121,6 +127,17 @@ def main():
         return
     char = args.character
     profile = PROFILES[char or DEFAULT]
+    if args.command == "heart":
+        if args.strategy is None:
+            args.strategy = "keys" if char == DEFAULT else "none"
+        if args.strategy in ("rescue", "defend") and char != DEFAULT:
+            cli.error("rescue and defend are for Ironclad")
+    if (
+        args.command in ("eval", "heart")
+        and args.strategy == "expedition"
+        and char not in SEARCH_CHARACTERS
+    ):
+        cli.error("expedition requires Defect, Watcher or Silent")
     folder = profile.directory(Path("runs/a20"))
     if args.command in ("collect", "transfer") and not profile.teacher:
         cli.error(f"No public teacher registered for {char}. Use search-train --character {char}.")

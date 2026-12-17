@@ -1,0 +1,968 @@
+index,kind,step,floor,turn,hp,block,now,next,old,new,original_hp,alternative_hp,gain,fatal,advised,actions
+10007,defend,192,14,2,61,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,55,57,2,False,True,"[8, 0]"
+10007,defend,198,14,4,33,11,GremlinNob:BULL_RUSH 28x1,GremlinNob:SKULL_BASH 16x1,END_TURN,Defend_R,18,18,0,False,False,"[1, 0]"
+10023,defend,90,10,1,68,13,SpikeSlime_L:FLAME_TACKLE 18x1,,END_TURN,Defend_R,63,68,5,False,False,"[15, 0]"
+10023,defend,203,16,2,67,16,Hexaghost:DIVIDER 4x6,Hexaghost:SEAR 4x1,END_TURN,Defend_R,59,64,5,False,False,"[1, 0]"
+10023,defend,244,18,2,64,8,SphericGuardian:FRAIL_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,61,64,3,False,False,"[1, 0]"
+10023,defend,281,21,1,61,0,"Byrd:PECK 0x6, Byrd:PECK 1x6, Byrd:CAW 0x0",,END_TURN,Defend_R,55,60,5,False,False,"[1, 0]"
+10023,defend,402,31,4,50,11,Chosen:DEBILITATE 12x1,,END_TURN,Defend_R,49,50,1,False,False,[8]
+10023,defend,489,35,2,61,9,"Repulsor:ATTACK 13x1, Spiker:BUFF_THORNS 0x0",Repulsor:DAZE 0x0,END_TURN,Defend_R+,57,61,4,False,False,"[15, 0]"
+10035,cap,854,56,5,9,20,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Dropkick+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+10035,cap,855,56,5,9,18,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Dropkick>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+10035,cap,856,56,5,9,16,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Dropkick+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+10035,cap,857,56,5,9,14,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Dropkick>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+10035,cap,858,56,5,9,12,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Second Wind+,END_TURN,0,0,0,True,False,[0]
+10035,cap,859,56,5,9,10,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Dropkick+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+10035,cap,860,56,5,9,8,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Dropkick>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+10035,cap,861,56,5,9,6,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Second Wind+,END_TURN,0,0,0,True,False,[0]
+10035,cap,862,56,5,9,4,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Whirlwind+,END_TURN,0,0,0,True,False,[0]
+10039,defend,244,21,4,34,9,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R+,32,34,2,False,True,"[1, 0]"
+10066,defend,440,29,5,31,8,"GremlinWarrior:SCRATCH 5x1, GremlinFat:BLUNT 5x1, GremlinLeader:ENCOURAGE 0x0","GremlinWarrior:SCRATCH 5x1, GremlinFat:BLUNT 5x1, GremlinLeader:STAB 11x3",END_TURN,Defend_R,30,31,1,False,True,"[8, 0]"
+10091,defend,520,35,1,83,5,"Darkling:HARDEN 0x0, Darkling:HARDEN 0x0, Darkling:NIP 8x1",Darkling:NIP 11x1,END_TURN,Defend_R,80,83,3,False,False,"[1, 0]"
+10091,defend,608,37,2,78,13,Orb Walker:CLAW 15x1,Orb Walker:LASER 12x1,END_TURN,Defend_R,76,78,2,False,False,"[15, 0]"
+10138,defend,267,27,2,57,15,"Byrd:HEADBUTT 5x1, Chosen:DEBILITATE 14x1",Byrd:GO_AIRBORNE 0x0,END_TURN,Defend_R,53,57,4,False,True,[8]
+10138,defend,314,29,3,68,20,Chosen:POKE 13x2,,END_TURN,Defend_R+,65,68,3,False,True,[29]
+10138,defend,613,47,1,75,0,"Darkling:NIP 8x1, Darkling:NIP 9x1, Darkling:HARDEN 0x0",,END_TURN,Defend_R+,62,70,8,False,True,"[8, 0]"
+10145,defend,330,23,2,38,18,"SlaverBlue:STAB 13x1, SlaverBoss:SCOURING_WHIP 8x1",SlaverBoss:SCOURING_WHIP 8x1,END_TURN,Defend_R,35,38,3,False,True,"[43, 0]"
+10145,defend,382,25,2,55,8,Chosen:DEBILITATE 12x1,,END_TURN,Defend_R,51,55,4,False,True,"[1, 0]"
+10145,defend,413,27,2,59,5,"Cultist:DARK_STRIKE 6x1, Chosen:DRAIN 0x0",Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,58,59,1,False,True,"[1, 0]"
+10145,defend,464,29,4,39,13,BookOfStabbing:BIG_STAB 18x1,BookOfStabbing:STAB 5x6,END_TURN,Defend_R,34,39,5,False,True,"[8, 0]"
+10145,defend,625,37,1,72,16,"Repulsor:DAZE 0x0, Exploder:ATTACK 11x1, Exploder:ATTACK 11x1","Exploder:ATTACK 11x1, Exploder:ATTACK 11x1",END_TURN,Defend_R,66,71,5,False,False,"[29, 0]"
+10145,defend,653,38,2,71,22,WrithingMass:ATTACK_BLOCK 24x1,,END_TURN,Defend_R,69,71,2,False,False,"[29, 0]"
+10145,defend,855,48,1,75,8,GiantHead:COUNT 13x1,,END_TURN,Defend_R,70,75,5,False,False,"[8, 0]"
+10145,defend,1134,56,5,16,29,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,END_TURN,Defend_R+,14,16,2,False,False,"[64, 0]"
+10163,defend,153,12,2,51,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,43,47,4,False,True,[8]
+10163,defend,156,12,3,43,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,19,22,3,False,True,[8]
+10221,defend,57,5,3,62,5,SlaverBlue:RAKE 8x1,SlaverBlue:STAB 13x1,END_TURN,Defend_R,62,62,0,False,False,"[1, 0]"
+10241,defend,106,7,5,49,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,49,49,0,False,False,"[1, 0]"
+10241,defend,444,21,8,29,8,Chosen:DEBILITATE 11x1,,END_TURN,Defend_R,28,28,0,False,False,"[22, 0]"
+10246,defend,253,21,3,71,17,Chosen:POKE 9x2,,END_TURN,Defend_R+,70,71,1,False,True,"[1, 0]"
+10252,defend,357,29,3,63,19,Chosen:ZAP 24x1,,END_TURN,Defend_R,58,63,5,False,True,"[1, 0]"
+10294,defend,167,14,2,72,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,64,66,2,False,True,"[15, 0]"
+10294,defend,170,14,3,64,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,40,44,4,False,True,"[15, 0]"
+10303,defend,152,14,1,52,5,"FungiBeast:BITE 6x1, FungiBeast:GROW 0x0",FungiBeast:BITE 6x1,END_TURN,Defend_R+,51,52,1,False,True,"[1, 0]"
+10335,defend,117,8,2,55,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,47,44,-3,False,False,"[1, 0]"
+10335,defend,120,8,3,47,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,23,24,1,False,True,"[1, 0]"
+10338,defend,133,11,3,73,0,FungiBeast:BITE 3x1,,END_TURN,Defend_R,70,73,3,False,True,"[8, 0]"
+10387,defend,58,7,3,44,8,GremlinNob:BULL_RUSH 28x1,GremlinNob:BULL_RUSH 28x1,END_TURN,Defend_R,24,24,0,False,False,[1]
+10407,defend,103,10,2,54,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,46,48,2,False,True,"[15, 0]"
+10409,defend,227,16,2,24,0,Hexaghost:DIVIDER 1x6,Hexaghost:SEAR 4x1,END_TURN,Defend_R,18,24,6,False,True,"[1, 0]"
+10414,defend,103,6,12,72,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,70,72,2,False,True,[1]
+10414,defend,267,18,1,62,10,"Byrd:PECK 1x6, Byrd:CAW 0x0, Byrd:PECK 1x6",,END_TURN,Defend_R,60,62,2,False,True,"[8, 0]"
+10414,defend,903,50,18,5,19,AwakenedOne:SLASH 21x1,AwakenedOne:SOUL_STRIKE 10x4,END_TURN,Defend_R,5,5,0,False,False,"[15, 0]"
+10487,defend,621,35,3,73,5,Orb Walker:CLAW 19x1,,END_TURN,Defend_R,64,69,5,False,True,"[8, 0]"
+10506,defend,54,7,2,57,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,52,57,5,False,True,"[15, 0]"
+10506,defend,206,18,3,55,20,SphericGuardian:BIG_ATTACK 11x2,SphericGuardian:BLOCK_ATTACK 11x1,END_TURN,Defend_R,53,55,2,False,True,"[1, 0]"
+10523,defend,72,7,2,69,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,64,66,2,False,True,[8]
+10527,defend,381,24,3,60,25,BookOfStabbing:STAB 7x4,,END_TURN,Defend_R+,57,60,3,False,True,"[36, 0]"
+10527,defend,541,33,1,72,16,Champ:HEAVY_SLASH 18x1,,END_TURN,Defend_R+,70,72,2,False,True,"[1, 0]"
+10527,defend,561,33,3,67,25,Champ:HEAVY_SLASH 27x1,Champ:TAUNT 0x0,END_TURN,Defend_R+,65,67,2,False,True,"[43, 0]"
+10532,defend,274,22,2,78,22,SnakePlant:CHOMPY_CHOMPS 8x3,SnakePlant:SPORES 0x0,END_TURN,Defend_R,77,77,0,False,False,"[1, 0]"
+10532,defend,339,25,3,72,12,"Centurion:SLASH 13x1, Healer:BUFF 0x0",Healer:ATTACK 9x1,END_TURN,Defend_R,72,72,0,False,False,"[1, 0]"
+10532,defend,378,28,1,78,4,"GremlinFat:BLUNT 6x1, GremlinTsundere:PROTECT 0x0, GremlinLeader:ENCOURAGE 0x0","GremlinFat:BLUNT 6x1, GremlinTsundere:PROTECT 0x0, GremlinLeader:STAB 6x3",END_TURN,Defend_R+,76,78,2,False,True,"[1, 0]"
+10532,defend,398,28,4,73,40,GremlinLeader:STAB 14x3,GremlinLeader:RALLY 0x0,END_TURN,Defend_R,71,73,2,False,True,[22]
+10532,defend,770,46,2,81,29,Maw:SLAM 30x1,,END_TURN,Defend_R,79,80,1,False,True,"[1, 0]"
+10532,defend,936,50,1,87,0,TimeEater:HEAD_SLAM 1x1,,END_TURN,Defend_R,86,87,1,False,True,"[29, 0]"
+10532,defend,981,50,10,42,28,TimeEater:REVERBERATE 10x3,,END_TURN,Defend_R,39,41,2,False,True,"[15, 0]"
+10569,defend,189,16,3,64,8,TheGuardian:ROLL_ATTACK 10x1,TheGuardian:TWIN_SLAM 8x2,END_TURN,Defend_R,62,64,2,False,True,[8]
+10594,defend,299,23,3,39,0,Chosen:POKE 1x2,,END_TURN,Defend_R,37,39,2,False,True,"[15, 0]"
+10604,defend,163,12,2,45,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,36,38,2,False,True,"[1, 0]"
+10625,defend,112,10,3,62,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,41,42,1,False,True,"[1, 0]"
+10633,defend,153,12,3,48,8,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,32,33,1,False,True,[8]
+10633,defend,197,16,4,44,0,TheGuardian:TWIN_SLAM 6x2,TheGuardian:WHIRLWIND 3x4,END_TURN,Defend_R,38,37,-1,False,False,"[1, 0]"
+10633,defend,529,35,2,75,0,"Darkling:REINCARNATE 0x0, Darkling:NIP 13x1, Darkling:COUNT 0x0","Darkling:HARDEN 0x0, Darkling:REINCARNATE 0x0",END_TURN,Defend_R,68,67,-1,False,False,"[1, 0]"
+10633,defend,670,44,2,33,8,"Spiker:BUFF_THORNS 0x0, SphericGuardian:FRAIL_ATTACK 11x1",SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R+,30,33,3,False,True,[8]
+10672,defend,198,13,6,31,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,31,31,0,False,False,"[15, 0]"
+10672,defend,201,13,7,31,8,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,31,31,0,False,False,"[15, 0]"
+10672,defend,211,13,11,31,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,31,31,0,False,False,"[15, 0]"
+10672,defend,224,13,16,31,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,31,31,0,False,False,"[15, 0]"
+10672,defend,266,16,3,30,6,TheGuardian:ROLL_ATTACK 8x1,TheGuardian:TWIN_SLAM 6x2,END_TURN,Defend_R,28,30,2,False,True,"[15, 0]"
+10681,defend,61,7,2,67,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,59,61,2,False,True,[1]
+10681,defend,212,20,2,75,12,Snecko:BITE 18x1,,END_TURN,Defend_R,69,75,6,False,False,"[22, 0]"
+10681,defend,372,30,3,34,15,Byrd:PECK 3x6,,END_TURN,Defend_R+,31,34,3,False,False,"[22, 0]"
+10681,defend,394,33,2,59,0,"BronzeOrb:STASIS 0x0, BronzeAutomaton:FLAIL 8x2, BronzeOrb:STASIS 0x0",BronzeAutomaton:BOOST 0x0,END_TURN,Defend_R,43,49,6,False,False,"[15, 0]"
+10681,defend,398,33,3,43,9,"BronzeOrb:BEAM 8x1, BronzeAutomaton:BOOST 0x0, BronzeOrb:BEAM 8x1",BronzeAutomaton:FLAIL 8x2,END_TURN,Defend_R,36,42,6,False,False,"[15, 0]"
+10681,defend,765,51,2,47,30,"Cultist:DARK_STRIKE 6x1, Cultist:DARK_STRIKE 6x1, AwakenedOne:SLASH 19x1","Cultist:DARK_STRIKE 6x1, Cultist:DARK_STRIKE 6x1, AwakenedOne:SOUL_STRIKE 9x4",END_TURN,Defend_R,46,47,1,False,False,"[1, 0]"
+10681,defend,914,56,2,48,42,CorruptHeart:ECHO_ATTACK 50x1,CorruptHeart:BLOOD_SHOTS 2x15,END_TURN,Defend_R+,40,44,4,False,False,"[43, 0]"
+10684,defend,237,21,2,64,0,"Cultist:DARK_STRIKE 4x1, Chosen:DRAIN 0x0",Cultist:DARK_STRIKE 4x1,END_TURN,Defend_R,63,64,1,False,True,[1]
+10684,defend,529,39,4,37,4,"Repulsor:DAZE 0x0, SphericGuardian:BLOCK_ATTACK 11x1",SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,37,37,0,False,False,"[22, 0]"
+10723,defend,149,13,4,24,5,FuzzyLouseDefensive:BITE 6x1,,END_TURN,Defend_R,24,24,0,False,False,"[8, 0]"
+10750,defend,37,3,3,64,0,SpikeSlime_M:FLAME_TACKLE 1x1,SpikeSlime_M:FRAIL_LICK 0x0,END_TURN,Defend_R,63,64,1,False,True,[1]
+10766,defend,125,11,2,70,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,64,67,3,False,True,"[22, 0]"
+10766,defend,781,38,4,87,12,"Darkling:HARDEN 0x0, Darkling:NIP 14x1, Darkling:HARDEN 0x0",,END_TURN,Defend_R,87,87,0,False,False,"[1, 0]"
+10796,defend,85,7,2,59,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,51,53,2,False,True,"[1, 0]"
+10832,defend,242,20,2,63,8,"Byrd:CAW 0x0, Byrd:CAW 0x0, Byrd:PECK 2x6",,END_TURN,Defend_R+,63,63,0,False,False,"[1, 0]"
+10836,defend,140,11,5,73,8,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,71,73,2,False,True,"[1, 0]"
+10836,defend,303,23,1,30,0,"SlaverBlue:STAB 1x1, SlaverBoss:SCOURING_WHIP 1x1, SlaverRed:STAB 1x1",SlaverBoss:SCOURING_WHIP 1x1,END_TURN,Defend_R,27,30,3,False,True,"[1, 0]"
+10868,defend,550,28,4,25,7,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,25,25,0,False,False,"[1, 0]"
+10892,defend,563,42,3,93,20,Transient:ATTACK 22x1,Transient:ATTACK 30x1,END_TURN,Defend_R,91,92,1,False,True,"[15, 0]"
+10892,defend,617,46,4,84,17,WrithingMass:ATTACK_BLOCK 18x1,,END_TURN,Defend_R+,83,83,0,False,False,"[15, 0]"
+10892,defend,805,56,5,17,43,CorruptHeart:BLOOD_SHOTS 3x15,CorruptHeart:ECHO_ATTACK 35x1,END_TURN,Defend_R,13,16,3,False,True,"[29, 0]"
+10946,defend,176,16,4,63,0,TheGuardian:TWIN_SLAM 8x2,TheGuardian:WHIRLWIND 5x4,END_TURN,Defend_R,47,47,0,False,False,"[8, 0]"
+10946,defend,351,33,6,50,6,Champ:FACE_SLAP 22x1,Champ:ANGER 0x0,END_TURN,Defend_R,35,35,0,False,False,[1]
+10946,defend,469,42,1,78,0,"Dagger:WOUND 10x1, Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 10x1","Dagger:EXPLODE 26x1, Dagger:EXPLODE 26x1",END_TURN,Defend_R,66,65,-1,False,False,[8]
+10946,defend,669,51,4,52,24,"Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 16x2","Deca:BEAM 22x2, Donu:CIRCLE_OF_PROTECTION 0x0",END_TURN,Defend_R+,52,52,0,False,False,"[8, 0]"
+10946,defend,709,55,1,78,0,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 7x2","SpireShield:BASH 22x1, SpireSpear:SKEWER 11x4",END_TURN,Defend_R,72,72,0,False,False,[22]
+10946,defend,761,56,3,32,35,CorruptHeart:ECHO_ATTACK 54x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,END_TURN,Defend_R,14,19,5,False,True,[1]
+10946,defend,778,56,5,12,120,CorruptHeart:BLOOD_SHOTS 9x15,CorruptHeart:ECHO_ATTACK 52x1,END_TURN,Defend_R+,4,12,8,False,True,"[22, 0]"
+10946,cap,781,56,6,4,15,CorruptHeart:ECHO_ATTACK 53x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Defend_R+,END_TURN,4,0,-4,False,False,[0]
+10946,cap,782,56,6,4,29,CorruptHeart:ECHO_ATTACK 53x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Second Wind,END_TURN,4,0,-4,False,False,[0]
+10946,cap,783,56,6,4,60,CorruptHeart:ECHO_ATTACK 53x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Uppercut+>CorruptHeart,END_TURN,4,4,0,False,False,[0]
+10985,defend,222,16,3,28,0,SlimeBoss:SLAM 38x1,SlimeBoss:STICKY 0x0,END_TURN,Defend_R,24,26,2,False,True,"[8, 0]"
+10994,defend,35,4,3,64,10,JawWorm:THRASH 12x1,,END_TURN,Defend_R,62,64,2,False,True,"[8, 0]"
+10994,defend,797,51,2,34,18,TimeEater:REVERBERATE 8x3,,END_TURN,Defend_R,32,34,2,False,True,"[8, 0]"
+11000,defend,297,25,3,1,9,Looter:LUNGE 10x1,Looter:SMOKE_BOMB 0x0,END_TURN,Defend_R,1,1,0,False,False,"[1, 0]"
+11014,defend,300,24,1,90,30,"SlaverBlue:STAB 13x1, SlaverBoss:SCOURING_WHIP 7x1, SlaverRed:STAB 14x1",SlaverBoss:SCOURING_WHIP 7x1,END_TURN,Defend_R,86,90,4,False,True,[1]
+11033,defend,244,20,7,49,13,Shelled Parasite:DOUBLE_STRIKE 7x2,,END_TURN,Defend_R,48,49,1,False,True,[22]
+11033,defend,469,35,1,32,8,Orb Walker:LASER 11x1,,END_TURN,Defend_R,31,32,1,False,True,"[1, 0]"
+11035,defend,158,12,2,74,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,68,70,2,False,True,[1]
+11051,cap,771,56,1,106,42,CorruptHeart:DEBILITATE 0x0,,Dark Embrace+,END_TURN,106,106,0,False,False,[0]
+11051,cap,804,56,5,40,46,CorruptHeart:BLOOD_SHOTS 7x15,CorruptHeart:ECHO_ATTACK 39x1,Havoc+,END_TURN,0,0,0,True,False,[0]
+11055,defend,60,7,3,61,0,GremlinNob:BULL_RUSH 18x1,GremlinNob:BULL_RUSH 18x1,END_TURN,Defend_R,43,45,2,False,True,[1]
+11055,defend,101,12,3,44,0,"SpikeSlime_M:FLAME_TACKLE 10x1, SlaverRed:SCRAPE 9x1",SlaverRed:STAB 14x1,END_TURN,Defend_R,25,31,6,False,True,"[29, 0]"
+11055,defend,106,12,4,25,14,"SpikeSlime_M:FRAIL_LICK 0x0, SlaverRed:STAB 21x1",SpikeSlime_M:FLAME_TACKLE 15x1,END_TURN,Defend_R,18,25,7,False,False,"[22, 0]"
+11090,defend,55,5,1,60,5,"FungiBeast:BITE 6x1, FungiBeast:GROW 0x0",FungiBeast:BITE 6x1,END_TURN,Defend_R,59,60,1,False,True,"[8, 0]"
+11090,defend,140,12,1,27,0,"AcidSlime_S:DEBUFF 0x0, AcidSlime_S:DEBUFF 0x0, SpikeSlime_S:TACKLE 4x1, SpikeSlime_S:TACKLE 4x1","AcidSlime_S:TACKLE 3x1, AcidSlime_S:TACKLE 3x1, SpikeSlime_S:TACKLE 4x1, SpikeSlime_S:TACKLE 4x1",END_TURN,Defend_R,25,24,-1,False,False,[1]
+11090,defend,146,12,3,24,0,"AcidSlime_S:DEBUFF 0x0, SpikeSlime_S:TACKLE 4x1","AcidSlime_S:TACKLE 3x1, SpikeSlime_S:TACKLE 4x1",END_TURN,Defend_R,24,24,0,False,False,[1]
+11090,defend,156,13,1,30,0,"FuzzyLouseDefensive:WEAKEN 0x0, FuzzyLouseNormal:BITE 5x1, FuzzyLouseDefensive:WEAKEN 0x0","FuzzyLouseDefensive:BITE 5x1, FuzzyLouseDefensive:BITE 5x1",END_TURN,Defend_R,30,30,0,False,False,[1]
+11090,defend,160,13,2,30,0,"FuzzyLouseNormal:BITE 5x1, FuzzyLouseDefensive:BITE 4x1",FuzzyLouseNormal:STRENGTHEN 0x0,END_TURN,Defend_R,27,26,-1,False,False,[8]
+11090,defend,176,14,4,15,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,11,10,-1,False,False,[8]
+11090,defend,210,16,6,12,0,TheGuardian:TWIN_SLAM 8x2,TheGuardian:WHIRLWIND 5x4,END_TURN,Defend_R,2,1,-1,False,False,"[22, 0]"
+11095,defend,274,19,3,60,0,Shelled Parasite:DOUBLE_STRIKE 5x2,,END_TURN,Defend_R,50,50,0,False,False,[1]
+11105,defend,219,14,2,55,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,47,49,2,False,True,"[1, 0]"
+11134,defend,80,6,6,48,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,48,48,0,False,False,[1]
+11134,defend,85,6,8,48,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,48,48,0,False,False,[8]
+11134,defend,90,6,11,48,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,48,48,0,False,False,[1]
+11134,defend,907,46,5,40,8,"Spiker:BUFF_THORNS 0x0, Repulsor:ATTACK 10x1, Spiker:ATTACK 7x1","Repulsor:DAZE 0x0, Spiker:BUFF_THORNS 0x0",END_TURN,Defend_R+,39,39,0,False,False,"[15, 0]"
+11144,defend,519,30,5,61,18,Chosen:ZAP 23x1,,END_TURN,Defend_R+,60,60,0,False,False,"[15, 0]"
+11144,defend,1043,50,5,30,12,AwakenedOne:SLASH 24x1,AwakenedOne:SOUL_STRIKE 13x4,END_TURN,Defend_R+,26,30,4,False,True,"[36, 0]"
+11144,defend,1102,51,4,12,33,"Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 18x2","Deca:BEAM 18x2, Donu:CIRCLE_OF_PROTECTION 0x0",END_TURN,Defend_R,12,12,0,False,False,"[43, 0]"
+11144,defend,1120,51,6,9,29,"Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 21x2","Deca:BEAM 21x2, Donu:CIRCLE_OF_PROTECTION 0x0",END_TURN,Defend_R+,9,9,0,False,False,"[22, 0]"
+11144,defend,1253,56,6,46,29,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,END_TURN,Defend_R,45,45,0,False,False,"[36, 0]"
+11144,cap,1262,56,7,43,2,CorruptHeart:GAIN_ONE_STRENGTH 0x0,,Anger>CorruptHeart,END_TURN,42,42,0,False,False,[0]
+11144,defend,1272,56,8,42,50,CorruptHeart:BLOOD_SHOTS 4x15,CorruptHeart:ECHO_ATTACK 36x1,END_TURN,Defend_R+,36,41,5,False,True,"[1, 0]"
+11154,defend,487,30,3,59,24,"Cultist:DARK_STRIKE 11x1, Chosen:POKE 7x2",Cultist:DARK_STRIKE 11x1,END_TURN,Defend_R,59,59,0,False,False,"[36, 0]"
+11154,defend,497,30,5,59,12,Chosen:POKE 7x2,,END_TURN,Defend_R,59,59,0,False,False,"[15, 0]"
+11154,defend,516,31,2,72,6,"Shelled Parasite:DOUBLE_STRIKE 7x2, FungiBeast:GROW 0x0",FungiBeast:BITE 6x1,END_TURN,Defend_R,67,72,5,False,True,"[15, 0]"
+11154,defend,613,33,13,57,15,Champ:FACE_SLAP 18x1,,END_TURN,Defend_R,57,57,0,False,False,"[36, 0]"
+11154,defend,840,45,4,75,0,Nemesis:TRI_ATTACK 3x3,,END_TURN,Defend_R,67,73,6,False,True,"[8, 0]"
+11170,defend,269,18,3,81,29,"Byrd:PECK 2x6, Byrd:PECK 2x6, Byrd:PECK 2x6",,END_TURN,Defend_R+,74,81,7,False,True,[22]
+11170,defend,274,18,4,74,10,"Byrd:CAW 0x0, Byrd:PECK 2x6",,END_TURN,Defend_R+,72,74,2,False,True,"[15, 0]"
+11170,defend,279,18,5,72,8,"Byrd:PECK 3x6, Byrd:CAW 0x0",,END_TURN,Defend_R+,62,70,8,False,True,[15]
+11192,defend,237,18,3,68,22,Chosen:ZAP 24x1,,END_TURN,Defend_R,67,68,1,False,True,"[8, 0]"
+11192,defend,484,33,3,75,0,Champ:FACE_SLAP 14x1,Champ:TAUNT 0x0,END_TURN,Defend_R,62,68,6,False,True,"[15, 0]"
+11192,defend,784,48,1,70,18,Nemesis:TRI_ATTACK 7x3,,END_TURN,Defend_R,68,70,2,False,True,"[1, 0]"
+11192,defend,822,50,2,56,29,"Cultist:DARK_STRIKE 6x1, AwakenedOne:SLASH 26x1","Cultist:DARK_STRIKE 6x1, AwakenedOne:SOUL_STRIKE 12x4",END_TURN,Defend_R+,56,56,0,False,False,"[1, 0]"
+11192,defend,864,51,2,54,23,TimeEater:REVERBERATE 8x3,,END_TURN,Defend_R,54,54,0,False,False,"[8, 0]"
+11202,defend,72,7,2,64,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,56,58,2,False,True,"[1, 0]"
+11280,defend,143,10,2,48,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,46,42,-4,False,False,"[15, 0]"
+11280,defend,146,10,3,46,0,GremlinNob:BULL_RUSH 16x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,36,32,-4,False,False,[1]
+11280,defend,631,44,2,72,16,Nemesis:TRI_ATTACK 7x3,,END_TURN,Defend_R+,71,72,1,False,True,"[8, 0]"
+11290,defend,269,20,2,58,10,Chosen:DEBILITATE 12x1,,END_TURN,Defend_R,56,58,2,False,True,"[8, 0]"
+11291,defend,967,46,4,150,11,"Spiker:ATTACK 6x1, SphericGuardian:BLOCK_ATTACK 8x1","Spiker:BUFF_THORNS 0x0, SphericGuardian:BIG_ATTACK 8x2",END_TURN,Defend_R+,150,150,0,False,False,"[15, 0]"
+11298,defend,163,12,7,30,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,30,30,0,False,False,"[8, 0]"
+11307,defend,126,10,3,64,0,GremlinNob:BULL_RUSH 18x1,GremlinNob:BULL_RUSH 18x1,END_TURN,Defend_R,53,55,2,False,True,[1]
+11315,defend,801,51,2,62,8,"Cultist:DARK_STRIKE 4x1, Cultist:DARK_STRIKE 4x1, AwakenedOne:SLASH 19x1","Cultist:DARK_STRIKE 4x1, Cultist:DARK_STRIKE 4x1, AwakenedOne:SOUL_STRIKE 9x4",END_TURN,Defend_R,44,49,5,False,True,"[15, 0]"
+11315,defend,818,51,3,42,50,"Cultist:DARK_STRIKE 8x1, Cultist:DARK_STRIKE 8x1, AwakenedOne:SOUL_STRIKE 9x4","Cultist:DARK_STRIKE 8x1, Cultist:DARK_STRIKE 8x1, AwakenedOne:SLASH 19x1",END_TURN,Defend_R,41,42,1,False,True,"[36, 0]"
+11329,defend,221,18,6,44,8,"Byrd:PECK 2x6, Byrd:PECK 3x6",,END_TURN,Defend_R,22,27,5,False,True,"[8, 0]"
+11342,defend,108,8,2,75,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,67,69,2,False,True,"[15, 0]"
+11342,defend,171,12,4,35,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,35,35,0,False,False,"[15, 0]"
+11342,defend,172,12,5,35,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,35,35,0,False,False,"[8, 0]"
+11357,defend,119,11,1,46,10,"JawWorm:CHOMP 12x1, AcidSlime_M:WEAK_LICK 0x0",,END_TURN,Defend_R,44,46,2,False,False,"[1, 0]"
+11357,defend,242,21,1,39,0,"BanditChild:POINTY_SPECIAL 6x2, BanditLeader:MOCK 0x0, BanditBear:BEAR_HUG 0x0","BanditChild:POINTY_SPECIAL 6x2, BanditLeader:AGONIZING_SLASH 12x1, BanditBear:LUNGE 10x1",END_TURN,Defend_R,30,35,5,False,False,"[15, 0]"
+11357,defend,246,21,2,30,4,"BanditChild:POINTY_SPECIAL 6x2, BanditBear:LUNGE 10x1","BanditChild:POINTY_SPECIAL 6x2, BanditBear:MAUL 20x1",END_TURN,Defend_R,13,14,1,False,False,"[1, 0]"
+11358,defend,959,51,2,72,10,TimeEater:HEAD_SLAM 24x1,,END_TURN,Defend_R,62,67,5,False,True,"[1, 0]"
+11379,defend,393,24,12,77,16,Healer:ATTACK 21x1,Healer:HEAL 0x0,END_TURN,Defend_R,76,77,1,False,True,"[1, 0]"
+11395,defend,353,25,3,67,12,Snecko:BITE 13x1,Snecko:TAIL 7x1,END_TURN,Defend_R,67,67,0,False,False,"[29, 0]"
+11411,defend,70,7,2,73,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,68,70,2,False,True,"[1, 0]"
+11411,defend,75,7,4,62,0,GremlinNob:BULL_RUSH 28x1,GremlinNob:SKULL_BASH 16x1,END_TURN,Defend_R,37,37,0,False,False,[1]
+11423,defend,17,1,4,67,6,SpikeSlime_M:FLAME_TACKLE 10x1,,END_TURN,Defend_R,63,66,3,False,True,[15]
+11423,defend,110,7,2,64,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,56,58,2,False,True,"[1, 0]"
+11457,defend,101,8,5,66,3,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,66,66,0,False,False,"[15, 0]"
+11457,defend,109,8,8,66,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,66,66,0,False,False,"[1, 0]"
+11457,defend,121,8,12,66,3,Sentry:BEAM 7x1,Sentry:BOLT 0x0,END_TURN,Defend_R,66,66,0,False,False,"[15, 0]"
+11457,defend,212,14,4,64,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,64,64,0,False,False,"[1, 0]"
+11457,defend,217,14,6,64,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,64,64,0,False,False,"[8, 0]"
+11470,defend,90,6,3,66,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,48,49,1,False,True,[1]
+11470,defend,94,6,4,48,10,GremlinNob:BULL_RUSH 28x1,GremlinNob:SKULL_BASH 16x1,END_TURN,Defend_R,35,35,0,False,False,[8]
+11470,defend,200,14,1,73,9,Looter:MUG 11x1,Looter:MUG 11x1,END_TURN,Defend_R,73,73,0,False,False,[8]
+11470,defend,299,20,3,67,20,SphericGuardian:BIG_ATTACK 11x2,SphericGuardian:BLOCK_ATTACK 11x1,END_TURN,Defend_R,67,67,0,False,False,"[36, 0]"
+11470,defend,325,21,2,73,17,"Centurion:SLASH 18x1, Healer:BUFF 0x0",Healer:ATTACK 13x1,END_TURN,Defend_R,73,73,0,False,False,"[1, 0]"
+11470,defend,357,22,2,75,18,"Sentry:BEAM 10x1, SphericGuardian:FRAIL_ATTACK 11x1","Sentry:BOLT 0x0, SphericGuardian:BIG_ATTACK 11x2",END_TURN,Defend_R,75,75,0,False,False,"[43, 0]"
+11470,defend,361,22,3,75,16,"Sentry:BOLT 0x0, SphericGuardian:BIG_ATTACK 11x2","Sentry:BEAM 10x1, SphericGuardian:BLOCK_ATTACK 11x1",END_TURN,Defend_R,72,75,3,False,False,"[29, 0]"
+11470,defend,391,23,1,75,0,"GremlinWarrior:SCRATCH 5x1, GremlinWarrior:SCRATCH 5x1, GremlinLeader:ENCOURAGE 0x0","GremlinWarrior:SCRATCH 5x1, GremlinWarrior:SCRATCH 5x1, GremlinLeader:STAB 6x3",END_TURN,Defend_R,71,75,4,False,False,"[8, 0]"
+11470,defend,408,23,3,71,6,"GremlinWarrior:SCRATCH 12x1, GremlinLeader:ENCOURAGE 0x0",GremlinWarrior:SCRATCH 12x1,END_TURN,Defend_R,68,71,3,False,False,"[8, 0]"
+11470,defend,517,29,2,71,14,BookOfStabbing:STAB 7x3,BookOfStabbing:BIG_STAB 24x1,END_TURN,Defend_R,67,71,4,False,False,"[22, 0]"
+11470,defend,670,35,3,85,25,Orb Walker:CLAW 26x1,Orb Walker:LASER 21x1,END_TURN,Defend_R,85,85,0,False,False,"[29, 0]"
+11470,defend,744,39,2,83,37,Transient:ATTACK 38x1,Transient:ATTACK 48x1,END_TURN,Defend_R,82,83,1,False,False,"[15, 0]"
+11470,defend,791,40,2,85,9,GiantHead:COUNT 13x1,,END_TURN,Defend_R,81,85,4,False,False,"[43, 0]"
+11470,defend,959,44,2,83,23,Transient:ATTACK 27x1,Transient:ATTACK 37x1,END_TURN,Defend_R,82,83,1,False,False,"[22, 0]"
+11470,defend,1287,55,1,82,9,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 6x2","SpireShield:BASH 21x1, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,79,82,3,False,False,"[15, 0]"
+11493,defend,82,10,2,64,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,56,58,2,False,True,"[22, 0]"
+11493,defend,137,14,4,42,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,42,42,0,False,False,"[15, 0]"
+11493,defend,141,14,6,42,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,42,42,0,False,False,"[22, 0]"
+11493,defend,523,31,9,63,6,Shelled Parasite:DOUBLE_STRIKE 5x2,,END_TURN,Defend_R,63,63,0,False,False,"[15, 0]"
+11501,cap,1323,56,5,35,93,CorruptHeart:BLOOD_SHOTS 5x15,CorruptHeart:ECHO_ATTACK 48x1,The Bomb+,END_TURN,33,33,0,False,False,[0]
+11504,defend,124,11,2,51,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,43,45,2,False,True,"[15, 0]"
+11522,defend,202,16,2,77,0,Hexaghost:DIVIDER 7x6,Hexaghost:SEAR 6x1,END_TURN,Defend_R,41,41,0,False,False,[15]
+11522,defend,218,16,7,39,0,Hexaghost:TACKLE 6x2,Hexaghost:SEAR 6x1,END_TURN,Defend_R,31,31,0,False,False,[8]
+11522,defend,221,16,8,31,0,Hexaghost:SEAR 9x1,Hexaghost:INFERNO 6x6,END_TURN,Defend_R,26,26,0,False,False,[15]
+11528,defend,1059,51,8,58,17,TimeEater:REVERBERATE 9x3,,END_TURN,Defend_R,52,57,5,False,True,"[15, 0]"
+11528,defend,1197,56,6,79,0,CorruptHeart:BLOOD_SHOTS 3x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,END_TURN,Defend_R,40,37,-3,False,False,"[1, 0]"
+11565,defend,592,42,4,48,23,Transient:ATTACK 30x1,Transient:ATTACK 37x1,END_TURN,Defend_R+,48,48,0,False,False,"[43, 0]"
+11596,defend,198,12,1,66,0,"FungiBeast:GROW 0x0, FungiBeast:BITE 6x1",FungiBeast:BITE 6x1,END_TURN,Defend_R,66,65,-1,False,False,"[1, 0]"
+11596,defend,494,25,1,75,0,"GremlinThief:PUNCTURE 10x1, GremlinThief:PUNCTURE 10x1, GremlinLeader:STAB 6x3","GremlinThief:PUNCTURE 10x1, GremlinThief:PUNCTURE 10x1, GremlinLeader:ENCOURAGE 0x0",END_TURN,Defend_R,43,42,-1,False,False,"[15, 0]"
+11604,defend,36,4,2,34,5,FuzzyLouseDefensive:BITE 7x1,,END_TURN,Defend_R,34,34,0,False,False,"[1, 0]"
+11604,defend,915,51,3,23,6,TimeEater:REVERBERATE 7x3,,END_TURN,Defend_R+,8,8,0,False,False,"[1, 0]"
+11619,defend,190,13,4,62,3,GremlinNob:BULL_RUSH 28x1,GremlinNob:SKULL_BASH 16x1,END_TURN,Defend_R,42,42,0,False,False,"[8, 0]"
+11619,defend,245,16,4,36,9,"SpikeSlime_L:FRAIL_LICK 0x0, AcidSlime_L:SLIME_TACKLE 12x1",SpikeSlime_L:FLAME_TACKLE 18x1,END_TURN,Defend_R,32,35,3,False,True,"[1, 0]"
+11623,defend,218,14,2,63,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,55,57,2,False,True,"[8, 0]"
+11623,defend,801,48,1,18,0,"Dagger:WOUND 10x1, Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 10x1","Dagger:EXPLODE 26x1, Dagger:EXPLODE 26x1",END_TURN,Defend_R,24,3,-21,False,False,"[22, 0]"
+11799,defend,852,46,1,74,10,WrithingMass:ATTACK_BLOCK 12x1,,END_TURN,Defend_R,72,74,2,False,True,"[15, 0]"
+11799,defend,1085,51,2,64,17,TimeEater:REVERBERATE 6x3,,END_TURN,Defend_R,63,64,1,False,True,"[8, 0]"
+11799,defend,1113,51,7,36,30,TimeEater:HEAD_SLAM 54x1,,END_TURN,Defend_R,12,17,5,False,True,"[1, 0]"
+11799,defend,1137,51,13,18,43,TimeEater:HEAD_SLAM 45x1,,END_TURN,Defend_R,16,18,2,False,True,"[8, 0]"
+11815,defend,200,13,2,42,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,36,39,3,False,True,[8]
+11818,defend,93,7,4,43,0,GremlinNob:BULL_RUSH 28x1,GremlinNob:SKULL_BASH 16x1,END_TURN,Defend_R,15,15,0,False,False,"[1, 0]"
+11840,defend,76,7,3,67,0,GremlinNob:BULL_RUSH 21x1,GremlinNob:BULL_RUSH 21x1,END_TURN,Defend_R,46,48,2,False,True,"[8, 0]"
+11840,defend,78,7,4,46,12,GremlinNob:BULL_RUSH 21x1,GremlinNob:SKULL_BASH 12x1,END_TURN,Defend_R,37,39,2,False,True,"[1, 0]"
+11847,defend,98,10,1,75,0,"FungiBeast:GROW 0x0, FungiBeast:BITE 6x1",FungiBeast:BITE 6x1,END_TURN,Defend_R,75,74,-1,False,False,"[8, 0]"
+11847,defend,115,11,3,69,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,51,46,-5,False,False,"[1, 0]"
+11847,defend,117,11,4,51,15,GremlinNob:BULL_RUSH 28x1,GremlinNob:SKULL_BASH 16x1,END_TURN,Defend_R,38,38,0,False,False,"[1, 0]"
+11847,defend,168,13,6,36,0,AcidSlime_M:WOUND_TACKLE 8x1,,END_TURN,Defend_R,34,33,-1,False,False,"[15, 0]"
+11847,defend,264,19,3,60,0,SphericGuardian:BIG_ATTACK 11x2,SphericGuardian:BLOCK_ATTACK 11x1,END_TURN,Defend_R,44,41,-3,False,False,"[1, 0]"
+11847,defend,268,19,4,44,0,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,39,36,-3,False,False,"[8, 0]"
+11910,defend,104,8,2,51,0,GremlinNob:SKULL_BASH 10x1,GremlinNob:BULL_RUSH 18x1,END_TURN,Defend_R,41,43,2,False,True,[8]
+11910,defend,226,18,2,57,10,Chosen:DEBILITATE 12x1,,END_TURN,Defend_R,55,57,2,False,True,"[1, 0]"
+11910,defend,318,25,2,42,5,Snecko:BITE 13x1,,END_TURN,Defend_R,34,39,5,False,True,"[15, 0]"
+11910,defend,388,28,1,54,26,"Shelled Parasite:FELL 21x1, FungiBeast:BITE 6x1",,END_TURN,Defend_R,53,54,1,False,True,"[8, 0]"
+11967,defend,264,14,5,64,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,64,64,0,False,False,"[29, 0]"
+11967,defend,265,14,6,64,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R+,64,64,0,False,False,"[8, 0]"
+12003,defend,274,18,3,50,9,Shelled Parasite:LIFE_SUCK 10x1,,END_TURN,Defend_R,50,50,0,False,False,"[1, 0]"
+12003,defend,390,25,1,37,5,"BanditChild:POINTY_SPECIAL 3x2, BanditLeader:MOCK 0x0, BanditBear:BEAR_HUG 0x0","BanditChild:POINTY_SPECIAL 3x2, BanditLeader:AGONIZING_SLASH 12x1, BanditBear:LUNGE 10x1",END_TURN,Defend_R,36,37,1,False,True,"[8, 0]"
+12003,defend,398,25,2,36,1,"BanditChild:POINTY_SPECIAL 1x2, BanditLeader:AGONIZING_SLASH 1x1, BanditBear:LUNGE 1x1","BanditChild:POINTY_SPECIAL 1x2, BanditLeader:CROSS_SLASH 1x1, BanditBear:MAUL 1x1",END_TURN,Defend_R+,33,36,3,False,True,"[1, 0]"
+12003,defend,662,38,1,42,0,"Spiker:BUFF_THORNS 0x0, Repulsor:DAZE 0x0, Spiker:ATTACK 1x1",Spiker:BUFF_THORNS 0x0,END_TURN,Defend_R,41,42,1,False,True,"[1, 0]"
+12003,defend,870,45,2,40,0,"Spiker:BUFF_THORNS 0x0, Repulsor:ATTACK 1x1",Repulsor:DAZE 0x0,END_TURN,Defend_R,39,40,1,False,True,"[1, 0]"
+12003,defend,941,46,1,39,16,"Orb Walker:LASER 8x1, Orb Walker:CLAW 12x1",,END_TURN,Defend_R+,35,39,4,False,True,"[1, 0]"
+12003,defend,1005,48,4,40,0,GiantHead:IT_IS_TIME 1x1,GiantHead:IT_IS_TIME 1x1,END_TURN,Defend_R,39,40,1,False,True,"[1, 0]"
+12003,defend,1061,50,5,27,0,TimeEater:REVERBERATE 1x3,,END_TURN,Defend_R,24,27,3,False,True,"[1, 0]"
+12004,defend,146,13,2,65,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,59,62,3,False,True,"[8, 0]"
+12065,defend,175,14,2,40,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,32,34,2,False,True,"[8, 0]"
+12065,defend,180,14,3,32,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,8,9,1,False,True,"[8, 0]"
+12149,defend,172,14,2,46,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,41,44,3,False,True,"[1, 0]"
+12149,defend,408,29,6,22,0,Byrd:PECK 3x6,,END_TURN,Defend_R+,10,10,0,False,False,[8]
+12149,defend,486,33,2,58,8,"BronzeOrb:STASIS 0x0, BronzeAutomaton:FLAIL 8x2, BronzeOrb:STASIS 0x0",BronzeAutomaton:BOOST 0x0,END_TURN,Defend_R+,51,58,7,False,True,"[8, 0]"
+12149,defend,612,35,12,73,7,Spiker:ATTACK 10x1,Spiker:ATTACK 10x1,END_TURN,Defend_R+,71,71,0,False,False,"[8, 0]"
+12149,defend,614,35,13,71,3,Spiker:ATTACK 10x1,Spiker:ATTACK 10x1,END_TURN,Defend_R+,65,65,0,False,False,"[15, 0]"
+12254,defend,399,19,4,17,6,BanditBear:LUNGE 10x1,BanditBear:MAUL 20x1,END_TURN,Defend_R,17,17,0,False,False,[1]
+12283,defend,124,10,2,62,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,54,56,2,False,True,"[1, 0]"
+12294,defend,139,11,2,64,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,56,58,2,False,True,"[8, 0]"
+12294,defend,643,41,3,45,16,WrithingMass:ATTACK_DEBUFF 18x1,,END_TURN,Defend_R,43,45,2,False,True,"[1, 0]"
+12302,defend,56,7,4,51,0,Lagavulin:STRONG_ATK 20x1,Lagavulin:DEBUFF 0x0,END_TURN,Defend_R,37,36,-1,False,False,[1]
+12303,defend,802,37,3,65,6,TheGuardian:ROLL_ATTACK 10x1,TheGuardian:TWIN_SLAM 8x2,END_TURN,Defend_R,62,65,3,False,True,"[1, 0]"
+12303,defend,832,37,10,62,17,TheGuardian:WHIRLWIND 5x4,TheGuardian:CHARGE_UP 0x0,END_TURN,Defend_R,60,62,2,False,True,"[29, 0]"
+12303,defend,943,41,4,63,12,"Darkling:REINCARNATE 0x0, Darkling:NIP 13x1, Darkling:COUNT 0x0",Darkling:REINCARNATE 0x0,END_TURN,Defend_R,63,63,0,False,False,"[8, 0]"
+12311,defend,124,10,2,62,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,59,62,3,False,True,[15]
+12328,defend,243,14,5,63,5,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,63,63,0,False,False,[8]
+12328,defend,833,47,1,149,0,"Dagger:WOUND 9x1, Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 9x1","Dagger:EXPLODE 25x1, Dagger:EXPLODE 25x1",END_TURN,Defend_R,131,136,5,False,True,"[22, 0]"
+12342,defend,150,13,3,53,0,SlaverRed:STAB 14x1,,END_TURN,Defend_R,39,44,5,False,True,[29]
+12342,defend,153,13,4,39,5,SlaverRed:SCRAPE 9x1,SlaverRed:STAB 14x1,END_TURN,Defend_R,35,39,4,False,True,[22]
+12342,defend,167,14,2,53,0,SpikeSlime_M:FLAME_TACKLE 15x1,,END_TURN,Defend_R,38,41,3,False,True,"[1, 0]"
+12342,cap,1136,56,5,13,14,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Dropkick>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+12342,cap,1137,56,5,13,12,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:BLOOD_SHOTS 3x15,Shrug It Off+,END_TURN,0,0,0,True,False,[0]
+12347,defend,75,6,2,59,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,56,59,3,False,True,"[1, 0]"
+12347,defend,122,8,7,47,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,47,47,0,False,False,"[1, 0]"
+12347,defend,249,16,8,69,8,TheGuardian:ROLL_ATTACK 10x1,TheGuardian:TWIN_SLAM 8x2,END_TURN,Defend_R+,69,69,0,False,False,"[22, 0]"
+12347,defend,289,18,2,69,5,Chosen:DEBILITATE 12x1,,END_TURN,Defend_R+,69,69,0,False,False,"[8, 0]"
+12355,defend,199,18,3,43,0,"Looter:SMOKE_BOMB 0x0, Mugger:BIGSWIPE 18x1","Looter:ESCAPE 0x0, Mugger:SMOKE_BOMB 0x0",END_TURN,Defend_R,42,42,0,False,False,"[1, 0]"
+12355,defend,239,22,5,41,16,Byrd:PECK 3x6,,END_TURN,Defend_R+,37,41,4,False,True,"[8, 0]"
+12377,defend,388,27,1,61,0,"SlaverBlue:RAKE 8x1, SlaverBoss:SCOURING_WHIP 7x1, SlaverRed:STAB 14x1","SlaverBlue:STAB 13x1, SlaverBoss:SCOURING_WHIP 7x1",END_TURN,Defend_R,42,41,-1,False,False,"[29, 0]"
+12377,defend,394,27,3,42,0,"SlaverBlue:STAB 19x1, SlaverBoss:SCOURING_WHIP 13x1, SlaverRed:STAB 21x1","SlaverBlue:RAKE 12x1, SlaverBoss:SCOURING_WHIP 13x1",END_TURN,Defend_R,0,0,0,True,False,[15]
+12384,defend,119,14,1,62,0,"GremlinFat:BLUNT 5x1, GremlinWarrior:SCRATCH 5x1, GremlinWarrior:SCRATCH 5x1","GremlinFat:BLUNT 5x1, GremlinWarrior:SCRATCH 5x1, GremlinWarrior:SCRATCH 5x1",END_TURN,Defend_R,53,53,0,False,False,"[1, 0]"
+12384,defend,148,16,3,58,0,SlimeBoss:SLAM 28x1,SlimeBoss:STICKY 0x0,END_TURN,Defend_R,43,43,0,False,False,"[1, 0]"
+12384,defend,224,20,6,35,0,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,33,31,-2,False,False,"[8, 0]"
+12384,defend,304,24,1,69,0,BookOfStabbing:STAB 7x2,,END_TURN,Defend_R,64,64,0,False,False,"[8, 0]"
+12384,defend,307,24,2,64,0,BookOfStabbing:STAB 5x3,BookOfStabbing:BIG_STAB 18x1,END_TURN,Defend_R,58,58,0,False,False,[8]
+12451,defend,67,6,2,75,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,70,72,2,False,True,"[15, 0]"
+12451,defend,418,30,2,71,0,"Cultist:DARK_STRIKE 6x1, Chosen:DEBILITATE 12x1",Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,59,58,-1,False,False,"[15, 0]"
+12451,defend,421,30,3,59,38,"Cultist:DARK_STRIKE 16x1, Chosen:ZAP 31x1",Cultist:DARK_STRIKE 16x1,END_TURN,Defend_R,59,59,0,False,False,"[8, 0]"
+12511,defend,99,8,3,36,7,SlaverBlue:RAKE 8x1,SlaverBlue:STAB 13x1,END_TURN,Defend_R,36,36,0,False,False,"[1, 0]"
+12566,defend,186,14,1,54,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,54,54,0,False,False,"[8, 0]"
+12579,defend,144,12,3,47,0,SlaverBlue:RAKE 8x1,SlaverBlue:STAB 13x1,END_TURN,Defend_R,42,42,0,False,False,"[1, 0]"
+12579,defend,603,42,1,70,10,"Dagger:WOUND 9x1, Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 9x1","Dagger:EXPLODE 25x1, Dagger:EXPLODE 25x1",END_TURN,Defend_R,70,70,0,False,False,[1]
+12595,defend,198,14,2,36,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 14x1,END_TURN,Defend_R,28,31,3,False,True,"[1, 0]"
+12652,defend,443,28,5,10,9,Shelled Parasite:LIFE_SUCK 12x1,,END_TURN,Defend_R,10,10,0,False,False,"[1, 0]"
+12654,defend,156,13,5,53,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,53,53,0,False,False,"[22, 0]"
+12654,defend,489,33,7,50,6,"TorchHead:TACKLE 7x1, TheCollector:BUFF 0x0",TorchHead:TACKLE 7x1,END_TURN,Defend_R+,50,50,0,False,False,[8]
+12663,defend,122,8,2,42,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,34,36,2,False,True,"[8, 0]"
+12663,defend,126,8,3,34,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,10,11,1,False,True,"[8, 0]"
+12663,defend,232,16,2,22,5,Hexaghost:DIVIDER 2x6,Hexaghost:SEAR 6x1,END_TURN,Defend_R+,15,22,7,False,True,"[1, 0]"
+12663,defend,333,24,1,66,18,GremlinLeader:STAB 7x3,GremlinLeader:RALLY 0x0,END_TURN,Defend_R+,66,66,0,False,False,[1]
+12663,defend,605,35,1,80,10,"Darkling:HARDEN 0x0, Darkling:HARDEN 0x0, Darkling:NIP 11x1",Darkling:NIP 12x1,END_TURN,Defend_R,79,80,1,False,True,"[8, 0]"
+12682,defend,551,41,1,62,8,"Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 10x1",Dagger:EXPLODE 26x1,END_TURN,Defend_R,65,67,2,False,True,"[22, 0]"
+12683,defend,52,5,2,75,5,FuzzyLouseDefensive:BITE 6x1,,END_TURN,Defend_R,74,75,1,False,True,[15]
+12694,defend,447,30,2,52,5,"Cultist:DARK_STRIKE 6x1, Chosen:DRAIN 0x0",Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,51,52,1,False,True,"[1, 0]"
+12694,defend,977,55,1,57,10,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 6x2","SpireShield:BASH 21x1, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,56,57,1,False,False,"[8, 0]"
+12726,defend,107,8,7,37,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R+,37,37,0,False,False,[15]
+12745,defend,118,10,2,34,5,GremlinNob:SKULL_BASH 14x1,GremlinNob:BULL_RUSH 22x1,END_TURN,Defend_R+,25,30,5,False,True,[1]
+12748,defend,812,51,2,33,28,"Cultist:DARK_STRIKE 6x1, Cultist:DARK_STRIKE 6x1, AwakenedOne:SLASH 18x1","Cultist:DARK_STRIKE 6x1, Cultist:DARK_STRIKE 6x1, AwakenedOne:SOUL_STRIKE 7x4",END_TURN,Defend_R,31,33,2,False,True,[8]
+12796,defend,368,29,2,59,13,"SlaverBlue:RAKE 8x1, SlaverBoss:SCOURING_WHIP 8x1","SlaverBlue:STAB 13x1, SlaverBoss:SCOURING_WHIP 8x1",END_TURN,Defend_R,56,59,3,False,False,"[15, 0]"
+12796,defend,483,36,2,38,0,"Darkling:NIP 1x1, Darkling:NIP 1x1, Darkling:COUNT 0x0","Darkling:HARDEN 0x0, Darkling:REINCARNATE 0x0",END_TURN,Defend_R,36,36,0,False,False,"[8, 0]"
+12854,defend,505,40,4,57,26,GiantHead:IT_IS_TIME 30x1,GiantHead:IT_IS_TIME 33x1,END_TURN,Defend_R,53,57,4,False,True,"[1, 0]"
+12871,defend,160,14,3,57,0,"GremlinWizard:DOPE_MAGIC 30x1, GremlinWarrior:SCRATCH 5x1, GremlinTsundere:PROTECT 0x0","GremlinWizard:DOPE_MAGIC 30x1, GremlinWarrior:SCRATCH 5x1, GremlinTsundere:PROTECT 0x0",END_TURN,Defend_R+,22,22,0,False,False,"[1, 0]"
+12871,defend,212,18,1,70,10,"Byrd:PECK 1x6, Byrd:PECK 1x6, Byrd:CAW 0x0",,END_TURN,Defend_R+,68,70,2,False,False,"[8, 0]"
+12871,defend,216,18,2,68,30,"Byrd:SWOOP 14x1, Byrd:PECK 1x6, Byrd:PECK 2x6",,END_TURN,Defend_R+,66,66,0,False,False,"[1, 0]"
+12871,defend,308,30,2,40,0,"Centurion:SLASH 1x1, Healer:HEAL 0x0",Centurion:PROTECT 0x0,END_TURN,Defend_R+,39,40,1,False,False,"[15, 0]"
+12871,defend,316,30,4,39,8,"Centurion:SLASH 9x1, Healer:HEAL 0x0",Healer:HEAL 0x0,END_TURN,Defend_R+,38,39,1,False,False,"[15, 0]"
+12871,defend,371,33,2,40,0,Champ:FACE_SLAP 1x1,,END_TURN,Defend_R,39,40,1,False,False,"[15, 0]"
+12871,defend,427,35,3,38,0,Orb Walker:LASER 1x1,,END_TURN,Defend_R+,37,38,1,False,False,"[15, 0]"
+12871,defend,497,38,3,37,0,"JawWorm:BELLOW 0x0, JawWorm:THRASH 1x1",,END_TURN,Defend_R,36,37,1,False,False,"[29, 0]"
+12871,defend,726,50,3,36,0,"Deca:BEAM 1x2, Donu:CIRCLE_OF_PROTECTION 0x0","Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 1x2",END_TURN,Defend_R,34,34,0,False,False,"[15, 0]"
+12871,defend,906,56,2,31,0,CorruptHeart:BLOOD_SHOTS 1x15,CorruptHeart:ECHO_ATTACK 1x1,END_TURN,Defend_R+,18,23,5,False,False,"[8, 0]"
+12872,defend,67,7,2,70,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,61,65,4,False,True,[8]
+12904,defend,605,40,2,89,5,"Dagger:WOUND 9x1, Reptomancer:SPAWN_DAGGER 0x0",Dagger:EXPLODE 25x1,END_TURN,Defend_R,88,89,1,False,False,"[15, 0]"
+12904,defend,655,42,1,84,13,WrithingMass:ATTACK_BLOCK 16x1,,END_TURN,Defend_R,84,84,0,False,False,"[15, 0]"
+12904,defend,689,44,2,89,5,GiantHead:COUNT 13x1,,END_TURN,Defend_R,81,86,5,False,False,"[8, 0]"
+12904,defend,819,48,1,60,0,WrithingMass:ATTACK_DEBUFF 12x1,,END_TURN,Defend_R,48,53,5,False,False,"[1, 0]"
+12904,defend,851,50,1,73,0,TimeEater:HEAD_SLAM 24x1,,END_TURN,Defend_R,49,54,5,False,False,"[15, 0]"
+12904,defend,857,50,2,49,10,TimeEater:REVERBERATE 6x3,,END_TURN,Defend_R,44,49,5,False,False,"[22, 0]"
+12904,defend,953,55,1,89,30,"SpireShield:BASH 21x1, SpireSpear:BURN_STRIKE 6x2","SpireShield:FORTIFY 0x0, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,86,89,3,False,False,"[8, 0]"
+12909,defend,311,21,3,32,0,Chosen:POKE 1x2,,END_TURN,Defend_R,29,31,2,False,True,"[1, 0]"
+12926,defend,125,11,5,31,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,31,31,0,False,False,[22]
+12926,defend,139,11,9,31,5,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,31,31,0,False,False,"[36, 0]"
+12951,defend,302,27,2,49,6,BookOfStabbing:STAB 5x3,BookOfStabbing:BIG_STAB 18x1,END_TURN,Defend_R,40,46,6,False,True,"[1, 0]"
+12951,defend,622,46,2,82,8,GiantHead:COUNT 11x1,GiantHead:GLARE 0x0,END_TURN,Defend_R,79,82,3,False,True,"[15, 0]"
+12951,defend,702,48,2,90,24,"Dagger:WOUND 6x1, Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 6x1, Dagger:EXPLODE 18x1","Dagger:EXPLODE 18x1, Dagger:EXPLODE 18x1",END_TURN,Defend_R,84,90,6,False,True,"[8, 0]"
+12951,defend,850,55,1,100,10,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 6x2","SpireShield:BASH 21x1, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,98,100,2,False,True,"[15, 0]"
+12965,defend,173,13,2,55,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,47,50,3,False,True,"[8, 0]"
+12983,defend,129,8,2,48,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,43,45,2,False,True,"[1, 0]"
+12983,defend,511,33,3,45,12,Champ:FACE_SLAP 15x1,Champ:TAUNT 0x0,END_TURN,Defend_R,45,45,0,False,False,[8]
+12994,defend,422,31,3,75,6,"GremlinWarrior:SCRATCH 7x1, GremlinLeader:RALLY 0x0",GremlinWarrior:SCRATCH 7x1,END_TURN,Defend_R,75,75,0,False,False,"[15, 0]"
+12994,defend,425,31,4,75,10,"GremlinWizard:CHARGE 0x0, GremlinWarrior:SCRATCH 7x1, GremlinWarrior:SCRATCH 5x1, GremlinLeader:ENCOURAGE 0x0","GremlinWizard:CHARGE 0x0, GremlinWarrior:SCRATCH 7x1, GremlinWarrior:SCRATCH 5x1, GremlinLeader:STAB 6x3",END_TURN,Defend_R,75,75,0,False,False,"[8, 0]"
+12994,defend,464,33,2,75,15,"BronzeOrb:STASIS 0x0, BronzeAutomaton:FLAIL 8x2, BronzeOrb:STASIS 0x0",BronzeAutomaton:BOOST 0x0,END_TURN,Defend_R,74,75,1,False,False,"[22, 0]"
+12997,defend,182,14,3,80,0,GremlinWarrior:SCRATCH 7x1,GremlinWarrior:SCRATCH 7x1,END_TURN,Defend_R,79,78,-1,False,False,"[1, 0]"
+13002,defend,103,7,3,60,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,36,37,1,False,True,"[1, 0]"
+13002,defend,201,14,9,48,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,48,48,0,False,False,"[22, 0]"
+13002,defend,215,14,12,48,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,48,48,0,False,False,"[22, 0]"
+13002,defend,863,42,3,38,29,Reptomancer:SNAKE_STRIKE 16x2,,END_TURN,Defend_R,38,38,0,False,False,"[22, 0]"
+13002,defend,1138,51,3,28,43,AwakenedOne:SOUL_STRIKE 13x4,AwakenedOne:SLASH 24x1,END_TURN,Defend_R,19,28,9,False,True,"[8, 0]"
+13002,defend,1303,56,3,47,54,CorruptHeart:ECHO_ATTACK 67x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,END_TURN,Defend_R,38,43,5,False,True,"[50, 0]"
+13034,defend,64,7,2,62,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,58,60,2,False,True,[8]
+13034,defend,795,51,2,34,6,TimeEater:REVERBERATE 3x3,,END_TURN,Defend_R+,31,34,3,False,True,[1]
+13042,defend,294,19,3,29,13,Shelled Parasite:DOUBLE_STRIKE 7x2,,END_TURN,Defend_R,29,29,0,False,False,"[15, 0]"
+13051,defend,100,6,3,26,8,GremlinNob:BULL_RUSH 28x1,GremlinNob:BULL_RUSH 28x1,END_TURN,Defend_R,6,8,2,False,True,[1]
+13058,defend,73,6,2,68,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,60,62,2,False,True,"[8, 0]"
+13066,defend,71,10,3,60,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,36,37,1,False,True,"[8, 0]"
+13076,defend,72,6,2,68,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,62,65,3,False,True,[1]
+13076,defend,223,16,8,36,5,Hexaghost:SEAR 6x1,Hexaghost:INFERNO 4x6,END_TURN,Defend_R+,36,36,0,False,False,"[8, 0]"
+13076,defend,381,29,4,35,13,Shelled Parasite:DOUBLE_STRIKE 7x2,,END_TURN,Defend_R,35,35,0,False,False,[8]
+13108,defend,104,8,4,65,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,65,65,0,False,False,[15]
+13120,defend,70,6,3,68,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,44,45,1,False,True,"[1, 0]"
+13122,defend,47,5,2,73,0,"FuzzyLouseDefensive:BITE 8x1, FuzzyLouseDefensive:BITE 6x1",FuzzyLouseDefensive:WEAKEN 0x0,END_TURN,Defend_R,65,64,-1,False,False,[1]
+13122,defend,50,5,3,65,0,"FuzzyLouseDefensive:WEAKEN 0x0, FuzzyLouseDefensive:BITE 6x1","FuzzyLouseDefensive:BITE 8x1, FuzzyLouseDefensive:WEAKEN 0x0",END_TURN,Defend_R,65,64,-1,False,False,[8]
+13122,defend,345,30,1,31,0,"Centurion:SLASH 14x1, Healer:ATTACK 9x1",Healer:HEAL 0x0,END_TURN,Defend_R,14,13,-1,False,False,"[1, 0]"
+13122,defend,405,33,2,42,14,"BronzeOrb:STASIS 0x0, BronzeAutomaton:FLAIL 8x2, BronzeOrb:STASIS 0x0",BronzeAutomaton:BOOST 0x0,END_TURN,Defend_R,40,42,2,False,True,"[8, 0]"
+13122,defend,493,39,2,82,0,"Spiker:ATTACK 7x1, Spiker:BUFF_THORNS 0x0, Repulsor:DAZE 0x0",Spiker:BUFF_THORNS 0x0,END_TURN,Defend_R,81,80,-1,False,False,"[8, 0]"
+13122,defend,502,39,5,84,0,"Spiker:ATTACK 10x1, Spiker:BUFF_THORNS 0x0",Spiker:BUFF_THORNS 0x0,END_TURN,Defend_R,80,79,-1,False,False,"[22, 0]"
+13127,defend,433,28,1,68,0,"GremlinWarrior:SCRATCH 3x1, GremlinLeader:ENCOURAGE 0x0",GremlinWarrior:SCRATCH 3x1,END_TURN,Defend_R,68,68,0,False,False,"[8, 0]"
+13141,defend,624,36,2,73,8,"Repulsor:DAZE 0x0, Exploder:ATTACK 11x1, Spiker:BUFF_THORNS 0x0",Exploder:BLOCK 0x0,END_TURN,Defend_R,73,73,0,False,False,"[1, 0]"
+13141,defend,821,41,4,74,0,Spiker:ATTACK 6x1,Spiker:BUFF_THORNS 0x0,END_TURN,Defend_R,74,74,0,False,False,"[1, 0]"
+13141,defend,867,44,3,63,24,Reptomancer:BIG_BITE 25x1,,END_TURN,Defend_R,62,62,0,False,False,"[8, 0]"
+13141,defend,1034,50,4,81,19,"Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 18x2","Deca:BEAM 18x2, Donu:CIRCLE_OF_PROTECTION 0x0",END_TURN,Defend_R,80,80,0,False,False,"[29, 0]"
+13141,defend,1302,56,8,49,37,CorruptHeart:ECHO_ATTACK 49x1,CorruptHeart:BLOOD_SHOTS 6x15,END_TURN,Defend_R,45,48,3,False,True,"[22, 0]"
+13141,cap,1308,56,9,30,0,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Defend_R,END_TURN,0,0,0,True,False,[0]
+13141,cap,1309,56,9,30,10,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Second Wind,END_TURN,0,0,0,True,False,[0]
+13141,cap,1310,56,9,30,41,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Blood for Blood>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+13141,cap,1311,56,9,30,38,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Dropkick>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+13141,cap,1312,56,9,30,35,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Pommel Strike+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+13141,cap,1313,56,9,30,32,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Dropkick>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+13141,cap,1314,56,9,30,29,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Pommel Strike+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+13141,cap,1315,56,9,30,26,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Dropkick>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+13141,cap,1316,56,9,30,23,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Blood for Blood>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+13141,cap,1317,56,9,30,20,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Pommel Strike+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+13161,defend,113,10,2,61,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,59,55,-4,False,False,[1]
+13161,defend,135,13,2,64,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,60,59,-1,False,False,[8]
+13161,defend,576,40,3,68,15,GiantHead:COUNT 17x1,GiantHead:IT_IS_TIME 44x1,END_TURN,Defend_R,66,68,2,False,True,"[43, 0]"
+13161,defend,661,44,3,59,13,Nemesis:TRI_ATTACK 5x3,,END_TURN,Defend_R,57,59,2,False,True,"[50, 0]"
+13206,defend,181,12,8,47,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,47,47,0,False,False,"[22, 0]"
+13216,defend,402,29,4,76,0,Shelled Parasite:DOUBLE_STRIKE 5x2,,END_TURN,Defend_R,75,74,-1,False,False,"[22, 0]"
+13216,defend,447,30,8,71,8,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,71,71,0,False,False,"[22, 0]"
+13216,defend,518,33,5,47,0,"TorchHead:TACKLE 1x1, TheCollector:BUFF 0x0",TorchHead:TACKLE 1x1,END_TURN,Defend_R,47,47,0,False,False,"[1, 0]"
+13222,defend,214,18,1,81,20,Shelled Parasite:FELL 21x1,,END_TURN,Defend_R,80,81,1,False,True,[1]
+13222,defend,393,33,2,92,30,"TorchHead:TACKLE 7x1, TorchHead:TACKLE 7x1, TheCollector:FIREBALL 19x1","TorchHead:TACKLE 7x1, TorchHead:TACKLE 7x1",END_TURN,Defend_R,89,92,3,False,True,"[1, 0]"
+13222,defend,655,46,2,108,0,Maw:NOMNOMNOM 2x1,Maw:DROOL 0x0,END_TURN,Defend_R,107,108,1,False,True,"[1, 0]"
+13222,defend,703,47,1,112,8,WrithingMass:ATTACK_BLOCK 10x1,,END_TURN,Defend_R,111,112,1,False,True,"[22, 0]"
+13222,defend,860,51,1,124,15,"Cultist:INCANTATION 0x0, Cultist:INCANTATION 0x0, AwakenedOne:SLASH 19x1","Cultist:DARK_STRIKE 4x1, Cultist:DARK_STRIKE 4x1",END_TURN,Defend_R,123,124,1,False,True,"[22, 0]"
+13234,defend,353,29,3,36,0,Snecko:BITE 1x1,Snecko:TAIL 1x1,END_TURN,Defend_R,35,36,1,False,False,"[8, 0]"
+13234,defend,383,33,3,35,0,"BronzeOrb:BEAM 1x1, BronzeAutomaton:BOOST 0x0, BronzeOrb:SUPPORT_BEAM 0x0",BronzeAutomaton:FLAIL 1x2,END_TURN,Defend_R,34,35,1,False,False,"[1, 0]"
+13234,defend,407,33,6,31,29,"BronzeOrb:SUPPORT_BEAM 0x0, BronzeAutomaton:HYPER_BEAM 43x1","BronzeOrb:BEAM 6x1, BronzeAutomaton:BOOST 0x0",END_TURN,Defend_R,17,22,5,False,False,[22]
+13234,defend,408,33,7,17,0,"BronzeOrb:BEAM 8x1, BronzeAutomaton:BOOST 0x0",BronzeAutomaton:FLAIL 16x2,END_TURN,Defend_R+,9,17,8,False,False,"[1, 0]"
+13234,defend,972,55,1,57,11,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 6x2","SpireShield:BASH 21x1, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,56,57,1,False,False,"[1, 0]"
+13291,defend,104,8,2,74,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,66,68,2,False,True,"[1, 0]"
+13309,defend,159,12,2,60,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,54,57,3,False,True,[1]
+13348,defend,894,51,2,62,18,TimeEater:REVERBERATE 8x3,,END_TURN,Defend_R+,56,62,6,False,False,[1]
+13348,defend,1023,56,2,21,2,CorruptHeart:ECHO_ATTACK 67x1,CorruptHeart:BLOOD_SHOTS 3x15,END_TURN,Defend_R,25,25,0,False,False,"[1, 0]"
+13348,cap,1077,56,8,3,10,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:ECHO_ATTACK 49x1,Havoc+,END_TURN,0,0,0,True,False,[0]
+13348,cap,1078,56,8,3,11,CorruptHeart:BLOOD_SHOTS 6x15,CorruptHeart:ECHO_ATTACK 49x1,Blood for Blood+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+13349,defend,90,7,3,66,15,GremlinNob:BULL_RUSH 28x1,GremlinNob:BULL_RUSH 28x1,END_TURN,Defend_R,56,56,0,False,False,[1]
+13363,defend,208,14,2,59,0,GremlinNob:SKULL_BASH 11x1,GremlinNob:BULL_RUSH 19x1,END_TURN,Defend_R,48,50,2,False,True,"[15, 0]"
+13371,defend,862,46,1,129,8,"Spiker:ATTACK 9x1, Spiker:BUFF_THORNS 0x0, SphericGuardian:INITIAL_BLOCK_GAIN 0x0","Spiker:BUFF_THORNS 0x0, SphericGuardian:FRAIL_ATTACK 11x1",END_TURN,Defend_R,129,129,0,False,False,"[8, 0]"
+13371,defend,1209,51,9,140,21,TimeEater:REVERBERATE 9x3,,END_TURN,Defend_R+,138,140,2,False,False,"[1, 0]"
+13371,defend,1265,55,2,167,38,"SpireShield:FORTIFY 0x0, SpireSpear:SKEWER 10x4",SpireShield:SMASH 57x1,END_TURN,Defend_R+,162,167,5,False,False,"[22, 0]"
+13371,defend,1352,56,6,103,38,CorruptHeart:ECHO_ATTACK 47x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,END_TURN,Defend_R,99,103,4,False,False,[1]
+13383,defend,131,10,1,54,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,52,54,2,False,True,"[15, 0]"
+13383,defend,221,18,2,70,8,SphericGuardian:FRAIL_ATTACK 12x1,SphericGuardian:BIG_ATTACK 12x2,END_TURN,Defend_R,69,70,1,False,True,"[1, 0]"
+13383,defend,623,36,2,76,9,Orb Walker:LASER 11x1,,END_TURN,Defend_R,76,76,0,False,False,"[8, 0]"
+13410,defend,299,21,2,56,8,SphericGuardian:FRAIL_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,52,55,3,False,True,"[15, 0]"
+13414,defend,143,11,6,5,6,AcidSlime_L:SLIME_TACKLE 8x1,,END_TURN,Defend_R,5,5,0,False,False,"[1, 0]"
+13469,defend,618,35,3,46,14,"Darkling:REINCARNATE 0x0, Darkling:NIP 15x1, Darkling:HARDEN 0x0",Darkling:HARDEN 0x0,END_TURN,Defend_R,45,46,1,False,True,[1]
+13511,defend,269,20,6,49,10,Shelled Parasite:DOUBLE_STRIKE 7x2,,END_TURN,Defend_R+,48,49,1,False,True,"[8, 0]"
+13552,defend,62,7,2,67,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,59,61,2,False,True,"[15, 0]"
+13552,defend,65,7,3,59,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,35,36,1,False,True,"[8, 0]"
+13614,defend,24,2,2,70,5,Cultist:DARK_STRIKE 6x1,Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,69,70,1,False,True,"[8, 0]"
+13720,defend,165,12,2,71,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,63,65,2,False,True,"[1, 0]"
+13727,defend,134,11,3,31,5,"Sentry:BOLT 0x0, Sentry:BEAM 7x1, Sentry:BOLT 0x0","Sentry:BEAM 7x1, Sentry:BOLT 0x0, Sentry:BEAM 7x1",END_TURN,Defend_R,31,31,0,False,False,"[1, 0]"
+13727,defend,148,11,8,31,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,31,31,0,False,False,"[15, 0]"
+13727,defend,151,11,9,31,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,31,31,0,False,False,"[15, 0]"
+13727,defend,161,11,14,31,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,31,31,0,False,False,"[15, 0]"
+13727,defend,163,11,15,31,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,31,31,0,False,False,"[1, 0]"
+13727,defend,169,11,17,31,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,31,31,0,False,False,"[29, 0]"
+13734,defend,396,29,4,29,0,Cultist:DARK_STRIKE 12x1,Cultist:DARK_STRIKE 12x1,END_TURN,Defend_R,23,22,-1,False,False,"[8, 0]"
+13863,defend,386,25,2,68,0,"Cultist:DARK_STRIKE 1x1, Chosen:DRAIN 0x0",Cultist:DARK_STRIKE 1x1,END_TURN,Defend_R,68,68,0,False,False,"[1, 0]"
+13863,defend,395,25,3,68,27,"Cultist:DARK_STRIKE 11x1, Chosen:POKE 9x2",Cultist:DARK_STRIKE 11x1,END_TURN,Defend_R+,68,68,0,False,False,"[29, 0]"
+13863,defend,425,28,1,68,0,BookOfStabbing:STAB 1x2,,END_TURN,Defend_R,68,68,0,False,False,"[8, 0]"
+13877,defend,175,12,2,51,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 14x1,END_TURN,Defend_R,45,47,2,False,True,"[1, 0]"
+13883,defend,180,14,3,59,15,GremlinNob:BULL_RUSH 22x1,GremlinNob:BULL_RUSH 22x1,END_TURN,Defend_R,52,54,2,False,True,"[1, 0]"
+13937,defend,143,11,2,66,0,"Sentry:BEAM 12x1, Sentry:BOLT 0x0, Sentry:BEAM 12x1","Sentry:BOLT 0x0, Sentry:BEAM 12x1, Sentry:BOLT 0x0",END_TURN,Defend_R,51,50,-1,False,False,"[8, 0]"
+13937,defend,149,11,4,51,0,"Sentry:BEAM 12x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 12x1",END_TURN,Defend_R,46,45,-1,False,False,"[1, 0]"
+13937,defend,391,25,3,75,0,Snecko:BITE 13x1,Snecko:TAIL 7x1,END_TURN,Defend_R,71,70,-1,False,False,"[1, 0]"
+13937,defend,431,27,3,79,11,"SlaverBlue:RAKE 6x1, SlaverBoss:SCOURING_WHIP 6x1","SlaverBlue:STAB 9x1, SlaverBoss:SCOURING_WHIP 6x1",END_TURN,Defend_R,79,79,0,False,False,"[15, 0]"
+13937,defend,495,30,2,78,0,"Cultist:DARK_STRIKE 6x1, Chosen:DRAIN 0x0",Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,78,78,0,False,False,"[8, 0]"
+13937,defend,565,33,2,92,0,Champ:HEAVY_SLASH 20x1,,END_TURN,Defend_R,82,79,-3,False,False,"[1, 0]"
+13995,defend,65,6,2,56,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,48,50,2,False,True,"[15, 0]"
+14021,defend,861,46,4,71,16,"Dagger:WOUND 9x1, Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 9x1","Dagger:EXPLODE 25x1, Dagger:EXPLODE 25x1",END_TURN,Defend_R+,69,71,2,False,True,"[15, 0]"
+14021,defend,895,47,5,61,13,WrithingMass:MULTI_HIT 6x3,,END_TURN,Defend_R,56,61,5,False,True,"[36, 0]"
+14021,defend,1229,56,6,19,0,CorruptHeart:BLOOD_SHOTS 1x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,END_TURN,Defend_R,10,8,-2,False,False,"[15, 0]"
+14036,defend,121,13,2,64,0,GremlinNob:SKULL_BASH 11x1,GremlinNob:BULL_RUSH 19x1,END_TURN,Defend_R,53,55,2,False,True,"[1, 0]"
+14049,defend,150,12,6,47,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,47,47,0,False,False,"[8, 0]"
+14079,defend,217,14,4,54,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,40,39,-1,False,False,"[15, 0]"
+14079,defend,238,14,11,38,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,34,33,-1,False,False,"[1, 0]"
+14079,defend,365,20,4,54,0,BanditChild:POINTY_SPECIAL 2x2,BanditChild:POINTY_SPECIAL 2x2,END_TURN,Defend_R,54,51,-3,False,False,[1]
+14119,defend,170,14,3,32,0,GremlinWarrior:SCRATCH 5x1,GremlinWarrior:SCRATCH 5x1,END_TURN,Defend_R,32,32,0,False,False,"[1, 0]"
+14127,defend,107,10,4,33,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:SKULL_BASH 12x1,END_TURN,Defend_R,9,10,1,False,True,[1]
+14200,defend,91,8,5,63,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,63,63,0,False,False,[8]
+14216,defend,548,36,2,35,0,"Darkling:HARDEN 0x0, Darkling:NIP 1x1, Darkling:NIP 1x1",Darkling:HARDEN 0x0,END_TURN,Defend_R+,35,35,0,False,False,"[1, 0]"
+14216,defend,565,36,6,32,15,"Darkling:COUNT 0x0, Darkling:NIP 18x1, Darkling:REINCARNATE 0x0",Darkling:REINCARNATE 0x0,END_TURN,Defend_R+,31,31,0,False,False,"[1, 0]"
+14216,defend,625,40,2,37,0,GiantHead:COUNT 1x1,,END_TURN,Defend_R+,35,36,1,False,True,"[1, 0]"
+14231,defend,722,50,4,16,10,TimeEater:HEAD_SLAM 16x1,,END_TURN,Defend_R+,10,10,0,False,False,"[15, 0]"
+14231,defend,737,50,6,14,11,TimeEater:REVERBERATE 5x3,,END_TURN,Defend_R+,10,14,4,False,True,"[22, 0]"
+14258,defend,437,25,4,37,0,Byrd:PECK 1x6,,END_TURN,Defend_R,37,37,0,False,False,[22]
+14281,defend,767,50,1,80,0,TimeEater:HEAD_SLAM 1x1,,END_TURN,Defend_R,78,79,1,False,True,"[22, 0]"
+14357,defend,384,29,5,1,0,SlaverBoss:SCOURING_WHIP 11x1,SlaverBoss:SCOURING_WHIP 11x1,END_TURN,Defend_R,0,0,0,True,False,[1]
+14375,defend,148,11,4,49,0,"AcidSlime_S:TACKLE 4x1, AcidSlime_S:TACKLE 4x1","AcidSlime_S:DEBUFF 0x0, AcidSlime_S:DEBUFF 0x0",END_TURN,Defend_R,41,46,5,False,True,[8]
+14375,defend,331,22,6,40,8,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R+,37,40,3,False,True,"[8, 0]"
+14375,defend,434,27,22,38,6,Byrd:PECK 2x6,,END_TURN,Defend_R+,32,38,6,False,True,"[29, 0]"
+14375,defend,480,31,2,52,0,Snecko:TAIL 7x1,,END_TURN,Defend_R+,51,52,1,False,True,"[8, 0]"
+14387,defend,125,10,2,54,5,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,53,54,1,False,True,"[8, 0]"
+14387,defend,128,10,3,53,0,GremlinNob:BULL_RUSH 18x1,GremlinNob:BULL_RUSH 18x1,END_TURN,Defend_R,35,37,2,False,True,[1]
+14387,defend,162,13,2,42,10,Looter:MUG 11x1,,END_TURN,Defend_R,41,42,1,False,True,"[8, 0]"
+14403,defend,93,8,2,60,5,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 14x1,END_TURN,Defend_R+,57,60,3,False,True,[8]
+14422,defend,84,10,2,65,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,65,65,0,False,False,"[1, 0]"
+14422,defend,87,10,3,65,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,41,42,1,False,True,[8]
+14422,defend,96,10,6,8,5,GremlinNob:BULL_RUSH 37x1,GremlinNob:BULL_RUSH 37x1,END_TURN,Defend_R+,0,0,0,True,False,[1]
+14494,defend,450,33,2,22,5,Champ:FACE_SLAP 10x1,,END_TURN,Defend_R,17,22,5,False,True,"[8, 0]"
+14539,defend,185,13,3,53,8,GremlinNob:BULL_RUSH 23x1,GremlinNob:BULL_RUSH 23x1,END_TURN,Defend_R,41,42,1,False,True,[8]
+14541,defend,206,14,4,56,0,SlaverBlue:STAB 13x1,SlaverBlue:RAKE 8x1,END_TURN,Defend_R,43,48,5,False,True,"[15, 0]"
+14541,defend,211,14,5,43,5,SlaverBlue:RAKE 8x1,SlaverBlue:STAB 13x1,END_TURN,Defend_R+,40,43,3,False,True,"[15, 0]"
+14555,defend,336,21,9,32,8,Shelled Parasite:LIFE_SUCK 9x1,,END_TURN,Defend_R+,31,32,1,False,True,"[15, 0]"
+14555,cap,1285,56,6,1,31,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Evolve,END_TURN,1,0,-1,False,False,[0]
+14555,cap,1286,56,6,1,29,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Power Through,END_TURN,1,0,-1,False,False,[0]
+14555,cap,1287,56,6,1,43,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Demon Form,END_TURN,1,1,0,False,False,[0]
+14555,cap,1313,56,8,1,50,CorruptHeart:ECHO_ATTACK 49x1,CorruptHeart:BLOOD_SHOTS 6x15,True Grit,END_TURN,1,1,0,False,False,[0]
+14555,cap,1314,56,8,1,55,CorruptHeart:ECHO_ATTACK 49x1,CorruptHeart:BLOOD_SHOTS 6x15,Power Through,END_TURN,1,1,0,False,False,[0]
+14555,cap,1315,56,8,1,68,CorruptHeart:ECHO_ATTACK 49x1,CorruptHeart:BLOOD_SHOTS 6x15,Intimidate,END_TURN,1,1,0,False,False,[0]
+14555,cap,1316,56,8,1,65,CorruptHeart:ECHO_ATTACK 36x1,CorruptHeart:BLOOD_SHOTS 4x15,Spot Weakness>CorruptHeart,END_TURN,1,1,0,False,False,[0]
+14560,defend,308,25,1,30,8,BookOfStabbing:STAB 5x2,,END_TURN,Defend_R,28,30,2,False,False,[1]
+14560,defend,693,37,3,30,12,WrithingMass:ATTACK_BLOCK 17x1,,END_TURN,Defend_R,25,30,5,False,False,"[15, 0]"
+14560,defend,742,41,1,36,0,"Darkling:HARDEN 0x0, Darkling:NIP 1x1, Darkling:NIP 1x1",,END_TURN,Defend_R,34,36,2,False,False,"[8, 0]"
+14560,defend,747,41,2,34,0,"Darkling:CHOMP 1x2, Darkling:HARDEN 0x0, Darkling:CHOMP 1x2",Darkling:NIP 1x1,END_TURN,Defend_R,30,34,4,False,False,"[29, 0]"
+14568,defend,63,7,3,45,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,21,22,1,False,True,[8]
+14673,defend,186,10,5,49,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,49,49,0,False,False,"[15, 0]"
+14673,defend,196,10,9,49,8,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,49,49,0,False,False,"[8, 0]"
+14673,defend,203,10,12,49,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,49,49,0,False,False,"[8, 0]"
+14673,defend,209,10,15,49,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,49,49,0,False,False,"[1, 0]"
+14673,defend,217,10,18,49,8,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,49,49,0,False,False,"[15, 0]"
+14681,defend,108,8,2,26,5,Cultist:DARK_STRIKE 6x1,Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,25,26,1,False,True,"[1, 0]"
+14681,defend,251,18,4,60,0,Chosen:DEBILITATE 13x1,,END_TURN,Defend_R,53,52,-1,False,False,"[15, 0]"
+14681,defend,501,28,3,75,0,"Cultist:DARK_STRIKE 12x1, Chosen:POKE 4x2",Cultist:DARK_STRIKE 12x1,END_TURN,Defend_R+,75,75,0,False,False,"[15, 0]"
+14681,defend,839,39,2,75,0,"Exploder:ATTACK 8x1, Repulsor:DAZE 0x0, SphericGuardian:FRAIL_ATTACK 11x1","Exploder:BLOCK 0x0, SphericGuardian:BIG_ATTACK 11x2",END_TURN,Defend_R,68,67,-1,False,False,[1]
+14681,defend,851,39,4,68,8,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,68,68,0,False,False,"[1, 0]"
+14687,defend,96,8,2,52,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,46,49,3,False,True,"[1, 0]"
+14688,defend,134,13,2,73,5,GremlinNob:SKULL_BASH 11x1,GremlinNob:BULL_RUSH 19x1,END_TURN,Defend_R+,70,73,3,False,True,"[1, 0]"
+14715,defend,408,23,3,5,23,BookOfStabbing:BIG_STAB 24x1,BookOfStabbing:STAB 7x5,END_TURN,Defend_R,5,5,0,False,False,"[29, 0]"
+14759,defend,449,33,6,47,7,Champ:FACE_SLAP 15x1,,END_TURN,Defend_R,45,47,2,False,True,[1]
+14759,defend,930,50,5,38,0,AwakenedOne:SLASH 25x1,AwakenedOne:SOUL_STRIKE 15x4,END_TURN,Defend_R,33,38,5,False,True,"[22, 0]"
+14759,defend,942,50,7,39,19,AwakenedOne:SLASH 25x1,,END_TURN,Defend_R,39,39,0,False,False,"[8, 0]"
+14772,defend,94,11,2,54,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,46,48,2,False,True,"[8, 0]"
+14776,defend,519,27,4,13,20,"Shelled Parasite:DOUBLE_STRIKE 5x2, FungiBeast:BITE 11x1",,END_TURN,Defend_R,13,13,0,False,False,"[8, 0]"
+14782,defend,390,22,3,28,11,"Centurion:PROTECT 0x0, Healer:ATTACK 12x1",Healer:HEAL 0x0,END_TURN,Defend_R,27,28,1,False,True,"[8, 0]"
+14782,defend,458,28,2,42,0,"Cultist:DARK_STRIKE 6x1, Chosen:DRAIN 0x0",Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,39,42,3,False,True,"[1, 0]"
+14782,defend,468,28,4,36,12,"Cultist:DARK_STRIKE 12x1, Chosen:DEBILITATE 11x1",Cultist:DARK_STRIKE 12x1,END_TURN,Defend_R+,36,36,0,False,False,"[22, 0]"
+14782,defend,880,47,5,58,32,GiantHead:IT_IS_TIME 33x1,GiantHead:IT_IS_TIME 37x1,END_TURN,Defend_R+,57,58,1,False,True,"[8, 0]"
+14782,defend,954,50,2,13,19,TimeEater:HEAD_SLAM 32x1,,END_TURN,Defend_R+,7,13,6,False,True,"[29, 0]"
+14860,defend,73,7,2,63,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,54,56,2,False,True,[1]
+14880,defend,321,22,5,37,0,SnakePlant:CHOMPY_CHOMPS 1x3,SnakePlant:SPORES 0x0,END_TURN,Defend_R+,34,37,3,False,True,"[8, 0]"
+14896,defend,510,36,2,49,30,"Orb Walker:LASER 16x1, Orb Walker:LASER 16x1",Orb Walker:CLAW 21x1,END_TURN,Defend_R,47,49,2,False,True,"[1, 0]"
+14896,defend,707,45,4,68,8,"Dagger:WOUND 6x1, Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 6x1","Dagger:EXPLODE 18x1, Dagger:EXPLODE 18x1",END_TURN,Defend_R,68,68,0,False,False,"[8, 0]"
+14896,defend,803,50,4,69,25,AwakenedOne:SLASH 26x1,,END_TURN,Defend_R,69,69,0,False,False,"[22, 0]"
+14896,defend,815,50,6,69,13,AwakenedOne:SLASH 19x1,,END_TURN,Defend_R,69,69,0,False,False,"[29, 0]"
+14896,defend,820,50,7,69,0,AwakenedOne:SLASH 19x1,AwakenedOne:SOUL_STRIKE 9x4,END_TURN,Defend_R,69,69,0,False,False,"[36, 0]"
+14951,defend,114,7,2,69,7,GremlinNob:SKULL_BASH 11x1,GremlinNob:BULL_RUSH 19x1,END_TURN,Defend_R,65,67,2,False,True,"[1, 0]"
+15055,defend,233,18,3,72,9,Shelled Parasite:DOUBLE_STRIKE 5x2,,END_TURN,Defend_R,71,72,1,False,True,[1]
+15065,defend,251,18,2,75,0,Chosen:DEBILITATE 9x1,,END_TURN,Defend_R,72,71,-1,False,False,"[1, 0]"
+15065,defend,538,31,5,65,0,Snecko:BITE 20x1,Snecko:TAIL 11x1,END_TURN,Defend_R,54,53,-1,False,False,[8]
+15065,defend,636,36,1,106,5,"Darkling:HARDEN 0x0, Darkling:HARDEN 0x0, Darkling:NIP 10x1",Darkling:NIP 11x1,END_TURN,Defend_R+,101,106,5,False,True,"[8, 0]"
+15065,defend,903,45,2,93,0,"Repulsor:ATTACK 13x1, Spiker:BUFF_THORNS 0x0, SphericGuardian:FRAIL_ATTACK 11x1","Repulsor:DAZE 0x0, SphericGuardian:BIG_ATTACK 11x2",END_TURN,Defend_R,75,74,-1,False,False,"[1, 0]"
+15065,defend,916,45,4,69,6,"Repulsor:DAZE 0x0, Spiker:BUFF_THORNS 0x0, SphericGuardian:BLOCK_ATTACK 11x1",SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,69,69,0,False,False,"[1, 0]"
+15065,defend,1082,48,1,122,8,"JawWorm:BELLOW 0x0, JawWorm:BELLOW 0x0, JawWorm:CHOMP 12x1",,END_TURN,Defend_R,118,122,4,False,True,"[15, 0]"
+15065,defend,1123,50,1,106,0,"Deca:BEAM 12x2, Donu:CIRCLE_OF_PROTECTION 0x0","Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 12x2",END_TURN,Defend_R,88,87,-1,False,False,"[1, 0]"
+15110,defend,162,13,2,37,4,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,34,37,3,False,True,"[1, 0]"
+15120,defend,75,8,2,54,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,46,48,2,False,True,[1]
+15120,defend,78,8,3,46,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,22,23,1,False,True,[8]
+15142,defend,402,27,4,61,8,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,61,61,0,False,False,[8]
+15142,defend,795,46,1,72,7,"JawWorm:BELLOW 0x0, JawWorm:THRASH 12x1, JawWorm:BELLOW 0x0",,END_TURN,Defend_R,70,72,2,False,True,"[8, 0]"
+15146,defend,955,50,10,50,19,AwakenedOne:SLASH 22x1,,END_TURN,Defend_R,50,50,0,False,False,[8]
+15166,defend,110,8,6,72,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,71,72,1,False,True,"[15, 0]"
+15177,defend,42,3,2,62,5,Cultist:DARK_STRIKE 6x1,Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,61,62,1,False,False,"[1, 0]"
+15177,defend,169,14,3,52,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,28,29,1,False,False,"[1, 0]"
+15194,defend,634,39,1,66,8,WrithingMass:ATTACK_DEBUFF 9x1,,END_TURN,Defend_R,65,66,1,False,True,"[1, 0]"
+15194,defend,694,41,3,72,3,"Spiker:ATTACK 9x1, Spiker:BUFF_THORNS 0x0",Spiker:BUFF_THORNS 0x0,END_TURN,Defend_R,72,72,0,False,False,"[15, 0]"
+15199,defend,89,7,2,65,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,60,62,2,False,True,[1]
+15200,defend,412,33,3,38,12,"BronzeOrb:BEAM 8x1, BronzeAutomaton:BOOST 0x0, BronzeOrb:BEAM 8x1",BronzeAutomaton:FLAIL 8x2,END_TURN,Defend_R+,34,38,4,False,True,"[29, 0]"
+15200,defend,418,33,4,34,30,"BronzeOrb:STASIS 0x0, BronzeAutomaton:FLAIL 12x2, BronzeOrb:BEAM 8x1","BronzeAutomaton:BOOST 0x0, BronzeOrb:SUPPORT_BEAM 0x0",END_TURN,Defend_R,32,34,2,False,True,"[8, 0]"
+15200,defend,755,50,3,82,27,"Deca:BEAM 15x2, Donu:CIRCLE_OF_PROTECTION 0x0","Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 15x2",END_TURN,Defend_R,79,82,3,False,True,"[36, 0]"
+15204,defend,383,28,3,75,16,BookOfStabbing:BIG_STAB 18x1,BookOfStabbing:STAB 1x5,END_TURN,Defend_R,73,75,2,False,True,"[1, 0]"
+15265,defend,182,14,3,52,0,GremlinWarrior:SCRATCH 5x1,GremlinWarrior:SCRATCH 5x1,END_TURN,Defend_R,52,52,0,False,False,"[15, 0]"
+15265,defend,325,24,1,87,0,BookOfStabbing:STAB 7x2,,END_TURN,Defend_R,79,78,-1,False,False,"[15, 0]"
+15268,defend,454,30,10,71,11,Healer:ATTACK 13x1,Healer:BUFF 0x0,END_TURN,Defend_R+,71,71,0,False,False,"[29, 0]"
+15293,defend,379,28,5,46,21,SphericGuardian:BIG_ATTACK 11x2,SphericGuardian:BLOCK_ATTACK 11x1,END_TURN,Defend_R+,46,46,0,False,False,"[15, 0]"
+15323,defend,317,18,2,56,10,Shelled Parasite:LIFE_SUCK 12x1,,END_TURN,Defend_R,56,56,0,False,False,"[1, 0]"
+15323,defend,344,18,6,54,9,Shelled Parasite:LIFE_SUCK 12x1,,END_TURN,Defend_R+,54,54,0,False,False,"[22, 0]"
+15323,defend,476,31,3,52,0,BookOfStabbing:BIG_STAB 24x1,BookOfStabbing:STAB 7x5,END_TURN,Defend_R,37,36,-1,False,False,"[1, 0]"
+15343,defend,196,18,1,73,0,"Looter:MUG 12x1, Mugger:MUG 12x1","Looter:MUG 12x1, Mugger:MUG 12x1",END_TURN,Defend_R,55,54,-1,False,False,"[1, 0]"
+15407,cap,891,56,4,17,75,CorruptHeart:GAIN_ONE_STRENGTH 0x0,,Burning Pact,END_TURN,17,17,0,False,False,[0]
+15407,cap,893,56,4,17,80,CorruptHeart:GAIN_ONE_STRENGTH 0x0,,Headbutt>CorruptHeart,END_TURN,17,17,0,False,False,[0]
+15407,cap,917,56,7,26,4,CorruptHeart:GAIN_ONE_STRENGTH 0x0,,Sword Boomerang,END_TURN,26,26,0,False,False,[0]
+15412,defend,158,11,2,46,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,38,40,2,False,True,"[1, 0]"
+15412,defend,593,35,5,28,0,"Spiker:BUFF_THORNS 0x0, Spiker:ATTACK 9x1",Spiker:BUFF_THORNS 0x0,END_TURN,Defend_R,22,28,6,False,True,"[22, 0]"
+15412,defend,597,35,7,22,13,"Spiker:ATTACK 9x1, Spiker:ATTACK 9x1","Spiker:BUFF_THORNS 0x0, Spiker:BUFF_THORNS 0x0",END_TURN,Defend_R,20,22,2,False,True,"[22, 0]"
+15412,defend,600,35,9,20,6,"Spiker:ATTACK 9x1, Spiker:ATTACK 9x1","Spiker:ATTACK 9x1, Spiker:BUFF_THORNS 0x0",END_TURN,Defend_R,11,17,6,False,True,"[29, 0]"
+15412,defend,633,36,4,32,0,Orb Walker:LASER 1x1,,END_TURN,Defend_R,32,32,0,False,False,"[15, 0]"
+15412,defend,647,37,1,34,0,"Darkling:HARDEN 0x0, Darkling:NIP 6x1, Darkling:HARDEN 0x0",,END_TURN,Defend_R,28,34,6,False,True,"[8, 0]"
+15412,defend,690,39,1,34,0,"JawWorm:CHOMP 1x1, JawWorm:THRASH 1x1, JawWorm:THRASH 1x1",,END_TURN,Defend_R,31,34,3,False,True,"[8, 0]"
+15412,defend,702,39,3,30,0,"JawWorm:CHOMP 1x1, JawWorm:THRASH 1x1, JawWorm:THRASH 1x1",,END_TURN,Defend_R,29,30,1,False,True,"[15, 0]"
+15412,defend,788,42,2,22,0,Transient:ATTACK 1x1,Transient:ATTACK 1x1,END_TURN,Defend_R,22,22,0,False,False,"[8, 0]"
+15412,defend,826,44,2,31,12,WrithingMass:ATTACK_DEBUFF 18x1,,END_TURN,Defend_R,25,31,6,False,True,"[57, 0]"
+15412,defend,834,44,4,25,16,WrithingMass:ATTACK_BLOCK 24x1,,END_TURN,Defend_R,25,25,0,False,False,"[1, 0]"
+15412,defend,839,44,5,25,19,WrithingMass:MULTI_HIT 10x3,,END_TURN,Defend_R,17,23,6,False,True,"[50, 0]"
+15412,defend,1003,48,4,21,0,"Repulsor:DAZE 0x0, Spiker:BUFF_THORNS 0x0, Repulsor:ATTACK 13x1",Repulsor:DAZE 0x0,END_TURN,Defend_R,11,17,6,False,True,"[29, 0]"
+15412,defend,1015,48,9,11,0,"Repulsor:DAZE 0x0, Spiker:ATTACK 9x1, Repulsor:DAZE 0x0",Spiker:ATTACK 9x1,END_TURN,Defend_R,11,11,0,False,False,"[50, 0]"
+15430,defend,374,30,3,25,8,"Shelled Parasite:LIFE_SUCK 10x1, FungiBeast:GROW 0x0",FungiBeast:BITE 6x1,END_TURN,Defend_R,25,25,0,False,False,"[8, 0]"
+15452,defend,68,7,2,82,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,74,76,2,False,True,"[15, 0]"
+15478,defend,438,27,4,38,5,SlaverBoss:SCOURING_WHIP 10x1,SlaverBoss:SCOURING_WHIP 10x1,END_TURN,Defend_R,33,38,5,False,True,"[50, 0]"
+15478,defend,923,50,2,76,5,TimeEater:REVERBERATE 6x3,,END_TURN,Defend_R,63,68,5,False,True,"[1, 0]"
+15478,cap,1132,56,3,29,7,CorruptHeart:ECHO_ATTACK 50x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Armaments+,END_TURN,0,0,0,True,False,[0]
+15478,cap,1133,56,3,29,8,CorruptHeart:ECHO_ATTACK 50x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Flame Barrier+,END_TURN,0,0,0,True,False,[0]
+15478,cap,1134,56,3,29,18,CorruptHeart:ECHO_ATTACK 50x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Reaper+,END_TURN,0,0,0,True,False,[0]
+15480,defend,130,10,2,52,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,44,46,2,False,True,[15]
+15514,defend,250,16,4,21,0,Hexaghost:TACKLE 2x2,Hexaghost:SEAR 2x1,END_TURN,Defend_R,20,21,1,False,True,"[8, 0]"
+15514,defend,678,45,3,114,0,Transient:ATTACK 14x1,Transient:ATTACK 21x1,END_TURN,Defend_R+,103,103,0,False,False,"[1, 0]"
+15552,defend,161,11,4,22,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,22,22,0,False,False,[1]
+15552,defend,206,14,3,58,3,GremlinNob:BULL_RUSH 18x1,GremlinNob:BULL_RUSH 18x1,END_TURN,Defend_R,47,49,2,False,True,"[8, 0]"
+15552,defend,299,18,4,64,3,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,62,64,2,False,True,[8]
+15552,defend,356,20,6,26,6,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R+,25,26,1,False,True,"[22, 0]"
+15552,defend,408,22,5,12,3,Snecko:TAIL 7x1,,END_TURN,Defend_R+,12,12,0,False,False,"[1, 0]"
+15552,defend,419,22,8,11,16,Snecko:BITE 20x1,,END_TURN,Defend_R+,11,11,0,False,False,"[15, 0]"
+15552,defend,444,25,2,17,0,"Byrd:HEADBUTT 3x1, Chosen:DRAIN 0x0",Byrd:GO_AIRBORNE 0x0,END_TURN,Defend_R,17,17,0,False,False,[1]
+15600,defend,102,7,3,67,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,46,47,1,False,True,"[1, 0]"
+15600,defend,205,14,3,33,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,12,13,1,False,True,"[1, 0]"
+15604,defend,525,33,4,82,29,"BronzeOrb:BEAM 6x1, BronzeAutomaton:FLAIL 12x2",BronzeAutomaton:BOOST 0x0,END_TURN,Defend_R+,81,82,1,False,True,"[15, 0]"
+15662,defend,62,7,2,68,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,63,65,2,False,True,[8]
+15737,defend,27,3,2,74,5,Cultist:DARK_STRIKE 6x1,Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,73,74,1,False,True,[8]
+15755,defend,453,22,3,43,17,"Byrd:HEADBUTT 5x1, Chosen:POKE 8x2",Byrd:GO_AIRBORNE 0x0,END_TURN,Defend_R,43,43,0,False,False,"[15, 0]"
+15782,defend,131,13,3,59,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,55,54,-1,False,False,"[8, 0]"
+15782,defend,133,13,4,55,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,51,50,-1,False,False,"[1, 0]"
+15782,defend,143,13,7,51,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,47,46,-1,False,False,"[8, 0]"
+15782,defend,468,29,2,40,0,"SlaverBoss:SCOURING_WHIP 6x1, GremlinNob:SKULL_BASH 8x1","SlaverBoss:SCOURING_WHIP 6x1, GremlinNob:BULL_RUSH 14x1",END_TURN,Defend_R,32,29,-3,False,False,"[8, 0]"
+15782,defend,565,33,8,24,16,TheCollector:FIREBALL 46x1,,END_TURN,Defend_R+,51,51,0,False,False,[1]
+15782,defend,671,40,2,42,0,Nemesis:SCYTHE 27x1,,END_TURN,Defend_R,21,20,-1,False,False,[1]
+15785,defend,84,7,2,75,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,75,75,0,False,False,"[1, 0]"
+15812,defend,55,6,4,42,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,42,42,0,False,False,"[8, 0]"
+15823,defend,148,12,8,70,5,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,70,70,0,False,False,"[8, 0]"
+15865,defend,110,8,2,62,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,56,59,3,False,True,"[15, 0]"
+15865,defend,571,50,1,31,15,"Cultist:INCANTATION 0x0, Cultist:INCANTATION 0x0, AwakenedOne:SLASH 18x1","Cultist:DARK_STRIKE 4x1, Cultist:DARK_STRIKE 4x1",END_TURN,Defend_R,28,31,3,False,True,[1]
+15865,defend,764,55,1,80,9,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 6x2","SpireShield:BASH 21x1, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,80,80,0,False,False,"[1, 0]"
+15916,defend,49,6,2,50,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,48,50,2,False,True,"[15, 0]"
+15939,defend,67,4,3,49,10,AcidSlime_M:NORMAL_TACKLE 12x1,,END_TURN,Defend_R,49,49,0,False,False,"[8, 0]"
+15992,defend,33,3,2,39,5,Cultist:DARK_STRIKE 6x1,Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,38,39,1,False,True,"[8, 0]"
+16064,defend,91,6,5,58,0,"Sentry:BEAM 12x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 12x1",END_TURN,Defend_R,58,58,0,False,False,"[1, 0]"
+16064,defend,107,6,10,55,5,"Sentry:BOLT 0x0, Sentry:BEAM 12x1","Sentry:BEAM 12x1, Sentry:BOLT 0x0",END_TURN,Defend_R+,55,55,0,False,False,"[1, 0]"
+16064,defend,451,30,4,63,8,Chosen:DEBILITATE 15x1,,END_TURN,Defend_R,63,63,0,False,False,"[8, 0]"
+16111,defend,867,51,1,13,21,"Cultist:INCANTATION 0x0, Cultist:INCANTATION 0x0, AwakenedOne:SLASH 22x1","Cultist:DARK_STRIKE 6x1, Cultist:DARK_STRIKE 6x1",END_TURN,Defend_R,12,13,1,False,False,"[1, 0]"
+16135,defend,116,6,2,69,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,69,69,0,False,False,"[15, 0]"
+16162,defend,534,33,9,61,16,Champ:HEAVY_SLASH 27x1,,END_TURN,Defend_R+,50,56,6,False,True,"[8, 0]"
+16203,defend,106,8,2,85,0,GremlinNob:SKULL_BASH 10x1,GremlinNob:BULL_RUSH 18x1,END_TURN,Defend_R,75,77,2,False,True,[8]
+16203,defend,402,33,7,13,7,"BronzeOrb:BEAM 8x1, BronzeAutomaton:BOOST 0x0",BronzeAutomaton:FLAIL 16x2,END_TURN,Defend_R+,13,13,0,False,False,"[1, 0]"
+16219,defend,315,20,6,67,16,Chosen:DEBILITATE 18x1,,END_TURN,Defend_R+,65,67,2,False,True,"[8, 0]"
+16219,defend,736,37,4,76,16,WrithingMass:MULTI_HIT 6x3,,END_TURN,Defend_R+,76,76,0,False,False,"[1, 0]"
+16223,defend,470,35,5,64,4,"Darkling:COUNT 0x0, Darkling:HARDEN 0x0, Darkling:CHOMP 8x2","Darkling:REINCARNATE 0x0, Darkling:NIP 10x1",END_TURN,Defend_R+,52,52,0,False,False,[15]
+16223,defend,720,46,3,40,11,SphericGuardian:BIG_ATTACK 8x2,SphericGuardian:BLOCK_ATTACK 8x1,END_TURN,Defend_R+,40,40,0,False,False,[15]
+16223,defend,921,51,6,15,23,TimeEater:HEAD_SLAM 25x1,,END_TURN,Defend_R+,13,15,2,False,True,[43]
+16234,defend,143,12,1,60,7,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,57,60,3,False,True,[1]
+16234,defend,184,14,2,52,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,50,46,-4,False,False,"[1, 0]"
+16234,defend,216,16,6,33,0,TheGuardian:TWIN_SLAM 8x2,TheGuardian:WHIRLWIND 5x4,END_TURN,Defend_R,23,22,-1,False,False,[22]
+16248,defend,150,10,2,49,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,41,43,2,False,True,[1]
+16248,defend,153,10,3,41,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,20,21,1,False,True,[8]
+16287,defend,77,6,2,71,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,63,65,2,False,True,"[1, 0]"
+16287,defend,623,40,1,84,5,"Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 6x1",Dagger:EXPLODE 18x1,END_TURN,Defend_R+,83,84,1,False,True,"[1, 0]"
+16337,defend,190,14,3,61,8,GremlinNob:BULL_RUSH 33x1,GremlinNob:BULL_RUSH 33x1,END_TURN,Defend_R,36,37,1,False,True,"[15, 0]"
+16337,defend,455,27,6,39,10,Snecko:TAIL 15x1,,END_TURN,Defend_R+,33,38,5,False,True,"[8, 0]"
+16343,defend,56,7,2,75,0,GremlinNob:SKULL_BASH 11x1,GremlinNob:BULL_RUSH 19x1,END_TURN,Defend_R,67,69,2,False,True,[15]
+16352,defend,166,13,4,61,10,JawWorm:THRASH 12x1,,END_TURN,Defend_R,61,61,0,False,False,"[15, 0]"
+16440,defend,372,24,5,48,0,SnakePlant:CHOMPY_CHOMPS 4x3,SnakePlant:CHOMPY_CHOMPS 4x3,END_TURN,Defend_R,42,39,-3,False,False,"[8, 0]"
+16440,defend,571,33,3,52,0,"TorchHead:TACKLE 7x1, TheCollector:BUFF 0x0","TorchHead:TACKLE 7x1, TheCollector:MEGA_DEBUFF 0x0",END_TURN,Defend_R,51,50,-1,False,False,"[15, 0]"
+16475,defend,852,41,5,84,27,GiantHead:IT_IS_TIME 30x1,GiantHead:IT_IS_TIME 33x1,END_TURN,Defend_R,84,84,0,False,False,"[8, 0]"
+16475,defend,1019,48,4,101,9,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,101,101,0,False,False,[15]
+16475,cap,1296,56,8,9,11,CorruptHeart:ECHO_ATTACK 36x1,CorruptHeart:BLOOD_SHOTS 4x15,Second Wind+,END_TURN,9,0,-9,False,False,[0]
+16567,defend,140,14,2,55,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,47,49,2,False,True,"[8, 0]"
+16578,defend,506,31,2,67,0,"Cultist:DARK_STRIKE 6x1, Chosen:DEBILITATE 9x1",Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,58,57,-1,False,False,"[1, 0]"
+16578,defend,534,33,2,93,0,"BronzeOrb:STASIS 0x0, BronzeAutomaton:FLAIL 8x2, BronzeOrb:STASIS 0x0",BronzeAutomaton:BOOST 0x0,END_TURN,Defend_R,87,86,-1,False,False,"[22, 0]"
+16589,defend,72,8,2,47,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,39,41,2,False,True,"[1, 0]"
+16596,defend,357,29,2,37,20,BookOfStabbing:STAB 7x3,BookOfStabbing:BIG_STAB 24x1,END_TURN,Defend_R+,35,36,1,False,False,[8]
+16629,defend,112,8,7,48,0,Lagavulin:STRONG_ATK 18x1,Lagavulin:DEBUFF 0x0,END_TURN,Defend_R,36,35,-1,False,False,"[1, 0]"
+16629,defend,678,39,4,75,8,SphericGuardian:BLOCK_ATTACK 12x1,SphericGuardian:BIG_ATTACK 12x2,END_TURN,Defend_R,75,75,0,False,False,"[22, 0]"
+16669,defend,126,10,3,44,5,FungiBeast:BITE 11x1,FungiBeast:GROW 0x0,END_TURN,Defend_R+,38,44,6,False,True,"[15, 0]"
+16669,defend,274,18,5,61,0,Chosen:ZAP 23x1,,END_TURN,Defend_R,42,47,5,False,True,"[15, 0]"
+16671,defend,71,7,3,53,5,GremlinNob:BULL_RUSH 28x1,GremlinNob:BULL_RUSH 28x1,END_TURN,Defend_R,30,30,0,False,False,"[8, 0]"
+16671,defend,305,23,5,35,0,"GremlinThief:PUNCTURE 1x1, GremlinLeader:RALLY 0x0",GremlinThief:PUNCTURE 1x1,END_TURN,Defend_R,34,35,1,False,True,"[8, 0]"
+16671,defend,436,29,2,36,0,"Centurion:SLASH 1x1, Healer:HEAL 0x0",Healer:HEAL 0x0,END_TURN,Defend_R,36,36,0,False,False,"[8, 0]"
+16674,defend,358,28,1,56,13,"Centurion:SLASH 10x1, Healer:ATTACK 6x1",Healer:BUFF 0x0,END_TURN,Defend_R+,53,56,3,False,True,"[15, 0]"
+16689,defend,85,6,2,67,8,GremlinNob:SKULL_BASH 11x1,GremlinNob:BULL_RUSH 19x1,END_TURN,Defend_R,64,66,2,False,True,"[1, 0]"
+16701,defend,229,20,2,75,0,"Cultist:DARK_STRIKE 6x1, Chosen:DEBILITATE 12x1",Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,63,63,0,False,False,"[1, 0]"
+16701,defend,263,22,3,69,8,Cultist:DARK_STRIKE 9x1,Cultist:DARK_STRIKE 9x1,END_TURN,Defend_R+,68,69,1,False,True,"[1, 0]"
+16701,cap,1054,56,5,51,57,CorruptHeart:BLOOD_SHOTS 3x15,CorruptHeart:ECHO_ATTACK 35x1,Bash+>CorruptHeart,END_TURN,51,51,0,False,False,[0]
+16701,cap,1078,56,9,9,23,CorruptHeart:ECHO_ATTACK 49x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Pommel Strike>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+16701,cap,1079,56,9,9,20,CorruptHeart:ECHO_ATTACK 49x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Body Slam+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+16701,cap,1080,56,9,9,17,CorruptHeart:ECHO_ATTACK 49x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Bash+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+16727,defend,337,19,5,20,0,"BanditChild:POINTY_SPECIAL 6x2, BanditBear:MAUL 15x1","BanditChild:POINTY_SPECIAL 6x2, BanditBear:LUNGE 7x1",END_TURN,Defend_R+,0,0,0,True,False,"[1, 0]"
+16744,defend,174,12,3,46,14,GremlinNob:BULL_RUSH 28x1,GremlinNob:BULL_RUSH 28x1,END_TURN,Defend_R,32,34,2,False,True,"[1, 0]"
+16787,defend,75,8,1,32,0,"FuzzyLouseDefensive:WEAKEN 0x0, FuzzyLouseNormal:BITE 7x1",FuzzyLouseDefensive:BITE 7x1,END_TURN,Defend_R,31,30,-1,False,False,"[1, 0]"
+16787,defend,94,10,4,37,0,Lagavulin:STRONG_ATK 20x1,Lagavulin:STRONG_ATK 20x1,END_TURN,Defend_R,23,22,-1,False,False,"[1, 0]"
+16787,defend,265,21,3,62,0,BanditBear:MAUL 15x1,BanditBear:LUNGE 7x1,END_TURN,Defend_R,53,48,-5,False,False,"[1, 0]"
+16787,defend,389,29,4,44,0,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,39,36,-3,False,False,"[1, 0]"
+16787,defend,431,31,3,44,0,BookOfStabbing:BIG_STAB 18x1,BookOfStabbing:STAB 5x5,END_TURN,Defend_R,32,32,0,False,False,"[1, 0]"
+16798,defend,565,37,3,75,3,Maw:NOMNOMNOM 3x2,Maw:DROOL 0x0,END_TURN,Defend_R+,75,75,0,False,False,"[43, 0]"
+16798,cap,1093,56,6,38,14,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Shrug It Off+,END_TURN,37,21,-16,False,False,[0]
+16798,cap,1094,56,6,38,25,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Defend_R,END_TURN,37,32,-5,False,False,[0]
+16798,defend,1095,56,6,38,30,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,END_TURN,Defend_R,37,38,1,False,True,"[64, 0]"
+16798,cap,1109,56,9,30,5,CorruptHeart:BLOOD_SHOTS 4x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Bludgeon+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+16802,defend,172,13,4,30,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,30,30,0,False,False,"[22, 0]"
+16802,defend,176,13,5,30,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,30,30,0,False,False,"[8, 0]"
+16802,defend,366,24,6,54,3,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,54,54,0,False,False,"[43, 0]"
+16833,defend,181,13,2,70,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,62,64,2,False,True,"[15, 0]"
+16860,defend,71,6,3,71,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,50,51,1,False,True,"[1, 0]"
+16865,cap,1055,56,4,24,35,CorruptHeart:GAIN_ONE_STRENGTH 0x0,,Shockwave,END_TURN,23,23,0,False,False,[0]
+16865,cap,1056,56,4,24,33,CorruptHeart:GAIN_ONE_STRENGTH 0x0,,Thunderclap,END_TURN,23,23,0,False,False,[0]
+16877,defend,264,18,4,64,6,Shelled Parasite:LIFE_SUCK 9x1,,END_TURN,Defend_R,64,64,0,False,False,"[22, 0]"
+16877,defend,272,18,7,61,6,Shelled Parasite:LIFE_SUCK 9x1,,END_TURN,Defend_R,61,61,0,False,False,[15]
+16884,defend,77,7,2,68,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,60,62,2,False,True,"[1, 0]"
+16884,defend,80,7,3,60,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,36,37,1,False,True,"[8, 0]"
+16917,defend,896,45,3,53,0,Orb Walker:CLAW 19x1,,END_TURN,Defend_R,38,38,0,False,False,"[1, 0]"
+16976,defend,1050,56,2,90,8,CorruptHeart:ECHO_ATTACK 46x1,CorruptHeart:BLOOD_SHOTS 0x15,END_TURN,Defend_R,52,54,2,False,False,"[29, 0]"
+16976,cap,1091,56,8,15,0,CorruptHeart:ECHO_ATTACK 36x1,CorruptHeart:BLOOD_SHOTS 4x15,Pommel Strike+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+16976,cap,1092,56,8,12,0,CorruptHeart:ECHO_ATTACK 36x1,CorruptHeart:BLOOD_SHOTS 4x15,Cleave,END_TURN,0,0,0,True,False,[0]
+16976,cap,1093,56,8,9,0,CorruptHeart:ECHO_ATTACK 36x1,CorruptHeart:BLOOD_SHOTS 4x15,Strike_R>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+16984,defend,173,14,6,43,3,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,43,43,0,False,False,"[1, 0]"
+16988,defend,191,14,3,13,0,GremlinWarrior:SCRATCH 5x1,GremlinWarrior:SCRATCH 5x1,END_TURN,Defend_R,13,13,0,False,False,[1]
+16991,defend,470,31,8,65,13,Chosen:DEBILITATE 16x1,,END_TURN,Defend_R+,65,65,0,False,False,"[50, 0]"
+17011,defend,672,51,1,48,22,TimeEater:REVERBERATE 8x3,,END_TURN,Defend_R+,46,48,2,False,True,"[8, 0]"
+17137,defend,149,14,4,71,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,71,71,0,False,False,"[8, 0]"
+17137,defend,488,38,2,74,8,"Darkling:HARDEN 0x0, Darkling:HARDEN 0x0, Darkling:NIP 9x1",Darkling:NIP 9x1,END_TURN,Defend_R,74,74,0,False,False,"[15, 0]"
+17137,defend,526,40,1,61,8,"Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 9x1",Dagger:EXPLODE 25x1,END_TURN,Defend_R,61,61,0,False,False,"[8, 0]"
+17165,defend,78,7,6,42,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,42,42,0,False,False,"[8, 0]"
+17165,defend,82,7,8,42,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,42,42,0,False,False,"[1, 0]"
+17211,defend,148,10,10,64,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,64,64,0,False,False,"[22, 0]"
+17211,defend,222,13,5,14,8,SlaverRed:SCRAPE 9x1,SlaverRed:STAB 14x1,END_TURN,Defend_R,13,14,1,False,True,"[1, 0]"
+17223,defend,53,6,3,56,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,32,33,1,False,True,"[8, 0]"
+17249,defend,25,2,1,71,0,"FuzzyLouseDefensive:BITE 6x1, FuzzyLouseNormal:BITE 8x1",,END_TURN,Defend_R,63,62,-1,False,False,[15]
+17249,defend,37,3,1,69,0,AcidSlime_M:NORMAL_TACKLE 12x1,,END_TURN,Defend_R,63,62,-1,False,False,[1]
+17249,defend,42,3,3,63,0,AcidSlime_M:WOUND_TACKLE 8x1,,END_TURN,Defend_R,61,60,-1,False,False,"[15, 0]"
+17249,defend,206,16,7,31,0,TheGuardian:ROLL_ATTACK 10x1,TheGuardian:TWIN_SLAM 8x2,END_TURN,Defend_R,27,26,-1,False,False,"[8, 0]"
+17310,defend,251,20,3,54,0,"Byrd:CAW 0x0, Byrd:SWOOP 5x1",,END_TURN,Defend_R,54,54,0,False,False,"[8, 0]"
+17310,defend,349,23,3,52,17,BookOfStabbing:BIG_STAB 18x1,BookOfStabbing:STAB 5x5,END_TURN,Defend_R,52,52,0,False,False,"[1, 0]"
+17310,defend,466,28,4,64,0,BanditBear:LUNGE 10x1,BanditBear:MAUL 20x1,END_TURN,Defend_R,63,58,-5,False,False,"[8, 0]"
+17310,defend,703,35,2,75,0,"Exploder:ATTACK 11x1, Spiker:BUFF_THORNS 0x0",Exploder:BLOCK 0x0,END_TURN,Defend_R,73,72,-1,False,False,"[1, 0]"
+17327,defend,354,16,8,25,0,Hexaghost:SEAR 9x1,Hexaghost:INFERNO 6x6,END_TURN,Defend_R,15,20,5,False,True,"[15, 0]"
+17329,defend,213,14,2,43,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,37,40,3,False,True,"[1, 0]"
+17387,defend,407,28,5,33,22,"Byrd:HEADBUTT 3x1, Chosen:POKE 10x2",Byrd:GO_AIRBORNE 0x0,END_TURN,Defend_R+,33,33,0,False,False,"[43, 0]"
+17387,defend,546,35,3,37,0,Orb Walker:CLAW 1x1,,END_TURN,Defend_R+,36,37,1,False,True,"[22, 0]"
+17387,defend,605,39,4,38,8,"Spiker:BUFF_THORNS 0x0, Repulsor:ATTACK 13x1, Spiker:BUFF_THORNS 0x0",Repulsor:DAZE 0x0,END_TURN,Defend_R+,38,38,0,False,False,"[22, 0]"
+17387,defend,714,42,1,39,0,"Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 1x1",Dagger:EXPLODE 1x1,END_TURN,Defend_R+,38,39,1,False,True,"[22, 0]"
+17387,defend,725,42,3,38,0,"Reptomancer:SNAKE_STRIKE 1x2, Dagger:EXPLODE 1x1",,END_TURN,Defend_R+,38,38,0,False,False,"[1, 0]"
+17387,defend,850,46,9,40,0,"Repulsor:DAZE 0x0, Spiker:ATTACK 9x1",Spiker:ATTACK 9x1,END_TURN,Defend_R,40,40,0,False,False,"[36, 0]"
+17387,defend,851,46,10,40,0,"Repulsor:DAZE 0x0, Spiker:ATTACK 9x1",Spiker:ATTACK 9x1,END_TURN,Defend_R,40,40,0,False,False,"[36, 0]"
+17387,defend,852,46,11,40,0,"Repulsor:DAZE 0x0, Spiker:ATTACK 9x1",Spiker:ATTACK 9x1,END_TURN,Defend_R,40,40,0,False,False,"[36, 0]"
+17397,defend,79,6,2,63,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,55,57,2,False,True,"[1, 0]"
+17397,defend,218,16,9,50,15,TheGuardian:TWIN_SLAM 8x2,TheGuardian:WHIRLWIND 5x4,END_TURN,Defend_R,49,50,1,False,True,[8]
+17401,defend,61,7,3,65,0,GremlinNob:BULL_RUSH 18x1,GremlinNob:BULL_RUSH 18x1,END_TURN,Defend_R,47,49,2,False,True,"[1, 0]"
+17417,defend,156,14,3,47,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,23,24,1,False,True,"[8, 0]"
+17418,defend,585,37,2,67,30,Transient:ATTACK 33x1,Transient:ATTACK 40x1,END_TURN,Defend_R,67,67,0,False,False,"[22, 0]"
+17418,defend,1039,55,1,75,11,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 6x2","SpireShield:BASH 21x1, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,75,75,0,False,False,"[15, 0]"
+17424,defend,158,12,2,28,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,20,22,2,False,True,"[15, 0]"
+17445,cap,1535,56,10,34,0,CorruptHeart:GAIN_ONE_STRENGTH 0x0,,Berserk+,END_TURN,31,34,3,False,False,[0]
+17446,defend,420,24,3,33,0,Shelled Parasite:FELL 1x1,,END_TURN,Defend_R,32,33,1,False,True,"[8, 0]"
+17485,defend,297,33,2,65,0,Champ:HEAVY_SLASH 20x1,,END_TURN,Defend_R,51,48,-3,False,False,"[1, 0]"
+17485,defend,375,35,2,72,0,"Darkling:CHOMP 8x2, Darkling:NIP 6x1, Darkling:NIP 9x1",Darkling:HARDEN 0x0,END_TURN,Defend_R,47,46,-1,False,False,"[22, 0]"
+17503,defend,87,7,10,47,8,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,47,47,0,False,False,[1]
+17503,defend,114,10,3,50,0,GremlinNob:BULL_RUSH 18x1,GremlinNob:BULL_RUSH 18x1,END_TURN,Defend_R,35,37,2,False,True,"[1, 0]"
+17503,defend,118,10,4,35,23,GremlinNob:BULL_RUSH 24x1,GremlinNob:SKULL_BASH 15x1,END_TURN,Defend_R,35,35,0,False,False,[22]
+17503,defend,661,44,1,104,8,"Dagger:WOUND 6x1, Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 6x1","Dagger:EXPLODE 18x1, Dagger:EXPLODE 18x1",END_TURN,Defend_R,103,104,1,False,False,"[15, 0]"
+17503,defend,747,46,3,97,30,"Spiker:ATTACK 9x1, SphericGuardian:BIG_ATTACK 11x2","Spiker:BUFF_THORNS 0x0, SphericGuardian:BLOCK_ATTACK 11x1",END_TURN,Defend_R,97,97,0,False,False,"[22, 0]"
+17503,defend,931,51,1,104,0,"Deca:BEAM 12x2, Donu:CIRCLE_OF_PROTECTION 0x0","Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 12x2",END_TURN,Defend_R,89,88,-1,False,False,"[8, 0]"
+17503,cap,1108,56,6,48,40,CorruptHeart:ECHO_ATTACK 35x1,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Reckless Charge>CorruptHeart,END_TURN,48,48,0,False,False,[0]
+17514,defend,272,20,2,63,0,"Cultist:DARK_STRIKE 6x1, Chosen:DRAIN 0x0",Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,60,63,3,False,True,[15]
+17514,defend,902,50,2,70,16,"Cultist:DARK_STRIKE 4x1, Cultist:DARK_STRIKE 4x1, AwakenedOne:SLASH 22x1","Cultist:DARK_STRIKE 4x1, Cultist:DARK_STRIKE 4x1, AwakenedOne:SOUL_STRIKE 12x4",END_TURN,Defend_R+,64,70,6,False,True,"[8, 0]"
+17514,defend,919,50,5,32,16,AwakenedOne:SLASH 22x1,AwakenedOne:SOUL_STRIKE 12x4,END_TURN,Defend_R+,32,32,0,False,False,"[15, 0]"
+17524,defend,998,51,4,39,10,"Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 13x2","Deca:BEAM 18x2, Donu:CIRCLE_OF_PROTECTION 0x0",END_TURN,Defend_R+,39,39,0,False,False,"[36, 0]"
+17524,cap,1139,56,6,15,29,CorruptHeart:BLOOD_SHOTS 3x15,CorruptHeart:GAIN_ONE_STRENGTH 0x0,Defend_R+,END_TURN,9,0,-9,False,False,[0]
+17551,defend,287,21,4,41,9,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,39,41,2,False,True,"[8, 0]"
+17551,defend,384,25,2,44,3,"Cultist:DARK_STRIKE 6x1, Chosen:DRAIN 0x0",Cultist:DARK_STRIKE 6x1,END_TURN,Defend_R,41,44,3,False,True,"[1, 0]"
+17553,defend,157,14,7,44,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R+,44,44,0,False,False,"[8, 0]"
+17553,defend,169,14,13,44,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R+,44,44,0,False,False,"[8, 0]"
+17558,defend,225,16,5,58,13,TheGuardian:ROLL_ATTACK 15x1,TheGuardian:TWIN_SLAM 12x2,END_TURN,Defend_R,58,58,0,False,False,[15]
+17587,defend,186,11,3,74,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R+,74,74,0,False,False,"[15, 0]"
+17587,defend,201,11,8,74,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R+,74,74,0,False,False,"[1, 0]"
+17587,defend,208,11,11,74,5,"Sentry:BEAM 15x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 15x1",END_TURN,Defend_R+,74,74,0,False,False,"[8, 0]"
+17587,defend,794,38,7,33,0,"Repulsor:DAZE 0x0, Spiker:ATTACK 9x1",Spiker:BUFF_THORNS 0x0,END_TURN,Defend_R+,33,33,0,False,False,"[15, 0]"
+17587,defend,797,38,9,33,0,"Repulsor:DAZE 0x0, Spiker:ATTACK 9x1",Spiker:BUFF_THORNS 0x0,END_TURN,Defend_R+,33,33,0,False,False,"[1, 0]"
+17587,defend,800,38,11,33,0,Spiker:ATTACK 9x1,Spiker:ATTACK 9x1,END_TURN,Defend_R+,33,33,0,False,False,"[8, 0]"
+17664,defend,166,11,2,75,5,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 14x1,END_TURN,Defend_R+,72,75,3,False,True,"[8, 0]"
+17664,defend,563,33,3,65,8,"TorchHead:TACKLE 7x1, TorchHead:TACKLE 7x1, TheCollector:BUFF 0x0","TorchHead:TACKLE 7x1, TorchHead:TACKLE 7x1, TheCollector:MEGA_DEBUFF 0x0",END_TURN,Defend_R+,59,65,6,False,True,"[22, 0]"
+17748,defend,514,30,1,52,5,"GremlinFat:BLUNT 5x1, GremlinFat:BLUNT 5x1, GremlinLeader:ENCOURAGE 0x0","GremlinFat:BLUNT 5x1, GremlinFat:BLUNT 5x1, GremlinLeader:STAB 6x3",END_TURN,Defend_R+,51,52,1,False,True,[1]
+17772,defend,55,6,2,66,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,60,63,3,False,True,"[1, 0]"
+17812,defend,112,6,9,59,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 8x1, Sentry:BOLT 0x0",END_TURN,Defend_R,59,59,0,False,False,"[15, 0]"
+17812,defend,252,14,6,69,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 8x1, Sentry:BOLT 0x0",END_TURN,Defend_R,69,69,0,False,False,"[8, 0]"
+17812,defend,421,21,4,71,0,Sentry:BEAM 7x1,Sentry:BOLT 0x0,END_TURN,Defend_R,71,71,0,False,False,"[29, 0]"
+17815,defend,235,16,7,38,5,"SpikeSlime_L:FRAIL_LICK 0x0, AcidSlime_L:NORMAL_TACKLE 18x1",SpikeSlime_L:FLAME_TACKLE 18x1,END_TURN,Defend_R+,37,37,0,False,False,[1]
+17815,defend,274,21,2,40,0,SphericGuardian:FRAIL_ATTACK 1x1,SphericGuardian:BIG_ATTACK 1x2,END_TURN,Defend_R,40,40,0,False,False,"[15, 0]"
+17815,defend,282,21,4,40,5,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R+,39,40,1,False,False,"[15, 0]"
+17815,defend,385,28,4,40,12,Snecko:TAIL 15x1,,END_TURN,Defend_R,40,40,0,False,False,"[29, 0]"
+17815,defend,403,29,1,40,0,"SlaverBlue:RAKE 1x1, SlaverBoss:SCOURING_WHIP 1x1, SlaverRed:STAB 1x1","SlaverBlue:STAB 1x1, SlaverBoss:SCOURING_WHIP 1x1",END_TURN,Defend_R,37,40,3,False,False,"[1, 0]"
+17815,defend,408,29,2,37,0,"SlaverBlue:STAB 1x1, SlaverBoss:SCOURING_WHIP 1x1, SlaverRed:SCRAPE 1x1",SlaverBoss:SCOURING_WHIP 1x1,END_TURN,Defend_R,37,37,0,False,False,"[1, 0]"
+17815,defend,425,29,5,37,21,"SlaverBlue:STAB 13x1, SlaverBoss:SCOURING_WHIP 11x1",SlaverBoss:SCOURING_WHIP 11x1,END_TURN,Defend_R+,37,37,0,False,False,"[1, 0]"
+17815,defend,429,29,6,37,15,"SlaverBlue:RAKE 8x1, SlaverBoss:SCOURING_WHIP 12x1","SlaverBlue:STAB 13x1, SlaverBoss:SCOURING_WHIP 12x1",END_TURN,Defend_R+,36,37,1,False,False,"[1, 0]"
+17815,defend,485,33,3,39,0,"BronzeOrb:BEAM 8x1, BronzeAutomaton:BOOST 0x0, BronzeOrb:BEAM 8x1",BronzeAutomaton:FLAIL 8x2,END_TURN,Defend_R+,37,38,1,False,False,[8]
+17815,defend,499,33,6,34,0,"BronzeOrb:BEAM 1x1, BronzeAutomaton:HYPER_BEAM 1x1",BronzeAutomaton:BOOST 0x0,END_TURN,Defend_R,33,33,0,False,False,"[29, 0]"
+17815,defend,501,33,7,33,0,"BronzeOrb:BEAM 8x1, BronzeAutomaton:BOOST 0x0","BronzeOrb:SUPPORT_BEAM 0x0, BronzeAutomaton:FLAIL 16x2",END_TURN,Defend_R+,32,32,0,False,False,"[57, 0]"
+17815,defend,518,35,1,40,0,"Darkling:HARDEN 0x0, Darkling:NIP 1x1, Darkling:HARDEN 0x0",,END_TURN,Defend_R,39,40,1,False,False,"[15, 0]"
+17815,defend,523,35,2,39,0,"Darkling:CHOMP 1x2, Darkling:NIP 1x1, Darkling:NIP 1x1",Darkling:HARDEN 0x0,END_TURN,Defend_R,35,39,4,False,False,"[8, 0]"
+17815,defend,574,37,4,39,2,TheGuardian:ROLL_ATTACK 10x1,TheGuardian:TWIN_SLAM 8x2,END_TURN,Defend_R+,37,38,1,False,False,"[8, 0]"
+17815,defend,579,37,5,37,11,TheGuardian:TWIN_SLAM 8x2,TheGuardian:WHIRLWIND 5x4,END_TURN,Defend_R+,35,36,1,False,False,"[15, 0]"
+17815,defend,583,37,6,35,9,TheGuardian:WHIRLWIND 5x4,TheGuardian:CHARGE_UP 0x0,END_TURN,Defend_R+,34,34,0,False,False,"[15, 0]"
+17815,defend,585,37,7,34,6,TheGuardian:ROLL_ATTACK 10x1,TheGuardian:TWIN_SLAM 8x2,END_TURN,Defend_R+,32,33,1,False,False,"[15, 0]"
+17815,defend,628,41,2,25,0,Orb Walker:LASER 1x1,Orb Walker:CLAW 1x1,END_TURN,Defend_R,25,25,0,False,False,"[29, 0]"
+17815,defend,631,41,3,25,0,Orb Walker:CLAW 1x1,,END_TURN,Defend_R,25,25,0,False,False,"[29, 0]"
+17815,defend,633,41,4,25,0,Orb Walker:LASER 1x1,,END_TURN,Defend_R,25,25,0,False,False,"[29, 0]"
+17815,defend,680,44,4,33,0,WrithingMass:BIG_HIT 1x1,,END_TURN,Defend_R,33,33,0,False,False,"[36, 0]"
+17815,defend,684,44,5,33,0,WrithingMass:BIG_HIT 1x1,,END_TURN,Defend_R,33,33,0,False,False,"[22, 0]"
+17815,defend,687,44,6,44,0,WrithingMass:MULTI_HIT 1x3,,END_TURN,Defend_R,44,44,0,False,False,"[15, 0]"
+17815,defend,694,44,7,44,15,WrithingMass:ATTACK_BLOCK 16x1,,END_TURN,Defend_R+,44,44,0,False,False,"[15, 0]"
+17815,defend,711,45,2,45,18,"Darkling:NIP 10x1, Darkling:HARDEN 0x0, Darkling:NIP 12x1",Darkling:NIP 9x1,END_TURN,Defend_R+,45,45,0,False,False,"[22, 0]"
+17815,defend,724,45,4,45,15,"Darkling:NIP 10x1, Darkling:NIP 11x1, Darkling:REINCARNATE 0x0",Darkling:HARDEN 0x0,END_TURN,Defend_R,44,45,1,False,False,"[22, 0]"
+17815,defend,760,46,4,47,9,"Repulsor:DAZE 0x0, Spiker:BUFF_THORNS 0x0, SphericGuardian:BLOCK_ATTACK 11x1",SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,47,47,0,False,False,"[1, 0]"
+17815,defend,828,50,6,34,18,TimeEater:REVERBERATE 9x3,,END_TURN,Defend_R,33,34,1,False,False,"[29, 0]"
+17815,defend,900,51,5,28,0,"Deca:BEAM 1x2, Donu:CIRCLE_OF_PROTECTION 0x0","Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 1x2",END_TURN,Defend_R,28,28,0,False,False,"[29, 0]"
+17815,defend,905,51,6,28,0,"Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 1x2","Deca:BEAM 1x2, Donu:CIRCLE_OF_PROTECTION 0x0",END_TURN,Defend_R,28,28,0,False,False,"[8, 0]"
+17815,defend,981,55,2,59,0,"SpireShield:BASH 1x1, SpireSpear:SKEWER 1x4",SpireShield:SMASH 1x1,END_TURN,Defend_R,54,58,4,False,False,"[15, 0]"
+17815,defend,994,55,4,45,0,"SpireShield:BASH 1x1, SpireSpear:BURN_STRIKE 1x2","SpireShield:FORTIFY 0x0, SpireSpear:SKEWER 1x4",END_TURN,Defend_R,44,44,0,False,False,"[15, 0]"
+17815,cap,1136,56,11,34,38,CorruptHeart:BLOOD_SHOTS 8x15,CorruptHeart:ECHO_ATTACK 51x1,Twin Strike+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+17815,cap,1137,56,11,34,35,CorruptHeart:BLOOD_SHOTS 8x15,CorruptHeart:ECHO_ATTACK 51x1,Havoc+,END_TURN,0,0,0,True,False,[0]
+17815,cap,1138,56,11,34,29,CorruptHeart:BLOOD_SHOTS 8x15,CorruptHeart:ECHO_ATTACK 51x1,Twin Strike+>CorruptHeart,END_TURN,0,0,0,True,False,[0]
+17848,defend,429,31,4,61,5,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R+,56,61,5,False,True,[15]
+17848,defend,555,37,5,66,5,"Darkling:COUNT 0x0, Darkling:NIP 16x1, Darkling:REINCARNATE 0x0",Darkling:REINCARNATE 0x0,END_TURN,Defend_R+,55,63,8,False,True,[1]
+17860,defend,181,14,5,47,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,47,47,0,False,False,"[1, 0]"
+17880,defend,180,13,1,53,13,"FuzzyLouseNormal:BITE 7x1, FuzzyLouseDefensive:BITE 7x1, FuzzyLouseNormal:STRENGTHEN 0x0",FuzzyLouseNormal:BITE 7x1,END_TURN,Defend_R,52,53,1,False,True,"[15, 0]"
+17927,defend,143,11,1,54,7,Looter:MUG 11x1,Looter:MUG 11x1,END_TURN,Defend_R,50,54,4,False,True,"[8, 0]"
+17927,defend,297,21,2,61,12,Shelled Parasite:DOUBLE_STRIKE 7x2,,END_TURN,Defend_R+,58,60,2,False,True,"[1, 0]"
+17939,defend,73,8,3,67,12,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,55,56,1,False,True,[1]
+17939,defend,96,11,1,75,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,70,75,5,False,True,"[1, 0]"
+18009,defend,113,11,4,52,6,FungiBeast:BITE 9x1,,END_TURN,Defend_R+,52,52,0,False,False,"[22, 0]"
+18027,defend,412,24,6,19,4,SphericGuardian:BLOCK_ATTACK 8x1,SphericGuardian:BIG_ATTACK 8x2,END_TURN,Defend_R+,19,19,0,False,False,"[1, 0]"
+18031,defend,359,22,4,31,5,Snecko:TAIL 6x1,,END_TURN,Defend_R,31,31,0,False,False,"[1, 0]"
+18031,defend,370,22,7,29,8,Snecko:TAIL 9x1,,END_TURN,Defend_R,29,29,0,False,False,"[8, 0]"
+18031,defend,827,38,5,86,0,Hexaghost:SEAR 3x1,Hexaghost:INFLAME 0x0,END_TURN,Defend_R+,86,86,0,False,False,"[1, 0]"
+18060,defend,125,8,4,11,0,GremlinWarrior:SCRATCH 5x1,GremlinWarrior:SCRATCH 5x1,END_TURN,Defend_R,11,11,0,False,False,[1]
+18060,defend,394,25,1,65,0,"Centurion:PROTECT 0x0, Healer:ATTACK 9x1",Healer:BUFF 0x0,END_TURN,Defend_R,62,61,-1,False,False,"[8, 0]"
+18060,defend,1056,50,2,92,0,"Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 15x2","Deca:BEAM 15x2, Donu:CIRCLE_OF_PROTECTION 0x0",END_TURN,Defend_R,70,69,-1,False,False,"[1, 0]"
+18060,defend,1235,55,1,89,11,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 6x2","SpireShield:BASH 21x1, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,89,89,0,False,False,"[8, 0]"
+18148,defend,69,6,3,64,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,40,41,1,False,True,[1]
+18166,defend,223,12,4,63,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,63,63,0,False,False,"[15, 0]"
+18166,defend,472,28,2,76,11,"SlaverBlue:RAKE 6x1, SlaverBoss:SCOURING_WHIP 6x1, SlaverRed:ENTANGLE 0x0","SlaverBlue:STAB 10x1, SlaverBoss:SCOURING_WHIP 6x1",END_TURN,Defend_R+,75,76,1,False,True,"[1, 0]"
+18166,defend,479,28,4,55,17,"SlaverBlue:RAKE 6x1, SlaverBoss:SCOURING_WHIP 8x1, SlaverRed:SCRAPE 7x1","SlaverBlue:STAB 10x1, SlaverBoss:SCOURING_WHIP 8x1, SlaverRed:STAB 11x1",END_TURN,Defend_R+,51,55,4,False,True,"[1, 0]"
+18283,defend,254,18,3,63,21,Chosen:ZAP 31x1,,END_TURN,Defend_R,63,63,0,False,False,"[1, 0]"
+18284,defend,92,7,3,69,0,GremlinNob:BULL_RUSH 24x1,GremlinNob:BULL_RUSH 24x1,END_TURN,Defend_R,48,49,1,False,True,"[1, 0]"
+18287,defend,730,48,1,79,20,"JawWorm:THRASH 12x1, JawWorm:THRASH 12x1, JawWorm:BELLOW 0x0",,END_TURN,Defend_R,75,79,4,False,False,"[22, 0]"
+18305,defend,411,31,2,63,0,"Cultist:DARK_STRIKE 4x1, Chosen:DRAIN 0x0",Cultist:DARK_STRIKE 4x1,END_TURN,Defend_R,63,63,0,False,False,"[29, 0]"
+18312,defend,156,10,3,69,0,GremlinNob:BULL_RUSH 21x1,GremlinNob:BULL_RUSH 21x1,END_TURN,Defend_R,48,49,1,False,True,"[1, 0]"
+18312,defend,245,14,7,48,8,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,48,48,0,False,False,"[22, 0]"
+18316,defend,229,14,2,58,0,Looter:MUG 11x1,,END_TURN,Defend_R,53,52,-1,False,False,"[22, 0]"
+18316,defend,430,25,1,80,0,"SlaverBlue:RAKE 8x1, SlaverBoss:SCOURING_WHIP 7x1","SlaverBlue:STAB 13x1, SlaverBoss:SCOURING_WHIP 7x1",END_TURN,Defend_R,71,70,-1,False,False,"[8, 0]"
+18316,defend,567,33,4,68,0,"BronzeOrb:BEAM 6x1, BronzeAutomaton:FLAIL 12x2, BronzeOrb:SUPPORT_BEAM 0x0","BronzeOrb:SUPPORT_BEAM 0x0, BronzeAutomaton:BOOST 0x0",END_TURN,Defend_R,43,42,-1,False,False,"[8, 0]"
+18371,defend,116,6,2,75,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,69,72,3,False,True,[8]
+18377,defend,702,33,2,68,8,"TorchHead:TACKLE 7x1, TorchHead:TACKLE 7x1, TheCollector:BUFF 0x0","TorchHead:TACKLE 7x1, TorchHead:TACKLE 7x1, TheCollector:FIREBALL 21x1",END_TURN,Defend_R,62,67,5,False,True,"[1, 0]"
+18377,defend,931,41,2,68,3,Maw:NOMNOMNOM 5x1,Maw:DROOL 0x0,END_TURN,Defend_R,66,68,2,False,True,"[43, 0]"
+18385,defend,212,14,2,75,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,67,69,2,False,True,"[22, 0]"
+18385,defend,679,35,1,75,5,"Exploder:ATTACK 12x1, Repulsor:DAZE 0x0, Repulsor:DAZE 0x0",Exploder:ATTACK 12x1,END_TURN,Defend_R+,67,74,7,False,True,"[1, 0]"
+18385,defend,920,46,2,69,10,"Spiker:BUFF_THORNS 0x0, Spiker:BUFF_THORNS 0x0, SphericGuardian:FRAIL_ATTACK 12x1",SphericGuardian:BIG_ATTACK 12x2,END_TURN,Defend_R+,66,68,2,False,True,"[15, 0]"
+18385,defend,962,47,1,68,13,Transient:ATTACK 15x1,Transient:ATTACK 25x1,END_TURN,Defend_R+,65,67,2,False,True,"[15, 0]"
+18428,defend,166,11,10,53,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,49,48,-1,False,False,"[15, 0]"
+18430,defend,811,50,4,81,17,AwakenedOne:SLASH 18x1,,END_TURN,Defend_R,80,81,1,False,True,"[15, 0]"
+18430,defend,926,55,1,95,27,"SpireShield:BASH 21x1, SpireSpear:BURN_STRIKE 6x2","SpireShield:FORTIFY 0x0, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,89,94,5,False,True,"[22, 0]"
+18572,defend,95,7,2,58,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,50,52,2,False,True,"[1, 0]"
+18572,defend,172,12,9,36,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,36,36,0,False,False,"[15, 0]"
+18572,defend,251,18,1,54,27,"Byrd:PECK 1x6, Byrd:PECK 2x6, Byrd:PECK 2x6",,END_TURN,Defend_R,51,54,3,False,True,[1]
+18609,defend,369,24,3,65,23,"Cultist:DARK_STRIKE 8x1, Chosen:POKE 9x2",Cultist:DARK_STRIKE 8x1,END_TURN,Defend_R,65,65,0,False,False,"[22, 0]"
+18609,defend,374,24,4,65,8,Chosen:DEBILITATE 11x1,,END_TURN,Defend_R,65,65,0,False,False,"[15, 0]"
+18609,defend,379,24,5,65,11,Chosen:POKE 10x2,,END_TURN,Defend_R,65,65,0,False,False,"[8, 0]"
+18609,defend,453,27,5,50,27,"Byrd:CAW 0x0, Chosen:ZAP 31x1",,END_TURN,Defend_R,50,50,0,False,False,"[22, 0]"
+18611,defend,98,7,9,41,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,41,41,0,False,False,"[22, 0]"
+18611,defend,112,7,14,41,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,41,41,0,False,False,"[15, 0]"
+18611,defend,195,13,2,74,17,"SpikeSlime_M:FLAME_TACKLE 10x1, SlaverBlue:RAKE 8x1",SlaverBlue:STAB 13x1,END_TURN,Defend_R,73,74,1,False,True,"[8, 0]"
+18611,defend,199,13,3,73,9,SlaverBlue:STAB 13x1,,END_TURN,Defend_R,73,73,0,False,False,"[8, 0]"
+18611,defend,294,18,4,76,0,Chosen:DEBILITATE 15x1,,END_TURN,Defend_R,75,75,0,False,False,"[1, 0]"
+18611,defend,518,28,2,35,0,"SlaverBoss:SCOURING_WHIP 8x1, GremlinNob:SKULL_BASH 8x1","SlaverBoss:SCOURING_WHIP 8x1, GremlinNob:BULL_RUSH 16x1",END_TURN,Defend_R,19,21,2,False,True,[15]
+18624,defend,321,21,5,35,16,Byrd:PECK 3x6,,END_TURN,Defend_R+,33,35,2,False,True,"[8, 0]"
+18627,defend,142,11,2,75,8,GremlinNob:SKULL_BASH 11x1,GremlinNob:BULL_RUSH 19x1,END_TURN,Defend_R,72,74,2,False,True,"[1, 0]"
+18673,defend,102,8,2,58,3,SlaverBlue:STAB 4x1,SlaverBlue:RAKE 0x1,END_TURN,Defend_R,57,58,1,False,True,"[1, 0]"
+18700,defend,106,8,2,50,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,44,47,3,False,True,[1]
+18744,defend,346,20,2,72,10,Shelled Parasite:LIFE_SUCK 12x1,,END_TURN,Defend_R,72,72,0,False,False,"[8, 0]"
+18744,defend,441,24,3,57,29,"Cultist:DARK_STRIKE 11x1, Cultist:DARK_STRIKE 11x1, Cultist:DARK_STRIKE 9x1","Cultist:DARK_STRIKE 11x1, Cultist:DARK_STRIKE 11x1, Cultist:DARK_STRIKE 9x1",END_TURN,Defend_R,57,57,0,False,False,"[22, 0]"
+18744,defend,594,33,2,75,9,"TorchHead:TACKLE 7x1, TorchHead:TACKLE 7x1, TheCollector:BUFF 0x0","TorchHead:TACKLE 7x1, TorchHead:TACKLE 7x1, TheCollector:FIREBALL 21x1",END_TURN,Defend_R+,74,75,1,False,True,"[8, 0]"
+18744,defend,609,33,3,71,47,"TorchHead:TACKLE 12x1, TorchHead:TACKLE 12x1, TheCollector:FIREBALL 24x1","TorchHead:TACKLE 12x1, TorchHead:TACKLE 12x1, TheCollector:MEGA_DEBUFF 0x0",END_TURN,Defend_R+,71,71,0,False,False,"[43, 0]"
+18744,defend,617,33,4,71,16,"TorchHead:TACKLE 9x1, TorchHead:TACKLE 9x1, TheCollector:MEGA_DEBUFF 0x0","TorchHead:TACKLE 9x1, TorchHead:TACKLE 9x1",END_TURN,Defend_R+,71,71,0,False,False,"[15, 0]"
+18744,defend,786,41,4,71,21,Nemesis:SCYTHE 33x1,,END_TURN,Defend_R+,71,71,0,False,False,"[1, 0]"
+18744,defend,794,41,5,78,12,Nemesis:TRI_ATTACK 5x3,,END_TURN,Defend_R+,76,78,2,False,True,"[29, 0]"
+18744,defend,893,45,2,84,8,GiantHead:COUNT 13x1,,END_TURN,Defend_R,79,84,5,False,True,"[1, 0]"
+18750,defend,132,12,7,74,3,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,73,74,1,False,True,[8]
+18813,defend,297,28,1,15,18,"Looter:MUG 11x1, Mugger:MUG 11x1","Looter:MUG 11x1, Mugger:MUG 11x1",END_TURN,Defend_R,11,15,4,False,True,"[22, 0]"
+18820,defend,220,18,2,70,10,SphericGuardian:FRAIL_ATTACK 12x1,SphericGuardian:BIG_ATTACK 12x2,END_TURN,Defend_R,68,70,2,False,False,"[8, 0]"
+18820,defend,254,19,2,50,16,"Byrd:PECK 2x6, Byrd:PECK 3x6, Byrd:PECK 2x6",,END_TURN,Defend_R,24,29,5,False,False,[29]
+18820,defend,364,25,3,32,6,"GremlinWarrior:SCRATCH 6x1, GremlinWarrior:SCRATCH 8x1, GremlinLeader:ENCOURAGE 0x0","GremlinWarrior:SCRATCH 6x1, GremlinWarrior:SCRATCH 8x1, GremlinLeader:STAB 12x3",END_TURN,Defend_R,32,32,0,False,False,"[29, 0]"
+18820,defend,509,33,4,27,6,"TorchHead:TACKLE 8x1, TheCollector:MEGA_DEBUFF 0x0",TorchHead:TACKLE 8x1,END_TURN,Defend_R,25,27,2,False,False,"[15, 0]"
+18820,defend,519,33,6,23,12,TheCollector:FIREBALL 24x1,,END_TURN,Defend_R,11,14,3,False,False,"[15, 0]"
+18829,defend,165,13,2,51,0,GremlinNob:SKULL_BASH 11x1,GremlinNob:BULL_RUSH 19x1,END_TURN,Defend_R,40,42,2,False,True,"[1, 0]"
+18830,defend,761,41,5,28,14,"Dagger:WOUND 9x1, Reptomancer:SPAWN_DAGGER 0x0, Dagger:WOUND 9x1","Dagger:EXPLODE 25x1, Dagger:EXPLODE 25x1",END_TURN,Defend_R,23,27,4,False,False,"[22, 0]"
+18830,defend,1137,51,8,20,24,TimeEater:HEAD_SLAM 27x1,,END_TURN,Defend_R,16,19,3,False,False,[8]
+18830,defend,1281,56,8,48,30,CorruptHeart:ECHO_ATTACK 36x1,CorruptHeart:BLOOD_SHOTS 4x15,END_TURN,Defend_R,41,43,2,False,False,"[22, 0]"
+18870,defend,133,12,3,55,0,GremlinNob:BULL_RUSH 18x1,GremlinNob:BULL_RUSH 18x1,END_TURN,Defend_R,37,39,2,False,True,[1]
+18870,defend,149,13,3,40,0,"FuzzyLouseDefensive:BITE 7x1, FuzzyLouseDefensive:WEAKEN 0x0","FuzzyLouseDefensive:WEAKEN 0x0, FuzzyLouseDefensive:BITE 8x1",END_TURN,Defend_R,36,40,4,False,True,"[8, 0]"
+18870,defend,821,50,2,61,16,TimeEater:REVERBERATE 6x3,,END_TURN,Defend_R,59,61,2,False,True,"[1, 0]"
+18870,defend,936,51,9,13,35,Deca:BEAM 21x2,Deca:SQUARE_OF_PROTECTION 0x0,END_TURN,Defend_R,13,13,0,False,False,"[36, 0]"
+18870,cap,1121,56,8,7,154,CorruptHeart:ECHO_ATTACK 36x1,CorruptHeart:BLOOD_SHOTS 4x15,Shrug It Off,END_TURN,0,5,5,True,False,[0]
+18873,defend,155,14,2,58,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,53,55,2,False,True,"[1, 0]"
+18873,defend,269,25,1,64,8,"GremlinWarrior:SCRATCH 5x1, GremlinWarrior:SCRATCH 5x1, GremlinLeader:ENCOURAGE 0x0","GremlinWarrior:SCRATCH 5x1, GremlinWarrior:SCRATCH 5x1, GremlinLeader:STAB 6x3",END_TURN,Defend_R+,62,64,2,False,True,"[8, 0]"
+18942,defend,180,12,2,60,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,52,54,2,False,True,"[1, 0]"
+18988,defend,269,19,2,78,4,"Byrd:CAW 0x0, Byrd:PECK 1x6",,END_TURN,Defend_R,78,78,0,False,False,[1]
+18988,defend,406,27,4,44,0,Chosen:DEBILITATE 9x1,,END_TURN,Defend_R,41,44,3,False,True,[8]
+18988,defend,1050,47,4,42,6,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,42,42,0,False,False,"[8, 0]"
+19025,defend,90,8,5,61,5,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,61,61,0,False,False,"[1, 0]"
+19025,defend,552,29,3,65,13,SnakePlant:CHOMPY_CHOMPS 6x3,SnakePlant:SPORES 0x0,END_TURN,Defend_R,65,65,0,False,False,"[1, 0]"
+19033,defend,204,14,2,60,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,53,55,2,False,True,"[1, 0]"
+19075,defend,118,8,10,38,0,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,38,38,0,False,False,"[15, 0]"
+19086,defend,104,11,2,47,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,39,41,2,False,True,"[1, 0]"
+19147,defend,783,50,2,80,0,TimeEater:REVERBERATE 6x3,,END_TURN,Defend_R,73,73,0,False,False,"[8, 0]"
+19174,defend,74,7,2,75,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,69,72,3,False,True,[1]
+19174,defend,80,7,4,51,0,GremlinNob:BULL_RUSH 18x1,GremlinNob:SKULL_BASH 9x1,END_TURN,Defend_R,33,35,2,False,True,[1]
+19174,defend,634,46,3,87,5,GiantHead:COUNT 9x1,GiantHead:IT_IS_TIME 30x1,END_TURN,Defend_R+,87,87,0,False,False,"[15, 0]"
+19179,defend,401,30,3,81,0,"Byrd:GO_AIRBORNE 0x0, Chosen:POKE 4x2",,END_TURN,Defend_R,81,81,0,False,False,"[1, 0]"
+19243,defend,156,12,2,46,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,40,43,3,False,True,[8]
+19268,defend,151,11,2,62,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,57,59,2,False,True,[8]
+19268,defend,230,16,12,39,5,"AcidSlime_M:NORMAL_TACKLE 12x1, AcidSlime_M:WEAK_LICK 0x0",,END_TURN,Defend_R,35,39,4,False,True,"[36, 0]"
+19268,defend,320,22,6,33,15,Healer:ATTACK 17x1,Healer:BUFF 0x0,END_TURN,Defend_R,33,33,0,False,False,"[43, 0]"
+19268,defend,396,28,8,38,8,SphericGuardian:BLOCK_ATTACK 11x1,SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R+,38,38,0,False,False,"[22, 0]"
+19275,defend,408,27,7,45,3,"GremlinWarrior:SCRATCH 5x1, GremlinTsundere:PROTECT 0x0, GremlinLeader:ENCOURAGE 0x0","GremlinWarrior:SCRATCH 5x1, GremlinTsundere:PROTECT 0x0, GremlinLeader:STAB 12x3",END_TURN,Defend_R,42,44,2,False,True,"[36, 0]"
+19297,defend,80,10,1,75,5,SlaverBlue:RAKE 8x1,SlaverBlue:STAB 13x1,END_TURN,Defend_R,72,75,3,False,True,"[1, 0]"
+19324,defend,192,13,5,64,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BEAM 10x1, Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,64,64,0,False,False,"[1, 0]"
+19324,defend,200,13,8,64,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,64,64,0,False,False,"[22, 0]"
+19324,defend,202,13,9,64,7,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,64,64,0,False,False,"[1, 0]"
+19324,defend,203,13,10,64,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,64,64,0,False,False,"[29, 0]"
+19324,defend,205,13,11,64,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,64,64,0,False,False,"[22, 0]"
+19324,defend,207,13,12,64,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,64,64,0,False,False,"[22, 0]"
+19324,defend,213,13,14,64,4,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,64,64,0,False,False,"[15, 0]"
+19324,defend,330,18,3,68,9,"Byrd:PECK 0x6, Byrd:PECK 2x6, Byrd:CAW 0x0",,END_TURN,Defend_R,68,68,0,False,False,"[15, 0]"
+19325,defend,125,8,2,56,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,48,50,2,False,True,"[1, 0]"
+19328,defend,84,7,2,74,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,65,67,2,False,True,"[1, 0]"
+19343,defend,120,8,5,66,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,66,66,0,False,False,[15]
+19343,defend,133,8,10,66,5,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,66,66,0,False,False,[8]
+19343,defend,361,24,2,80,14,"SlaverBlue:STAB 13x1, SlaverBoss:SCOURING_WHIP 8x1","SlaverBlue:RAKE 8x1, SlaverBoss:SCOURING_WHIP 8x1",END_TURN,Defend_R,76,80,4,False,True,"[8, 0]"
+19343,defend,447,30,2,62,22,"Shelled Parasite:LIFE_SUCK 12x1, FungiBeast:BITE 11x1",,END_TURN,Defend_R,61,62,1,False,True,"[1, 0]"
+19343,defend,849,46,6,99,8,Spiker:ATTACK 9x1,Spiker:BUFF_THORNS 0x0,END_TURN,Defend_R+,98,99,1,False,True,"[29, 0]"
+19350,defend,325,21,2,65,19,"Cultist:DARK_STRIKE 7x1, Chosen:DEBILITATE 13x1",Cultist:DARK_STRIKE 7x1,END_TURN,Defend_R,64,65,1,False,True,"[1, 0]"
+19409,defend,162,12,5,9,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,9,9,0,False,False,"[8, 0]"
+19409,defend,659,38,5,25,8,"Darkling:NIP 9x1, Darkling:HARDEN 0x0, Darkling:REINCARNATE 0x0",Darkling:NIP 16x1,END_TURN,Defend_R,24,25,1,False,True,"[15, 0]"
+19409,defend,996,50,2,75,16,TimeEater:HEAD_SLAM 22x1,,END_TURN,Defend_R,73,75,2,False,True,"[8, 0]"
+19438,defend,916,46,1,155,7,"Dagger:WOUND 9x1, Reptomancer:SPAWN_DAGGER 0x0",Dagger:EXPLODE 25x1,END_TURN,Defend_R,153,155,2,False,False,"[1, 0]"
+19438,defend,944,47,1,158,21,"Exploder:ATTACK 11x1, Exploder:ATTACK 11x1, SphericGuardian:INITIAL_BLOCK_GAIN 0x0","Exploder:ATTACK 11x1, Exploder:ATTACK 11x1, SphericGuardian:FRAIL_ATTACK 11x1",END_TURN,Defend_R,157,158,1,False,False,"[1, 0]"
+19438,defend,1190,51,7,173,16,TimeEater:REVERBERATE 6x3,,END_TURN,Defend_R+,171,173,2,False,False,"[8, 0]"
+19438,defend,1262,55,1,186,0,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 6x2","SpireShield:BASH 21x1, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,174,179,5,False,False,"[8, 0]"
+19438,defend,1337,56,2,122,0,CorruptHeart:BLOOD_SHOTS 3x15,CorruptHeart:ECHO_ATTACK 67x1,END_TURN,Defend_R,75,76,1,False,False,"[36, 0]"
+19460,defend,477,31,2,91,20,BookOfStabbing:STAB 7x3,BookOfStabbing:BIG_STAB 24x1,END_TURN,Defend_R+,90,91,1,False,True,"[8, 0]"
+19470,defend,229,16,2,49,5,Hexaghost:DIVIDER 2x6,Hexaghost:SEAR 3x1,END_TURN,Defend_R+,42,49,7,False,True,"[1, 0]"
+19504,defend,169,13,2,75,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,67,69,2,False,True,[8]
+19504,defend,318,22,2,52,8,Snecko:TAIL 10x1,,END_TURN,Defend_R,50,52,2,False,True,"[1, 0]"
+19504,defend,664,44,3,47,21,"JawWorm:THRASH 12x1, JawWorm:THRASH 12x1, JawWorm:BELLOW 0x0",,END_TURN,Defend_R+,43,46,3,False,True,"[1, 0]"
+19600,defend,417,25,6,68,12,Healer:ATTACK 13x1,Healer:HEAL 0x0,END_TURN,Defend_R+,68,68,0,False,False,[1]
+19600,defend,439,27,2,62,10,Snecko:BITE 13x1,,END_TURN,Defend_R+,62,62,0,False,False,"[1, 0]"
+19600,defend,447,27,3,62,8,Snecko:BITE 12x1,Snecko:TAIL 6x1,END_TURN,Defend_R+,62,62,0,False,False,[1]
+19608,defend,337,21,1,80,8,"Centurion:PROTECT 0x0, Healer:ATTACK 9x1",Healer:BUFF 0x0,END_TURN,Defend_R,79,80,1,False,True,[1]
+19608,defend,364,23,1,84,5,"GremlinThief:PUNCTURE 7x1, GremlinLeader:ENCOURAGE 0x0",GremlinThief:PUNCTURE 7x1,END_TURN,Defend_R+,82,84,2,False,True,[1]
+19608,cap,1154,56,4,20,8,CorruptHeart:GAIN_ONE_STRENGTH 0x0,,Armaments+,END_TURN,19,19,0,False,False,[0]
+19608,cap,1155,56,4,20,11,CorruptHeart:GAIN_ONE_STRENGTH 0x0,,Blind+,END_TURN,19,19,0,False,False,[0]
+19642,defend,289,21,5,44,22,Chosen:POKE 13x2,,END_TURN,Defend_R,44,44,0,False,False,"[8, 0]"
+19717,defend,381,25,5,95,0,Chosen:POKE 1x2,,END_TURN,Defend_R,95,95,0,False,False,"[8, 0]"
+19717,defend,772,44,3,119,17,"Spiker:ATTACK 9x1, Spiker:ATTACK 9x1","Spiker:BUFF_THORNS 0x0, Spiker:BUFF_THORNS 0x0",END_TURN,Defend_R+,119,119,0,False,False,[29]
+19717,defend,862,48,6,120,20,Nemesis:TRI_ATTACK 7x3,,END_TURN,Defend_R,120,120,0,False,False,"[36, 0]"
+19749,defend,195,12,2,44,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,44,41,-3,False,False,"[8, 0]"
+19749,defend,258,16,8,9,0,TheGuardian:ROLL_ATTACK 10x1,TheGuardian:TWIN_SLAM 8x2,END_TURN,Defend_R,8,7,-1,False,False,"[1, 0]"
+19749,defend,277,16,12,1,0,TheGuardian:ROLL_ATTACK 7x1,TheGuardian:TWIN_SLAM 6x2,END_TURN,Defend_R,1,1,0,False,False,"[8, 0]"
+19810,defend,80,7,6,66,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,66,66,0,False,False,"[22, 0]"
+19810,defend,93,7,11,66,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R,66,66,0,False,False,"[29, 0]"
+19810,defend,101,7,14,66,5,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,66,66,0,False,False,"[15, 0]"
+19810,defend,371,24,3,30,20,"SlaverBlue:RAKE 12x1, SlaverBoss:SCOURING_WHIP 9x1","SlaverBlue:STAB 19x1, SlaverBoss:SCOURING_WHIP 9x1",END_TURN,Defend_R,29,30,1,False,True,"[1, 0]"
+19810,defend,412,31,2,63,18,"Sentry:BEAM 10x1, SphericGuardian:FRAIL_ATTACK 11x1","Sentry:BOLT 0x0, SphericGuardian:BIG_ATTACK 11x2",END_TURN,Defend_R,60,63,3,False,True,"[1, 0]"
+19810,defend,418,31,3,60,18,"Sentry:BOLT 0x0, SphericGuardian:BIG_ATTACK 11x2","Sentry:BEAM 10x1, SphericGuardian:BLOCK_ATTACK 11x1",END_TURN,Defend_R,60,60,0,False,False,"[29, 0]"
+19810,defend,433,31,5,60,18,"Sentry:BOLT 0x0, SphericGuardian:BIG_ATTACK 11x2","Sentry:BEAM 7x1, SphericGuardian:BLOCK_ATTACK 11x1",END_TURN,Defend_R,60,60,0,False,False,"[8, 0]"
+19840,defend,443,21,4,49,10,"Cultist:DARK_STRIKE 12x1, Cultist:DARK_STRIKE 9x1","Cultist:DARK_STRIKE 12x1, Cultist:DARK_STRIKE 9x1",END_TURN,Defend_R,49,49,0,False,False,[8]
+19840,defend,489,24,5,74,0,Snecko:TAIL 9x1,,END_TURN,Defend_R,72,74,2,False,True,"[1, 0]"
+19840,defend,682,33,2,66,19,"BronzeOrb:STASIS 0x0, BronzeAutomaton:FLAIL 8x2, BronzeOrb:BEAM 8x1",BronzeAutomaton:BOOST 0x0,END_TURN,Defend_R+,65,66,1,False,True,"[8, 0]"
+19865,defend,37,2,4,54,10,JawWorm:THRASH 12x1,,END_TURN,Defend_R,52,54,2,False,True,"[15, 0]"
+19865,defend,141,7,2,43,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,35,37,2,False,True,"[1, 0]"
+19889,defend,87,7,2,64,0,GremlinNob:SKULL_BASH 8x1,GremlinNob:BULL_RUSH 16x1,END_TURN,Defend_R,56,58,2,False,True,"[15, 0]"
+19898,defend,110,8,6,40,5,Sentry:BEAM 10x1,Sentry:BOLT 0x0,END_TURN,Defend_R,40,40,0,False,False,"[1, 0]"
+19914,defend,277,19,3,67,9,Shelled Parasite:LIFE_SUCK 12x1,,END_TURN,Defend_R,67,67,0,False,False,"[1, 0]"
+19914,defend,293,19,7,67,6,Shelled Parasite:LIFE_SUCK 9x1,,END_TURN,Defend_R,67,67,0,False,False,"[1, 0]"
+19915,defend,82,8,5,45,0,"Sentry:BEAM 10x1, Sentry:BOLT 0x0","Sentry:BOLT 0x0, Sentry:BEAM 10x1",END_TURN,Defend_R+,45,45,0,False,False,"[8, 0]"
+19915,defend,84,8,6,45,0,"Sentry:BOLT 0x0, Sentry:BEAM 10x1","Sentry:BEAM 10x1, Sentry:BOLT 0x0",END_TURN,Defend_R,45,45,0,False,False,"[1, 0]"
+19934,defend,351,25,1,55,12,"SlaverBlue:RAKE 8x1, SlaverBoss:SCOURING_WHIP 7x1, SlaverRed:STAB 10x1","SlaverBlue:STAB 13x1, SlaverBoss:SCOURING_WHIP 7x1",END_TURN,Defend_R,45,50,5,False,True,[15]
+19934,defend,457,33,7,49,24,Champ:HEAVY_SLASH 27x1,Champ:TAUNT 0x0,END_TURN,Defend_R+,49,49,0,False,False,"[1, 0]"
+19934,defend,577,39,3,58,14,"Spiker:BUFF_THORNS 0x0, Repulsor:DAZE 0x0, SphericGuardian:BIG_ATTACK 11x2",SphericGuardian:BLOCK_ATTACK 11x1,END_TURN,Defend_R,57,58,1,False,True,"[22, 0]"
+19934,defend,585,39,4,57,6,"Repulsor:DAZE 0x0, SphericGuardian:BLOCK_ATTACK 11x1",SphericGuardian:BIG_ATTACK 11x2,END_TURN,Defend_R,57,57,0,False,False,"[22, 0]"
+19934,defend,589,39,5,57,14,"Repulsor:DAZE 0x0, SphericGuardian:BIG_ATTACK 11x2",SphericGuardian:BLOCK_ATTACK 11x1,END_TURN,Defend_R,57,57,0,False,False,"[8, 0]"
+19934,defend,728,46,3,70,26,Transient:ATTACK 27x1,Transient:ATTACK 34x1,END_TURN,Defend_R+,70,70,0,False,False,"[1, 0]"
+19934,defend,912,51,4,65,33,"Deca:SQUARE_OF_PROTECTION 0x0, Donu:BEAM 18x2","Deca:BEAM 18x2, Donu:CIRCLE_OF_PROTECTION 0x0",END_TURN,Defend_R+,65,65,0,False,False,"[8, 0]"
+19934,defend,954,55,1,82,0,"SpireShield:FORTIFY 0x0, SpireSpear:BURN_STRIKE 6x2","SpireShield:BASH 21x1, SpireSpear:SKEWER 10x4",END_TURN,Defend_R,70,75,5,False,True,"[1, 0]"
+19943,defend,86,6,2,66,0,GremlinNob:SKULL_BASH 6x1,GremlinNob:BULL_RUSH 12x1,END_TURN,Defend_R,60,63,3,False,True,"[15, 0]"
+19980,defend,280,22,2,37,5,"Cultist:DARK_STRIKE 4x1, Cultist:DARK_STRIKE 4x1","Cultist:DARK_STRIKE 4x1, Cultist:DARK_STRIKE 4x1",END_TURN,Defend_R+,34,37,3,False,True,"[1, 0]"
+19980,defend,364,28,2,45,0,SnakePlant:CHOMPY_CHOMPS 1x3,SnakePlant:CHOMPY_CHOMPS 1x3,END_TURN,Defend_R,42,45,3,False,True,"[1, 0]"
+19980,defend,584,39,5,55,13,Transient:ATTACK 20x1,Transient:ATTACK 27x1,END_TURN,Defend_R+,48,55,7,False,True,"[1, 0]"
+19980,defend,602,40,2,59,0,Nemesis:SCYTHE 1x1,,END_TURN,Defend_R,58,59,1,False,True,"[15, 0]"

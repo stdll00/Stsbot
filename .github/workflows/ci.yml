@@ -61,9 +61,9 @@ jobs:
     steps:
       - *checkout
       - *uv
-      - name: Play from Neow and record each action
+      - name: Play from Neow with the Act 3 key guard and record each action
         run: |
-          uv run --locked python -m stsbot.a20 heart --workers 4 --episodes 25 \
+          uv run --locked python -m stsbot.a20 heart --strategy keys --workers 4 --episodes 25 \
             --seed 2026 --start ${{ matrix.start }} --output runs/part-${{ matrix.start }}.jsonl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,18 +1,21 @@
 """Play full transfer-policy runs and independently replay their action sequences."""
 
 import csv
+import gzip
 import hashlib
 import json
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import torch
-from sts_env import eval_seed, vocab_names
+from sts_env import eval_seed, replay_games, vocab_names
 
 from .backbone import Backbone
 from .characters import DEFAULT, PROFILES
 from .environment import CONFIG, Runs
 from .evaluate import SmallPolicy, summarize
+from .keys import KeyGuard
+from .rescue import Rescue
 from .student import Student
 from .teacher import prepare
 from .transfer import PolicyHead
@@ -52,6 +55,15 @@ def select(obs, screen):
 def for_game(game, strategy):
     if strategy == "none":
         return select
+    if strategy in ("rescue", "defend"):
+        if game.character != "ironclad":
+            raise ValueError("Rescue is only available for Ironclad")
+        return Rescue(game, select, search=strategy == "rescue")
+    if strategy == "keys":
+        guard = KeyGuard(game.schema)
+        return lambda obs, screen: guard.choose(obs, screen, select)
+    if strategy == "intervention":
+        raise ValueError("Retrospective interventions are replay-only")
     if not isinstance(model, Student):
         raise TypeError("Turn assists require a small policy")
     return SmallPolicy(game, model, strategy).single
@@ -115,7 +127,7 @@ def evaluate(
     root, path, output, seed, start, episodes, workers, character=DEFAULT, strategy="none"
 ):
     if is_transfer(path, character):
-        if strategy != "none":
+        if strategy not in ("none", "keys", "rescue", "defend"):
             raise ValueError("Turn assists require a small policy")
         prepare(root, character)
     fingerprint = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -151,8 +163,31 @@ def replay(record):
     return actual
 
 
+def trace_ironclad(record, schema, tables):
+    """Reconstruct public observations for a complete, legal Ironclad recording."""
+    actions = np.asarray(record["actions"], dtype=np.int32)
+    obs = schema.alloc_rows(len(actions), tables=["scalars", "mask", *tables])
+    check = replay_games(
+        CONFIG, [record["game_seed"]], actions, [0, len(actions)], None, obs, num_threads=1
+    )
+    if (
+        record["character"] != "ironclad"
+        or check["status"][0]
+        or check["t"][0] != len(actions)
+        or not check["terminated"][0]
+        or check["truncated"][0]
+        or schema.enums["outcome"][check["outcome"][0]] != record["outcome"]
+        or not obs["mask"][np.arange(len(actions)), actions].all()
+    ):
+        raise ValueError(f"Replay mismatch at {record['index']}")
+    return obs
+
+
 def read_records(paths, model=None, seed=None, start=0, episodes=None, character=None):
-    records = [json.loads(line) for path in paths for line in path.read_text().splitlines()]
+    records = []
+    for path in paths:
+        with gzip.open(path, "rt") if path.suffix == ".gz" else path.open() as stream:
+            records.extend(json.loads(line) for line in stream)
     records.sort(key=lambda r: r["index"])
     if not records or len({r["index"] for r in records}) != len(records):
         raise ValueError("Empty or duplicate evaluation indices")
@@ -167,7 +202,17 @@ def read_records(paths, model=None, seed=None, start=0, episodes=None, character
     for record in records:
         profile.check(record)
     strategies = {r.get("strategy", "none") for r in records}
-    if len(strategies) != 1 or not strategies <= {"none", "basic", "rules", "search"}:
+    if len(strategies) != 1 or not strategies <= {
+        "none",
+        "basic",
+        "rules",
+        "search",
+        "expedition",
+        "keys",
+        "rescue",
+        "defend",
+        "intervention",
+    }:
         raise ValueError("Mixed or unknown strategies")
     master = records[0]["seed"] if seed is None else seed
     if any(r["model_sha256"] != expected or r["seed"] != master for r in records):

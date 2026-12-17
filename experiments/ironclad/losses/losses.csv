@@ -1,0 +1,760 @@
+index,last,act,floor,outcome,missing,turn,last_win,prior_win,pattern_win,single_tested,single_win,heart,hp_gains
+10007,The Guardian,1,16,DEATH,ruby sapphire emerald,15,0,0,0,0,0,0,1
+10011,Hexaghost,1,16,DEATH,ruby sapphire,8,0,0,0,0,0,0,0
+10012,Shield and Spear,4,55,STALLED,,4,,,,0,0,0,0
+10023,Reptomancer,3,42,DEATH,sapphire,2,0,1,1,1,0,0,6
+10035,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+10039,The Heart,4,56,DEATH,,7,0,0,,0,0,0,1
+10058,Centurion and Healer,2,21,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+10066,Gremlin Leader,2,29,DEATH,ruby sapphire emerald,6,0,0,1,2,0,0,1
+10069,Reptomancer,3,40,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+10072,Champ,2,33,DEATH,ruby sapphire emerald,14,0,0,0,0,0,0,0
+10091,Reptomancer,3,48,DEATH,ruby,3,0,1,1,1,0,0,2
+10114,Slavers,2,23,DEATH,ruby sapphire emerald,1,0,,,0,0,0,0
+10135,Shield and Spear,4,55,DEATH,,3,0,0,0,0,0,0,0
+10138,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,3
+10145,The Heart,4,56,DEATH,,8,0,0,,1,0,0,8
+10163,Gremlin Nob,1,12,DEATH,ruby sapphire,4,0,0,0,2,0,0,2
+10221,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+10241,Collector,2,33,DEATH,ruby sapphire emerald,13,0,0,0,0,0,0,0
+10246,Champ,2,33,DEATH,ruby sapphire,16,0,0,0,0,0,0,1
+10252,Donu and Deca,3,51,DEATH,,2,0,0,0,0,0,0,1
+10278,Automaton,2,33,DEATH,ruby sapphire,6,0,0,0,0,0,0,0
+10294,Cultist and Chosen,2,27,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,2
+10303,Snecko,2,22,DEATH,ruby sapphire,4,0,1,,1,0,0,1
+10326,Reptomancer,3,47,DEATH,,3,1,0,1,2,1,0,0
+10335,Gremlin Nob,1,8,DEATH,ruby sapphire emerald,4,0,0,1,2,0,0,1
+10338,Donu and Deca,3,50,DEATH,,12,0,0,0,0,0,0,1
+10387,Gremlin Nob,1,7,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+10390,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+10401,Nemesis,3,42,DEATH,ruby sapphire emerald,9,0,0,,0,0,0,0
+10407,Gremlin Nob,1,10,DEATH,ruby sapphire emerald,6,0,1,1,2,1,0,1
+10409,Nemesis,3,45,DEATH,ruby,5,0,0,,0,0,0,1
+10414,Time Eater,3,51,DEATH,,3,0,0,,0,0,0,2
+10487,Time Eater,3,52,VICTORY,emerald,8,,,,0,0,0,1
+10506,Collector,2,33,DEATH,ruby sapphire,5,0,0,0,0,0,0,2
+10523,Gremlin Leader,2,23,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,1
+10527,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,3
+10532,The Heart,4,56,DEATH,,11,0,0,,0,0,0,5
+10569,The Heart,4,56,DEATH,,5,0,0,,0,0,0,1
+10593,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+10594,The Heart,4,56,DEATH,,12,0,0,0,0,0,0,1
+10604,The Heart,4,56,DEATH,,8,0,0,,0,0,0,1
+10620,Book of Stabbing,2,24,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+10625,Gremlin Leader,2,28,DEATH,ruby,5,1,0,,1,1,0,1
+10633,The Heart,4,56,DEATH,,5,0,0,,0,0,0,2
+10642,Hexaghost,1,16,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+10656,Gremlin Nob,1,6,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+10672,Slavers,2,28,DEATH,ruby,3,0,0,0,0,0,0,1
+10681,The Heart,4,56,DEATH,,6,0,0,0,1,0,0,7
+10684,Awakened One,3,50,DEATH,,9,0,0,,0,0,0,1
+10685,Collector,2,33,DEATH,ruby emerald,5,0,0,0,0,0,0,0
+10700,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+10707,Shelled Parasite and Fungi,2,24,DEATH,ruby sapphire,3,0,0,,0,0,0,0
+10723,3 Cultists,2,28,DEATH,ruby sapphire emerald,4,0,1,1,1,1,0,0
+10748,3 Byrds,2,18,DEATH,ruby sapphire emerald,4,0,1,,1,1,0,0
+10750,Nemesis,3,42,DEATH,ruby sapphire,21,0,0,,0,0,0,1
+10766,Awakened One,3,52,VICTORY,emerald,20,,,,0,0,0,1
+10771,Time Eater,3,51,DEATH,,8,0,0,,0,0,0,0
+10796,3 Louse,1,8,DEATH,ruby sapphire emerald,1,0,,,0,0,0,1
+10832,Gremlin Leader,2,23,DEATH,ruby sapphire emerald,4,0,0,,0,0,0,0
+10836,Automaton,2,33,DEATH,ruby emerald,6,0,0,0,0,0,0,2
+10868,Nemesis,3,41,DEATH,ruby emerald,5,0,0,,0,0,0,0
+10886,Snecko,2,24,DEATH,ruby sapphire,3,0,0,,0,0,0,0
+10892,The Heart,4,56,DEATH,,8,0,0,,1,0,0,2
+10906,Gremlin Nob,1,7,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+10938,Masked Bandits,2,20,DEATH,ruby sapphire emerald,5,1,0,0,1,1,0,0
+10946,The Heart,4,56,DEATH,,8,0,0,,2,1,1,2
+10948,Slavers,2,27,DEATH,ruby sapphire,4,0,0,0,0,0,0,0
+10985,Awakened One,3,51,DEATH,,3,0,0,0,0,0,0,1
+10988,Slime Boss,1,16,DEATH,ruby sapphire,6,1,1,,2,1,0,0
+10994,The Heart,4,56,DEATH,,5,0,0,,0,0,0,2
+11000,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+11014,Slavers,2,24,DEATH,ruby emerald,10,0,0,,1,1,0,1
+11026,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+11033,Nemesis,3,44,DEATH,ruby,6,0,0,,0,0,0,2
+11035,Centurion and Healer,2,22,DEATH,ruby sapphire,7,0,1,,1,1,0,1
+11036,Slavers,2,28,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+11051,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+11055,Slime Boss,1,16,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,3
+11070,Gremlin Leader,2,23,DEATH,ruby sapphire emerald,4,0,1,1,2,0,0,0
+11071,Snecko,2,27,DEATH,ruby sapphire emerald,2,0,0,,0,0,0,0
+11090,The Guardian,1,16,DEATH,ruby sapphire,10,0,0,,0,0,0,1
+11095,Slavers,2,28,DEATH,ruby,3,0,0,0,0,0,0,0
+11105,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,1
+11115,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+11118,The Guardian,1,16,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+11134,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+11144,The Heart,4,56,DEATH,,9,1,0,0,2,1,1,2
+11154,The Heart,4,56,DEATH,,8,0,0,,0,0,0,2
+11170,3 Byrds,2,18,DEATH,ruby sapphire emerald,8,0,0,,3,1,0,3
+11187,Automaton,2,33,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+11192,Time Eater,3,52,VICTORY,emerald,6,,,,0,0,0,3
+11194,Book of Stabbing,2,23,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+11202,The Guardian,1,16,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,1
+11210,The Guardian,1,16,DEATH,ruby sapphire emerald,19,0,0,0,0,0,0,0
+11238,Reptomancer,3,40,DEATH,ruby sapphire,3,1,1,1,2,1,0,0
+11277,Lagavulin,1,11,DEATH,ruby sapphire emerald,5,0,1,1,1,0,0,0
+11280,Shield and Spear,4,55,DEATH,,6,0,0,0,0,0,0,1
+11290,Masked Bandits,2,31,DEATH,ruby sapphire emerald,2,0,0,0,0,0,0,1
+11291,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+11297,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+11298,Awakened One,3,52,VICTORY,emerald,12,,,,0,0,0,0
+11307,The Guardian,1,16,DEATH,ruby sapphire,17,0,1,1,1,1,0,1
+11314,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,0
+11315,Awakened One,3,51,DEATH,,8,0,0,,2,1,0,2
+11321,Gremlin Gang,1,14,DEATH,ruby sapphire,4,1,1,1,1,1,0,0
+11329,3 Byrds,2,18,DEATH,ruby sapphire emerald,8,0,0,,1,0,0,1
+11342,Centurion and Healer,2,21,DEATH,ruby sapphire emerald,2,0,0,,0,0,0,1
+11350,The Guardian,1,16,DEATH,ruby sapphire emerald,15,0,0,0,0,0,0,0
+11353,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+11357,Slavers,2,24,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,3
+11358,The Heart,4,56,DEATH,,8,0,0,,0,0,0,1
+11367,Cultist and Chosen,2,20,DEATH,ruby sapphire emerald,6,0,0,,0,0,0,0
+11379,Automaton,2,33,DEATH,ruby emerald,8,0,0,0,0,0,0,1
+11395,3 Shapes,3,35,TURN_CAP,ruby,30,,,,0,0,0,0
+11411,Gremlin Nob,1,7,DEATH,ruby sapphire emerald,7,0,0,0,1,0,0,1
+11423,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,2
+11440,Nemesis,3,41,DEATH,ruby emerald,7,0,0,,0,0,0,0
+11454,Automaton,2,33,DEATH,ruby sapphire,10,0,0,0,0,0,0,0
+11457,Time Eater,3,51,DEATH,,12,0,0,,0,0,0,0
+11470,Shield and Spear,4,55,TURN_CAP,,30,,,,0,0,0,9
+11481,Gremlin Leader,2,25,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+11493,The Heart,4,56,DEATH,,5,0,0,,0,0,0,1
+11501,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+11504,Reptomancer,3,42,DEATH,ruby sapphire,3,0,0,0,0,0,0,1
+11522,Hexaghost,1,16,DEATH,ruby sapphire,9,0,0,0,0,0,0,0
+11528,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,1
+11565,Time Eater,3,50,DEATH,,10,0,1,,1,0,0,0
+11580,Hexaghost,1,16,DEATH,ruby sapphire,9,0,0,0,0,0,0,0
+11596,Automaton,2,33,DEATH,ruby sapphire emerald,12,0,1,1,1,1,0,0
+11604,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,0
+11619,Slime Boss,1,16,DEATH,ruby sapphire emerald,10,0,0,0,1,1,0,1
+11623,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,1
+11653,Slavers,2,25,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,0
+11778,Time Eater,3,52,VICTORY,emerald,14,,,,0,0,0,0
+11779,Shell Parasite,2,21,DEATH,ruby sapphire,1,0,,,0,0,0,0
+11782,Reptomancer,3,42,DEATH,ruby sapphire,4,0,0,0,0,0,0,0
+11788,Snecko,2,28,DEATH,ruby sapphire emerald,5,1,1,,1,1,0,0
+11799,Time Eater,3,51,DEATH,,16,1,1,,5,1,0,4
+11815,Sentry and Sphere,2,21,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,1
+11818,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+11832,Gremlin Nob,1,6,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+11840,Gremlin Nob,1,7,DEATH,ruby sapphire emerald,6,0,0,0,2,0,0,2
+11847,Collector,2,33,DEATH,ruby,9,0,0,0,0,0,0,0
+11910,Slavers,2,30,DEATH,ruby,2,0,0,0,0,0,0,4
+11924,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+11967,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,0
+11973,Automaton,2,33,DEATH,ruby,10,0,0,0,0,0,0,0
+11990,The Heart,4,56,DEATH,,10,0,0,,0,0,0,0
+12003,The Heart,4,56,DEATH,,8,0,0,,0,0,0,7
+12004,Slime Boss,1,16,DEATH,ruby sapphire,12,0,0,,0,0,0,1
+12012,Hexaghost,1,16,DEATH,ruby sapphire emerald,15,0,0,0,0,0,0,0
+12065,Collector,2,33,DEATH,ruby sapphire,6,0,0,0,0,0,0,2
+12091,Automaton,2,33,DEATH,ruby sapphire emerald,9,0,0,,0,0,0,0
+12149,Nemesis,3,40,DEATH,ruby emerald,8,0,1,,1,1,0,2
+12151,Hexaghost,1,16,DEATH,ruby sapphire emerald,14,0,0,0,0,0,0,0
+12153,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+12170,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+12208,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+12214,Slavers,2,25,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+12215,3 Byrds,2,20,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+12231,Hexaghost,1,16,DEATH,ruby sapphire,7,0,0,0,0,0,0,0
+12254,Masked Bandits,2,19,DEATH,ruby sapphire emerald,5,1,1,1,2,0,0,0
+12280,Exordium Thugs,1,10,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+12283,The Heart,4,56,DEATH,,8,0,0,,0,0,0,1
+12288,Awakened One,3,51,DEATH,,11,0,0,0,0,0,0,0
+12294,Reptomancer,3,45,DEATH,ruby emerald,3,0,0,0,0,0,0,2
+12302,Gremlin Leader,2,23,DEATH,ruby sapphire emerald,6,0,0,,0,0,0,0
+12303,Reptomancer,3,47,DEATH,ruby emerald,9,0,0,,0,0,0,2
+12306,3 Darklings,3,37,DEATH,ruby sapphire emerald,5,0,1,,1,1,0,0
+12311,Shield and Spear,4,55,DEATH,,6,0,0,0,0,0,0,1
+12328,Time Eater,3,52,VICTORY,emerald,10,,,,0,0,0,1
+12331,Donu and Deca,3,50,DEATH,,10,0,0,0,0,0,0,0
+12340,Shelled Parasite and Fungi,2,31,DEATH,ruby sapphire emerald,2,0,0,,0,0,0,0
+12342,The Heart,4,56,DEATH,,5,0,0,,0,0,0,3
+12347,Book of Stabbing,2,24,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,1
+12355,Awakened One,3,51,DEATH,,6,0,0,0,0,0,0,1
+12365,The Heart,4,56,DEATH,,3,0,0,,0,0,0,0
+12377,Slavers,2,27,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+12378,Writhing Mass,3,45,DEATH,ruby,2,0,0,,0,0,0,0
+12384,Book of Stabbing,2,24,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+12405,Automaton,2,33,DEATH,ruby sapphire emerald,10,0,0,0,0,0,0,0
+12429,Book of Stabbing,2,24,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+12432,Collector,2,33,DEATH,ruby sapphire,7,0,0,,0,0,0,0
+12451,2 Orb Walkers,3,39,DEATH,ruby,5,0,0,0,0,0,0,1
+12460,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,0
+12471,3 Darklings,3,42,DEATH,ruby,2,0,0,0,0,0,0,0
+12511,Cultist and Chosen,2,22,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+12534,3 Sentries,1,7,DEATH,ruby sapphire emerald,10,0,0,0,0,0,0,0
+12555,Exordium Thugs,1,4,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+12558,Hexaghost,1,16,DEATH,ruby sapphire,9,0,1,1,1,0,0,0
+12566,Reptomancer,3,40,DEATH,ruby emerald,2,0,0,0,0,0,0,0
+12579,Time Eater,3,50,DEATH,,11,0,0,,0,0,0,0
+12595,Gremlin Nob,1,14,DEATH,ruby sapphire emerald,4,0,0,0,1,1,0,1
+12652,Collector,2,33,DEATH,ruby,9,0,0,,0,0,0,0
+12654,Collector,2,33,DEATH,ruby emerald,14,0,0,0,0,0,0,0
+12663,3 Darklings,3,44,STALLED,ruby emerald,7,,,,0,0,0,4
+12667,3 Sentries,1,7,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+12669,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+12670,Automaton,2,33,DEATH,ruby sapphire emerald,10,0,0,0,0,0,0,0
+12682,Time Eater,3,51,DEATH,,12,0,0,,0,0,0,1
+12683,The Heart,4,56,DEATH,,2,0,0,,0,0,0,1
+12694,Shield and Spear,4,55,DEATH,,2,1,1,0,3,0,1,2
+12695,Slavers,2,27,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+12726,Hexaghost,1,16,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+12741,The Guardian,1,16,DEATH,ruby sapphire emerald,15,0,0,0,0,0,0,0
+12745,Gremlin Nob,1,10,DEATH,ruby sapphire emerald,3,0,0,1,2,1,0,1
+12748,Awakened One,3,51,DEATH,,8,0,0,,1,0,0,1
+12796,The Heart,4,56,DEATH,,8,0,0,,0,0,0,1
+12810,Donu and Deca,3,51,DEATH,,3,0,0,0,0,0,0,0
+12811,Slime Boss,1,16,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+12816,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+12840,3 Byrds,2,21,DEATH,ruby sapphire emerald,2,0,0,,0,0,0,0
+12845,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+12854,Reptomancer,3,42,DEATH,ruby sapphire,3,0,0,0,0,0,0,1
+12867,3 Sentries,1,10,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+12871,The Heart,4,56,DEATH,,6,0,0,0,1,0,0,7
+12872,Gremlin Leader,2,28,DEATH,ruby emerald,6,0,1,1,2,1,0,1
+12877,Centurion and Healer,2,31,DEATH,ruby emerald,1,0,,,0,0,0,0
+12904,The Heart,4,56,DEATH,,2,0,0,,0,0,0,6
+12906,3 Sentries,1,6,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+12909,Shield and Spear,4,55,DEATH,,6,0,1,1,1,0,0,1
+12910,Slavers,2,29,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+12913,Sentry and Sphere,2,20,DEATH,ruby sapphire,5,0,0,0,0,0,0,0
+12926,Hexaghost,1,16,DEATH,ruby,8,0,0,0,0,0,0,0
+12951,The Heart,4,56,DEATH,,8,0,0,,0,0,0,4
+12955,Slavers,2,23,DEATH,ruby,5,0,1,1,1,1,0,0
+12965,2 Fungi Beasts,1,14,DEATH,ruby sapphire emerald,3,0,0,,0,0,0,1
+12983,The Heart,4,56,DEATH,,2,0,0,,0,0,0,1
+12994,2 Orb Walkers,3,36,DEATH,ruby,4,0,0,,0,0,0,1
+12997,Slavers,2,30,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+13002,The Heart,4,56,DEATH,,6,0,1,1,2,0,1,3
+13010,3 Sentries,1,6,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,0
+13034,Time Eater,3,51,DEATH,,11,0,0,,1,0,0,2
+13042,Sentry and Sphere,2,27,DEATH,ruby sapphire,4,0,0,0,0,0,0,0
+13051,Gremlin Nob,1,6,DEATH,ruby sapphire emerald,4,0,0,0,1,0,0,1
+13058,Slavers,2,24,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,1
+13059,Collector,2,33,DEATH,ruby sapphire,8,0,0,0,0,0,0,0
+13066,Gremlin Leader,2,24,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,1
+13076,Donu and Deca,3,51,DEATH,,7,0,0,0,0,0,0,1
+13090,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+13096,Exordium Thugs,1,14,DEATH,ruby sapphire,6,0,0,0,0,0,0,0
+13108,Collector,2,33,DEATH,ruby sapphire,9,0,0,,0,0,0,0
+13120,Hexaghost,1,16,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,1
+13122,The Heart,4,56,DEATH,,8,0,0,,0,0,0,1
+13127,The Heart,4,56,DEATH,,12,0,0,0,0,0,0,0
+13138,Slime Boss,1,16,DEATH,ruby emerald,9,0,0,0,0,0,0,0
+13141,The Heart,4,56,DEATH,,9,0,0,0,1,0,0,1
+13154,3 Sentries,1,7,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+13161,The Heart,4,56,DEATH,,2,0,0,,0,0,0,2
+13169,Automaton,2,33,DEATH,ruby sapphire emerald,10,1,0,0,1,1,0,0
+13193,Slime Boss,1,16,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+13206,Hexaghost,1,16,DEATH,ruby emerald,11,0,0,0,0,0,0,0
+13216,Collector,2,33,DEATH,ruby,9,0,0,0,0,0,0,0
+13222,Shield and Spear,4,55,STALLED,,4,,,,0,0,0,5
+13232,Slavers,2,24,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+13234,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,5
+13291,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,1
+13292,Gremlin Leader,2,27,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,0
+13300,Slime Boss,1,16,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+13309,Slavers,2,25,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,1
+13311,Collector,2,33,DEATH,ruby sapphire,9,0,0,0,0,0,0,0
+13337,Slime Boss,1,16,DEATH,ruby sapphire,3,0,1,1,1,1,0,0
+13340,Centurion and Healer,2,25,DEATH,ruby sapphire emerald,1,0,,,0,0,0,0
+13341,Slavers,2,24,DEATH,ruby emerald,8,0,,,0,0,0,0
+13348,The Heart,4,56,DEATH,,8,0,0,,0,0,0,1
+13349,Gremlin Leader,2,23,DEATH,ruby sapphire emerald,6,0,0,,0,0,0,0
+13363,Gremlin Nob,1,14,DEATH,ruby sapphire emerald,4,0,1,1,2,1,0,1
+13371,The Heart,4,56,DEATH,,12,0,0,0,1,1,1,3
+13381,Hexaghost,1,16,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+13383,Reptomancer,3,48,DEATH,ruby,2,0,0,0,0,0,0,2
+13410,Gremlin Leader,2,29,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,1
+13414,The Guardian,1,16,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+13418,Book of Stabbing,2,24,DEATH,ruby sapphire emerald,7,0,0,,0,0,0,0
+13459,2 Orb Walkers,3,41,DEATH,ruby sapphire,5,0,0,,0,0,0,0
+13463,Hexaghost,1,16,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+13469,Reptomancer,3,40,DEATH,ruby sapphire emerald,2,0,0,0,0,0,0,1
+13508,Hexaghost,1,16,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+13511,Book of Stabbing,2,24,DEATH,ruby sapphire,5,0,0,,0,0,0,1
+13521,Collector,2,33,DEATH,ruby emerald,9,0,0,,0,0,0,0
+13552,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,2
+13602,Donu and Deca,3,50,DEATH,,7,0,0,0,0,0,0,0
+13614,Hexaghost,1,16,DEATH,ruby sapphire emerald,10,0,0,0,0,0,0,1
+13615,Cultist and Chosen,2,25,DEATH,ruby sapphire,7,0,0,,0,0,0,0
+13620,Slavers,2,28,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+13645,The Heart,4,56,DEATH,,11,0,0,,0,0,0,0
+13691,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,1,1,1,1,0,0
+13720,Automaton,2,33,DEATH,ruby,10,0,0,0,0,0,0,1
+13727,The Guardian,1,16,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+13734,Nemesis,3,40,DEATH,ruby sapphire emerald,14,0,0,,0,0,0,0
+13755,Reptomancer,3,48,DEATH,,2,0,0,0,0,0,0,0
+13784,Awakened One,3,50,DEATH,,2,0,0,0,0,0,0,0
+13833,Automaton,2,33,DEATH,ruby sapphire,8,0,0,0,0,0,0,0
+13837,Masked Bandits,2,20,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+13852,Hexaghost,1,16,DEATH,ruby sapphire,9,0,0,0,0,0,0,0
+13863,Champ,2,33,DEATH,,13,0,0,0,0,0,0,0
+13877,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,1,1,2,1,0,1
+13879,Exordium Thugs,1,8,DEATH,ruby sapphire,3,0,0,,0,0,0,0
+13883,Book of Stabbing,2,23,DEATH,ruby sapphire,4,0,0,0,0,0,0,1
+13917,Chosen and Byrds,2,31,DEATH,ruby sapphire emerald,2,0,0,,0,0,0,0
+13921,Automaton,2,33,DEATH,ruby,12,0,0,0,0,0,0,0
+13928,Spire Growth,3,40,DEATH,ruby sapphire emerald,4,0,0,,0,0,0,0
+13933,Collector,2,33,DEATH,ruby sapphire,12,1,0,0,1,1,0,0
+13937,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+13965,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,0
+13972,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+13990,Reptomancer,3,40,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+13995,Lagavulin,1,8,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,1
+14003,Automaton,2,33,DEATH,sapphire emerald,8,0,0,0,0,0,0,0
+14021,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,2
+14033,Collector,2,33,DEATH,ruby sapphire emerald,6,0,1,,1,1,0,0
+14036,Reptomancer,3,40,DEATH,ruby sapphire emerald,2,0,0,0,0,0,0,1
+14049,Collector,2,33,DEATH,ruby,10,0,0,,0,0,0,0
+14076,Hexaghost,1,16,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+14079,Slavers,2,24,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+14109,Hexaghost,1,16,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+14119,Slime Boss,1,16,DEATH,ruby sapphire emerald,10,0,0,0,0,0,0,0
+14127,Sentry and Sphere,2,24,DEATH,ruby emerald,3,0,0,0,0,0,0,1
+14135,Shield and Spear,4,55,DEATH,,3,0,0,0,0,0,0,0
+14161,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+14174,Exordium Wildlife,1,8,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+14175,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+14200,Gremlin Leader,2,24,DEATH,ruby sapphire,5,0,0,0,0,0,0,0
+14216,Giant Head,3,40,DEATH,ruby sapphire emerald,7,0,0,0,1,0,0,1
+14231,Time Eater,3,50,DEATH,,12,0,0,,1,1,0,1
+14258,Champ,2,33,DEATH,ruby sapphire,16,0,0,0,0,0,0,0
+14261,Cultist and Chosen,2,22,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+14262,Collector,2,33,DEATH,ruby,6,1,0,0,1,0,0,0
+14281,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,1
+14320,3 Sentries,1,10,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+14335,3 Sentries,1,7,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+14349,Automaton,2,33,DEATH,ruby sapphire,8,0,0,0,0,0,0,0
+14357,Slavers,2,29,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,0
+14375,Transient,3,38,DEATH,ruby emerald,6,0,0,0,0,0,0,4
+14384,Book of Stabbing,2,23,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+14387,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,3
+14388,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+14403,The Mushroom Lair,1,13,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,1
+14422,Gremlin Nob,1,10,DEATH,ruby sapphire emerald,6,0,0,0,1,0,0,1
+14425,Collector,2,33,DEATH,ruby sapphire emerald,19,0,0,0,0,0,0,0
+14438,Hexaghost,1,16,DEATH,ruby sapphire,9,0,0,0,0,0,0,0
+14442,3 Sentries,1,11,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+14494,Champ,2,33,DEATH,ruby sapphire emerald,10,0,0,0,1,1,0,1
+14499,Champ,2,33,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+14500,Sentry and Sphere,2,30,DEATH,ruby emerald,0,,,,0,0,0,0
+14519,The Guardian,1,16,DEATH,ruby sapphire,16,0,0,0,0,0,0,0
+14539,Hexaghost,1,16,DEATH,ruby sapphire,9,0,0,0,0,0,0,1
+14541,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,2
+14544,Gremlin Nob,1,10,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+14545,Time Eater,3,51,DEATH,,2,0,0,,0,0,0,0
+14555,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,1
+14560,The Heart,4,56,DEATH,,2,0,0,,0,0,0,4
+14568,Gremlin Nob,1,7,DEATH,ruby sapphire emerald,4,0,0,0,1,0,0,1
+14628,Lagavulin,1,6,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,0
+14659,Slime Boss,1,16,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+14664,2 Orb Walkers,3,36,DEATH,ruby emerald,6,0,0,0,0,0,0,0
+14673,Collector,2,33,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+14681,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,1
+14687,The Guardian,1,16,DEATH,ruby sapphire emerald,13,0,0,,0,0,0,1
+14688,Slavers,2,28,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,1
+14715,Book of Stabbing,2,23,DEATH,ruby sapphire,4,0,0,0,0,0,0,0
+14728,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+14759,Awakened One,3,50,DEATH,,13,0,0,,1,0,0,2
+14762,Time Eater,3,50,DEATH,,10,0,0,,0,0,0,0
+14772,Gremlin Nob,1,11,DEATH,ruby sapphire emerald,4,0,0,0,1,0,0,1
+14776,Sentry and Sphere,2,28,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+14780,Reptomancer,3,40,DEATH,ruby emerald,2,0,0,0,0,0,0,0
+14782,Awakened One,3,51,DEATH,,13,0,0,,0,0,0,4
+14814,3 Cultists,2,30,DEATH,ruby sapphire,5,0,0,0,0,0,0,0
+14837,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,0
+14860,Automaton,2,33,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,1
+14879,Hexaghost,1,16,DEATH,ruby sapphire,9,0,0,0,0,0,0,0
+14880,Slavers,2,25,DEATH,ruby sapphire,9,0,0,0,0,0,0,1
+14896,Donu and Deca,3,52,VICTORY,sapphire,8,,,,0,0,0,1
+14916,Reptomancer,3,46,DEATH,ruby,6,1,1,,2,1,0,0
+14926,Collector,2,33,DEATH,ruby sapphire,7,0,0,,0,0,0,0
+14951,Slavers,2,28,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,1
+14952,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+14967,Transient,3,39,DEATH,ruby emerald,6,0,0,0,0,0,0,0
+14981,Hexaghost,1,16,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+15003,Slavers,2,28,DEATH,ruby sapphire emerald,2,0,0,0,0,0,0,0
+15023,The Guardian,1,16,DEATH,ruby sapphire,9,0,1,1,1,1,0,0
+15036,3 Sentries,1,6,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+15042,Awakened One,3,50,DEATH,,6,1,1,1,2,1,0,0
+15055,Reptomancer,3,42,DEATH,ruby sapphire,4,0,0,0,0,0,0,1
+15065,The Heart,4,56,DEATH,,5,0,0,,0,0,0,2
+15095,Donu and Deca,3,52,VICTORY,emerald,10,,,,0,0,0,0
+15110,Masked Bandits,2,25,DEATH,ruby sapphire,4,0,0,0,0,0,0,1
+15120,Gremlin Gang,1,13,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,2
+15126,Nemesis,3,42,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+15142,Time Eater,3,51,DEATH,,5,0,0,,0,0,0,1
+15146,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+15161,Lagavulin,1,10,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+15164,Centurion and Healer,2,22,DEATH,ruby,1,0,,,0,0,0,0
+15166,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,1
+15175,Gremlin Nob,1,10,DEATH,ruby sapphire,3,0,0,0,0,0,0,0
+15177,Hexaghost,1,16,DEATH,ruby sapphire,8,0,0,0,0,0,0,2
+15194,4 Shapes,3,41,TURN_CAP,ruby sapphire emerald,30,,,,0,0,0,1
+15199,Gremlin Leader,2,23,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,1
+15200,The Heart,4,56,DEATH,,9,1,0,0,1,0,1,3
+15204,Collector,2,33,DEATH,sapphire emerald,8,0,0,,0,0,0,1
+15208,Book of Stabbing,2,27,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+15217,Slime Boss,1,16,DEATH,ruby sapphire,9,0,0,0,0,0,0,0
+15241,Awakened One,3,50,DEATH,,9,0,0,,0,0,0,0
+15265,Time Eater,3,52,VICTORY,emerald,3,,,,0,0,0,0
+15268,Awakened One,3,51,DEATH,,3,0,0,0,0,0,0,0
+15286,Sentry and Sphere,2,30,DEATH,ruby emerald,7,0,1,1,1,1,0,0
+15293,Automaton,2,33,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+15318,Lagavulin,1,10,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+15323,Automaton,2,33,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+15343,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+15407,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+15412,4 Shapes,3,48,DEATH,ruby,10,1,1,1,4,1,0,10
+15430,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+15440,Slavers,2,24,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+15452,Time Eater,3,51,DEATH,,4,0,0,,0,0,0,1
+15478,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,2
+15480,Gremlin Nob,1,10,DEATH,ruby sapphire emerald,4,0,1,0,2,0,0,1
+15514,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,1
+15547,Collector,2,33,DEATH,sapphire emerald,7,0,0,,0,0,0,0
+15552,Chosen and Byrds,2,25,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,3
+15582,Automaton,2,33,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+15600,Gremlin Nob,1,14,DEATH,ruby sapphire,4,0,0,0,1,0,0,2
+15604,Shield and Spear,4,55,DEATH,,7,0,0,0,0,0,0,1
+15611,Book of Stabbing,2,29,DEATH,ruby sapphire emerald,6,0,0,,0,0,0,0
+15662,Time Eater,3,51,DEATH,,2,0,0,,0,0,0,1
+15665,Champ,2,33,DEATH,ruby emerald,16,1,1,1,2,1,0,0
+15678,Book of Stabbing,2,23,DEATH,ruby emerald,7,0,0,0,0,0,0,0
+15713,Slime Boss,1,16,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+15716,3 Sentries,1,6,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+15737,Time Eater,3,52,VICTORY,emerald,9,,,,0,0,0,1
+15751,Slavers,2,28,DEATH,ruby,4,0,0,0,0,0,0,0
+15755,Gremlin Leader,2,24,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+15756,Large Slime,1,7,DEATH,ruby sapphire emerald,8,0,0,,0,0,0,0
+15758,Reptomancer,3,40,DEATH,ruby emerald,3,0,0,0,0,0,0,0
+15782,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+15785,Gremlin Nob,1,14,DEATH,ruby sapphire,6,0,1,1,1,1,0,0
+15803,Collector,2,33,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+15812,Hexaghost,1,16,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+15823,Nemesis,3,42,DEATH,sapphire,4,0,0,,0,0,0,0
+15844,Collector,2,33,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+15851,Slime Boss,1,16,DEATH,ruby sapphire emerald,8,0,0,,0,0,0,0
+15858,Snake Plant,2,25,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,0
+15865,Shield and Spear,4,55,DEATH,,5,0,0,0,0,0,0,2
+15887,Donu and Deca,3,52,VICTORY,emerald,10,,,,0,0,0,0
+15895,Shell Parasite,2,19,DEATH,ruby sapphire emerald,3,0,0,,0,0,0,0
+15916,Cultist and Chosen,2,22,DEATH,ruby sapphire emerald,7,0,0,,0,0,0,1
+15933,Automaton,2,33,DEATH,ruby emerald,6,0,0,0,0,0,0,0
+15939,Slime Boss,1,16,DEATH,ruby emerald,9,0,0,,0,0,0,0
+15984,Sphere and 2 Shapes,3,42,DEATH,sapphire,3,0,0,0,0,0,0,0
+15992,Exordium Thugs,1,8,DEATH,ruby sapphire emerald,3,0,0,,0,0,0,1
+16008,Gremlin Nob,1,6,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+16033,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+16064,2 Orb Walkers,3,37,DEATH,ruby sapphire,3,0,0,0,0,0,0,0
+16078,Gremlin Leader,2,23,DEATH,ruby sapphire emerald,7,0,0,,0,0,0,0
+16081,Hexaghost,1,16,DEATH,ruby sapphire,9,0,0,0,0,0,0,0
+16104,Gremlin Gang,1,12,DEATH,ruby sapphire emerald,4,0,1,1,1,1,0,0
+16111,Awakened One,3,51,DEATH,,3,0,0,0,1,0,0,1
+16135,Chosen and Byrds,2,22,DEATH,ruby sapphire emerald,4,0,0,,0,0,0,0
+16150,Donu and Deca,3,51,DEATH,,7,0,0,0,0,0,0,0
+16162,Champ,2,33,DEATH,,14,0,1,,2,1,0,1
+16169,Awakened One,3,52,VICTORY,emerald,3,,,,0,0,0,0
+16180,Cultist and Chosen,2,21,DEATH,ruby sapphire emerald,9,0,0,,0,0,0,0
+16199,Shelled Parasite and Fungi,2,27,DEATH,ruby emerald,2,0,0,0,0,0,0,0
+16203,Automaton,2,33,DEATH,ruby sapphire,12,0,0,0,0,0,0,1
+16219,The Heart,4,56,DEATH,,12,0,0,0,0,0,0,1
+16223,The Heart,4,56,DEATH,,7,0,0,,0,0,0,1
+16234,The Guardian,1,16,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,1
+16248,Gremlin Nob,1,10,DEATH,ruby sapphire emerald,4,0,1,1,4,1,0,2
+16280,Automaton,2,33,DEATH,ruby emerald,10,0,0,0,0,0,0,0
+16287,Time Eater,3,52,VICTORY,sapphire,6,,,,0,0,0,2
+16331,Automaton,2,33,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+16337,Champ,2,33,DEATH,ruby emerald,12,0,0,,0,0,0,2
+16343,The Heart,4,56,DEATH,,8,0,0,,0,0,0,1
+16352,Champ,2,33,DEATH,emerald,13,0,0,0,0,0,0,0
+16413,3 Sentries,1,8,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+16440,Collector,2,33,DEATH,sapphire emerald,8,0,0,,0,0,0,0
+16448,Time Eater,3,51,DEATH,,3,0,0,,0,0,0,0
+16456,Reptomancer,3,40,DEATH,ruby sapphire emerald,5,0,1,1,1,1,0,0
+16475,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+16478,Slime Boss,1,16,DEATH,ruby sapphire emerald,12,0,0,,0,0,0,0
+16489,Donu and Deca,3,50,DEATH,,7,0,0,0,0,0,0,0
+16496,Masked Bandits,2,19,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,0
+16536,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+16549,3 Byrds,2,20,DEATH,ruby sapphire,4,0,0,,0,0,0,0
+16567,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,1
+16578,Donu and Deca,3,52,VICTORY,emerald,9,,,,0,0,0,0
+16586,Hexaghost,1,16,DEATH,ruby sapphire emerald,14,0,0,0,0,0,0,0
+16589,Gremlin Nob,1,8,DEATH,ruby sapphire emerald,4,0,0,0,1,0,0,1
+16592,Gremlin Leader,2,25,DEATH,ruby sapphire,7,0,0,0,0,0,0,0
+16594,Snake Plant,2,30,DEATH,sapphire,2,0,0,,0,0,0,0
+16596,Champ,2,33,DEATH,ruby sapphire emerald,15,0,0,0,0,0,0,1
+16602,The Heart,4,56,DEATH,,14,0,0,,0,0,0,0
+16609,Gremlin Leader,2,29,DEATH,ruby sapphire,6,0,1,0,1,0,0,0
+16629,Time Eater,3,50,DEATH,,12,0,0,,0,0,0,0
+16643,Collector,2,33,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+16669,Masked Bandits,2,22,DEATH,ruby,3,0,0,0,0,0,0,2
+16671,Automaton,2,33,DEATH,ruby sapphire,8,0,0,0,0,0,0,1
+16673,Shell Parasite,2,18,TURN_CAP,ruby sapphire emerald,30,,,,0,0,0,0
+16674,Gremlin Leader,2,29,DEATH,ruby sapphire emerald,4,0,0,,0,0,0,1
+16689,Cultist and Chosen,2,29,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,1
+16701,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,1
+16727,Masked Bandits,2,19,DEATH,ruby sapphire emerald,5,0,1,1,1,1,0,0
+16744,3 Sentries,1,14,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,1
+16759,Awakened One,3,51,DEATH,,12,0,0,0,0,0,0,0
+16782,Lots of Slimes,1,7,DEATH,ruby sapphire emerald,2,0,0,0,0,0,0,0
+16787,Shield and Spear,4,55,DEATH,,4,0,0,0,0,0,0,0
+16798,The Heart,4,56,DEATH,,9,0,0,0,1,1,1,1
+16802,Gremlin Leader,2,25,DEATH,ruby emerald,4,0,0,,0,0,0,0
+16833,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,1
+16860,Slavers,2,23,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,1
+16865,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+16877,Collector,2,33,DEATH,ruby emerald,7,0,0,0,0,0,0,0
+16884,3 Shapes,3,35,DEATH,ruby sapphire emerald,17,0,0,0,0,0,0,2
+16913,3 Sentries,1,10,DEATH,ruby sapphire emerald,21,0,,,0,0,0,0
+16917,Awakened One,3,51,DEATH,,5,0,0,0,0,0,0,0
+16947,Nemesis,3,46,DEATH,ruby,4,0,1,,1,1,0,0
+16976,The Heart,4,56,DEATH,,8,0,0,,1,1,1,1
+16979,Automaton,2,33,DEATH,ruby,12,0,0,0,0,0,0,0
+16984,Chosen and Byrds,2,29,STALLED,ruby sapphire emerald,6,,,,0,0,0,0
+16988,Awakened One,3,51,DEATH,,4,0,0,0,0,0,0,0
+16991,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+17000,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+17011,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,1
+17041,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+17053,3 Sentries,1,12,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+17068,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+17088,Collector,2,33,DEATH,ruby sapphire emerald,9,0,0,,0,0,0,0
+17116,3 Sentries,1,14,DEATH,ruby sapphire,5,0,0,0,0,0,0,0
+17123,Reptomancer,3,40,DEATH,ruby sapphire,3,0,0,0,0,0,0,0
+17136,Hexaghost,1,16,DEATH,ruby emerald,9,0,0,0,0,0,0,0
+17137,Transient,3,45,DEATH,ruby,3,0,0,0,0,0,0,0
+17149,Donu and Deca,3,52,VICTORY,emerald,1,,,,0,0,0,0
+17161,Gremlin Leader,2,25,DEATH,ruby sapphire emerald,6,0,0,,0,0,0,0
+17165,Book of Stabbing,2,24,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+17193,Sentry and Sphere,2,22,DEATH,ruby emerald,4,0,0,0,0,0,0,0
+17211,Hexaghost,1,16,DEATH,ruby sapphire,11,0,0,0,0,0,0,1
+17218,Slavers,2,25,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+17223,The Guardian,1,16,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,1
+17247,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+17249,2 Thieves,2,19,DEATH,ruby sapphire,3,0,0,,0,0,0,0
+17264,Hexaghost,1,16,DEATH,ruby sapphire emerald,17,0,1,1,1,1,0,0
+17273,Book of Stabbing,2,24,DEATH,ruby sapphire emerald,5,0,0,,0,0,0,0
+17310,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+17311,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+17326,Gremlin Leader,2,24,DEATH,ruby emerald,4,0,0,0,0,0,0,0
+17327,Hexaghost,1,16,DEATH,ruby sapphire emerald,10,0,0,0,1,0,0,1
+17329,Awakened One,3,50,TURN_CAP,,30,,,,0,0,0,1
+17341,Reptomancer,3,44,DEATH,ruby emerald,2,0,0,0,0,0,0,0
+17351,Automaton,2,33,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+17359,The Guardian,1,16,DEATH,ruby sapphire,8,0,0,0,0,0,0,0
+17374,Donu and Deca,3,52,VICTORY,emerald,3,,,,0,0,0,0
+17387,Time Eater,3,50,DEATH,,3,0,0,,0,0,0,2
+17397,Automaton,2,33,DEATH,ruby sapphire,8,0,0,0,0,0,0,2
+17400,Exordium Wildlife,1,12,DEATH,ruby sapphire emerald,10,0,0,,0,0,0,0
+17401,The Guardian,1,16,DEATH,ruby emerald,7,0,0,0,0,0,0,1
+17417,Collector,2,33,DEATH,ruby,11,0,0,,0,0,0,1
+17418,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+17424,Gremlin Nob,1,12,DEATH,ruby sapphire emerald,3,0,0,0,1,0,0,1
+17434,The Mushroom Lair,1,7,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+17445,The Heart,4,56,DEATH,,12,0,0,0,1,1,1,1
+17446,2 Orb Walkers,3,36,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,1
+17458,Red Slaver,1,14,DEATH,ruby sapphire emerald,1,0,,,0,0,0,0
+17468,Shelled Parasite and Fungi,2,22,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+17470,Book of Stabbing,2,25,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+17485,The Heart,4,56,DEATH,,4,0,0,,0,0,0,0
+17499,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+17503,The Heart,4,56,DEATH,,9,0,1,1,1,1,1,2
+17514,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,2
+17524,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+17551,Automaton,2,33,DEATH,ruby sapphire emerald,14,0,0,0,0,0,0,2
+17553,Collector,2,33,DEATH,sapphire,15,0,0,,0,0,0,0
+17558,Collector,2,33,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+17562,Collector,2,33,DEATH,ruby,15,0,0,,0,0,0,0
+17568,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+17587,Nemesis,3,40,DEATH,ruby sapphire emerald,8,0,1,,1,1,0,0
+17609,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+17640,Reptomancer,3,40,DEATH,ruby sapphire emerald,4,0,0,,0,0,0,0
+17646,Reptomancer,3,42,DEATH,ruby emerald,3,0,0,0,0,0,0,0
+17664,Collector,2,33,DEATH,ruby sapphire emerald,7,0,0,0,1,0,0,2
+17686,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+17710,Exordium Wildlife,1,14,DEATH,ruby sapphire emerald,4,0,0,,0,0,0,0
+17722,Reptomancer,3,42,DEATH,ruby sapphire,5,0,0,0,0,0,0,0
+17748,Gremlin Leader,2,30,DEATH,ruby sapphire,5,0,0,0,1,0,0,1
+17763,The Guardian,1,16,DEATH,ruby sapphire,14,0,0,0,0,0,0,0
+17770,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+17772,Donu and Deca,3,51,DEATH,,3,0,0,0,0,0,0,1
+17804,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+17812,Champ,2,33,DEATH,ruby emerald,11,0,0,,0,0,0,0
+17814,Collector,2,33,DEATH,ruby emerald,9,0,0,,0,0,0,0
+17815,The Heart,4,56,DEATH,,11,0,0,,0,0,0,12
+17836,Collector,2,33,DEATH,ruby emerald,8,0,1,0,1,1,0,0
+17838,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+17848,Time Eater,3,51,DEATH,,9,0,0,,0,0,0,2
+17860,Colosseum Nobs,2,30,DEATH,ruby emerald,3,1,1,1,2,1,0,0
+17875,Donu and Deca,3,52,VICTORY,emerald,8,,,,0,0,0,0
+17880,Shelled Parasite and Fungi,2,31,DEATH,ruby sapphire,4,0,0,,0,0,0,1
+17885,Gremlin Gang,1,14,DEATH,ruby sapphire,3,0,0,0,0,0,0,0
+17901,Slavers,2,30,DEATH,ruby sapphire emerald,1,0,,,0,0,0,0
+17924,Shield and Spear,4,55,DEATH,,5,0,0,1,1,0,0,0
+17927,Donu and Deca,3,51,DEATH,,9,0,0,0,0,0,0,2
+17939,Hexaghost,1,16,DEATH,ruby sapphire,11,0,0,0,0,0,0,2
+17965,Slime Boss,1,16,DEATH,ruby sapphire emerald,12,0,0,,0,0,0,0
+17968,Time Eater,3,51,DEATH,,6,0,0,,0,0,0,0
+18009,Hexaghost,1,16,DEATH,ruby sapphire emerald,14,0,0,0,0,0,0,0
+18021,Gremlin Leader,2,24,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+18027,Slavers,2,25,DEATH,ruby sapphire,3,0,0,0,0,0,0,0
+18031,Giant Head,3,41,DEATH,ruby emerald,9,0,0,0,0,0,0,0
+18048,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+18049,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+18060,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+18065,Donu and Deca,3,51,DEATH,,4,0,0,0,0,0,0,0
+18122,Blue Slaver,1,7,DEATH,ruby sapphire emerald,2,0,0,,0,0,0,0
+18148,Exordium Thugs,1,10,DEATH,ruby sapphire,3,0,0,,0,0,0,1
+18152,The Guardian,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+18160,Automaton,2,33,DEATH,ruby sapphire,12,0,0,0,0,0,0,0
+18166,Slavers,2,28,DEATH,ruby sapphire,8,0,0,0,2,1,0,2
+18177,Collector,2,33,DEATH,ruby emerald,8,0,0,0,0,0,0,0
+18183,The Heart,4,56,DEATH,,8,0,0,,0,0,0,0
+18216,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+18268,Shell Parasite,2,20,DEATH,ruby sapphire,5,0,0,,0,0,0,0
+18283,Slavers,2,25,DEATH,ruby sapphire,4,0,0,0,0,0,0,0
+18284,Gremlin Leader,2,31,DEATH,ruby sapphire,7,0,1,1,1,0,0,1
+18287,Awakened One,3,50,DEATH,,16,1,1,1,2,1,0,1
+18293,Slime Boss,1,16,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,0
+18305,Automaton,2,33,DEATH,ruby emerald,12,0,0,0,0,0,0,0
+18310,Slavers,2,24,DEATH,ruby sapphire emerald,2,0,0,0,0,0,0,0
+18312,Reptomancer,3,44,DEATH,,4,0,0,0,0,0,0,1
+18316,Automaton,2,33,DEATH,ruby,12,0,0,0,0,0,0,0
+18331,4 Shapes,3,45,TURN_CAP,ruby,30,,,,0,0,0,0
+18354,Giant Head,3,41,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+18361,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+18371,Cultist and Chosen,2,22,DEATH,ruby sapphire,8,0,0,,0,0,0,1
+18377,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,2
+18385,Donu and Deca,3,52,VICTORY,emerald,3,,,,0,0,0,4
+18397,Lagavulin Event,1,7,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+18428,Collector,2,33,DEATH,ruby sapphire,3,0,0,0,0,0,0,0
+18430,The Heart,4,56,DEATH,,11,0,0,,0,0,0,2
+18431,3 Byrds,2,19,DEATH,ruby sapphire emerald,7,0,0,,0,0,0,0
+18432,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+18487,Reptomancer,3,46,DEATH,,7,0,0,,0,0,0,0
+18517,Gremlin Nob,1,11,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,0
+18523,Large Slime,1,14,DEATH,ruby sapphire,2,0,0,,0,0,0,0
+18572,Book of Stabbing,2,23,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,2
+18600,Time Eater,3,51,DEATH,,2,0,0,,0,0,0,0
+18609,Reptomancer,3,40,DEATH,ruby sapphire emerald,6,0,0,,0,0,0,0
+18611,Colosseum Nobs,2,28,DEATH,ruby,3,1,0,0,2,1,0,2
+18624,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,1
+18627,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,1
+18673,Automaton,2,33,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,1
+18679,Reptomancer,3,46,DEATH,ruby emerald,3,0,0,0,0,0,0,0
+18700,Collector,2,33,DEATH,ruby,9,0,0,,0,0,0,1
+18744,The Heart,4,56,DEATH,,5,0,0,,0,0,0,3
+18750,Slime Boss,1,16,DEATH,ruby sapphire emerald,13,0,0,,0,0,0,1
+18774,2 Orb Walkers,3,37,DEATH,ruby sapphire emerald,5,0,1,,1,1,0,0
+18781,The Guardian,1,16,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+18784,Slavers,2,25,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+18813,Time Eater,3,50,DEATH,,4,0,0,,0,0,0,1
+18820,Collector,2,33,DEATH,ruby emerald,8,0,0,,2,0,0,4
+18829,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,1
+18830,The Heart,4,56,DEATH,,9,0,0,0,1,0,0,3
+18870,The Heart,4,56,DEATH,,8,1,1,,3,1,1,4
+18873,Gremlin Leader,2,25,DEATH,ruby sapphire emerald,4,0,0,0,1,1,0,2
+18895,Hexaghost,1,16,DEATH,ruby sapphire,9,0,0,0,0,0,0,0
+18942,Hexaghost,1,16,DEATH,ruby sapphire emerald,10,0,0,0,0,0,0,1
+18948,Snecko,2,21,DEATH,ruby sapphire,10,0,0,,0,0,0,0
+18983,3 Cultists,2,22,DEATH,ruby sapphire,7,0,0,0,0,0,0,0
+18988,Awakened One,3,51,DEATH,,4,0,0,0,0,0,0,1
+19000,Donu and Deca,3,51,DEATH,,3,0,0,0,0,0,0,0
+19002,Champ,2,33,DEATH,ruby sapphire emerald,14,0,0,,0,0,0,0
+19009,The Heart,4,56,DEATH,,9,0,0,0,0,0,0,0
+19025,Collector,2,33,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+19033,Slime Boss,1,16,DEATH,ruby sapphire,8,0,0,0,0,0,0,1
+19056,Automaton,2,33,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+19075,Hexaghost,1,16,DEATH,ruby emerald,9,0,0,0,0,0,0,0
+19086,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,1
+19093,Large Slime,1,7,DEATH,ruby sapphire emerald,4,0,0,,0,0,0,0
+19118,3 Byrds,2,19,DEATH,ruby sapphire,6,0,0,,0,0,0,0
+19120,3 Cultists,2,24,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+19144,Lagavulin,1,6,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+19147,Time Eater,3,50,DEATH,,8,0,0,,0,0,0,0
+19163,Slavers,2,23,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+19174,The Heart,4,56,DEATH,,6,0,0,0,0,0,0,2
+19179,Awakened One,3,51,DEATH,,3,0,0,0,0,0,0,0
+19208,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+19211,3 Sentries,1,12,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+19214,Time Eater,3,51,DEATH,,16,0,0,,0,0,0,0
+19243,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,1,0,1,1,0,1
+19244,Automaton,2,33,DEATH,ruby sapphire,8,1,1,1,2,1,0,0
+19268,The Heart,4,56,DEATH,,2,0,0,,0,0,0,2
+19275,Donu and Deca,3,51,DEATH,,1,0,,,0,0,0,1
+19292,The Guardian,1,16,DEATH,ruby sapphire emerald,12,0,0,0,0,0,0,0
+19297,Collector,2,33,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,1
+19309,Slavers,2,28,DEATH,ruby emerald,6,0,0,0,0,0,0,0
+19313,Champ,2,33,DEATH,ruby sapphire emerald,14,0,0,0,0,0,0,0
+19324,Snecko,2,29,DEATH,sapphire,3,0,0,,0,0,0,0
+19325,Gremlin Nob,1,8,DEATH,ruby sapphire,6,0,0,0,1,1,0,1
+19328,Book of Stabbing,2,29,DEATH,ruby emerald,5,1,1,1,2,1,0,1
+19332,The Heart,4,56,DEATH,,3,0,0,0,0,0,0,0
+19342,Donu and Deca,3,51,DEATH,,6,0,0,0,0,0,0,0
+19343,The Heart,4,56,DEATH,,8,0,0,,0,0,0,3
+19350,Donu and Deca,3,51,DEATH,,7,0,1,1,1,0,0,1
+19358,Shelled Parasite and Fungi,2,28,DEATH,ruby sapphire,5,0,0,,0,0,0,0
+19370,Shelled Parasite and Fungi,2,22,DEATH,ruby sapphire emerald,5,0,1,,1,1,0,0
+19378,The Guardian,1,16,DEATH,ruby sapphire emerald,15,0,0,0,0,0,0,0
+19396,Nemesis,3,40,DEATH,ruby sapphire emerald,9,0,0,,0,0,0,0
+19408,Exordium Wildlife,1,11,DEATH,ruby sapphire,1,0,,,0,0,0,0
+19409,The Heart,4,56,DEATH,,12,0,1,1,1,0,1,2
+19412,Nemesis,3,40,DEATH,emerald,3,0,0,,0,0,0,0
+19438,The Heart,4,56,DEATH,,12,0,0,0,1,0,0,5
+19440,3 Cultists,2,27,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+19444,Blue Slaver,1,10,DEATH,ruby sapphire emerald,1,0,,,0,0,0,0
+19460,Donu and Deca,3,52,VICTORY,emerald,13,,,,0,0,0,1
+19470,Donu and Deca,3,50,DEATH,,4,0,0,0,0,0,0,1
+19478,Gremlin Leader,2,25,DEATH,ruby sapphire,4,0,0,0,0,0,0,0
+19504,The Heart,4,56,DEATH,,2,0,0,,0,0,0,3
+19541,Gremlin Leader,2,30,DEATH,ruby sapphire,6,0,1,1,1,0,0,0
+19547,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+19557,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+19562,The Heart,4,56,DEATH,,3,0,1,1,1,0,1,0
+19581,Collector,2,33,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+19594,Gremlin Gang,1,5,DEATH,ruby sapphire emerald,3,0,0,0,0,0,0,0
+19600,Shield and Spear,4,55,DEATH,,2,0,0,0,0,0,0,0
+19608,The Heart,4,56,DEATH,,8,0,0,,0,0,0,2
+19618,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+19638,Hexaghost,1,16,DEATH,ruby sapphire emerald,11,0,0,0,0,0,0,0
+19641,Sentry and Sphere,2,28,DEATH,ruby emerald,2,0,0,0,0,0,0,0
+19642,Book of Stabbing,2,24,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,0
+19646,Hexaghost,1,16,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,0
+19671,Hexaghost,1,16,DEATH,ruby sapphire,8,0,0,0,0,0,0,0
+19672,Gremlin Leader,2,27,DEATH,ruby emerald,4,0,0,0,0,0,0,0
+19674,The Heart,4,56,DEATH,,5,0,0,,0,0,0,0
+19679,Exordium Thugs,1,8,DEATH,ruby sapphire emerald,3,0,0,,0,0,0,0
+19688,Looter,1,8,DEATH,ruby sapphire emerald,2,0,0,0,0,0,0,0
+19717,Awakened One,3,51,DEATH,,15,0,0,,0,0,0,0
+19718,Donu and Deca,3,52,VICTORY,ruby,5,,,,0,0,0,0
+19749,The Guardian,1,16,DEATH,ruby sapphire emerald,13,0,0,0,0,0,0,0
+19761,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+19766,The Guardian,1,16,DEATH,ruby emerald,11,0,0,0,0,0,0,0
+19773,Gremlin Leader,2,31,DEATH,ruby emerald,6,0,0,0,0,0,0,0
+19789,Nemesis,3,45,DEATH,ruby emerald,2,0,0,,0,0,0,0
+19797,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+19802,Snecko,2,29,DEATH,ruby,3,0,0,,0,0,0,0
+19808,Colosseum Nobs,2,30,DEATH,ruby,3,1,1,0,2,1,0,0
+19810,Automaton,2,33,DEATH,ruby sapphire emerald,8,0,0,0,0,0,0,2
+19815,Slavers,2,27,DEATH,ruby sapphire emerald,5,0,0,0,0,0,0,0
+19827,Slavers,2,31,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+19836,The Heart,4,56,DEATH,,2,0,0,,0,0,0,0
+19840,Automaton,2,33,DEATH,ruby sapphire emerald,14,0,0,0,1,1,0,2
+19865,2 Orb Walkers,3,37,DEATH,ruby sapphire emerald,6,0,0,0,0,0,0,2
+19879,Hexaghost,1,16,DEATH,ruby sapphire emerald,9,0,0,0,0,0,0,0
+19884,Nemesis,3,40,DEATH,ruby sapphire emerald,7,0,0,,0,0,0,0
+19889,The Guardian,1,16,DEATH,ruby sapphire emerald,6,0,1,1,1,1,0,1
+19898,Book of Stabbing,2,25,DEATH,ruby sapphire emerald,4,0,0,0,0,0,0,0
+19914,Awakened One,3,52,VICTORY,emerald,9,,,,0,0,0,0
+19915,Awakened One,3,50,DEATH,,9,1,1,1,2,1,0,0
+19934,The Heart,4,56,DEATH,,5,0,0,,0,0,0,3
+19943,Hexaghost,1,16,DEATH,ruby sapphire emerald,7,0,0,0,0,0,0,1
+19968,Champ,2,33,DEATH,ruby sapphire,4,0,0,,0,0,0,0
+19980,Awakened One,3,50,DEATH,,11,0,0,,0,0,0,4

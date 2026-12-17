@@ -153,3 +153,33 @@ def test_cannot_combine_assisted_and_raw_runs():
     folder = MODELS.parents[1] / "experiments/characters/defect"
     with pytest.raises(ValueError, match="Mixed or unknown strategies"):
         heart.read_records([folder / "example.jsonl", folder / "search-example.jsonl"])
+
+
+def test_collect_chest_relic_or_last_key_in_expedition():
+    game = Runs(4, 21, character="silent")
+    rules = Tactics(game.schema, "silent", expedition=True)
+    obs = game.observe()
+    state = obs["scalars"]
+    state[:, rules.s["decision_kind"]] = game.schema.code("decision_kind", "COMBAT_REWARD")
+    state[:, rules.s["act"]] = [1, 2, 3, 3]
+    state[3, rules.s["sapphire_key"]] = 1
+    leave = action("CONFIRM")
+    relic = action("CHOOSE_OPTION")
+    key = relic + 1
+    obs["mask"][:] = 0
+    obs["mask"][:, [relic, key, leave]] = 1
+    for i, name in enumerate(("RELIC", "SAPPHIRE_KEY")):
+        obs["options"][:, i, :2] = [rules.reward, vocab_names()["reward_type"].index(name) + 1]
+    moves = np.full(4, leave)
+    rules.apply(obs, moves, None, None, [True] * 4)
+    assert moves.tolist() == [relic, relic, key, relic]
+
+
+@pytest.mark.parametrize("char", SEARCH_CHARACTERS)
+def test_expedition_reaches_act_three(char):
+    folder = MODELS.parents[1] / "experiments/characters/expedition"
+    (r,) = heart.read_records(
+        [folder / f"{char}.jsonl"], MODELS / char / "tactical.npz", 2026, character=char
+    )
+    assert r["strategy"] == "expedition"
+    assert heart.replay(r)["act"] == 3
