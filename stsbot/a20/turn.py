@@ -9,6 +9,7 @@ from .tactics import VERB
 class TurnSearch:
     def __init__(self, games, width=4, depth=7):
         self.ascent = False
+        self.stop_on_turn_change = False
         self.hp_cost_scale = 1.0
         self.games = games
         self.width = width
@@ -100,6 +101,9 @@ class TurnSearch:
             scalars, events = out["scalars"], out["events"]
             won = events[:, e["combat_won"]] > 0
             ended = (events[:, e["turns_ended"]] > 0) | won | (out["terminated"] > 0)
+            if self.stop_on_turn_change:
+                # Conclude can advance the turn without emitting turns_ended.
+                ended |= scalars[:, s["turn"]] > state[owners, s["turn"]]
             valid = (out["error_code"] == 0) & (out["truncated"] == 0)
             total = (
                 total[row]

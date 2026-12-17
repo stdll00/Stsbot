@@ -39,6 +39,8 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/paired/refine/epoch-8.
 3. `--refine-seed` を指定すると、別の学習シードで第 1 段階の最終モデルに `adaptive` を組み合わせて新しい教師データを作る。このプレイをさらに模倣し、重みを `runs/a20/<キャラ>/paired/refine/` に保存する。
 4. 各段階の 2 エポック目と最終エポックの重みを保存する。既存の教師データを再利用する場合は同じ設定に `--reuse` を付ける。モデルや戦略の実装を変更した場合は再収集する。[モデルの選択と検証](../experiments/characters/adaptive/README.md)も参照。
 
+同梱の `paired.npz` は [5213e36](https://github.com/stdll00/Stsbot/commit/5213e36) の戦略で学習した。その後、`adaptive` では「結末」などでターン番号が変わった時点でも探索を止めるようにした。現行版で `--refine-seed` を指定して再学習すると、第 2 段階の教師の行動と学習結果が変わり得る。
+
 ## 先読みを教師にする
 
 比較用の `specialist.npz`、`tactical.npz`、`student.npz` はそのまま残している。

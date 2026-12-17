@@ -44,6 +44,7 @@ class SmallPolicy:
             if games.character in ("silent", "watcher"):
                 self.search.hp_cost_scale = 2.0
             self.endgame = specialist(games, ascent=True)
+            self.search.stop_on_turn_change = self.endgame[1].stop_on_turn_change = True
             return
         if strategy in ("specialist", "ascent"):
             self.rules, self.search = specialist(games, ascent=strategy == "ascent")

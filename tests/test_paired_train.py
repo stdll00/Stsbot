@@ -3,16 +3,18 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 import torch
 from sts_env import eval_seed, train_seed
 
 from stsbot.a20 import heart
 from stsbot.a20.characters import SEARCH_CHARACTERS
-from stsbot.a20.evaluate import play
+from stsbot.a20.environment import Runs
+from stsbot.a20.evaluate import SmallPolicy, play
 from stsbot.a20.paired_train import SYNERGY, choose_games, refine, train
 from stsbot.a20.student import Student
-from stsbot.a20.tactics import CARDS
+from stsbot.a20.tactics import CARDS, SOURCE
 
 
 def _sample(teacher, idx):
@@ -98,14 +100,12 @@ def test_adaptive_batch_matches_fresh_neow_and_replay(char):
 
 @pytest.mark.parametrize("char", SEARCH_CHARACTERS)
 def test_adaptive_routes_each_slot_to_its_current_act(monkeypatch, char):
-    from stsbot.a20.environment import Runs
-    from stsbot.a20.evaluate import SmallPolicy
-
     games = Runs(4, 71, character=char)
     weights = Student.load(Path("models/a20") / char / "paired.npz", char)
     player = SmallPolicy(games, weights, "adaptive")
     assert player.search.hp_cost_scale == (1.0 if char == "defect" else 2.0)
     assert player.endgame[1].hp_cost_scale == 1.0
+    assert player.search.stop_on_turn_change and player.endgame[1].stop_on_turn_change
     obs = games.observe()
     obs["scalars"][:, player.rules.s["act"]] = [1, 2, 3, 4]
     active = torch.tensor([True, False, True, True]).numpy()
@@ -118,3 +118,23 @@ def test_adaptive_routes_each_slot_to_its_current_act(monkeypatch, char):
     monkeypatch.setattr(player.endgame[0], "apply", capture)
     player.actions(active)
     assert before == [[True, False, False, False], [False, False, True, True]]
+
+
+def test_adaptive_finishes_turn_on_conclude_against_reptomancer():
+    # The old policy passed with enough energy to kill a dagger for free.
+    record = json.loads(Path("experiments/characters/adaptive/watcher.jsonl").read_text())
+    game = Runs(1, record["seed"], [record["game_seed"]], "watcher")
+    for action in record["actions"][:451]:
+        game.step([action])
+    assert record["actions"][451] == 0
+    model = Student.load(Path("models/a20/watcher/paired.npz"), "watcher")
+    player = SmallPolicy(game, model, "adaptive")
+    actions, _ = player.actions(np.array([True]))
+    obs = game.observe()
+    assert CARDS[obs["cards"][0, SOURCE[actions[0]], 0]] == "Conclude"
+    turn = player.rules.s["turn"]
+    result = game.step(actions)
+    assert result["scalars"][0, turn] == obs["scalars"][0, turn] + 1
+    assert result["events"][0, player.search.e["turns_ended"]] == 0
+    assert result["events"][0, player.search.e["kills"]] == 1
+    assert result["events"][0, player.search.e["hp_lost"]] == 0
