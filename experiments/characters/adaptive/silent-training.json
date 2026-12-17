@@ -1,0 +1,154 @@
+{
+  "paired": {
+    "character": "silent",
+    "seed": 8047,
+    "episodes": 320,
+    "holdout": 20,
+    "training_ascent": 82,
+    "training_steps": 79294,
+    "validation_steps": 4753,
+    "train_act2": 161,
+    "train_act3": 2,
+    "base_sha256": "cd9dcccd1657f2ed569c04e09ace6dcb2d13350f3feeaaba2bc148254e508ba1",
+    "history": [
+      {
+        "epoch": 0,
+        "agreement": 0.8030717372894287,
+        "multi": 0.7713727355003357
+      },
+      {
+        "epoch": 1,
+        "agreement": 0.8365243077278137,
+        "multi": 0.8102100491523743
+      },
+      {
+        "epoch": 2,
+        "agreement": 0.836945116519928,
+        "multi": 0.8106985688209534
+      },
+      {
+        "epoch": 3,
+        "agreement": 0.8375762701034546,
+        "multi": 0.811431348323822
+      },
+      {
+        "epoch": 4,
+        "agreement": 0.8373658657073975,
+        "multi": 0.8111870884895325
+      },
+      {
+        "epoch": 5,
+        "agreement": 0.8398905992507935,
+        "multi": 0.8141182065010071
+      },
+      {
+        "epoch": 6,
+        "agreement": 0.8403114080429077,
+        "multi": 0.8146067261695862
+      },
+      {
+        "epoch": 7,
+        "agreement": 0.8419945240020752,
+        "multi": 0.8165608048439026
+      },
+      {
+        "epoch": 8,
+        "agreement": 0.8401010036468506,
+        "multi": 0.8143624663352966
+      }
+    ]
+  },
+  "refinement": {
+    "character": "silent",
+    "seed": 24017,
+    "episodes": 320,
+    "holdout": 20,
+    "training_ascent": 0,
+    "training_steps": 76222,
+    "validation_steps": 4368,
+    "train_act2": 141,
+    "train_act3": 4,
+    "base_sha256": "dfd23ab9844343332e3cdedeeecde7387cb65b41542089f3169aa933c67132ec",
+    "history": [
+      {
+        "epoch": 0,
+        "agreement": 0.8012820482254028,
+        "multi": 0.7700052857398987
+      },
+      {
+        "epoch": 1,
+        "agreement": 0.8182234168052673,
+        "multi": 0.7896131277084351
+      },
+      {
+        "epoch": 2,
+        "agreement": 0.8234890103340149,
+        "multi": 0.7957074642181396
+      },
+      {
+        "epoch": 3,
+        "agreement": 0.8296703100204468,
+        "multi": 0.8028616905212402
+      },
+      {
+        "epoch": 4,
+        "agreement": 0.8342490792274475,
+        "multi": 0.8081610798835754
+      },
+      {
+        "epoch": 5,
+        "agreement": 0.836309552192688,
+        "multi": 0.8105458617210388
+      },
+      {
+        "epoch": 6,
+        "agreement": 0.8353937864303589,
+        "multi": 0.8094859719276428
+      },
+      {
+        "epoch": 7,
+        "agreement": 0.8390567898750305,
+        "multi": 0.813725471496582
+      },
+      {
+        "epoch": 8,
+        "agreement": 0.8392857313156128,
+        "multi": 0.8139904737472534
+      }
+    ]
+  },
+  "development": [
+    {
+      "model": "specialist.npz",
+      "mean_floor": 15.49,
+      "act2": 25,
+      "act3": 0
+    },
+    {
+      "model": "epoch-2.npz",
+      "mean_floor": 13.58,
+      "act2": 19,
+      "act3": 0
+    },
+    {
+      "model": "epoch-8.npz",
+      "mean_floor": 14.89,
+      "act2": 26,
+      "act3": 0
+    },
+    {
+      "model": "refine/epoch-2.npz",
+      "mean_floor": 15.93,
+      "act2": 31,
+      "act3": 0
+    },
+    {
+      "model": "refine/epoch-8.npz",
+      "mean_floor": 16.33,
+      "act2": 30,
+      "act3": 1
+    }
+  ],
+  "selected": "refine/epoch-8.npz",
+  "model_sha256": "cdb0360aacc048fceef278d1c5cb1f8228e7d9591ff50fc0d33df03b315ecb23"
+}

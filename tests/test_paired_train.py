@@ -1,0 +1,120 @@
+"""Pairs share a training seed but never straddle the validation boundary."""
+
+import json
+from pathlib import Path
+
+import pytest
+import torch
+from sts_env import eval_seed, train_seed
+
+from stsbot.a20 import heart
+from stsbot.a20.characters import SEARCH_CHARACTERS
+from stsbot.a20.evaluate import play
+from stsbot.a20.paired_train import SYNERGY, choose_games, refine, train
+from stsbot.a20.student import Student
+from stsbot.a20.tactics import CARDS
+
+
+def _sample(teacher, idx):
+    return {
+        "character": "silent",
+        "seed": int(train_seed(7, 0, idx)),
+        "teacher": teacher,
+        "decisions": 1,
+        "actions": [207],
+        "ascension": 20,
+        "start_floor": 0,
+        "illegal_actions": 0,
+        "act": 2,
+        "floor": 30,
+        "outcome": "DEATH",
+        "heart_killed": 0,
+    }
+
+
+def test_select_one_teacher_per_seed_and_keep_ties():
+    first = [_sample("specialist", i) for i in range(3)]
+    second = [_sample("ascent", i) for i in range(3)]
+    second[1]["floor"] = 31
+    first[2].update(act=3, floor=52, outcome="VICTORY")
+    second[2].update(act=4, floor=57, outcome="VICTORY", heart_killed=1)
+    assert choose_games(first, second, "silent", 7, 3) == [first[0], second[1], second[2]]
+    with pytest.raises(ValueError, match="Incomplete"):
+        choose_games(first, second[:-1], "silent", 7, 3)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"seed": int(eval_seed(7, 0))},
+        {"seed": int(train_seed(7, 0, 1))},
+        {"teacher": "specialist"},
+        {"illegal_actions": 1},
+        {"start_floor": 10},
+        {"character": "watcher"},
+        {"heart_killed": 1, "act": 3, "outcome": "VICTORY"},
+    ],
+)
+def test_reject_incompatible_pair_even_if_it_would_lose(bad):
+    a = _sample("specialist", 0)
+    b = _sample("ascent", 0)
+    b.update(bad)
+    with pytest.raises(ValueError):
+        choose_games([a], [b], "silent", 7, 1)
+
+
+def test_finetune_from_paired_replays_and_reuse(tmp_path):
+    stats = train(tmp_path, "silent", 95, 3, 1, 1)
+    first = Student.load(tmp_path / "epoch-1.npz", "silent")
+    assert stats["training_steps"] > 0 and stats["validation_steps"] > 0
+    assert len(stats["history"]) == 2
+    repeated = train(tmp_path, "silent", 95, 3, 1, 1, reuse=True)
+    assert stats == repeated
+    second = Student.load(tmp_path / "epoch-1.npz", "silent")
+    assert all(torch.equal(v, second.state_dict()[k]) for k, v in first.state_dict().items())
+    records = [json.loads(s) for s in (tmp_path / "ascent.jsonl").read_text().splitlines()]
+    assert all(g["teacher"] == "ascent" for g in records)
+    with pytest.raises(ValueError, match="fresh seed"):
+        refine(tmp_path, "silent", 95, 3, 1, 1)
+    refined = refine(tmp_path, "silent", 96, 3, 1, 1)
+    assert refined["seed"] == 96 and refined["episodes"] == 3
+    assert refined["training_steps"] and refined["validation_steps"]
+    with pytest.raises(ValueError, match="incompatible adaptive"):
+        refine(tmp_path, "silent", 97, 3, 1, 1, reuse=True)
+
+
+@pytest.mark.parametrize("char", SEARCH_CHARACTERS)
+def test_adaptive_batch_matches_fresh_neow_and_replay(char):
+    assert set(SYNERGY[char]) <= set(CARDS)
+    model = Path("models/a20") / char / "paired.npz"
+    batch = play(Student.load(model, char), 2026, 2, 62000, True, "adaptive")
+    heart._init(None, model, char)
+    record = heart._play((2026, 62001, char, "adaptive"))
+    assert record["strategy"] == "adaptive"
+    replayed = heart.replay(record)
+    for key in ("hp", "decisions", "act", "floor", "outcome"):
+        assert batch[1][key] == replayed[key]
+
+
+@pytest.mark.parametrize("char", SEARCH_CHARACTERS)
+def test_adaptive_routes_each_slot_to_its_current_act(monkeypatch, char):
+    from stsbot.a20.environment import Runs
+    from stsbot.a20.evaluate import SmallPolicy
+
+    games = Runs(4, 71, character=char)
+    weights = Student.load(Path("models/a20") / char / "paired.npz", char)
+    player = SmallPolicy(games, weights, "adaptive")
+    assert player.search.hp_cost_scale == (1.0 if char == "defect" else 2.0)
+    assert player.endgame[1].hp_cost_scale == 1.0
+    obs = games.observe()
+    obs["scalars"][:, player.rules.s["act"]] = [1, 2, 3, 4]
+    active = torch.tensor([True, False, True, True]).numpy()
+    before = []
+
+    def capture(obs, actions, logits, choices, slots):
+        before.append(slots.tolist())
+
+    monkeypatch.setattr(player.rules, "apply", capture)
+    monkeypatch.setattr(player.endgame[0], "apply", capture)
+    player.actions(active)
+    assert before == [[True, False, False, False], [False, False, True, True]]

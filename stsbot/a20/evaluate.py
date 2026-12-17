@@ -37,6 +37,14 @@ class SmallPolicy:
         self.model = model
         self.encode = model.encoder(games.schema)
         self.assist = strategy != "none"
+        self.endgame = None
+        if strategy == "adaptive":
+            self.rules, self.search = specialist(games)
+            # Defect already values saved HP and Frost in its state evaluation.
+            if games.character in ("silent", "watcher"):
+                self.search.hp_cost_scale = 2.0
+            self.endgame = specialist(games, ascent=True)
+            return
         if strategy in ("specialist", "ascent"):
             self.rules, self.search = specialist(games, ascent=strategy == "ascent")
             return
@@ -55,14 +63,40 @@ class SmallPolicy:
         openers = two_card_wins(self.games, choices, active) if self.assist else None
         picks, _ = choose(logits, choices, self.assist, openers)
         actions = choices.engine_actions(picks)
-        if self.rules:
-            self.rules.apply(obs, actions, logits, choices, active)
-        if self.search:
-            certain = (choices.free_kills | openers).any(1).numpy()
-            plans = self.search.plan(active & ~certain)
+        if self.endgame:
+            self._adaptive(obs, actions, logits, choices, active, openers)
+        else:
+            if self.rules:
+                self.rules.apply(obs, actions, logits, choices, active)
+            if self.search:
+                certain = (choices.free_kills | openers).any(1).numpy()
+                plans = self.search.plan(active & ~certain)
+                planned = plans >= 0
+                actions[planned] = plans[planned]
+        return actions, actions != choices.engine_actions(logits.argmax(1))
+
+    def _adaptive(self, obs, actions, logits, choices, active, openers):
+        from .route import adjust
+
+        # Ordinary decks need a reliable early game. Save the long-fight
+        # evaluations from the Heart runs for Act 2 onward.
+        state = obs["scalars"]
+        s = self.rules.s
+        late = state[:, s["act"]] >= 2
+        certain = (choices.free_kills | openers).any(1).numpy()
+        for slots, (rules, planner) in (
+            (active & ~late, (self.rules, self.search)),
+            (active & late, self.endgame),
+        ):
+            if not slots.any():
+                continue
+            rules.apply(obs, actions, logits, choices, slots)
+            for i in np.flatnonzero(slots & (state[:, s["decision_kind"]] != planner.combat)):
+                kind = rules.schema.enums["decision_kind"][state[i, s["decision_kind"]]]
+                actions[i] = adjust(rules, obs, i, kind, state[i], actions[i])
+            plans = planner.plan(slots & ~certain)
             planned = plans >= 0
             actions[planned] = plans[planned]
-        return actions, actions != choices.engine_actions(logits.argmax(1))
 
     def single(self, _obs, _screen):
         actions, _ = self.actions(np.ones(1, dtype=bool))

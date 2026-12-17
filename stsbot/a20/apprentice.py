@@ -16,16 +16,21 @@ from .turn import TurnSearch
 
 
 @torch.no_grad()
-def demonstrate(model, seeds, *, specialist=False):
+def demonstrate(model, seeds, *, specialist=False, strategy=None):
     """Run a batch on the training side of the seed split and record actual moves."""
     if len(set(seeds)) != len(seeds) or any(seed & EVAL_BIT for seed in seeds):
         raise ValueError("Duplicate or evaluation seed")
     char = model.character
     games = Runs(len(seeds), 0, seeds, char)
-    if specialist:
+    if specialist and strategy:
+        raise ValueError("Choose one search teacher")
+    teacher = strategy or ("specialist" if specialist else "search")
+    if teacher not in ("specialist", "ascent", "adaptive", "search"):
+        raise ValueError("Unknown search teacher")
+    if teacher != "search":
         from .evaluate import SmallPolicy
 
-        expert = SmallPolicy(games, model, "specialist")
+        expert = SmallPolicy(games, model, teacher)
     else:
         encoder = model.encoder(games.schema)
         rules = Tactics(games.schema, char)
@@ -34,7 +39,7 @@ def demonstrate(model, seeds, *, specialist=False):
     histories = [[] for _ in seeds]
     records = [None] * len(seeds)
     for _ in range(CONFIG["decision_cap"]):
-        if specialist:
+        if teacher != "search":
             actions, _ = expert.actions(active)
         else:
             obs = games.observe()
@@ -53,7 +58,7 @@ def demonstrate(model, seeds, *, specialist=False):
                 character=char,
                 seed=seeds[i],
                 actions=histories[i],
-                teacher="specialist" if specialist else "search",
+                teacher=teacher,
                 **games.result(i),
             )
             active[i] = False
@@ -63,17 +68,20 @@ def demonstrate(model, seeds, *, specialist=False):
 
 
 def collect(path, character, episodes, seed, batch=64, *, specialist=False):
-    model = Student.load(
-        Path("models/a20") / character / ("tactical.npz" if specialist else "student.npz"),
-        character,
-    )
+    name = "tactical.npz" if specialist else "student.npz"
+    model = Student.load(Path("models/a20") / character / name, character)
+    collect_from(path, model, "specialist" if specialist else "search", episodes, seed, batch)
+
+
+def collect_from(path, model, strategy, episodes, seed, batch=64):
+    """Replayable training demonstrations for a specific model and rule set."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w") as stream:
         for start in range(0, episodes, batch):
             seeds = [
                 int(train_seed(seed, 0, i)) for i in range(start, min(start + batch, episodes))
             ]
-            for record in demonstrate(model, seeds, specialist=specialist):
+            for record in demonstrate(model, seeds, strategy=strategy):
                 print(json.dumps(record, separators=(",", ":")), file=stream)
             stream.flush()
 

@@ -4,7 +4,7 @@
 
 ## 全 4 キャラで A20H の心臓撃破を確認
 
-ディフェクト、ウォッチャー、サイレントでもネオーから鍵を 3 個集めて心臓を倒した。3 キャラの新戦略 `ascent` は選別した初期デッキで調整した。**未使用のシードで各 100 ランを選別せずに試したところ、3 キャラとも撃破は 0 件だった。** [勝利記録・追加検証・再生手順](experiments/characters/ascent/README.md)を参照。
+ディフェクト、ウォッチャー、サイレントでもネオーから鍵を 3 個集めて心臓を倒した。3 キャラの戦略 `ascent` は選別した初期デッキで調整した。**未使用のシードで各 100 ランを選別せずに試したところ、3 キャラとも撃破は 0 件だった。** [勝利記録・追加検証・再生手順](experiments/characters/ascent/README.md)を参照。
 
 | キャラ | 戦略 | 評価シード 2026 のインデックス | 残り HP |
 | --- | --- | ---: | ---: |
@@ -51,23 +51,23 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 
 ## 4 キャラで学習・評価する
 
-キャラを省略するとアイアンクラッドを使う。他の 3 キャラは `specialist.npz` とキャラ別の戦闘・経路選択を既定にした。各 320 ランの教師データでモデルを再学習し、シード 2026 のインデックス 55000〜55299 で従来の `tactical.npz` ＋ `expedition` と比較した。
+キャラを省略するとアイアンクラッドを使う。他の 3 キャラの `heart` は、2 段階の追加学習を行った `paired.npz` と `adaptive` が既定。序盤では HP と経路を重視し、Act 2 以降は上の勝利例で使った戦闘・報酬選択を取り入れる。
 
-| キャラ | 指定値 | Act 2 到達（300 ラン） | Act 3 到達（300 ラン） | 新版の最高階 |
+**初期デッキを選別しない各 300 ランの比較**。評価シード 2031 のインデックス 0〜299 で、旧設定の `specialist.npz` ＋ `specialist` と比較した。
+
+| キャラ | 指定値 | Act 2 到達 | Act 3 到達 | 平均到達階 |
 | --- | --- | ---: | ---: | ---: |
-| ディフェクト | `defect` | 140 → 202 | 4 → 15 | 50 |
-| ウォッチャー | `watcher` | 100 → 149 | 0 → 1 | 38 |
-| サイレント | `silent` | 53 → 133 | 0 → 1 | 41 |
+| ディフェクト | `defect` | 195 → 211 | 12 → 13 | 22.08 → 23.57 |
+| ウォッチャー | `watcher` | 140 → 158 | 4 → 2 | 17.96 → 18.54 |
+| サイレント | `silent` | 130 → 170 | 2 → 4 | 17.41 → 20.14 |
 
-この 300 ランでは 3 キャラの Act 4 到達と心臓撃破は 0 件。[再学習と補助の効果を分けた比較](experiments/characters/specialist/README.md)、[従来の経路選択](experiments/characters/expedition/README.md)、[学習手順](docs/a20-ja.md#先読みを教師にする)を参照。
+この比較では全条件で Act 4 到達・心臓撃破は 0 件。Act 2 到達には新しいルールの寄与が大きかった。[重みとルールを分けた比較・敗因の分析](experiments/characters/adaptive/README.md)、[従来のモデル](experiments/characters/specialist/README.md)、[追加学習の手順](docs/a20-ja.md#2-つの戦略を比較して追加学習する)を参照。
 
 ```sh
-# ディフェクトの最高到達例をプレイし、行動列を検証する
-uv run --locked python -m stsbot.a20 heart --character defect --start 55193
-uv run --locked python -m stsbot.a20 replay runs/a20/defect/heart.jsonl --model models/a20/defect/specialist.npz
-
-# キャラ別の戦闘と経路選択を含めて評価する
-uv run --locked python -m stsbot.a20 eval models/a20/defect/specialist.npz --character defect --strategy specialist --episodes 100
+# 追加学習したモデルと補助を使う
+uv run --locked python -m stsbot.a20 heart --character defect --seed 2031 --start 145
+uv run --locked python -m stsbot.a20 replay runs/a20/defect/heart.jsonl --model models/a20/defect/paired.npz
+uv run --locked python -m stsbot.a20 eval models/a20/defect/paired.npz --character defect --strategy adaptive --episodes 100
 # サイレントの新モデル単体でプレイする
 uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 ```

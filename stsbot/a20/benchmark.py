@@ -32,7 +32,8 @@ def benchmark(character, folder, episodes, start, seed):
     baseline = Student.load(models / "student.npz", character)
     trained = Student.load(models / "tactical.npz", character)
     new = Student.load(models / "specialist.npz", character)
-    if not trained.tactical or not new.tactical or baseline.tactical:
+    updated = Student.load(models / "paired.npz", character)
+    if not trained.tactical or not new.tactical or not updated.tactical or baseline.tactical:
         raise ValueError("Wrong checkpoint types")
     conditions = {
         "baseline": (baseline, True, "basic"),
@@ -45,6 +46,9 @@ def benchmark(character, folder, episodes, start, seed):
         "distilled": (new, False, "none"),
         "distilled+specialist": (new, True, "specialist"),
         "distilled+ascent": (new, True, "ascent"),
+        "distilled+adaptive": (new, True, "adaptive"),
+        "paired": (updated, False, "none"),
+        "paired+adaptive": (updated, True, "adaptive"),
     }
     results = {}
     expected = [int(eval_seed(seed, start + i)) for i in range(episodes)]
@@ -118,6 +122,23 @@ def benchmark(character, folder, episodes, start, seed):
             "",
         ]
     )
+    lines.append(
+        "paired は 2 戦略のプレイを同じ学習シードで比較して追加学習したモデル。"
+        "adaptive は序盤の被弾、イベントと経路を評価し、Act 2 から ascent の戦闘と報酬選択を使う。"
+    )
+    lines.append("")
+    for before, after in (
+        ("distilled+specialist", "paired+adaptive"),
+        ("distilled+adaptive", "paired+adaptive"),
+        ("distilled", "paired"),
+    ):
+        for act in (2, 3):
+            won, lost, prob = paired(results[before], results[after], act=act)
+            lines.append(
+                f"- Act {act} 到達は {after} のみ {won} 回、{before} のみ {lost} 回。"
+                f"両側の正確 McNemar 検定で p = {prob:.4g}（多重比較未調整）。"
+            )
+    lines.append("")
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "runs.csv").open("w", newline="") as f:
         writer = csv.DictWriter(

@@ -8,7 +8,7 @@
 
 - `ironclad` は従来の `runs/a20/` と `models/a20/` を使用する。キャラ情報のない旧ファイルもアイアンクラッドとして扱う。
 - `silent`、`defect`、`watcher` は各ディレクトリの下にキャラ名のサブディレクトリを作る。小型モデルの入力には、それぞれ毒・手札破棄など、集中・オーブ各スロット、スタンス・マントラを加える。
-- `heart` と `confirm` は既定で同梱モデルを使う。再学習したモデルを試す場合、`heart` にはパスを直接、`confirm` には `--model` で渡す。小型版の `eval` では既定で 2 枚先読みも使う。`heart` の既定はアイアンクラッドが `survival`、他の 3 キャラは `specialist`。全キャラで `--strategy none` にすると補助を無効にできる。小型モデルでは `--strategy basic`、`--strategy rules`、`--strategy search` で補助を追加できる。
+- `heart` と `confirm` は既定で同梱モデルを使う。再学習したモデルを試す場合、`heart` にはパスを直接、`confirm` には `--model` で渡す。小型版の `eval` では既定で 2 枚先読みも使う。`heart` の既定はアイアンクラッドが `survival`、他の 3 キャラは `adaptive`。全キャラで `--strategy none` にすると補助を無効にできる。小型モデルでは `--strategy basic`、`--strategy rules`、`--strategy search` で補助を追加できる。
 - `replay` と `discover` は記録内のキャラを自動判別する。異なるキャラ、モデル、補助設定が混ざった記録は集計しない。`discover` で初手を変更した後も、記録と同じ補助を使う。
 
 ```sh
@@ -23,9 +23,25 @@ uv run --locked python -m stsbot.a20 heart runs/a20/defect/student.npz --charact
 
 Apotheosis の公開教師を登録しているのは現在アイアンクラッドのみ。対応する教師を増やすには、互換性のある公開モデルを `PROFILES` に設定し、[ダウンロード処理](../stsbot/a20/teacher.py)の `MODEL_HASHES` に設定・重みの SHA-256 を登録する。現在の読み込み処理は固定したリビジョンの Apotheosis 形式に対応している。別形式の教師には入力変換と推論の実装が必要。教師の対象キャラを検証し、一致しない場合は収集・転移学習を中止する。
 
+## 2 つの戦略を比較して追加学習する
+
+`defect`、`watcher`、`silent` の `heart` の既定は各キャラの `paired.npz` と `adaptive`。過去の勝利例の再現用に、`heart --strategy ascent` と `heart --strategy specialist` はモデルの指定を省略すると `specialist.npz` を使う。3 キャラとも外部モデルのダウンロードは不要。
+
+```sh
+uv run --locked python -m stsbot.a20.paired_train --character defect \
+    --seed 8047 --refine-seed 24017 --episodes 320 --holdout 20 --epochs 8
+uv run --locked python -m stsbot.a20 eval runs/a20/defect/paired/refine/epoch-8.npz \
+    --character defect --strategy adaptive --seed 2031 --episodes 300
+```
+
+1. 同じ学習シードの `specialist` と `ascent` の行動を比較し、心臓撃破、到達 Act、到達階の順に優れた方の 1 ラン全体を教師にする。同点なら `specialist` を採用する。検証用の 20 組は末尾に分離する。
+2. 選んだ記録を再生し、前回の心臓戦で使ったカードと関連する選択や、Act 2 以降の行動を重く評価して `specialist.npz` を追加学習する。評価用のシードは学習時に拒否する。
+3. `--refine-seed` を指定すると、別の学習シードで第 1 段階の最終モデルに `adaptive` を組み合わせて新しい教師データを作る。このプレイをさらに模倣し、重みを `runs/a20/<キャラ>/paired/refine/` に保存する。
+4. 各段階の 2 エポック目と最終エポックの重みを保存する。既存の教師データを再利用する場合は同じ設定に `--reuse` を付ける。モデルや戦略の実装を変更した場合は再収集する。[モデルの選択と検証](../experiments/characters/adaptive/README.md)も参照。
+
 ## 先読みを教師にする
 
-`defect`、`watcher`、`silent` の既定モデルは各キャラの `specialist.npz`。従来の `tactical.npz` と `student.npz` は比較と教師データ生成用に残している。教師の学習済み重みのダウンロードは不要。
+比較用の `specialist.npz`、`tactical.npz`、`student.npz` はそのまま残している。
 
 `--specialist` を付けると、同梱の `tactical.npz` にキャラ別の補助を組み合わせたプレイを教師にする。各キャラの 320 ランのうち最後の 20 ランを検証に使った。出力は `runs/a20/<キャラ>/specialist/` に保存する。従来の教師と記録を取り違えると `--reuse` は失敗する。[今回のモデルの選択方法と検証結果](../experiments/characters/specialist/README.md)を参照。
 
@@ -61,9 +77,10 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/search/bc.npz runs/a20
 | `--strategy rules` | basic に加えて、立ち去る前にカード報酬を開く。ウォッチャーとサイレントでは通常敵の予告最大ダメージが HP とブロックの合計未満なら、ポーション以外のプレイかターン終了を優先 |
 | `--strategy search` | rules に加えて、1〜2 枚での撃破が確認できない戦闘でターン内の再探索を使用。ポーションを含む探索結果を優先 |
 | `--strategy expedition` | ディフェクト、ウォッチャー、サイレントで search に宝箱、ボスレリック、店、経路などの選択を追加 |
-| `--strategy specialist` | キャラ別にオーブ、スタンス、毒やパワーを評価し、デッキと経路の選択も調整。3 キャラの `heart` の既定 |
+| `--strategy specialist` | キャラ別にオーブ、スタンス、毒やパワーを評価し、デッキと経路の選択も調整 |
+| `--strategy adaptive` | 通常の初期デッキでの攻略用。序盤の HP とイベント選択を重視し、Act 2 から ascent の戦闘・報酬選択を適用。3 キャラの `heart` の既定 |
 | `--strategy ascent` | 3 キャラでネオーのボスレリック交換を選び、デッキと終盤の戦闘を調整。[心臓撃破の再現と未使用シードでの検証](../experiments/characters/ascent/README.md) |
-| `--strategy auto`（`eval` の既定） | tactical・specialist の重みは rules、従来の student は basic |
+| `--strategy auto`（`eval` の既定） | tactical・specialist・paired の重みは rules、従来の student は basic |
 
 比較結果と各シードの再現方法は[実験記録](../experiments/characters/README.md)を参照。
 

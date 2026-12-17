@@ -9,6 +9,7 @@ from .tactics import VERB
 class TurnSearch:
     def __init__(self, games, width=4, depth=7):
         self.ascent = False
+        self.hp_cost_scale = 1.0
         self.games = games
         self.width = width
         self.depth = depth
@@ -86,6 +87,7 @@ class TurnSearch:
         # A pure block loop runs into the engine's turn cap. Put more weight
         # on making progress once the fight has run for several turns.
         hp_cost = np.where(state[:, s["turn"]] < 6, 1.8, 1.15)
+        hp_cost *= self.hp_cost_scale
         for depth in range(self.depth):
             row, actions = np.nonzero(masks & self.allowed)
             if not len(row):

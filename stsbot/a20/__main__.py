@@ -30,12 +30,13 @@ def main():
             "expedition",
             "specialist",
             "ascent",
+            "adaptive",
             "keys",
             "rescue",
             "defend",
             "survival",
         ),
-        help="defaults to survival for Ironclad and specialist for other characters",
+        help="defaults to survival for Ironclad and adaptive for other characters",
     )
     replay = commands.add_parser(
         "replay", help="verify action records in the engine without a network"
@@ -69,7 +70,16 @@ def main():
     test.add_argument("--csv", type=Path)
     test.add_argument(
         "--strategy",
-        choices=("auto", "basic", "rules", "search", "expedition", "specialist", "ascent"),
+        choices=(
+            "auto",
+            "basic",
+            "rules",
+            "search",
+            "expedition",
+            "specialist",
+            "ascent",
+            "adaptive",
+        ),
         default="auto",
     )
     train_search = commands.add_parser(
@@ -146,12 +156,12 @@ def main():
     profile = PROFILES[char or DEFAULT]
     if args.command == "heart":
         if args.strategy is None:
-            args.strategy = "survival" if char == DEFAULT else "specialist"
+            args.strategy = "survival" if char == DEFAULT else "adaptive"
         if args.strategy in ("rescue", "defend", "survival") and char != DEFAULT:
             cli.error("rescue, survival and defend are for Ironclad")
     if (
         args.command in ("eval", "heart")
-        and args.strategy in ("expedition", "specialist", "ascent")
+        and args.strategy in ("expedition", "specialist", "ascent", "adaptive")
         and char not in SEARCH_CHARACTERS
     ):
         cli.error(f"{args.strategy} requires Defect, Watcher or Silent")
@@ -190,9 +200,14 @@ def main():
         return
     if args.command in ("heart", "confirm"):
         packaged = profile.directory(Path("models/a20"))
-        args.model = args.model or packaged / (
-            "transfer.npz" if profile.teacher else "specialist.npz"
-        )
+        if profile.teacher:
+            checkpoint = "transfer.npz"
+        elif args.command == "heart" and args.strategy in ("specialist", "ascent"):
+            # Preserve the reference runs, including all three recorded Heart kills.
+            checkpoint = "specialist.npz"
+        else:
+            checkpoint = "paired.npz"
+        args.model = args.model or packaged / checkpoint
         if not args.model.is_file():
             cli.error(
                 f"Missing {args.model}. Train using tune --character {char} --from-scratch or supply a checkpoint."
