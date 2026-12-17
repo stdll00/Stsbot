@@ -1,5 +1,7 @@
 # アイアンクラッドの未撃破 759 件を再生した結果
 
+この実験時点の既定は `keys`。後続の[生存補助の比較](../survival/README.md)で `survival` に更新した。
+
 **元のランで心臓を倒せなかった 759 件のうち、50 件で同じシードから心臓を倒す行動列を確認した。** 以下の 4 種類の実験を横断し、インデックスの重複を除いた数。介入の時点や方法を敗戦後に選んだ例も含む。50 件を元の勝ち数に加えて勝率とはできない。
 
 | 検証した変更 | 心臓撃破に変わった件数 | 全行動を再生できるファイル |
@@ -86,7 +88,7 @@ uv run --locked python -m stsbot.a20.review --workers 2
 uv run --locked python -m stsbot.a20.heart_trial --workers 2
 uv run --locked python -m stsbot.a20.heart_trial --no-search --output runs/a20/defense
 # 鍵の補助を使って煙玉の例をネオーからプレイ
-uv run --locked python -m stsbot.a20 heart --seed 2026 --start 10487
+uv run --locked python -m stsbot.a20 heart --strategy keys --seed 2026 --start 10487
 ```
 
 [未撃破 759 件](records.jsonl.gz)と[心臓戦の対照 147 件](controls.jsonl.gz)はリポジトリに同梱した。1 万ランの検査には[元の比較](https://github.com/stdll00/Stsbot/actions/runs/49939701825)の成果物か、同じモデルの `stsbot.a20.compare play` で記録した全行動列を使う。環境によって再推論の結果は変わる場合がある。

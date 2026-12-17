@@ -1,0 +1,135 @@
+{
+  "tactical": "0d82f67e8d07c1ac6a5e35cd14509fad9211e1f1421d22c4e142c00dcc8f191e",
+  "specialist": "fae309e69b7aabc39e491eb939410645680b7406216bd505f5430da32039c811",
+  "checkpoint": "bc",
+  "metrics": [
+    {
+      "epoch": "1",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.90657",
+      "agreement": "0.72825",
+      "multi_choice_agreement": "0.67858"
+    },
+    {
+      "epoch": "2",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.73225",
+      "agreement": "0.76557",
+      "multi_choice_agreement": "0.72272"
+    },
+    {
+      "epoch": "3",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.67173",
+      "agreement": "0.77924",
+      "multi_choice_agreement": "0.73889"
+    },
+    {
+      "epoch": "4",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.63875",
+      "agreement": "0.78686",
+      "multi_choice_agreement": "0.74790"
+    },
+    {
+      "epoch": "5",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.60894",
+      "agreement": "0.79580",
+      "multi_choice_agreement": "0.75847"
+    },
+    {
+      "epoch": "6",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.58939",
+      "agreement": "0.80657",
+      "multi_choice_agreement": "0.77122"
+    },
+    {
+      "epoch": "7",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.56976",
+      "agreement": "0.80657",
+      "multi_choice_agreement": "0.77122"
+    },
+    {
+      "epoch": "8",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.55383",
+      "agreement": "0.81340",
+      "multi_choice_agreement": "0.77930"
+    },
+    {
+      "epoch": "9",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.53952",
+      "agreement": "0.81551",
+      "multi_choice_agreement": "0.78178"
+    },
+    {
+      "epoch": "10",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.52382",
+      "agreement": "0.81551",
+      "multi_choice_agreement": "0.78178"
+    },
+    {
+      "epoch": "11",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.51489",
+      "agreement": "0.82076",
+      "multi_choice_agreement": "0.78800"
+    },
+    {
+      "epoch": "12",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.49925",
+      "agreement": "0.82208",
+      "multi_choice_agreement": "0.78956"
+    },
+    {
+      "epoch": "13",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.49224",
+      "agreement": "0.82234",
+      "multi_choice_agreement": "0.78987"
+    },
+    {
+      "epoch": "14",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.48391",
+      "agreement": "0.81288",
+      "multi_choice_agreement": "0.77868"
+    },
+    {
+      "epoch": "15",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.47729",
+      "agreement": "0.82076",
+      "multi_choice_agreement": "0.78800"
+    },
+    {
+      "epoch": "16",
+      "train_steps": "61219",
+      "held_out_steps": "3805",
+      "loss": "0.47207",
+      "agreement": "0.82339",
+      "multi_choice_agreement": "0.79111"
+    }
+  ]
+}

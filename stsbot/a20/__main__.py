@@ -22,8 +22,19 @@ def main():
     heart.add_argument("--episodes", type=positive, default=1)
     heart.add_argument(
         "--strategy",
-        choices=("none", "basic", "rules", "search", "expedition", "keys", "rescue", "defend"),
-        help="defaults to keys for Ironclad, none for other characters",
+        choices=(
+            "none",
+            "basic",
+            "rules",
+            "search",
+            "expedition",
+            "specialist",
+            "keys",
+            "rescue",
+            "defend",
+            "survival",
+        ),
+        help="defaults to survival for Ironclad and specialist for other characters",
     )
     replay = commands.add_parser(
         "replay", help="verify action records in the engine without a network"
@@ -56,13 +67,18 @@ def main():
         cmd.add_argument("--start", type=seed_value, default=0)
     test.add_argument("--csv", type=Path)
     test.add_argument(
-        "--strategy", choices=("auto", "basic", "rules", "search", "expedition"), default="auto"
+        "--strategy",
+        choices=("auto", "basic", "rules", "search", "expedition", "specialist"),
+        default="auto",
     )
     train_search = commands.add_parser(
         "search-train", help="collect turn search examples, imitate and fine-tune with PPO"
     )
     train_search.add_argument("--character", choices=SEARCH_CHARACTERS, required=True)
     train_search.add_argument("--output", type=Path)
+    train_search.add_argument(
+        "--specialist", action="store_true", help="distil the character-specific strategy"
+    )
     train_search.add_argument("--episodes", type=positive, default=512)
     train_search.add_argument("--holdout", type=positive, default=32)
     train_search.add_argument("--epochs", type=positive, default=16)
@@ -129,15 +145,15 @@ def main():
     profile = PROFILES[char or DEFAULT]
     if args.command == "heart":
         if args.strategy is None:
-            args.strategy = "keys" if char == DEFAULT else "none"
-        if args.strategy in ("rescue", "defend") and char != DEFAULT:
-            cli.error("rescue and defend are for Ironclad")
+            args.strategy = "survival" if char == DEFAULT else "specialist"
+        if args.strategy in ("rescue", "defend", "survival") and char != DEFAULT:
+            cli.error("rescue, survival and defend are for Ironclad")
     if (
         args.command in ("eval", "heart")
-        and args.strategy == "expedition"
+        and args.strategy in ("expedition", "specialist")
         and char not in SEARCH_CHARACTERS
     ):
-        cli.error("expedition requires Defect, Watcher or Silent")
+        cli.error(f"{args.strategy} requires Defect, Watcher or Silent")
     folder = profile.directory(Path("runs/a20"))
     if args.command in ("collect", "transfer") and not profile.teacher:
         cli.error(f"No public teacher registered for {char}. Use search-train --character {char}.")
@@ -160,7 +176,7 @@ def main():
         from .apprentice import train_search
 
         train_search(
-            args.output or folder / "search",
+            args.output or folder / ("specialist" if args.specialist else "search"),
             char,
             args.seed,
             args.episodes,
@@ -168,12 +184,13 @@ def main():
             args.epochs,
             args.updates,
             args.reuse,
+            specialist=args.specialist,
         )
         return
     if args.command in ("heart", "confirm"):
         packaged = profile.directory(Path("models/a20"))
         args.model = args.model or packaged / (
-            "transfer.npz" if profile.teacher else "tactical.npz"
+            "transfer.npz" if profile.teacher else "specialist.npz"
         )
         if not args.model.is_file():
             cli.error(

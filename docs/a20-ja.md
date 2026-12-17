@@ -8,7 +8,7 @@
 
 - `ironclad` は従来の `runs/a20/` と `models/a20/` を使用する。キャラ情報のない旧ファイルもアイアンクラッドとして扱う。
 - `silent`、`defect`、`watcher` は各ディレクトリの下にキャラ名のサブディレクトリを作る。小型モデルの入力には、それぞれ毒・手札破棄など、集中・オーブ各スロット、スタンス・マントラを加える。
-- `heart` と `confirm` は既定で同梱モデルを使う。再学習したモデルを試す場合、`heart` にはパスを直接、`confirm` には `--model` で渡す。小型版の `eval` では既定で 2 枚先読みも使う。`heart` はアイアンクラッドでは既定で Act 3 の鍵の取得を補助し、他のキャラはモデル単体を使う。全キャラで `--strategy none` にすると補助を無効にできる。小型モデルでは `--strategy basic`、`--strategy rules`、`--strategy search` で補助を追加できる。
+- `heart` と `confirm` は既定で同梱モデルを使う。再学習したモデルを試す場合、`heart` にはパスを直接、`confirm` には `--model` で渡す。小型版の `eval` では既定で 2 枚先読みも使う。`heart` の既定はアイアンクラッドが `survival`、他の 3 キャラは `specialist`。全キャラで `--strategy none` にすると補助を無効にできる。小型モデルでは `--strategy basic`、`--strategy rules`、`--strategy search` で補助を追加できる。
 - `replay` と `discover` は記録内のキャラを自動判別する。異なるキャラ、モデル、補助設定が混ざった記録は集計しない。`discover` で初手を変更した後も、記録と同じ補助を使う。
 
 ```sh
@@ -16,7 +16,7 @@
 uv run --locked python -m stsbot.a20 tune --character defect --from-scratch \
     --updates 64 --envs 64 --horizon 32 --seed 107
 uv run --locked python -m stsbot.a20 eval runs/a20/defect/student.npz --character defect --episodes 100
-uv run --locked python -m stsbot.a20 heart runs/a20/defect/student.npz --character defect
+uv run --locked python -m stsbot.a20 heart runs/a20/defect/student.npz --character defect --strategy none
 ```
 
 短期 PPO の動作確認では、評価シード 2026 の最初の 100 ランで平均到達階がサイレント 10.09、ディフェクト 10.27、ウォッチャー 8.22 だった。この旧モデルの最初の 100 ランでは 3 キャラとも Act 1 を突破できなかった。エンジンの未実装状態やエラーは成績に含めず、処理を停止する。
@@ -25,7 +25,16 @@ Apotheosis の公開教師を登録しているのは現在アイアンクラッ
 
 ## 先読みを教師にする
 
-`defect`、`watcher`、`silent` の既定モデルは各キャラの `tactical.npz`。従来の `student.npz` は比較と教師データ生成用に残している。教師の学習済み重みのダウンロードは不要。
+`defect`、`watcher`、`silent` の既定モデルは各キャラの `specialist.npz`。従来の `tactical.npz` と `student.npz` は比較と教師データ生成用に残している。教師の学習済み重みのダウンロードは不要。
+
+`--specialist` を付けると、同梱の `tactical.npz` にキャラ別の補助を組み合わせたプレイを教師にする。各キャラの 320 ランのうち最後の 20 ランを検証に使った。出力は `runs/a20/<キャラ>/specialist/` に保存する。従来の教師と記録を取り違えると `--reuse` は失敗する。[今回のモデルの選択方法と検証結果](../experiments/characters/specialist/README.md)を参照。
+
+```sh
+uv run --locked python -m stsbot.a20 search-train --character defect --specialist \
+    --seed 8047 --episodes 320 --holdout 20 --epochs 16 --updates 48
+```
+
+### 従来モデルを再学習する
 
 ```sh
 # キャラごとに独立した保存先を使う
@@ -52,7 +61,8 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/search/bc.npz runs/a20
 | `--strategy rules` | basic に加えて、立ち去る前にカード報酬を開く。ウォッチャーとサイレントでは通常敵の予告最大ダメージが HP とブロックの合計未満なら、ポーション以外のプレイかターン終了を優先 |
 | `--strategy search` | rules に加えて、1〜2 枚での撃破が確認できない戦闘でターン内の再探索を使用。ポーションを含む探索結果を優先 |
 | `--strategy expedition` | ディフェクト、ウォッチャー、サイレントで search に宝箱、ボスレリック、店、経路などの選択を追加 |
-| `--strategy auto`（既定） | 新モデルは rules、従来モデルは basic |
+| `--strategy specialist` | キャラ別にオーブ、スタンス、毒やパワーを評価し、デッキと経路の選択も調整。3 キャラの `heart` の既定 |
+| `--strategy auto`（`eval` の既定） | tactical・specialist の重みは rules、従来の student は basic |
 
 比較結果と各シードの再現方法は[実験記録](../experiments/characters/README.md)を参照。
 
@@ -63,7 +73,8 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/search/bc.npz runs/a20
 | `--strategy` | 行動 |
 | --- | --- |
 | `none` | モデル単体。旧モデル・DAgger・教師の比較に使用 |
-| `keys`（既定） | Act 3 で鍵を取り逃す選択を除外し、残る合法手からモデルが選び直す |
+| `survival`（既定） | keys に加え、致死手、停滞、ターン上限、後悔や Knowing Skull の危険を判定する。[1 万件の比較](../experiments/ironclad/survival/README.md) |
+| `keys` | Act 3 で鍵を取り逃す選択を除外し、残る合法手からモデルが選び直す |
 | `defend` | keys に、心臓戦で余った防御を使うかの検証と「後悔」による致死リスクの回避を追加 |
 | `rescue`（実験用） | keys と防御補助に加え、Act 4 で致死量の攻撃を受けるターンの探索、停滞やイベント死の回避を使用。防御補助は全戦闘で有効 |
 

@@ -89,7 +89,8 @@ UPGRADE = {"defect": "Zap", "silent": "Neutralize", "watcher": "Eruption"}
 
 
 class Tactics:
-    def __init__(self, schema, character, expedition=False):
+    def __init__(self, schema, character, expedition=False, route=None):
+        self.route = route
         self.expedition = expedition
         self.schema = schema
         self.character = character
@@ -108,6 +109,7 @@ class Tactics:
             kind = self.schema.enums["decision_kind"][state[s["decision_kind"]]]
             verb = VERB[actions[i]]
             if self.expedition and kind in (
+                "NEOW",
                 "COMBAT_REWARD",
                 "BOSS_RELIC",
                 "SHOP",
@@ -116,7 +118,10 @@ class Tactics:
                 "CARD_REWARD",
                 "MAP",
             ):
-                actions[i] = self._route(obs, i, kind, state, actions[i])
+                if kind != "NEOW":
+                    actions[i] = self._route(obs, i, kind, state, actions[i])
+                if self.route is not None:
+                    actions[i] = self.route(self, obs, i, kind, state, actions[i])
             elif kind == "COMBAT_REWARD" and verb == "CONFIRM":
                 for a in np.flatnonzero(obs["mask"][i]):
                     if VERB[a] != "CHOOSE_OPTION":

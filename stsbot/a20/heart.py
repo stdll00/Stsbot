@@ -17,6 +17,7 @@ from .evaluate import SmallPolicy, summarize
 from .keys import KeyGuard
 from .rescue import Rescue
 from .student import Student
+from .survival import Survival
 from .teacher import prepare
 from .transfer import PolicyHead
 
@@ -55,9 +56,11 @@ def select(obs, screen):
 def for_game(game, strategy):
     if strategy == "none":
         return select
-    if strategy in ("rescue", "defend"):
+    if strategy in ("rescue", "defend", "survival"):
         if game.character != "ironclad":
             raise ValueError("Rescue is only available for Ironclad")
+        if strategy == "survival":
+            return Survival(game, select)
         return Rescue(game, select, search=strategy == "rescue")
     if strategy == "keys":
         guard = KeyGuard(game.schema)
@@ -127,7 +130,7 @@ def evaluate(
     root, path, output, seed, start, episodes, workers, character=DEFAULT, strategy="none"
 ):
     if is_transfer(path, character):
-        if strategy not in ("none", "keys", "rescue", "defend"):
+        if strategy not in ("none", "keys", "rescue", "defend", "survival"):
             raise ValueError("Turn assists require a small policy")
         prepare(root, character)
     fingerprint = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -208,9 +211,11 @@ def read_records(paths, model=None, seed=None, start=0, episodes=None, character
         "rules",
         "search",
         "expedition",
+        "specialist",
         "keys",
         "rescue",
         "defend",
+        "survival",
         "intervention",
     }:
         raise ValueError("Mixed or unknown strategies")

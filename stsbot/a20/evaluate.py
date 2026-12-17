@@ -10,6 +10,7 @@ from sts_env import eval_seeds
 from .characters import DEFAULT
 from .environment import CONFIG, Runs
 from .search import two_card_wins
+from .specialist import build as specialist
 from .student import Student
 from .tactics import Tactics
 from .turn import TurnSearch
@@ -36,6 +37,9 @@ class SmallPolicy:
         self.model = model
         self.encode = model.encoder(games.schema)
         self.assist = strategy != "none"
+        if strategy == "specialist":
+            self.rules, self.search = specialist(games)
+            return
         self.rules = (
             Tactics(games.schema, model.character, expedition=strategy == "expedition")
             if strategy in ("rules", "search", "expedition")

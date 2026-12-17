@@ -15,15 +15,15 @@ from .evaluate import score
 from .student import Student
 
 
-def paired(baseline, candidate):
+def paired(baseline, candidate, *, act=2):
     if not baseline or len(baseline) != len(candidate):
         raise ValueError("Incomplete comparison")
     a = b = 0
     for before, after in zip(baseline, candidate, strict=True):
         if any(before[k] != after[k] for k in ("character", "seed", "index", "game_seed")):
             raise ValueError("Unpaired runs")
-        a += before["act"] < 2 <= after["act"]
-        b += after["act"] < 2 <= before["act"]
+        a += before["act"] < act <= after["act"]
+        b += after["act"] < act <= before["act"]
     return a, b, mcnemar(a, b)
 
 
@@ -31,7 +31,8 @@ def benchmark(character, folder, episodes, start, seed):
     models = Path("models/a20") / character
     baseline = Student.load(models / "student.npz", character)
     trained = Student.load(models / "tactical.npz", character)
-    if not trained.tactical or baseline.tactical:
+    new = Student.load(models / "specialist.npz", character)
+    if not trained.tactical or not new.tactical or baseline.tactical:
         raise ValueError("Wrong checkpoint types")
     conditions = {
         "baseline": (baseline, True, "basic"),
@@ -40,6 +41,9 @@ def benchmark(character, folder, episodes, start, seed):
         "trained": (trained, True, "rules"),
         "search": (trained, True, "search"),
         "expedition": (trained, True, "expedition"),
+        "specialist": (trained, True, "specialist"),
+        "distilled": (new, False, "none"),
+        "distilled+specialist": (new, True, "specialist"),
     }
     results = {}
     expected = [int(eval_seed(seed, start + i)) for i in range(episodes)]
@@ -93,6 +97,22 @@ def benchmark(character, folder, episodes, start, seed):
                 f"Act 2 到達は expedition のみ {more} 回、search のみ {fewer} 回。"
                 f"両側の正確 McNemar 検定で p = {route_p:.4g}（探索的比較、多重比較未調整）。"
             ),
+            "",
+        ]
+    )
+    lines.append(
+        "specialist はキャラ別に戦闘、報酬と経路を評価する。expedition との比較は次の通り。"
+    )
+    lines.append("")
+    for act in (2, 3):
+        saved, lost, prob = paired(results["expedition"], results["specialist"], act=act)
+        lines.append(
+            f"- Act {act} 到達は specialist のみ {saved} 回、expedition のみ {lost} 回。両側の正確 McNemar 検定で p = {prob:.4g}（多重比較未調整）。"
+        )
+    lines.extend(
+        [
+            "",
+            "distilled はキャラ別の判断を模倣した小型モデル単体。distilled+specialist は同じモデルにキャラ別の補助を追加。",
             "",
         ]
     )

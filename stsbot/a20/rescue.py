@@ -28,6 +28,9 @@ class Rescue:
         self.planner = PatternSearch(game)
         self.s = self.planner.s
         self.block = game.schema.col("cards", "block")
+        self.failure = [
+            game.schema.code("outcome", name) for name in ("DEATH", "STALLED", "TURN_CAP")
+        ]
 
     def __call__(self, obs, screen):
         action = self.keys.choose(obs, screen, self.policy)
@@ -50,20 +53,10 @@ class Rescue:
             and gap <= 0
             and action != END
             and obs["mask"][END]
-            and self.would_stall(action)
+            and self.failure_if_played(action) == "STALLED"
         ):
             return END
-        # Regret costs 1 HP per card at end of turn, ignoring block. Once
-        # Invincible is spent, avoid a draw chain that could fill a lethal hand.
-        if (
-            gap <= 0
-            and state[s["hand_size"]] < state[s["hp"]] <= 10
-            and obs["mask"][END]
-            and VERB[action] == "PLAY"
-            and obs["cards"][SOURCE[action], 0] == SHRUG
-            and REGRET in obs["cards"][: state[s["hand_size"]], 0]
-            and ((obs["powers"][:, 1] == INVINCIBLE) & (obs["powers"][:, 2] == 0)).any()
-        ):
+        if self.regret_risk(obs, action):
             return END
         if action == END and gap > 0:
             alt = self.defend(obs)
@@ -79,6 +72,22 @@ class Rescue:
             if planned >= 0:
                 return planned
         return action
+
+    def regret_risk(self, obs, action):
+        s = self.s
+        state = obs["scalars"]
+        gap = int(state[s["incoming_max"]]) - int(state[s["block"]])
+        # Regret costs 1 HP per card at end of turn, ignoring block. Once
+        # Invincible is spent, avoid a draw chain that could fill a lethal hand.
+        return bool(
+            gap <= 0
+            and state[s["hand_size"]] < state[s["hp"]] <= 10
+            and obs["mask"][END]
+            and VERB[action] == "PLAY"
+            and obs["cards"][SOURCE[action], 0] == SHRUG
+            and REGRET in obs["cards"][: state[s["hand_size"]], 0]
+            and ((obs["powers"][:, 1] == INVINCIBLE) & (obs["powers"][:, 2] == 0)).any()
+        )
 
     def leave_skull(self, obs, action):
         """Reserve the visible HP cost of leaving if the next gold purchase traps us."""
@@ -100,22 +109,26 @@ class Rescue:
                     return int(a)
         return action
 
-    def would_stall(self, action):
-        """Skip a play if it would hit the engine's within-turn stall limit."""
+    def failure_if_played(self, action):
+        """Only act on a loss if the three resampled worlds agree on its cause."""
         env = self.game.env
         try:
             seeds = np.array([7919, 104729, 15485863], dtype=np.uint64)
             roots, failed = env.pool_roots(np.zeros(len(seeds), dtype=int), seeds, strict=False)
             if len(failed) or env.pool_stopped(roots).any():
-                return False
+                return None
             out = env.alloc_pool_block(len(seeds))
             env.pool_expand(roots, np.full(len(seeds), action), out)
-            return bool(
+            outcomes = out["outcome"]
+            if (
                 not out["error_code"].any()
                 and not out["truncated"].any()
                 and out["terminated"].all()
-                and (out["outcome"] == self.game.schema.code("outcome", "STALLED")).all()
-            )
+                and outcomes[0] in self.failure
+                and (outcomes == outcomes[0]).all()
+            ):
+                return self.game.schema.enums["outcome"][outcomes[0]]
+            return None
         finally:
             env.pool_clear()
 

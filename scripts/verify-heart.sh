@@ -8,7 +8,7 @@ uv run --locked python -m stsbot.a20 replay runs/transfer/part-*.jsonl \
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     {
-        echo '## A20H 転移学習モデル＋鍵の取得補助・100 ラン'
+        echo '## A20H 転移学習モデル＋生存補助・100 ラン'
         echo
         echo 'ネオーから始まる全ランを行動記録から再生し、心臓撃破を確認。評価シード 2026、インデックス 0〜99。'
         echo

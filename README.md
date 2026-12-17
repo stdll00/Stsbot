@@ -6,9 +6,9 @@
 
 アイアンクラッドの転移学習モデルは補助なしで 100 ラン中 95 回心臓を撃破した。[CI の実測値](https://github.com/stdll00/Stsbot/actions/runs/49935134413)は平均到達 55.80 階、Act 4 到達 97 回。評価シード 2026 のインデックス 0〜99 を使用し、[全行動記録](experiments/ironclad/records.jsonl)を再生して検証した。
 
-**1 万ランの行動記録で、Act 3 の鍵の取り逃しを防ぐと心臓撃破が 9,241 → 9,261 件になった。** 同じシードの Apotheosis は 9,381 件。鍵の補助を `heart` のアイアンクラッドの既定にした。補助を作る際に同じ敗戦記録を参照している。[敗因と別の手順の検証](experiments/ironclad/losses/README.md)には無駄な被弾、心臓のダメージ上限、敵の次の行動を利用した例と再生用の記録がある。
+**アイアンクラッドの心臓撃破率は同じ 1 万シードで 92.61% → 92.72% に改善した。** 転移学習のみで 9,241 勝、鍵の取得補助で 9,261 勝、さらに致死手や停滞を避ける新しい既定の `survival` で 9,272 勝。Apotheosis は 9,381 勝。同じ敗戦記録を開発にも使っている。[比較表と再生手順](experiments/ironclad/survival/README.md)と[敗因の分析](experiments/ironclad/losses/README.md)を参照。
 
-[5 時間の追加学習](experiments/ironclad/comparison/README.md)の検証最良モデルと最終モデルも同梱した。旧モデルと同じ条件での比較には `--strategy none` を指定する。
+[5 時間の追加学習](experiments/ironclad/comparison/README.md)の検証最良モデルと最終モデルも同梱した。追加学習版は補助なしで 9,254 勝。元の重みとの差は統計的に明確ではなかった。
 
 アセンション 20 でネオーから開始し、戦闘、報酬、ルート、イベント、店、休憩所などを自動で選ぶ。目標は Act 4 の心臓撃破。[uv](https://docs.astral.sh/uv/) を使い、リポジトリのルートで実行する。初回は依存パッケージをダウンロードする。Linux x86_64、Python 3.12、CPU で動作確認済み。
 
@@ -33,28 +33,25 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 
 ## 4 キャラで学習・評価する
 
-省略時はアイアンクラッドの転移学習モデルを使う。ほかの 3 キャラは、ターン内の先読みを教師にして模倣学習し、PPO で調整した。モデルと補助ルールの効果を分けるため、同一の未使用 300 シードで Act 2 到達回数を比較した。
+キャラを省略するとアイアンクラッドを使う。他の 3 キャラは `specialist.npz` とキャラ別の戦闘・経路選択を既定にした。各 320 ランの教師データでモデルを再学習し、シード 2026 のインデックス 55000〜55299 で従来の `tactical.npz` ＋ `expedition` と比較した。
 
-| キャラ | 指定値 | 従来 | 旧モデル＋新ルール | 新モデル＋新ルール | さらに戦闘時も探索 |
-| --- | --- | ---: | ---: | ---: | ---: |
-| ディフェクト | `defect` | 2 | 6 | 98 | **129** |
-| ウォッチャー | `watcher` | 0 | 3 | 30 | **53** |
-| サイレント | `silent` | 0 | 0 | 22 | **34** |
+| キャラ | 指定値 | Act 2 到達（300 ラン） | Act 3 到達（300 ラン） | 新版の最高階 |
+| --- | --- | ---: | ---: | ---: |
+| ディフェクト | `defect` | 140 → 202 | 4 → 15 | 50 |
+| ウォッチャー | `watcher` | 100 → 149 | 0 → 1 | 38 |
+| サイレント | `silent` | 53 → 133 | 0 → 1 | 41 |
 
-上の 5 条件では全員 Act 2 まで到達した。[追加実験](experiments/characters/expedition/README.md)で `--strategy expedition` を使うと、別の 300 シードでの Act 2 到達がディフェクト 128 → 143 件、ウォッチャー 57 → 88 件、サイレント 43 → 69 件に増えた。3 キャラとも Act 3 に 1 回ずつ到達。Act 4 到達と心臓撃破は 0 件。
-
-[5 条件の比較・行動記録](experiments/characters/README.md)と[再学習の手順](docs/a20-ja.md#先読みを教師にする)を参照。
+3 キャラの Act 4 到達と心臓撃破はまだ 0 件。[再学習と補助の効果を分けた比較](experiments/characters/specialist/README.md)、[従来の経路選択](experiments/characters/expedition/README.md)、[学習手順](docs/a20-ja.md#先読みを教師にする)を参照。
 
 ```sh
-# 戦闘時にも探索してプレイし、記録を再生する
-uv run --locked python -m stsbot.a20 heart --character defect --strategy search --start 52002
-uv run --locked python -m stsbot.a20 replay runs/a20/defect/heart.jsonl --model models/a20/defect/tactical.npz
+# ディフェクトの最高到達例をプレイし、行動列を検証する
+uv run --locked python -m stsbot.a20 heart --character defect --start 55193
+uv run --locked python -m stsbot.a20 replay runs/a20/defect/heart.jsonl --model models/a20/defect/specialist.npz
 
-# 同梱した新モデルを使い、補助ありで評価する
-uv run --locked python -m stsbot.a20 eval models/a20/defect/tactical.npz --character defect --episodes 100
-# 追加の補助を使わずにプレイし、行動列を検証する
-uv run --locked python -m stsbot.a20 heart --character silent
-uv run --locked python -m stsbot.a20 replay runs/a20/silent/heart.jsonl --model models/a20/silent/tactical.npz
+# キャラ別の戦闘と経路選択を含めて評価する
+uv run --locked python -m stsbot.a20 eval models/a20/defect/specialist.npz --character defect --strategy specialist --episodes 100
+# サイレントの新モデル単体でプレイする
+uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 ```
 
 ## 定石の候補を探す

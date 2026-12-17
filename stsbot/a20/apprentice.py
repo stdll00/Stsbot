@@ -16,33 +16,45 @@ from .turn import TurnSearch
 
 
 @torch.no_grad()
-def demonstrate(model, seeds):
+def demonstrate(model, seeds, *, specialist=False):
     """Run a batch on the training side of the seed split and record actual moves."""
     if len(set(seeds)) != len(seeds) or any(seed & EVAL_BIT for seed in seeds):
         raise ValueError("Duplicate or evaluation seed")
     char = model.character
     games = Runs(len(seeds), 0, seeds, char)
-    encoder = model.encoder(games.schema)
-    rules = Tactics(games.schema, char)
-    search = TurnSearch(games)
+    if specialist:
+        from .evaluate import SmallPolicy
+
+        expert = SmallPolicy(games, model, "specialist")
+    else:
+        encoder = model.encoder(games.schema)
+        rules = Tactics(games.schema, char)
+        search = TurnSearch(games)
     active = np.ones(len(seeds), dtype=bool)
     histories = [[] for _ in seeds]
     records = [None] * len(seeds)
     for _ in range(CONFIG["decision_cap"]):
-        obs = games.observe()
-        x = encoder(obs)
-        logits, _ = model(x)
-        actions = x.engine_actions(logits.argmax(1))
-        rules.apply(obs, actions, logits, x, active, teaching=True)
-        plans = search.plan(active)
-        mask = plans >= 0
-        actions[mask] = plans[mask]
+        if specialist:
+            actions, _ = expert.actions(active)
+        else:
+            obs = games.observe()
+            x = encoder(obs)
+            logits, _ = model(x)
+            actions = x.engine_actions(logits.argmax(1))
+            rules.apply(obs, actions, logits, x, active, teaching=True)
+            plans = search.plan(active)
+            mask = plans >= 0
+            actions[mask] = plans[mask]
         for i in np.flatnonzero(active):
             histories[i].append(int(actions[i]))
         step = games.step(actions)
         for i in np.flatnonzero(active & (step["terminated"] > 0)):
             records[i] = dict(
-                character=char, seed=seeds[i], actions=histories[i], **games.result(i)
+                character=char,
+                seed=seeds[i],
+                actions=histories[i],
+                teacher="specialist" if specialist else "search",
+                **games.result(i),
             )
             active[i] = False
         if not active.any():
@@ -50,15 +62,18 @@ def demonstrate(model, seeds):
     raise RuntimeError("Unfinished search demonstration")
 
 
-def collect(path, character, episodes, seed, batch=64):
-    model = Student.load(Path("models/a20") / character / "student.npz", character)
+def collect(path, character, episodes, seed, batch=64, *, specialist=False):
+    model = Student.load(
+        Path("models/a20") / character / ("tactical.npz" if specialist else "student.npz"),
+        character,
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w") as stream:
         for start in range(0, episodes, batch):
             seeds = [
                 int(train_seed(seed, 0, i)) for i in range(start, min(start + batch, episodes))
             ]
-            for record in demonstrate(model, seeds):
+            for record in demonstrate(model, seeds, specialist=specialist):
                 print(json.dumps(record, separators=(",", ":")), file=stream)
             stream.flush()
 
@@ -118,7 +133,9 @@ def learn(path, output, character, holdout, epochs, seed):
     return fit(train, validation, output, epochs, character, tactical=True)
 
 
-def train_search(folder, character, seed, episodes, holdout, epochs, updates, reuse=False):
+def train_search(
+    folder, character, seed, episodes, holdout, epochs, updates, reuse=False, *, specialist=False
+):
     from .evaluate import summarize
     from .tune import tune
 
@@ -126,8 +143,10 @@ def train_search(folder, character, seed, episodes, holdout, epochs, updates, re
         raise ValueError("Need separate training and validation runs")
     path = folder / "games.jsonl"
     if not reuse:
-        collect(path, character, episodes, seed)
+        collect(path, character, episodes, seed, specialist=specialist)
     games = [json.loads(line) for line in path.read_text().splitlines()]
+    if any(r.get("teacher", "search") != ("specialist" if specialist else "search") for r in games):
+        raise ValueError("Incompatible search teacher")
     if [r["seed"] for r in games] != [int(train_seed(seed, 0, i)) for i in range(episodes)]:
         raise ValueError("Incomplete or incompatible search data")
     print("Search |", summarize(games))

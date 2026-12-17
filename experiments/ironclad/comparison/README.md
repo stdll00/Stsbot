@@ -10,7 +10,7 @@
 
 ## 追加学習後の確認
 
-評価シード 2026、インデックス 0〜99 の 100 ランで両方のモデルを補助なしで比較した。[旧モデル](../records.jsonl)は 95 勝、[DAgger 検証最良モデル](dagger100.jsonl.gz)は 91 勝。後者のみ勝利 3 件、前者のみ勝利 7 件。検証用の行動一致率と心臓撃破率は別に評価する。100 件の比較だけでは強さを確定できないため、既定の重みは `transfer.npz` のままとした。[1 万ランの追加比較](https://github.com/stdll00/Stsbot/actions/runs/50000201227)は同じ 10000〜19999 のインデックスで旧モデルおよび教師と比較する。
+評価シード 2026、インデックス 0〜99 の 100 ランで両方のモデルを補助なしで比較した。[旧モデル](../records.jsonl)は 95 勝、[DAgger 検証最良モデル](dagger100.jsonl.gz)は 91 勝。後者のみ勝利 3 件、前者のみ勝利 7 件。検証用の行動一致率と心臓撃破率は別に評価する。100 件の比較だけでは強さを確定できないため、既定の重みは `transfer.npz` のままとした。[1 万ランの追加比較](https://github.com/stdll00/Stsbot/actions/runs/50000201227)では、同じインデックス 10000〜19999 で旧モデル 9,241 勝、DAgger 9,254 勝、教師 9,381 勝だった。[補助の有無を含めた比較](../survival/README.md)を参照。
 
 ```sh
 uv run --locked python -m stsbot.a20 replay experiments/ironclad/comparison/dagger100.jsonl.gz \
