@@ -3,7 +3,7 @@
 import numpy as np
 from sts_env import vocab_names
 
-from .tactics import SOURCE, VERB
+from .tactics import MARK_OF_THE_BLOOM, SOURCE, VERB
 
 POTIONS = ("", *vocab_names()["potion"])
 SETUP = frozenset({"Ancient Potion", "BlessingOfTheForge", "PowerPotion"})
@@ -130,12 +130,13 @@ class TurnSearch:
             valid = ~env.pool_stopped(roots)
             valid[failed] = False
             owners = slots[valid]
-            self._expand(roots[valid], owners, obs["mask"][owners], state, best)
+            self._expand(roots[valid], owners, obs, best)
         finally:
             env.pool_clear()
         return best
 
-    def _expand(self, parents, owners, masks, state, best):
+    def _expand(self, parents, owners, obs, best):
+        state, masks = obs["scalars"], obs["mask"][owners]
         env = self.games.env
         s, e = self.s, self.e
         opening = np.full(len(parents), -1, dtype=int)
@@ -147,6 +148,12 @@ class TurnSearch:
         # on making progress once the fight has run for several turns.
         hp_cost = np.where(state[:, s["turn"]] < 6, 1.8, 1.15)
         hp_cost *= self.hp_cost_scale
+        no_healing = None
+        if self.adaptive and self.ascent:
+            relics = obs["relics"]
+            marked = (relics[:, :, 0] == MARK_OF_THE_BLOOM).any(1)
+            if marked.any():
+                no_healing = marked
         for depth in range(self.depth):
             row, actions = np.nonzero(masks & self.allowed)
             if not len(row):
@@ -179,6 +186,11 @@ class TurnSearch:
                 score -= self._retained_block(out)
                 if self.ascent:
                     score -= self._boss_pressure(out)
+                if no_healing is not None:
+                    # Only HP actually lost since the root is permanent. A
+                    # later play in the same turn can still block an attack.
+                    loss = state[owners, s["hp"]] - scalars[:, s["hp"]]
+                    score -= 7 * loss * no_healing[owners]
             # Lethal lines dominate chip damage. Prefer conserving HP and potions on a win.
             score[won] = 1000 - spent[won]
             score[(out["terminated"] > 0) & ~won] -= 10000

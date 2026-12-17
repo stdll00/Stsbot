@@ -3,7 +3,7 @@
 import numpy as np
 from sts_env import vocab_names
 
-from .tactics import CARDS, RELICS, SOURCE, VERB
+from .tactics import CARDS, MARK_OF_THE_BLOOM, RELICS, SOURCE, VERB
 
 EVENTS = ("", *vocab_names()["event"])
 NEOW = ("", *vocab_names()["neow_type"])
@@ -189,6 +189,11 @@ def adjust(rules, obs, i, kind, state, action):
     # Keep the last Act 3 fire for Recall. Before bosses even a partial
     # heal can be worth more than an extra upgrade.
     act, floor = state[s["act"]], state[s["floor"]]
+    if MARK_OF_THE_BLOOM in obs["relics"][i, :, 0]:
+        # Rest remains legal even when this relic prevents all healing.
+        options = {rules.camp[rows[SOURCE[a], 1]]: a for a in choices}
+        order = ("RecallOption", "SmithOption", "DigOption", "LiftOption", "TokeOption")
+        return next((options[k] for k in order if k in options), action)
     if act == 3 and not state[s["ruby_key"]] and floor >= 47:
         return action
     pre_boss = floor in (15, 32, 49) or act == 4

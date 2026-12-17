@@ -57,7 +57,9 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 
 キャラを省略するとアイアンクラッドを使う。他の 3 キャラの `heart` は、2 段階の追加学習を行った `paired.npz` と `adaptive` が既定。序盤では HP と経路を重視し、Act 2 以降は上の勝利例で使った戦闘・報酬選択を取り入れる。
 
-**初期デッキを選別しない各 300 ランの比較**。評価シード 2033 のインデックス 0〜299 で、旧設定の `specialist.npz` ＋ `specialist` と追加学習・停滞対策後の `paired.npz` ＋ `adaptive` を比較した。
+**Act 2 の判断を改善した。** モデルの重みを固定し、ポーションの使用、取り巻きへの攻撃、アーティファクトの解除などを変えた。評価シード 2042 で初期デッキを選別せず各 500 ランを比較した。Act 3 到達はディフェクトが 35 → 49 件、ウォッチャーが 9 → 15 件、サイレントが 8 → 9 件。両設定とも Act 4 到達と心臓撃破は 0 / 1,500。[全組の結果と敗戦の再生手順](experiments/characters/city/README.md)を参照。
+
+**追加学習の効果**は、評価シード 2033 のインデックス 0〜299 を使って調べた。旧設定の `specialist.npz` ＋ `specialist` と追加学習・停滞対策後の `paired.npz` ＋ `adaptive` を比較した。
 
 | キャラ | 指定値 | Act 2 到達 | Act 3 到達 | 平均到達階 |
 | --- | --- | ---: | ---: | ---: |
@@ -65,7 +67,7 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 | ウォッチャー | `watcher` | 135 → 147 | 7 → 11 | 18.56 → 20.36 |
 | サイレント | `silent` | 122 → 167 | 3 → 3 | 17.81 → 20.87 |
 
-ディフェクトの長期戦対策と心臓戦の評価はこの 300 件の敗戦を見て調整した。撃破はディフェクトの 1 件。調整後の評価シード 2035 では、Act 3 到達は表の順に 23 件、9 件、7 件で、Act 4 到達は全キャラ 0 件だった。[全ランの結果](experiments/characters/adaptive/final.csv)、[重みとルールを分けた比較・敗因の分析](experiments/characters/adaptive/README.md)、[従来のモデル](experiments/characters/specialist/README.md)、[追加学習の手順](docs/a20-ja.md#2-つの戦略を比較して追加学習する)を参照。
+ディフェクトの長期戦対策と心臓戦の評価はこの 300 件の敗戦を見て調整した。撃破はディフェクトの 1 件。[30d0960](https://github.com/stdll00/Stsbot/commit/30d0960) で評価シード 2035 を使うと、Act 3 到達は表の順に 23 件、9 件、7 件で、Act 4 到達は全キャラ 0 件だった。[全ランの結果](experiments/characters/adaptive/final.csv)、[重みとルールを分けた比較・敗因の分析](experiments/characters/adaptive/README.md)、[従来のモデル](experiments/characters/specialist/README.md)、[追加学習の手順](docs/a20-ja.md#2-つの戦略を比較して追加学習する)を参照。
 
 ```sh
 # 追加学習したモデルと補助を使う

@@ -105,3 +105,19 @@ def test_multi_cast_needs_dark_in_the_deck_and_a_legal_final_offer():
     state[rules.s["act"]] = 4
     obs["mask"][0, pick] = 0
     assert decide() == skip
+
+
+def test_no_healing_prioritizes_legal_key_or_upgrade_before_rest(board):
+    rules, obs, state, (recall, rest, smith) = board
+    for a, name in [(recall, "RecallOption"), (rest, "RestOption"), (smith, "SmithOption")]:
+        obs["options"][0, SOURCE[a], 1] = rules.camp.index(name)
+    state[rules.s["act"]] = 3
+    state[rules.s["floor"]] = 46
+    state[rules.s["hp"]] = 1
+    assert adjust(rules, obs, 0, "CAMPFIRE", state, rest) == rest
+    obs["relics"][0, 1, 0] = RELICS.index("Mark of the Bloom")
+    assert adjust(rules, obs, 0, "CAMPFIRE", state, rest) == recall
+    obs["mask"][0, recall] = 0
+    assert adjust(rules, obs, 0, "CAMPFIRE", state, rest) == smith
+    obs["mask"][0, smith] = 0
+    assert adjust(rules, obs, 0, "CAMPFIRE", state, rest) == rest

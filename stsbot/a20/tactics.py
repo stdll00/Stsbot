@@ -10,6 +10,7 @@ CARDS = ("", *vocab_names()["card"])
 VERB = np.asarray(layout.VERBS)[LAYOUT["verb"]]
 SOURCE = LAYOUT["src_row"]
 RELICS = ("", *vocab_names()["relic"])
+MARK_OF_THE_BLOOM = RELICS.index("Mark of the Bloom")
 BOSS_SWAP = vocab_names()["neow_type"].index("BOSS_RELIC") + 1
 REWARDS = ("", *vocab_names()["reward_type"])
 

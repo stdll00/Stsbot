@@ -1,13 +1,18 @@
 """Check how adaptive play prepares for Act 2 and handles its boss fights."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from stsbot.a20 import heart
 from stsbot.a20.benchmark import city_summary
 from stsbot.a20.environment import Runs
 from stsbot.a20.route import EVENTS, adjust
 from stsbot.a20.tactics import CARDS, SOURCE, VERB, Tactics
 from stsbot.a20.turn import POTIONS, TurnSearch
+
+EXAMPLES = Path("experiments/characters/city")
 
 
 def test_city_summary_uses_only_act_two_entrants_as_denominator():
@@ -118,3 +123,40 @@ def test_city_event_options_are_not_renumbered_after_masking(event, pick):
     assert adjust(rules, obs, 0, "EVENT", state, fallback) == slots[pick]
     obs["mask"][0, slots[pick]] = 0
     assert adjust(rules, obs, 0, "EVENT", state, fallback) == fallback
+
+
+@pytest.mark.parametrize("character,index", [("defect", 175), ("watcher", 152), ("silent", 31)])
+def test_city_examples_diverge_at_the_boss_and_reach_act_three(character, index):
+    model = Path(f"models/a20/{character}/paired.npz")
+    before, after = [
+        heart.read_records(
+            [EXAMPLES / f"{character}-{name}.jsonl"], model, 2035, index, 1, character
+        )[0]
+        for name in ("before", "after")
+    ]
+    assert heart.replay(before)["floor"] == 33
+    assert heart.replay(after)["act"] == 3
+    game = Runs(1, 2035, [before["game_seed"]], character)
+    for a, b in zip(before["actions"], after["actions"]):
+        if a != b:
+            break
+        game.step([a])
+    else:
+        pytest.fail("Expected a change in boss fight decisions")
+    assert game.observe()["scalars"][0, game.schema.col("scalars", "floor")] == 33
+
+
+def test_defect_preserves_hp_after_bloom_and_gets_back_to_act_four():
+    model = Path("models/a20/defect/paired.npz")
+    original, before, after = [
+        heart.read_records([EXAMPLES / f"bloom-{name}.jsonl"], model, 2041, 75, 1, "defect")[0]
+        for name in ("original", "before", "after")
+    ]
+    assert heart.replay(original)["floor"] == 55
+    assert heart.replay(before)["floor"] == 51
+    result = heart.replay(after)
+    assert result["keys"] == 3 and result["floor"] == 55
+    assert result["last_encounter"] == "Shield and Spear"
+    heart._init(None, model, "defect")
+    actual = heart._play((2041, 75, "defect", "adaptive"))
+    assert actual["actions"] == after["actions"]

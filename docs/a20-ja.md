@@ -39,7 +39,7 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/paired/refine/epoch-8.
 3. `--refine-seed` を指定すると、別の学習シードで第 1 段階の最終モデルに `adaptive` を組み合わせて新しい教師データを作る。このプレイをさらに模倣し、重みを `runs/a20/<キャラ>/paired/refine/` に保存する。
 4. 各段階の 2 エポック目と最終エポックの重みを保存する。既存の教師データを再利用する場合は同じ設定に `--reuse` を付ける。モデルや戦略の実装を変更した場合は再収集する。[モデルの選択と検証](../experiments/characters/adaptive/README.md)も参照。
 
-同梱の `paired.npz` は [5213e36](https://github.com/stdll00/Stsbot/commit/5213e36) の戦略で学習した。その後、`adaptive` でターン終了の検出、敵のバリケードと怒り、長期戦のオーブ、心臓戦でのバッファーとマルチキャストの評価を変更した。現行版で `--refine-seed` を指定して再学習すると、第 2 段階の教師の行動と学習結果が変わり得る。[ディフェクトの心臓撃破の再現手順](../experiments/characters/adaptive/README.md#再現)には同梱の重みを使用する。
+同梱の `paired.npz` は [5213e36](https://github.com/stdll00/Stsbot/commit/5213e36) の戦略で学習した。その後、`adaptive` でターン終了の検出、敵のバリケードと怒り、長期戦のオーブ、心臓戦でのバッファーとマルチキャストの評価を変更した。さらに [Act 2 のボス戦と開花の印を持つときの判断](../experiments/characters/city/README.md)を調整した。現行版で `--refine-seed` を指定して再学習すると、第 2 段階の教師の行動と学習結果が変わり得る。[ディフェクトの心臓撃破の再現手順](../experiments/characters/adaptive/README.md#再現)には同梱の重みを使用する。
 
 ## 先読みを教師にする
 
@@ -80,7 +80,7 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/search/bc.npz runs/a20
 | `--strategy search` | rules に加えて、1〜2 枚での撃破が確認できない戦闘でターン内の再探索を使用。ポーションを含む探索結果を優先 |
 | `--strategy expedition` | ディフェクト、ウォッチャー、サイレントで search に宝箱、ボスレリック、店、経路などの選択を追加 |
 | `--strategy specialist` | キャラ別にオーブ、スタンス、毒やパワーを評価し、デッキと経路の選択も調整 |
-| `--strategy adaptive` | 通常の初期デッキでの攻略用。序盤の HP とイベント選択を重視し、Act 2 から ascent の戦闘・報酬選択を適用。3 キャラの `heart` の既定 |
+| `--strategy adaptive` | 通常の初期デッキでの攻略用。序盤の HP とイベント選択を重視し、Act 2 以降は `ascent` を基にポーション、取り巻き、アーティファクト、回復可否を評価。3 キャラの `heart` の既定 |
 | `--strategy ascent` | 3 キャラでネオーのボスレリック交換を選び、デッキと終盤の戦闘を調整。[心臓撃破の再現と未使用シードでの検証](../experiments/characters/ascent/README.md) |
 | `--strategy auto`（`eval` の既定） | tactical・specialist・paired の重みは rules、従来の student は basic |
 

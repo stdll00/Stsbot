@@ -172,7 +172,7 @@ done
 
 `benchmark` は同梱モデルで上の 5 条件と旧版の条件を評価する。再学習した重みを直接試す手順は[学習ガイド](../../../docs/a20-ja.md)を参照。
 
-比較には下記のコマンドを使用する。評価シードは各表に合わせて変更する。`turns.csv` の修正前後は [5213e36](https://github.com/stdll00/Stsbot/commit/5213e36) と [3b5cc49](https://github.com/stdll00/Stsbot/commit/3b5cc49)、`stalls.csv` は [3b5cc49](https://github.com/stdll00/Stsbot/commit/3b5cc49) と [d275201](https://github.com/stdll00/Stsbot/commit/d275201)、`frost.csv` は [d275201](https://github.com/stdll00/Stsbot/commit/d275201) と [f4f32ee](https://github.com/stdll00/Stsbot/commit/f4f32ee) で同じ `adaptive` のコマンドを実行する。`final.csv` は現行版の `adaptive` の結果。旧設定との比較は 2032、2033 のみ。
+比較には下記のコマンドを使用する。評価シードは各表に合わせて変更する。`turns.csv` の修正前後は [5213e36](https://github.com/stdll00/Stsbot/commit/5213e36) と [3b5cc49](https://github.com/stdll00/Stsbot/commit/3b5cc49)、`stalls.csv` は [3b5cc49](https://github.com/stdll00/Stsbot/commit/3b5cc49) と [d275201](https://github.com/stdll00/Stsbot/commit/d275201)、`frost.csv` は [d275201](https://github.com/stdll00/Stsbot/commit/d275201) と [f4f32ee](https://github.com/stdll00/Stsbot/commit/f4f32ee) で同じ `adaptive` のコマンドを実行する。`final.csv` は [30d0960](https://github.com/stdll00/Stsbot/commit/30d0960) の `adaptive` の結果。その後の変更は [Act 2 の改善と再検証](../city/README.md)に記載した。旧設定との比較は 2032、2033 のみ。
 
 ```sh
 for seed in 2033 2035; do
