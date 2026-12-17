@@ -1,0 +1,15 @@
+rank,act,incoming,preferred,alternative,discovery,discovery_n,confirmation,confirmation_n,better,tied,worse,mean_hp_delta,median_hp_delta,extra_wins,extra_potions,followups,sign_p,hp_ci_low,hp_ci_high
+1,3,True,Shrug It Off+,Pommel Strike+,9,12,9,12,2,10,0,2.417,0.0,0,0,6,0.5,0.0,6.333
+2,2,True,Pommel Strike+,Armaments+,10,11,5,6,1,4,1,0.833,0.0,0,0,3,1.0,-1.0,3.5
+3,3,False,Pommel Strike+,Second Wind+,9,11,4,5,1,4,0,0.4,0.0,0,0,4,1.0,0.0,1.2
+4,3,True,Pommel Strike+,Feed+,10,10,3,4,1,2,1,0.0,0.0,0,0,0,1.0,-3.0,3.0
+5,3,True,Pommel Strike+,Headbutt,8,10,2,4,1,3,0,1.0,0.0,0,0,3,1.0,0.0,3.0
+6,3,True,Shrug It Off,Reaper,8,9,3,4,2,2,0,15.0,1.0,0,0,0,0.5,0.0,43.5
+7,3,True,Pommel Strike+,Body Slam+,7,9,8,9,1,6,2,-4.889,0.0,0,2,7,1.0,-15.222,2.0
+8,3,True,Shrug It Off,Second Wind+,7,9,4,5,2,2,1,-4.2,0.0,0,0,3,1.0,-17.8,4.4
+9,3,True,Armaments+,Feed,8,8,3,3,2,1,0,2.667,4.0,0,1,0,0.5,0.0,4.0
+10,2,True,Shrug It Off,Headbutt,7,8,4,6,1,3,2,0.167,0.0,0,0,3,1.0,-1.167,1.833
+11,3,True,Shrug It Off,Battle Trance,6,8,4,5,0,4,1,-0.2,0.0,0,0,3,1.0,-0.6,0.0
+12,3,True,Shrug It Off,Offering+,6,8,1,1,1,0,0,6.0,6.0,0,0,0,1.0,6.0,6.0
+13,3,True,Pommel Strike+,Reaper,6,8,5,8,1,5,2,4.25,0.0,0,-1,4,1.0,-2.25,15.25
+14,4,True,True Grit+,Pommel Strike+,6,8,3,3,1,1,1,0.0,0.0,0,0,2,1.0,-3.0,3.0

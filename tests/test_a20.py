@@ -25,7 +25,7 @@ def demos(tmp_path, monkeypatch):
     monkeypatch.setattr(teacher, "greedy", np.argmax, raising=False)
     paths = [tmp_path / f"{i:06d}.npz" for i in range(3)]
     for i, path in enumerate(paths):
-        task = train_seed(731, 0, i), path
+        task = train_seed(731, 0, i), path, "ironclad"
         steps, hearts = teacher._collect(task)
         assert steps > 1 and not hearts
         assert teacher._collect(task) == (steps, hearts)

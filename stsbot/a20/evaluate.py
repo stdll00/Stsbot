@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from sts_env import eval_seeds
 
+from .characters import DEFAULT
 from .environment import CONFIG, Runs
 from .search import two_card_wins
 from .student import Encoder, Student
@@ -28,8 +29,8 @@ def choose(logits, choices, assist, openers=None):
 @torch.no_grad()
 def play(model, seed, episodes, start, assist):
     seeds = eval_seeds(seed, episodes, start=start)
-    games = Runs(episodes, seed, seeds)
-    encode = Encoder(games.schema)
+    games = Runs(episodes, seed, seeds, model.character)
+    encode = Encoder(games.schema, model.character)
     remaining = np.ones(episodes, dtype=bool)
     corrections = np.zeros(episodes, dtype=int)
     records = []
@@ -43,6 +44,7 @@ def play(model, seed, episodes, start, assist):
         for i in np.flatnonzero(result["terminated"] & remaining):
             records.append(
                 dict(
+                    character=model.character,
                     seed=seed,
                     index=start + int(i),
                     game_seed=int(seeds[i]),
@@ -70,12 +72,12 @@ def summarize(records):
     )
 
 
-def evaluate(paths, output, seed, episodes, start, assist):
+def evaluate(paths, output, seed, episodes, start, assist, character=DEFAULT):
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="") as f:
         writer = None
         for path in paths:
-            model = Student.load(path)
+            model = Student.load(path, character)
             records = []
             for offset in range(0, episodes, 100):
                 records.extend(

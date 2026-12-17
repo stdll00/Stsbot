@@ -1,8 +1,10 @@
 # Stsbot
 
-初代 Slay the Spire のアイアンクラッドを学習する Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
+初代 Slay the Spire の 4 キャラで学習・評価・対戦の再生ができる Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
 
 ## A20H で心臓を撃破した転移学習モデル
+
+**アイアンクラッドで心臓を 100 ラン中 95 回撃破**した。[CI の実測値](https://github.com/stdll00/Stsbot/actions/runs/49935134413)は平均到達 55.80 階、Act 4 到達 97 回。評価シード 2026 のインデックス 0〜99 を使用し、[全行動記録](experiments/ironclad/records.jsonl)を再生して検証した。
 
 アセンション 20 でネオーから開始し、戦闘、報酬、ルート、イベント、店、休憩所などを自動で選ぶ。目標は Act 4 の心臓撃破。[uv](https://docs.astral.sh/uv/) を使い、リポジトリのルートで実行する。初回は依存パッケージをダウンロードする。Linux x86_64、Python 3.12、CPU で動作確認済み。
 
@@ -19,7 +21,38 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 
 新しいモデルは、Apotheosis の `pi3c10` の盤面を読み取る部分を固定し、行動の採点部分を独自に学習した。`heart` では初回に公開モデル一式（約 50 MB）を取得する。教師の方策や価値判定の重みは読み込まない。CI では 100 ランの行動記録を再生し、心臓撃破率と各ランの結果を成果物 `a20h-transfer-100` に保存する。[学習と検証の手順](docs/a20-ja.md)も参照。
 
-## 小型モデルとの比較
+## 4 キャラで学習・評価する
+
+`--character` でキャラを指定する。省略するとアイアンクラッドを使う。ほかの 3 キャラにも動作確認用の小型モデルを同梱した。これらは教師なしで 131,072 手ずつ学んだ初期モデルで、各 100 ランの評価では全員が最高 16 階、心臓撃破 0 回だった。[キャラ別の設定と再学習](docs/a20-ja.md#キャラを切り替える)も参照。
+
+| キャラ | 指定値 | 同梱モデル |
+| --- | --- | --- |
+| アイアンクラッド | `ironclad` | 転移学習、小型 PPO |
+| サイレント | `silent` | 小型 PPO |
+| ディフェクト | `defect` | 小型 PPO |
+| ウォッチャー | `watcher` | 小型 PPO |
+
+```sh
+uv run --locked python -m stsbot.a20 heart --character silent
+uv run --locked python -m stsbot.a20 replay runs/a20/silent/heart.jsonl
+```
+
+## 定石の候補を探す
+
+[初手の比較実験](experiments/ironclad/README.md)では、Act 1 で敵が 1 体、被弾予告がなく、未強化の強打とストライクが両方使える場面を調べた。追加の 200 シードのうち条件に合った 174 件で、強打を先に出したほうが戦闘終了 HP は平均 0.75 高かった。被弾予告がある場合は明確な差が出なかった。
+
+```sh
+# 前半 50 ランから候補を探し、後半 50 ランで初手を入れ替えて比較する
+uv run --locked python -m stsbot.a20 discover experiments/ironclad/records.jsonl \
+    --model models/a20/transfer.npz --include-starters
+
+# 未使用のインデックス 100〜299 で特定のカードの組み合わせを調べる
+uv run --locked python -m stsbot.a20 confirm Bash Strike_R --act 1 --start 100 --episodes 200
+```
+
+CI でも毎回、初期カードを除いて候補を抽出する。比較結果はサマリーと成果物 `a20h-transfer-100` の `strategy/` に保存する。
+
+## アイアンクラッドの小型モデルとの比較
 
 `bash scripts/benchmark-a20.sh` で、教師の Apotheosis `pi3c10` から学習した 2 つの自作モデルを同じ 100 ランで比較する。どちらも教師を呼び出さずに動き、戦闘では 2 枚までの撃破手順を確認する。評価シードは 2026、インデックスは 0〜99。
 

@@ -1,6 +1,27 @@
 # A20H の教師データ収集と学習
 
-アイアンクラッドでネオーから始め、3 色の鍵をそろえて Act 4 の心臓撃破を目指す。シミュレーターは `self-sts-engine==1.6.0`。教師は [Apotheosis の公開モデル pi3c10](https://github.com/StS-Apotheosis/Apotheosis/tree/df4348f0e94eaafabfbe32b413aed5c700b8daee/models/pi3c10)。教師のプレイから学習するモデルは、特徴抽出を引き継ぐ転移学習版と、全体をゼロから学習する小型版の 2 系統がある。
+各キャラでネオーから始め、3 色の鍵をそろえて Act 4 の心臓撃破を目指す。シミュレーターは `self-sts-engine==1.6.0`。アイアンクラッドの教師は [Apotheosis の公開モデル pi3c10](https://github.com/StS-Apotheosis/Apotheosis/tree/df4348f0e94eaafabfbe32b413aed5c700b8daee/models/pi3c10)。教師のプレイから学習するモデルは、特徴抽出を引き継ぐ転移学習版と、全体をゼロから学習する小型版の 2 系統がある。
+
+## キャラを切り替える
+
+[キャラ設定](../stsbot/a20/characters.py)がエンジンのキャラ識別子、教師モデル、保存先をまとめる。4 キャラのすべてで `tune --from-scratch`、`eval`、`heart`、`replay`、`discover`、`confirm` が使える。A0 の単戦用コマンドはアイアンクラッドの初期デッキ専用。
+
+- `ironclad` は従来の `runs/a20/` と `models/a20/` を使用する。キャラ情報のない旧ファイルもアイアンクラッドとして扱う。
+- `silent`、`defect`、`watcher` は各ディレクトリの下にキャラ名のサブディレクトリを作る。小型モデルの入力には、それぞれ毒・手札破棄など、集中・オーブ各スロット、スタンス・マントラを加える。
+- `heart` と `confirm` は既定で同梱モデルを使う。再学習したモデルを試す場合、`heart` にはパスを直接、`confirm` には `--model` で渡す。小型版の `eval` では既定で 2 枚先読みも使う。`heart` と初手比較は純粋な方策で行う。
+- `replay` と `discover` は記録内のキャラを自動判別する。異なるキャラやモデルが混ざった記録は集計しない。
+
+```sh
+# 3 キャラの同梱モデルと同じ量でゼロから学習する例
+uv run --locked python -m stsbot.a20 tune --character defect --from-scratch \
+    --updates 64 --envs 64 --horizon 32 --seed 107
+uv run --locked python -m stsbot.a20 eval runs/a20/defect/student.npz --character defect --episodes 100
+uv run --locked python -m stsbot.a20 heart runs/a20/defect/student.npz --character defect
+```
+
+短期 PPO の動作確認では、評価シード 2026 の最初の 100 ランで平均到達階がサイレント 10.09、ディフェクト 10.27、ウォッチャー 8.22 だった。3 キャラとも Act 1 の突破は未達成。先の Act のコンテンツ互換性も未検証。エンジンの未実装状態やエラーは成績に含めず、処理を停止する。
+
+教師が登録されているのは現在アイアンクラッドのみ。対応する教師を増やすには、互換性のある公開モデルを `PROFILES` に設定し、[ダウンロード処理](../stsbot/a20/teacher.py)の `MODEL_HASHES` に設定・重みの SHA-256 を登録する。現在の読み込み処理は固定したリビジョンの Apotheosis 形式に対応している。別形式の教師には入力変換と推論の実装が必要。教師の対象キャラを検証し、一致しない場合は収集・転移学習を中止する。
 
 ## 転移学習版で心臓を目指す
 

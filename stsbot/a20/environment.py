@@ -3,6 +3,8 @@
 import numpy as np
 from sts_env import VecEnv
 
+from .characters import DEFAULT, PROFILES
+
 CONFIG = {
     "illegal": "raise",
     "decision_cap": 3000,
@@ -13,7 +15,7 @@ CONFIG = {
     "revive_turn_cap": 50,
     "caps_lose": True,
     "sts": {
-        "character": "ironclad",
+        "character": DEFAULT,
         "episode": "run",
         "neow_fraction": 1.0,
         "neow_ascension": 20,
@@ -28,11 +30,16 @@ CONFIG = {
 }
 
 
+def config_for(character):
+    return {**CONFIG, "sts": {**CONFIG["sts"], "character": PROFILES[character].name}}
+
+
 class Runs:
     """Batched engine with same-step autoreset. Returned rows are valid until slot reuse."""
 
-    def __init__(self, n, seed, seeds=None):
-        self.env = VecEnv(n, num_threads=1, seed=seed, config=CONFIG)
+    def __init__(self, n, seed, seeds=None, character=DEFAULT):
+        self.character = character
+        self.env = VecEnv(n, num_threads=1, seed=seed, config=config_for(character))
         self.schema = self.env.schema()
         self.ring = self.env.alloc_ring(T=2)
         self.slot = 0
@@ -40,6 +47,10 @@ class Runs:
             for i, game in enumerate(seeds):
                 self.env.set_seed_queue(i, [game])
         self.env.reset()
+        actual = self.observe()["scalars"][:, self.schema.col("scalars", "character")]
+        expected = self.schema.code("player_class", PROFILES[character].player_class)
+        if not np.all(actual == expected):
+            raise ValueError(f"Unexpected engine character for {character}")
         if seeds is not None and not np.array_equal(self.env.episode_seeds(), seeds):
             raise ValueError("The engine did not start the requested seeds")
 

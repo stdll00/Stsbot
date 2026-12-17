@@ -6,13 +6,14 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+from .characters import DEFAULT, PROFILES
 from .teacher import network_module
 
 
-def encoder(root):
+def encoder(root, character=DEFAULT):
     """Import only the feature extractor, without pretrained decision or value weights."""
     module = network_module(root)
-    path = root / "models/pi3c10"
+    path = root / PROFILES[character].teacher_dir()
     config = json.loads((path / "agent.json").read_text())
     with np.load(path / "agent.npz", allow_pickle=False) as z:
         features = {k: z[k] for k in z.files if k.startswith(("encoder.", "featurizer.", "trunk."))}
@@ -55,8 +56,8 @@ class Block:
 
 
 class Backbone:
-    def __init__(self, root):
-        self.net = encoder(root)
+    def __init__(self, root, character=DEFAULT):
+        self.net = encoder(root, character)
         self.blocks = [Block(b, self.net.eps) for b in self.net.blocks]
         self.norm = tuple(map(torch.from_numpy, self.net.ln))
 

@@ -2,6 +2,7 @@
 
 import hashlib
 import importlib.util
+import json
 import sys
 import tempfile
 import urllib.request
@@ -11,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from sts_env import train_seed
 
+from .characters import DEFAULT, PROFILES
 from .environment import CONFIG, Runs
 
 REVISION = "df4348f0e94eaafabfbe32b413aed5c700b8daee"
@@ -19,13 +21,20 @@ FILES = {
     "LICENSE": "c6bfb282ce6b8eb2a5b97f9a3f8571616896b895a12344c17987d5139bdbad36",
     "NOTICE.md": "c66e942881ba8c32b00e93453dd05391293a0407611a7798da6dfd24cb9cf42c",
     "python/sts_bridge/net.py": "6a15f4a550a56b2bd98f4931faadb37d2892085bfac96fd14f4bcc2de27b1181",
-    "models/pi3c10/agent.json": "226ba17115712bf5419be34117cd9790858f21f42f86ebe576f33b794f029cfd",
-    "models/pi3c10/agent.npz": "c2013b6a9f78f9ae303b4f5d781064c20a7915caa0cbe88c8f6d22eff7f91a65",
+}
+MODEL_HASHES = {
+    "pi3c10": {
+        "agent.json": "226ba17115712bf5419be34117cd9790858f21f42f86ebe576f33b794f029cfd",
+        "agent.npz": "c2013b6a9f78f9ae303b4f5d781064c20a7915caa0cbe88c8f6d22eff7f91a65",
+    }
 }
 
 
-def prepare(root: Path):
-    for name, expected in FILES.items():
+def prepare(root: Path, character=DEFAULT):
+    model_dir = PROFILES[character].teacher_dir()
+    hashes = MODEL_HASHES[PROFILES[character].teacher]
+    files = {**FILES, **{(model_dir / name).as_posix(): digest for name, digest in hashes.items()}}
+    for name, expected in files.items():
         path = root / name
         if path.is_file():
             data = path.read_bytes()
@@ -37,6 +46,8 @@ def prepare(root: Path):
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
+    spec = json.loads((root / model_dir / "agent.json").read_text())
+    PROFILES[character].check(spec["env_config"]["sts"])
 
 
 def network_module(root):
@@ -49,22 +60,23 @@ def network_module(root):
     return module
 
 
-def _load(root):
+def _load(root, character=DEFAULT):
     global net, greedy
     module = network_module(root)
-    net = module.Net.load(root / "models/pi3c10")
+    net = module.Net.load(root / PROFILES[character].teacher_dir())
     greedy = module.greedy_action
 
 
 def _collect(task):
-    seed, path = task
+    seed, path, character = task
     if path.is_file():
         with np.load(path) as prior:
+            PROFILES[character].check(prior)
             if int(prior["seed"]) != seed or str(prior["revision"]) != REVISION:
                 raise ValueError(f"Incompatible existing demonstration {path}")
             return len(prior["actions"]), int(prior["heart_killed"])
 
-    game = Runs(1, seed, [seed])
+    game = Runs(1, seed, [seed], character)
     actions, targets = [], []
     for _ in range(CONFIG["decision_cap"]):
         obs = {k: v[0] for k, v in game.observe().items()}
@@ -81,6 +93,7 @@ def _collect(task):
         np.savez_compressed(
             f,
             revision=REVISION,
+            character=character,
             seed=seed,
             actions=np.asarray(actions, dtype=np.uint8),
             logits=np.stack(targets),
@@ -90,12 +103,14 @@ def _collect(task):
     return len(actions), result["heart_killed"]
 
 
-def collect(root, output, seed, episodes, workers):
-    prepare(root)
+def collect(root, output, seed, episodes, workers, character=DEFAULT):
+    prepare(root, character)
     output.mkdir(parents=True, exist_ok=True)
-    tasks = [(train_seed(seed, 0, i), output / f"{i:06d}.npz") for i in range(episodes)]
+    tasks = [(train_seed(seed, 0, i), output / f"{i:06d}.npz", character) for i in range(episodes)]
     steps = wins = 0
-    with ProcessPoolExecutor(max_workers=workers, initializer=_load, initargs=(root,)) as pool:
+    with ProcessPoolExecutor(
+        max_workers=workers, initializer=_load, initargs=(root, character)
+    ) as pool:
         for i, (n, killed) in enumerate(pool.map(_collect, tasks), 1):
             steps += n
             wins += killed

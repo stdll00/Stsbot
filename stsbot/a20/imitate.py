@@ -7,7 +7,8 @@ import torch
 from sts_env import EVAL_BIT, layout, replay_games
 from torch.nn import functional as F
 
-from .environment import CONFIG, Runs
+from .characters import DEFAULT, PROFILES
+from .environment import Runs, config_for
 from .student import TABLES, Choices, Encoder, Student
 from .teacher import REVISION
 
@@ -19,8 +20,9 @@ class Examples:
     targets: torch.Tensor
 
 
-def replay_observations(path, schema, tables):
+def replay_observations(path, schema, tables, character=DEFAULT):
     with np.load(path, allow_pickle=False) as demo:
+        PROFILES[character].check(demo)
         seed = int(demo["seed"])
         outcome = str(demo["outcome"])
         actions, logits = demo["actions"], demo["logits"]
@@ -28,7 +30,7 @@ def replay_observations(path, schema, tables):
             raise ValueError(f"Unexpected teacher or evaluation seed in {path}")
     n = len(actions)
     obs = schema.alloc_rows(n, tables=tables)
-    result = replay_games(CONFIG, [seed], actions, [0, n], None, obs, num_threads=1)
+    result = replay_games(config_for(character), [seed], actions, [0, n], None, obs, num_threads=1)
     if (
         result["status"][0]
         or result["t"][0] != n
@@ -44,7 +46,7 @@ def replay_observations(path, schema, tables):
 
 
 def replay(path, schema, encode):
-    seed, obs, actions, logits = replay_observations(path, schema, TABLES)
+    seed, obs, actions, logits = replay_observations(path, schema, TABLES, encode.character)
     x = encode(obs)
     chosen = (x.actions == torch.from_numpy(actions)[:, None]).long().argmax(1)
     scores = torch.from_numpy(logits).gather(1, x.actions.clamp_min(0))
@@ -54,9 +56,9 @@ def replay(path, schema, encode):
     return seed, Examples(x, chosen, targets)
 
 
-def dataset(paths, seen):
-    schema = Runs(1, 0).schema
-    encode = Encoder(schema)
+def dataset(paths, seen, character=DEFAULT):
+    schema = Runs(1, 0, character=character).schema
+    encode = Encoder(schema, character)
     games = []
     for path in paths:
         seed, examples = replay(path, schema, encode)
@@ -92,15 +94,15 @@ def agreement(model, data):
     return float(correct.float().mean()), float(correct[multi].float().mean())
 
 
-def imitate(directory, output, episodes, holdout, epochs, seed):
+def imitate(directory, output, episodes, holdout, epochs, seed, character=DEFAULT):
     if not 0 < holdout < episodes:
         raise ValueError("Need at least one training and one held-out run")
     torch.manual_seed(seed)
     paths = [directory / f"{i:06d}.npz" for i in range(episodes)]
     seen = set()
-    train = dataset(paths[:-holdout], seen)
-    validation = dataset(paths[-holdout:], seen)
-    model = Student(train.x.state.size(1), train.x.moves.size(2))
+    train = dataset(paths[:-holdout], seen, character)
+    validation = dataset(paths[-holdout:], seen, character)
+    model = Student(train.x.state.size(1), train.x.moves.size(2), character)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.003)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs, eta_min=0.0003)
     print("epoch,train_steps,held_out_steps,loss,agreement,multi_choice_agreement", flush=True)

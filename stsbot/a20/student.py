@@ -9,6 +9,8 @@ from sts_env import layout, vocab_names
 from torch import nn
 from torch.nn import functional as F
 
+from .characters import DEFAULT, PROFILES
+
 TABLES = [
     "mask",
     "scalars",
@@ -20,6 +22,7 @@ TABLES = [
     "paths",
     "monsters",
     "powers",
+    "orbs",
 ]
 LAYOUT = layout.build_layout()
 # Separate categorical vocabularies, all with a shared embedding width.
@@ -69,7 +72,11 @@ class Choices(NamedTuple):
 class Encoder:
     """Use only the public, pre-decision observation. Rows in paths follow map option order."""
 
-    def __init__(self, schema):
+    def __init__(self, schema, character=DEFAULT):
+        self.character = character
+        self.stances = np.eye(len(schema.enums["stance"]), dtype=np.float32)
+        self.orbs_onehot = np.eye(len(vocab_names()["orb"]) + 1, dtype=np.float32)
+        self.power_ids = {name: idx + 1 for idx, name in enumerate(vocab_names()["power"])}
         for name in TABLES:
             fields = {c.name: c.offset for c in schema[name].columns}
             setattr(self, name, SimpleNamespace(**fields))
@@ -78,6 +85,43 @@ class Encoder:
         self.room = np.eye(len(schema.enums["room_symbol"]), dtype=np.float32)
         self.vulnerable = vocab_names()["power"].index("Vulnerable") + 1
         self.map_option = schema.enums["option_kind"].index("MAP")
+
+    def class_features(self, obs):
+        s = obs["scalars"]
+        powers = obs["powers"]
+
+        def amounts(name, player=True):
+            active = (powers[:, :, self.powers.power_id] == self.power_ids[name]) & (
+                (powers[:, :, self.powers.owner] == 0) == player
+            )
+            return (powers[:, :, self.powers.amount] * active).sum(1) / 10
+
+        if self.character == "silent":
+            return np.stack(
+                [
+                    amounts("Dexterity"),
+                    amounts("Accuracy"),
+                    amounts("Poison", False),
+                    s[:, self.scalars.discarded_this_turn] / 5,
+                ],
+                1,
+            )
+        if self.character == "defect":
+            orbs = obs["orbs"]
+            return np.concatenate(
+                [
+                    amounts("Focus")[:, None],
+                    self.orbs_onehot[orbs[:, :, self.orbs.orb_id]].reshape(len(s), -1),
+                    orbs[:, :, self.orbs.passive] / 10,
+                    orbs[:, :, self.orbs.evoke] / 10,
+                ],
+                1,
+            )
+        if self.character == "watcher":
+            return np.concatenate(
+                [self.stances[s[:, self.scalars.stance]], amounts("Mantra")[:, None]], 1
+            )
+        return np.empty((len(s), 0), dtype=np.float32)
 
     def __call__(self, obs):
         row, action = np.nonzero(obs["mask"])
@@ -143,6 +187,7 @@ class Encoder:
                 self.screen[raw[:, s.decision_kind]],
                 self.purpose[raw[:, s.select_purpose]],
                 self.room[raw[:, s.room_kind]],
+                self.class_features(obs).astype(np.float32).clip(-4, 4),
             ],
             axis=1,
         )
@@ -237,7 +282,8 @@ class Encoder:
 
 
 class Student(nn.Module):
-    def __init__(self, states, moves):
+    def __init__(self, states, moves, character=DEFAULT):
+        self.character = character
         super().__init__()
         self.dims = (states, moves)
         self.embedding = nn.Embedding(sum(VOCABS), 8)
@@ -261,12 +307,18 @@ class Student(nn.Module):
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("wb") as f:
             np.savez_compressed(
-                f, dims=self.dims, **{k: v.numpy() for k, v in self.state_dict().items()}
+                f,
+                dims=self.dims,
+                character=self.character,
+                **{k: v.numpy() for k, v in self.state_dict().items()},
             )
 
     @classmethod
-    def load(cls, path):
+    def load(cls, path, character=DEFAULT):
         with np.load(path, allow_pickle=False) as data:
-            model = cls(*map(int, data["dims"]))
-            model.load_state_dict({k: torch.from_numpy(data[k]) for k in data.files if k != "dims"})
+            PROFILES[character].check(data)
+            model = cls(*map(int, data["dims"]), character=character)
+            model.load_state_dict(
+                {k: torch.from_numpy(data[k]) for k in data.files if k not in ("dims", "character")}
+            )
         return model.eval()

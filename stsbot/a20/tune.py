@@ -7,6 +7,7 @@ import torch
 from torch.distributions import Categorical, kl_divergence
 
 from ..ppo import advantages
+from .characters import DEFAULT
 from .environment import Runs
 from .student import Choices, Encoder, Student
 
@@ -80,11 +81,14 @@ def update(batch, model, anchor, optimizer):
             ratio = (dist.log_prob(batch.picks[idx]) - batch.old_logp[idx]).exp()
             adv = batch.advantage[idx]
             objective = torch.minimum(ratio * adv, ratio.clamp(0.8, 1.2) * adv)
-            reference = Categorical(logits=anchor(x)[0])
+            penalty = 0
+            if anchor is not None:
+                reference = Categorical(logits=anchor(x)[0])
+                penalty = 0.04 * kl_divergence(dist, reference)
             loss = (
                 -objective
                 + 0.5 * (value - batch.returns[idx]).square()
-                + 0.04 * kl_divergence(dist, reference)
+                + penalty
                 - 0.003 * dist.entropy()
             ).mean()
             optimizer.zero_grad()
@@ -93,12 +97,17 @@ def update(batch, model, anchor, optimizer):
             optimizer.step()
 
 
-def tune(path, output, seed, updates, envs, horizon):
+def tune(path, output, seed, updates, envs, horizon, character=DEFAULT):
     torch.manual_seed(seed)
-    games = Runs(envs, seed)
-    encode = Encoder(games.schema)
-    model = Student.load(path).train()
-    anchor = deepcopy(model).requires_grad_(False).eval()
+    games = Runs(envs, seed, character=character)
+    encode = Encoder(games.schema, character)
+    if path is None:
+        x = encode(games.observe())
+        model = Student(x.state.size(1), x.moves.size(2), character)
+        anchor = None
+    else:
+        model = Student.load(path, character).train()
+        anchor = deepcopy(model).requires_grad_(False).eval()
     optimizer = torch.optim.Adam(model.parameters(), lr=0.0002)
     print("update,decisions,finished,mean_floor,hearts", flush=True)
     for i in range(1, updates + 1):

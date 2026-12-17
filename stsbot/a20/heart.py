@@ -6,34 +6,52 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
+import torch
 from sts_env import eval_seed, vocab_names
 
 from .backbone import Backbone
+from .characters import DEFAULT, PROFILES
 from .environment import CONFIG, Runs
 from .evaluate import summarize
+from .student import Encoder, Student
 from .teacher import prepare
 from .transfer import PolicyHead
 
 
-def _init(root, path):
-    global backbone, model
-    backbone = Backbone(root)
-    model = PolicyHead.load(path)
+def is_transfer(path, character):
+    with np.load(path, allow_pickle=False) as weights:
+        PROFILES[character].check(weights)
+        return "dims" not in weights
 
 
+def _init(root, path, character):
+    global encoder, model
+    if is_transfer(path, character):
+        encoder = Backbone(root, character)
+        model = PolicyHead.load(path, character)
+    else:
+        encoder = Encoder(Runs(1, 0, character=character).schema, character)
+        model = Student.load(path, character)
+
+
+@torch.no_grad()
 def select(obs, screen):
     legal = np.flatnonzero(obs["mask"])
     if len(legal) == 1:
         return int(legal[0])
-    ids, context, moves = backbone(obs)
+    if isinstance(model, Student):
+        choices = encoder({k: v[None] for k, v in obs.items()})
+        logits, _ = model(choices)
+        return int(choices.engine_actions(logits.argmax(1))[0])
+    ids, context, moves = encoder(obs)
     if not np.array_equal(ids, legal):
         raise ValueError("Encoder and engine disagree on legal actions")
     return model.pick(screen, context, moves, ids)
 
 
-def run(seed, index, policy):
+def run(seed, index, policy, character=DEFAULT):
     game_seed = int(eval_seed(seed, index))
-    game = Runs(1, seed, [game_seed])
+    game = Runs(1, seed, [game_seed], character)
     schema = game.schema
     screen = schema.col("scalars", "decision_kind")
     keys = [schema.col("scalars", f"{color}_key") for color in ("ruby", "emerald", "sapphire")]
@@ -60,7 +78,7 @@ def run(seed, index, policy):
         ):
             raise RuntimeError(f"Inconsistent Heart result for index {index}")
         return dict(
-            character=CONFIG["sts"]["character"],
+            character=character,
             seed=seed,
             index=index,
             game_seed=game_seed,
@@ -73,18 +91,20 @@ def run(seed, index, policy):
 
 
 def _play(task):
-    return run(*task, select)
+    seed, index, character = task
+    return run(seed, index, select, character)
 
 
-def evaluate(root, path, output, seed, start, episodes, workers):
-    prepare(root)
+def evaluate(root, path, output, seed, start, episodes, workers, character=DEFAULT):
+    if is_transfer(path, character):
+        prepare(root, character)
     fingerprint = hashlib.sha256(path.read_bytes()).hexdigest()
     output.parent.mkdir(parents=True, exist_ok=True)
-    tasks = [(seed, i) for i in range(start, start + episodes)]
+    tasks = [(seed, i, character) for i in range(start, start + episodes)]
     records = []
     with (
         ProcessPoolExecutor(
-            max_workers=min(episodes, workers), initializer=_init, initargs=(root, path)
+            max_workers=min(episodes, workers), initializer=_init, initargs=(root, path, character)
         ) as pool,
         output.open("w") as f,
     ):
@@ -102,14 +122,16 @@ def evaluate(root, path, output, seed, start, episodes, workers):
 
 def replay(record):
     actions = iter(record["actions"])
-    actual = run(record["seed"], record["index"], lambda *_: next(actions, None))
+    actual = run(
+        record["seed"], record["index"], lambda *_: next(actions, None), record["character"]
+    )
     if any(actual[k] != record[k] for k in actual):
         raise ValueError(f"Replay mismatch at index {record['index']}")
     del actual["actions"]
     return actual
 
 
-def verify(paths, output, model=None, seed=None, start=0, episodes=None):
+def read_records(paths, model=None, seed=None, start=0, episodes=None, character=None):
     records = [json.loads(line) for path in paths for line in path.read_text().splitlines()]
     records.sort(key=lambda r: r["index"])
     if not records or len({r["index"] for r in records}) != len(records):
@@ -121,9 +143,19 @@ def verify(paths, output, model=None, seed=None, start=0, episodes=None):
     expected = (
         hashlib.sha256(model.read_bytes()).hexdigest() if model else records[0]["model_sha256"]
     )
+    profile = PROFILES[character or records[0]["character"]]
+    for record in records:
+        profile.check(record)
     master = records[0]["seed"] if seed is None else seed
     if any(r["model_sha256"] != expected or r["seed"] != master for r in records):
         raise ValueError("Model fingerprint or evaluation seed mismatch")
+    if any(r["game_seed"] != int(eval_seed(master, r["index"])) for r in records):
+        raise ValueError("Invalid game seed")
+    return records
+
+
+def verify(paths, output, model=None, seed=None, start=0, episodes=None, character=None):
+    records = read_records(paths, model, seed, start, episodes, character)
     rows = [replay(record) for record in records]
     if output:
         output.parent.mkdir(parents=True, exist_ok=True)

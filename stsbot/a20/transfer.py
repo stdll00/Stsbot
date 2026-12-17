@@ -7,6 +7,7 @@ import torch
 from sts_env import EVAL_BIT
 from torch import nn
 
+from .characters import DEFAULT, PROFILES
 from .teacher import REVISION
 
 TIE = 1e-4
@@ -23,11 +24,12 @@ class Examples:
     chosen: torch.Tensor
 
 
-def load_examples(paths, seen):
+def load_examples(paths, seen, character=DEFAULT):
     games = []
     for path in paths:
         with np.load(path, allow_pickle=False) as archive:
             game = dict(archive)
+        PROFILES[character].check(game)
         seed = int(game["seed"])
         if seed & EVAL_BIT or seed in seen:
             raise ValueError(f"Duplicate or evaluation seed in {path}")
@@ -94,20 +96,26 @@ class PolicyHead(nn.Module):
         scores = (torch.from_numpy(moves) @ w).numpy()
         return int(ids[scores >= scores.max() - TIE].min())
 
-    def save(self, path):
+    def save(self, path, character=DEFAULT):
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("wb") as f:
             np.savez_compressed(
-                f, revision=REVISION, **{k: v.numpy() for k, v in self.state_dict().items()}
+                f,
+                revision=REVISION,
+                character=character,
+                **{k: v.numpy() for k, v in self.state_dict().items()},
             )
 
     @classmethod
-    def load(cls, path):
+    def load(cls, path, character=DEFAULT):
         model = cls()
         with np.load(path, allow_pickle=False) as z:
+            PROFILES[character].check(z)
             if str(z["revision"]) != REVISION:
                 raise ValueError("Incompatible backbone revision")
-            model.load_state_dict({k: torch.from_numpy(z[k]) for k in z.files if k != "revision"})
+            model.load_state_dict(
+                {k: torch.from_numpy(z[k]) for k in z.files if k not in ("revision", "character")}
+            )
         return model.eval()
 
 
@@ -122,13 +130,13 @@ def validate(model, data):
     return float(np.mean(predictions == data.chosen.numpy()))
 
 
-def train(paths, output, holdout, epochs, seed):
+def train(paths, output, holdout, epochs, seed, character=DEFAULT):
     if not 0 < holdout < len(paths):
         raise ValueError("Need distinct training and validation runs")
     torch.manual_seed(seed)
     seen = set()
-    data = load_examples(paths[:-holdout], seen)
-    validation = load_examples(paths[-holdout:], seen)
+    data = load_examples(paths[:-holdout], seen, character)
+    validation = load_examples(paths[-holdout:], seen, character)
     model = PolicyHead()
     model.initialize(data)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.0006)
@@ -151,5 +159,5 @@ def train(paths, output, holdout, epochs, seed):
             f"{epoch},{len(data.starts)},{len(validation.starts)},{validate(model, validation):.5f}",
             flush=True,
         )
-    model.save(output)
+    model.save(output, character)
     return model.eval()
