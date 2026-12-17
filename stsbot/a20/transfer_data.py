@@ -22,28 +22,25 @@ def _extract(job):
     seed, obs, actions, logits = replay_observations(
         source, schema, [*backbone.net.tables, "mask"], character
     )
-    globals_, options, scores, chosen, sizes, screens = [], [], [], [], [], []
+    rows = []
+    screen = schema.col("scalars", "decision_kind")
     for i in np.flatnonzero(obs["mask"].sum(1) > 1):
         state = {k: v[i] for k, v in obs.items()}
-        ids, context, moves = backbone(state)
-        globals_.append(context)
-        options.append(moves)
-        scores.append(logits[i, ids])
-        chosen.append(np.flatnonzero(ids == actions[i]).item())
-        sizes.append(len(ids))
-        screens.append(state["scalars"][schema.col("scalars", "decision_kind")])
-    np.savez(
-        output,
-        seed=seed,
-        character=character,
-        context=np.stack(globals_),
-        moves=np.concatenate(options),
-        scores=np.concatenate(scores),
-        chosen=chosen,
-        sizes=sizes,
-        screens=screens,
-    )
-    return source.name, len(sizes)
+        rows.append((*backbone(state), state["scalars"][screen], logits[i], actions[i]))
+    np.savez(output, seed=seed, character=character, **pack_choices(rows))
+    return source.name, len(rows)
+
+
+def pack_choices(rows):
+    ids, context, moves, screens, logits, actions = zip(*rows, strict=True)
+    return {
+        "context": np.stack(context),
+        "moves": np.concatenate(moves),
+        "scores": np.concatenate([z[i] for z, i in zip(logits, ids, strict=True)]),
+        "chosen": [np.flatnonzero(i == a).item() for i, a in zip(ids, actions, strict=True)],
+        "sizes": [len(i) for i in ids],
+        "screens": screens,
+    }
 
 
 def extract(root, data, output, indices, workers, character=DEFAULT):

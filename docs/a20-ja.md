@@ -115,3 +115,26 @@ uv run --locked python -m stsbot.a20 eval runs/a20/imitation.npz runs/a20/studen
 [評価](../stsbot/a20/evaluate.py)では学習と別の `eval_seeds` を使い、各シードの最初のランだけを集計する。勝率の分子は `ep_stats.heart_killed` の合計。Act 3 までのクリア、停滞、上限到達はすべて未撃破に含める。通常は戦闘 30 ターン、ラン全体 3,000 手が上限。[詳細設定](../stsbot/a20/environment.py)を収集、学習、評価で共有する。エンジンエラーや予期しない打ち切りは評価を失敗させる。
 
 評価シード 2026 の 100 ランで、追加学習後の平均到達階は先読みなしで 16.95 階、ありで 17.05 階。両条件とも Act 2 到達は 30 回、心臓撃破は 0 回。シミュレーター上の 1 組の学習結果で、異なる学習シードや Steam 版での再現性は未検証。
+
+## 教師と同じシードで比較する
+
+`A20H vs Apotheosis` は評価シード 2026 のインデックス 10000〜19999 を 40 ジョブに分け、各ジョブで両方の AI を 250 ランずつ動かす。教師は固定した公開モデルの `Net.greedy`、自作 AI は `models/a20/transfer.npz` を使う。各ランをエンジンで再生し、モデルの SHA-256、シード、件数と重複を検証する。途中で失敗した場合は全件の結果を公表しない。GitHub Actions で失敗したジョブを再実行できる。
+
+`paired.csv` の `student` と `teacher` は心臓撃破が 1、敗北が 0。差は自作 AI の勝率から教師の勝率を引いた値。両者の勝敗が分かれた組を使い、両側 5% 水準で正確 McNemar 検定を行う。勝敗が分かれた組が 30 以上なら、シードごとの撃破フラグの差から正規近似の 95% 信頼区間も示す。検定で有意差が出なくても、勝率の一致が証明されたわけではない。
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+uv run --locked python -m stsbot.a20.compare play --episodes 10000
+uv run --locked python -m stsbot.a20.compare report --episodes 10000
+```
+
+## 生徒が訪れた局面で追加学習する
+
+アイアンクラッドの転移学習モデルでランを進め、選択肢が複数ある各局面で教師に全合法手を採点させる。生徒が選んだ手で次に進む。DAgger の手法で直近 32 ランまでのデータを集め、固定した特徴抽出器に続く方策の補正部分を追加学習する。学習には `train_seed(8501, 0, i)`、検証には `train_seed(8501, 1, i)` を使い、比較用の評価シードを使わない。
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+uv run --locked python -m stsbot.a20.dagger --seconds 18000 --workers 4 --output runs/a20/dagger-5h
+```
+
+出力先は新しいディレクトリを指定する。時間には検証用の 8 ランを含める。制限時間に達したら進行中のバッチを学習して終了する。各更新で最新モデルを `latest.npz` に保存する。初期モデルを含めて検証用の局面で教師との行動一致率が最も高かったモデルは `best.npz` に保存し、完了時に `final.json` に集計する。この一致率は心臓撃破率とは別の指標。追加学習後の撃破率は、新たな評価シードで検証する必要がある。

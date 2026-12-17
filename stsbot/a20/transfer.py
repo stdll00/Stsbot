@@ -35,7 +35,10 @@ def load_examples(paths, seen, character=DEFAULT):
             raise ValueError(f"Duplicate or evaluation seed in {path}")
         seen.add(seed)
         games.append(game)
+    return stack_examples(games)
 
+
+def stack_examples(games):
     def stack(name):
         return torch.from_numpy(np.concatenate([g[name] for g in games]))
 
