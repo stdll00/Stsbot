@@ -83,6 +83,15 @@ class DefectSearch(TurnSearch):
                     - (orbs[:, :, 1] * (ids == self.frost)).sum(1)
                     - 2 * np.minimum(remaining, 250) * stacks
                 )
+            if self.adaptive:
+                # A full board of Frost can block every hit yet still lose to
+                # the turn cap. Shift toward damage over turns 12 through 17.
+                turns = state[:, self.s["turn"]]
+                if (turns >= 12).any():
+                    urgency = np.clip((turns - 11) / 6, 0, 1)
+                    lightning = (orbs[:, :, 1] * (ids == self.lightning)).sum(1)
+                    frost = (orbs[:, :, 1] * (ids == self.frost)).sum(1)
+                    value += urgency * (2 * lightning - 3.5 * frost)
         return value + 0.9 * out["scalars"][:, self.s["hp"]]
 
 

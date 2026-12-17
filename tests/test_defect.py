@@ -75,6 +75,27 @@ def test_ascent_values_extra_orb_capacity_and_health():
     assert ascent[2] - ascent[0] > usual[2] - usual[0]
 
 
+def test_adaptive_trades_frost_for_lightning_in_long_fights():
+    game = Runs(6, 42, character="defect")
+    planner = DefectSearch(game)
+    planner.ascent = True
+    obs = game.observe()
+    for name in ("scalars", "powers", "monsters", "orbs"):
+        obs[name][:] = 0
+    obs["scalars"][:, planner.s["act"]] = 2
+    obs["scalars"][:, planner.s["turn"]] = [11, 11, 14, 14, 17, 17]
+    obs["orbs"][::2, 0] = [planner.frost, 5, 8]
+    obs["orbs"][1::2, 0] = [planner.lightning, 6, 11]
+    early = planner._potential(obs)
+    assert (early[::2] > early[1::2]).all()
+    planner.adaptive = True
+    updated = planner._potential(obs)
+    np.testing.assert_array_equal(early[:2], updated[:2])
+    assert updated[0] > updated[2] > updated[4]
+    assert updated[1] < updated[3] < updated[5]
+    assert updated[5] > updated[4]
+
+
 def test_ascent_draft_considers_focus_protection_and_frost_counts():
     game = Runs(1, 42, character="defect")
     rules = Tactics(game.schema, "defect", expedition=True, route=route)
