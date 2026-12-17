@@ -12,7 +12,7 @@ from sts_env import eval_seed, vocab_names
 from .backbone import Backbone
 from .characters import DEFAULT, PROFILES
 from .environment import CONFIG, Runs
-from .evaluate import summarize
+from .evaluate import SmallPolicy, summarize
 from .student import Student
 from .teacher import prepare
 from .transfer import PolicyHead
@@ -49,9 +49,22 @@ def select(obs, screen):
     return model.pick(screen, context, moves, ids)
 
 
+def for_game(game, strategy):
+    if strategy == "none":
+        return select
+    if not isinstance(model, Student):
+        raise TypeError("Turn assists require a small policy")
+    return SmallPolicy(game, model, strategy).single
+
+
 def run(seed, index, policy, character=DEFAULT):
+    return _run(seed, index, character, lambda _game: policy)
+
+
+def _run(seed, index, character, bind):
     game_seed = int(eval_seed(seed, index))
     game = Runs(1, seed, [game_seed], character)
+    policy = bind(game)
     schema = game.schema
     screen = schema.col("scalars", "decision_kind")
     keys = [schema.col("scalars", f"{color}_key") for color in ("ruby", "emerald", "sapphire")]
@@ -91,16 +104,23 @@ def run(seed, index, policy, character=DEFAULT):
 
 
 def _play(task):
-    seed, index, character = task
-    return run(seed, index, select, character)
+    seed, index, character, strategy = task
+    record = _run(seed, index, character, lambda game: for_game(game, strategy))
+    if strategy != "none":
+        record["strategy"] = strategy
+    return record
 
 
-def evaluate(root, path, output, seed, start, episodes, workers, character=DEFAULT):
+def evaluate(
+    root, path, output, seed, start, episodes, workers, character=DEFAULT, strategy="none"
+):
     if is_transfer(path, character):
+        if strategy != "none":
+            raise ValueError("Turn assists require a small policy")
         prepare(root, character)
     fingerprint = hashlib.sha256(path.read_bytes()).hexdigest()
     output.parent.mkdir(parents=True, exist_ok=True)
-    tasks = [(seed, i, character) for i in range(start, start + episodes)]
+    tasks = [(seed, i, character, strategy) for i in range(start, start + episodes)]
     records = []
     with (
         ProcessPoolExecutor(
@@ -146,6 +166,9 @@ def read_records(paths, model=None, seed=None, start=0, episodes=None, character
     profile = PROFILES[character or records[0]["character"]]
     for record in records:
         profile.check(record)
+    strategies = {r.get("strategy", "none") for r in records}
+    if len(strategies) != 1 or not strategies <= {"none", "basic", "rules", "search"}:
+        raise ValueError("Mixed or unknown strategies")
     master = records[0]["seed"] if seed is None else seed
     if any(r["model_sha256"] != expected or r["seed"] != master for r in records):
         raise ValueError("Model fingerprint or evaluation seed mismatch")

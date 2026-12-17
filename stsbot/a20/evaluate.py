@@ -28,15 +28,47 @@ def choose(logits, choices, assist, openers=None):
     return adjusted, adjusted != picks
 
 
-@torch.no_grad()
+class SmallPolicy:
+    """Use the same decision procedure for batch evaluation and single-run recording."""
+
+    def __init__(self, games, model, strategy):
+        self.games = games
+        self.model = model
+        self.encode = model.encoder(games.schema)
+        self.assist = strategy != "none"
+        self.rules = (
+            Tactics(games.schema, model.character) if strategy in ("rules", "search") else None
+        )
+        self.search = TurnSearch(games) if strategy == "search" else None
+
+    @torch.no_grad()
+    def actions(self, active):
+        obs = self.games.observe()
+        choices = self.encode(obs)
+        logits, _ = self.model(choices)
+        openers = two_card_wins(self.games, choices, active) if self.assist else None
+        picks, _ = choose(logits, choices, self.assist, openers)
+        actions = choices.engine_actions(picks)
+        if self.rules:
+            self.rules.apply(obs, actions, logits, choices, active)
+        if self.search:
+            certain = (choices.free_kills | openers).any(1).numpy()
+            plans = self.search.plan(active & ~certain)
+            planned = plans >= 0
+            actions[planned] = plans[planned]
+        return actions, actions != choices.engine_actions(logits.argmax(1))
+
+    def single(self, _obs, _screen):
+        actions, _ = self.actions(np.ones(1, dtype=bool))
+        return int(actions[0])
+
+
 def play(model, seed, episodes, start, assist, strategy="auto"):
     seeds = eval_seeds(seed, episodes, start=start)
     games = Runs(episodes, seed, seeds, model.character)
-    encode = model.encoder(games.schema)
     if strategy == "auto":
         strategy = "rules" if model.tactical else "basic"
-    rules = Tactics(games.schema, model.character) if assist and strategy != "basic" else None
-    search = TurnSearch(games) if assist and strategy == "search" else None
+    player = SmallPolicy(games, model, strategy if assist else "none")
     remaining = np.ones(episodes, dtype=bool)
     corrections = np.zeros(episodes, dtype=int)
     stats = games.schema
@@ -58,19 +90,8 @@ def play(model, seed, episodes, start, assist, strategy="auto"):
             & (boss_hp < 0)
         )
         boss_hp[arrived] = state[arrived, fields["hp"]]
-        choices = encode(obs)
-        logits, _ = model(choices)
-        openers = two_card_wins(games, choices, remaining) if assist else None
-        picks, _ = choose(logits, choices, assist, openers)
-        actions = choices.engine_actions(picks)
-        if rules:
-            rules.apply(obs, actions, logits, choices, remaining)
-        if search:
-            certain = (choices.free_kills | openers).any(1).numpy()
-            plans = search.plan(remaining & ~certain)
-            planned = plans >= 0
-            actions[planned] = plans[planned]
-        corrections += actions != choices.engine_actions(logits.argmax(1))
+        actions, changed = player.actions(remaining)
+        corrections += changed
         result = games.step(actions)
         elites += result["events"][:, elite_won]
         for i in np.flatnonzero(result["terminated"] & remaining):

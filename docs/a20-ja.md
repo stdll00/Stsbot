@@ -8,8 +8,8 @@
 
 - `ironclad` は従来の `runs/a20/` と `models/a20/` を使用する。キャラ情報のない旧ファイルもアイアンクラッドとして扱う。
 - `silent`、`defect`、`watcher` は各ディレクトリの下にキャラ名のサブディレクトリを作る。小型モデルの入力には、それぞれ毒・手札破棄など、集中・オーブ各スロット、スタンス・マントラを加える。
-- `heart` と `confirm` は既定で同梱モデルを使う。再学習したモデルを試す場合、`heart` にはパスを直接、`confirm` には `--model` で渡す。小型版の `eval` では既定で 2 枚先読みも使う。`heart` と初手比較は純粋な方策で行う。
-- `replay` と `discover` は記録内のキャラを自動判別する。異なるキャラやモデルが混ざった記録は集計しない。
+- `heart` と `confirm` は既定で同梱モデルを使う。再学習したモデルを試す場合、`heart` にはパスを直接、`confirm` には `--model` で渡す。小型版の `eval` では既定で 2 枚先読みも使う。`heart` は既定でモデル単体を使う。小型モデルでは `--strategy basic`、`--strategy rules`、`--strategy search` で補助を追加できる。
+- `replay` と `discover` は記録内のキャラを自動判別する。異なるキャラ、モデル、補助設定が混ざった記録は集計しない。`discover` で初手を変更した後も、記録と同じ補助を使う。
 
 ```sh
 # 旧モデル student.npz と同じ量でゼロから学習する例
@@ -47,7 +47,7 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/search/bc.npz runs/a20
 
 | `eval` の指定 | 動作 |
 | --- | --- |
-| `--no-assist` | モデル単体。行動を記録する `heart` と同じ方針 |
+| `--no-assist` | モデル単体。`heart --strategy none` と同じ方針 |
 | `--strategy basic` | 1〜2 枚で戦闘を終えられる手を優先 |
 | `--strategy rules` | basic に加えて、立ち去る前にカード報酬を開く。ウォッチャーとサイレントでは通常敵の予告最大ダメージが HP とブロックの合計未満なら、ポーション以外のプレイかターン終了を優先 |
 | `--strategy search` | rules に加えて、1〜2 枚での撃破が確認できない戦闘でターン内の再探索を使用。ポーションを含む探索結果を優先 |

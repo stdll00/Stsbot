@@ -20,6 +20,7 @@ def main():
     heart.add_argument("model", type=Path, nargs="?")
     heart.add_argument("--output", type=Path)
     heart.add_argument("--episodes", type=positive, default=1)
+    heart.add_argument("--strategy", choices=("none", "basic", "rules", "search"), default="none")
     replay = commands.add_parser(
         "replay", help="verify action records in the engine without a network"
     )
@@ -189,6 +190,7 @@ def main():
             args.episodes,
             args.workers,
             char,
+            args.strategy,
         )
     elif args.command == "replay":
         from .heart import verify

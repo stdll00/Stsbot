@@ -130,6 +130,7 @@ def continue_fight(record, step, first, other):
     """Replay the prefix, change one decision, and let the same policy finish the fight."""
     game = Runs(1, record["seed"], [record["game_seed"]], record["character"])
     schema = game.schema
+    policy = heart.for_game(game, record.get("strategy", "none"))
     for a in record["actions"][:step]:
         if game.step([a])["terminated"][0]:
             raise ValueError("Game ended before the intervention")
@@ -141,7 +142,7 @@ def continue_fight(record, step, first, other):
     names = vocab_names()["card"]
     for t in range(step, CONFIG["decision_cap"]):
         obs = {k: v[0] for k, v in game.observe().items()}
-        a = first if t == step else heart.select(obs, int(obs["scalars"][screen]))
+        a = first if t == step else policy(obs, int(obs["scalars"][screen]))
         if not obs["mask"][a]:
             raise ValueError("Illegal intervention")
         if obs["scalars"][turn] == first_turn and layout.PLAY_BASE <= a < layout.USE_POTION_BASE:

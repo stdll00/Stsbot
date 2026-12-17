@@ -38,6 +38,7 @@ def benchmark(character, folder, episodes, start, seed):
         "rules": (baseline, True, "rules"),
         "raw": (trained, False, "basic"),
         "trained": (trained, True, "rules"),
+        "search": (trained, True, "search"),
     }
     results = {}
     expected = [int(eval_seed(seed, start + i)) for i in range(episodes)]
@@ -61,17 +62,24 @@ def benchmark(character, folder, episodes, start, seed):
         )
         results[name] = runs
     gained, lost, p = paired(results["rules"], results["trained"])
+    extra, missed, extra_p = paired(results["trained"], results["search"])
     lines.extend(
         [
             "",
             (
                 "baseline は旧モデルと撃破補助、rules はさらに報酬・ポーションの補助を適用。"
                 "raw は新モデル単体、trained は新モデルに rules と同じ補助を適用。"
+                "search はさらに戦闘中にもターン内の先読みを使用。"
             ),
             "",
             (
                 f"Act 2 に到達したのは trained だけが {gained} 回、rules だけが {lost} 回。"
                 f"両側の正確 McNemar 検定で p = {p:.4g}。"
+            ),
+            "",
+            (
+                f"追加比較では search だけが {extra} 回、trained だけが {missed} 回 Act 2 に到達。"
+                f"同じ検定で p = {extra_p:.4g}（探索的比較、多重比較未調整）。"
             ),
             "",
         ]

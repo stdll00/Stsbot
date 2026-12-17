@@ -29,17 +29,21 @@ uv run --locked python -m stsbot.a20 heart --seed 2026 --start 0
 
 ## 4 キャラで学習・評価する
 
-省略時はアイアンクラッドの転移学習モデルを使う。ほかの 3 キャラは、ターン内の先読みを教師にして模倣学習し、PPO で調整した。モデルと補助ルールの効果を分けるため、同一の未使用 300 シードで比較した。
+省略時はアイアンクラッドの転移学習モデルを使う。ほかの 3 キャラは、ターン内の先読みを教師にして模倣学習し、PPO で調整した。モデルと補助ルールの効果を分けるため、同一の未使用 300 シードで Act 2 到達回数を比較した。
 
-| キャラ | 指定値 | 従来の Act 2 到達 | 旧モデル＋新ルール | 新モデル＋新ルール |
-| --- | --- | ---: | ---: | ---: |
-| ディフェクト | `defect` | 2 | 6 | **98** |
-| ウォッチャー | `watcher` | 0 | 3 | **30** |
-| サイレント | `silent` | 0 | 0 | **22** |
+| キャラ | 指定値 | 従来 | 旧モデル＋新ルール | 新モデル＋新ルール | さらに戦闘時も探索 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| ディフェクト | `defect` | 2 | 6 | 98 | **129** |
+| ウォッチャー | `watcher` | 0 | 3 | 30 | **53** |
+| サイレント | `silent` | 0 | 0 | 22 | **34** |
 
-3 キャラとも今回の評価では Act 3 到達と心臓撃破は 0 回。[4 条件の比較・行動記録](experiments/characters/README.md)と[再学習の手順](docs/a20-ja.md#先読みを教師にする)を参照。
+3 キャラとも今回の評価では Act 3 到達と心臓撃破は 0 回。[5 条件の比較・行動記録](experiments/characters/README.md)と[再学習の手順](docs/a20-ja.md#先読みを教師にする)を参照。
 
 ```sh
+# 戦闘時にも探索してプレイし、記録を再生する
+uv run --locked python -m stsbot.a20 heart --character defect --strategy search --start 52002
+uv run --locked python -m stsbot.a20 replay runs/a20/defect/heart.jsonl --model models/a20/defect/tactical.npz
+
 # 同梱した新モデルを使い、補助ありで評価する
 uv run --locked python -m stsbot.a20 eval models/a20/defect/tactical.npz --character defect --episodes 100
 # 追加の補助を使わずにプレイし、行動列を検証する

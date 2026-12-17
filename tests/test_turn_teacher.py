@@ -121,7 +121,12 @@ def test_shipped_tactical_heads_work_with_raw_replays_and_optional_search(char):
     record = heart.run(41, 0, heart.select, char)
     raw = play(model, 41, 1, 0, False)[0]
     assert heart.replay(record)["floor"] == raw["floor"]
-    assert play(model, 41, 1, 0, True, "search")[0]["illegal_actions"] == 0
+    planned = play(model, 41, 1, 0, True, "search")[0]
+    recorded = heart._play((41, 0, char, "search"))
+    assert recorded["strategy"] == "search"
+    replayed = heart.replay(recorded)
+    assert all(replayed[k] == planned[k] for k in ("hp", "floor", "act", "decisions", "outcome"))
+    assert planned["illegal_actions"] == 0
 
 
 def test_paired_act2_counts_and_seed_guard():
@@ -133,11 +138,18 @@ def test_paired_act2_counts_and_seed_guard():
 
 
 @pytest.mark.parametrize("char", SEARCH_CHARACTERS)
-def test_shipped_act2_evidence_replays_with_the_matching_model(char):
+@pytest.mark.parametrize("file", ["example.jsonl", "search-example.jsonl"])
+def test_shipped_act2_evidence_replays_with_the_matching_model(char, file):
     directory = MODELS.parents[1] / "experiments/characters" / char
     records = heart.read_records(
-        [directory / "example.jsonl"], model=MODELS / char / "tactical.npz", character=char
+        [directory / file], model=MODELS / char / "tactical.npz", character=char
     )
     assert len(records) == 1
     result = heart.replay(records[0])
     assert result["act"] >= 2 and result["illegal_actions"] == 0
+
+
+def test_cannot_combine_assisted_and_raw_runs():
+    folder = MODELS.parents[1] / "experiments/characters/defect"
+    with pytest.raises(ValueError, match="Mixed or unknown strategies"):
+        heart.read_records([folder / "example.jsonl", folder / "search-example.jsonl"])
