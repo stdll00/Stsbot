@@ -1,0 +1,79 @@
+name: A20H DAgger
+run-name: A20H DAgger • 10,000 paired seeds • ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+
+jobs:
+  pairs:
+    name: Play and replay shard ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [
+          0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+          10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+          20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+          30, 31, 32, 33, 34, 35, 36, 37, 38, 39
+        ]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Play and independently replay 250 DAgger runs
+        run: |
+          start="$((10000 + 250 * ${{ matrix.shard }}))"
+          part="runs/rescore/part-$start.jsonl"
+          uv run --locked python -m stsbot.a20 heart models/a20/dagger.npz \
+            --seed 2026 --start "$start" --episodes 250 --workers 4 --output "$part"
+          uv run --locked python -m stsbot.a20 replay "$part" --model models/a20/dagger.npz \
+            --seed 2026 --start "$start" --episodes 250 --character ironclad
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pair-${{ matrix.shard }}
+          path: runs/rescore/*.jsonl
+          if-no-files-found: error
+          retention-days: 7
+
+  report:
+    name: Compare 10,000 paired Heart outcomes
+    needs: pairs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *uv
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pair-*
+          path: runs/rescore
+          merge-multiple: true
+      - name: Check both sets of 10,000 runs and compute the exact paired test
+        run: |
+          uv run --locked python -m stsbot.a20.rescore > runs/rescore/report.md
+          cat runs/rescore/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a20h-dagger-10000
+          path: runs/rescore/
+          if-no-files-found: error
+          retention-days: 30

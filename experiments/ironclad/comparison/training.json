@@ -1,0 +1,11 @@
+{
+  "character": "ironclad",
+  "seed": 8501,
+  "training_runs": 1168,
+  "validation_runs": 8,
+  "validation_choices": 8954,
+  "initial_agreement": 0.8206388206388207,
+  "latest_agreement": 0.8369443823989279,
+  "best_agreement": 0.8438686620504803,
+  "elapsed_seconds": 18027.8
+}
