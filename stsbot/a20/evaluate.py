@@ -98,6 +98,8 @@ class SmallPolicy:
             plans = planner.plan(slots & ~certain)
             planned = plans >= 0
             actions[planned] = plans[planned]
+            if planner.ascent:
+                planner.opening_potions(obs, slots & ~certain, actions)
 
     def single(self, _obs, _screen):
         actions, _ = self.actions(np.ones(1, dtype=bool))

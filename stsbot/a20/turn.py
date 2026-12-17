@@ -3,7 +3,11 @@
 import numpy as np
 from sts_env import vocab_names
 
-from .tactics import VERB
+from .tactics import SOURCE, VERB
+
+POTIONS = ("", *vocab_names()["potion"])
+SETUP = frozenset({"Ancient Potion", "BlessingOfTheForge", "PowerPotion"})
+SUSTAINED = frozenset({"Strength Potion", "EssenceOfSteel", "LiquidBronze", "CultistPotion"})
 
 
 class TurnSearch:
@@ -19,6 +23,7 @@ class TurnSearch:
         self.e = {c.name: c.offset for c in schema["events"].columns}
         self.combat = schema.code("decision_kind", "COMBAT_TURN")
         self.normal = schema.code("room_symbol", "MONSTER")
+        self.elite = schema.code("room_symbol", "ELITE")
         self.boss = schema.code("room_symbol", "BOSS")
         self.wrath = schema.code("stance", "WRATH")
         self.calm = schema.code("stance", "CALM")
@@ -26,7 +31,32 @@ class TurnSearch:
         self.lightning = vocab_names()["orb"].index("Lightning") + 1
         self.powers = {v: i + 1 for i, v in enumerate(vocab_names()["power"])}
         self.block_col = schema.col("monsters", "block")
+        self.minion_col = schema.col("monsters", "minion")
+        self.hp_col = schema.col("monsters", "hp")
+        self.potion_col = schema.col("potions", "potion_id")
         self.allowed = ~np.isin(VERB, ["DISCARD_POTION", "RESERVED"])
+
+    def opening_potions(self, obs, slots, actions):
+        """Spend long-lived buffs early in dangerous Act 2 fights."""
+        s = self.s
+        state = obs["scalars"]
+        rooms = state[:, s["room_kind"]]
+        danger = (rooms == self.elite) | (rooms == self.boss) | (state[:, s["hp"]] <= 30)
+        eligible = (
+            slots
+            & danger
+            & (state[:, s["act"]] == 2)
+            & (state[:, s["turn"]] == 1)
+            & (state[:, s["decision_kind"]] == self.combat)
+        )
+        for i in np.flatnonzero(eligible):
+            for a in np.flatnonzero(obs["mask"][i]):
+                if VERB[a] != "USE_POTION":
+                    continue
+                name = POTIONS[obs["potions"][i, SOURCE[a], self.potion_col]]
+                if name in SETUP or (self.games.character != "silent" and name in SUSTAINED):
+                    actions[i] = a
+                    break
 
     def _potential(self, out):
         """Value persistent effects and enemy status beyond the current turn."""
@@ -67,6 +97,20 @@ class TurnSearch:
         monsters = powers[rows, slots, 0] - 1
         block = obs["monsters"][rows, monsters, self.block_col]
         return np.bincount(rows, weights=block, minlength=len(powers))
+
+    def _boss_pressure(self, out):
+        """Price surviving summons or obstacles to poison in the City."""
+        state = out["scalars"]
+        boss = (state[:, self.s["act"]] == 2) & (state[:, self.s["room_kind"]] == self.boss)
+        if not boss.any():
+            return 0
+        if self.games.character == "silent":
+            powers = out["powers"]
+            artifact = (powers[:, :, 0] > 0) & (powers[:, :, 1] == self.powers["Artifact"])
+            return 10 * boss * (artifact * powers[:, :, 2]).sum(1)
+        monsters = out["monsters"]
+        summons = monsters[:, :, self.minion_col] > 0
+        return boss * (summons * (monsters[:, :, self.hp_col] + 10)).sum(1)
 
     def plan(self, active):
         """Return an engine action or -1 per slot. Never expand a live hidden world."""
@@ -133,6 +177,8 @@ class TurnSearch:
                 # dmg_dealt counts HP loss only. Charge remaining Barricade
                 # once per candidate, not cumulatively for each card played.
                 score -= self._retained_block(out)
+                if self.ascent:
+                    score -= self._boss_pressure(out)
             # Lethal lines dominate chip damage. Prefer conserving HP and potions on a win.
             score[won] = 1000 - spent[won]
             score[(out["terminated"] > 0) & ~won] -= 10000

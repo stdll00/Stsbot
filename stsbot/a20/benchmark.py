@@ -27,6 +27,20 @@ def paired(baseline, candidate, *, act=2):
     return a, b, mcnemar(a, b)
 
 
+def city_summary(runs):
+    """Split Act 2 losses at its boss floor, including engine-cap losses."""
+    entered = sum(r["act"] >= 2 for r in runs)
+    if not entered:
+        return "Act 2 への到達は 0 回。"
+    cleared = sum(r["act"] >= 3 for r in runs)
+    early = sum(r["act"] == 2 and r["floor"] < 33 for r in runs)
+    return (
+        f"Act 2 到達 {entered} 回のうち、道中で {early} 敗、"
+        f"33 階のボス戦で {entered - early - cleared} 敗。"
+        f"Act 3 進出は {cleared} 回（{cleared / entered:.1%}）。"
+    )
+
+
 def benchmark(character, folder, episodes, start, seed):
     models = Path("models/a20") / character
     baseline = Student.load(models / "student.npz", character)
@@ -124,8 +138,10 @@ def benchmark(character, folder, episodes, start, seed):
     )
     lines.append(
         "paired は 2 戦略のプレイを同じ学習シードで比較して追加学習したモデル。"
-        "adaptive は序盤の被弾、イベントと経路を評価し、Act 2 から ascent の戦闘と報酬選択を使う。"
+        "adaptive は序盤の被弾、イベント、経路に加え、Act 2 のポーション使用とボス戦を調整する。"
     )
+    lines.append("")
+    lines.append("**paired+adaptive**　" + city_summary(results["paired+adaptive"]))
     lines.append("")
     for before, after in (
         ("distilled+specialist", "paired+adaptive"),

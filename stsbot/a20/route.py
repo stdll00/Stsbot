@@ -21,7 +21,9 @@ EVENT_PICKS = {
     "WeMeetAgain": 0,
     "Living Wall": 2,
     "Duplicator": 0,
-    "Drug Dealer": 0,
+    "Drug Dealer": 2,  # Mutagenic Strength, without adding J.A.X. to the deck.
+    "Colosseum": 0,  # Return to the map after the compulsory fight.
+    "Cursed Tome": 1,
     "The Woman in Blue": 1,
     "Addict": 0,
     "Back to Basics": 1,
@@ -77,7 +79,7 @@ def _event(name, choices, hp, full, gold):
     if name == "Mushrooms":
         return 1 if hp < 20 else 0
     if name == "The Library":
-        return 1 if full - hp >= 12 else 0
+        return 1 if full - hp > 8 else 0
     if name == "Forgotten Altar":
         if any(SOURCE[a] == 0 for a in choices):
             return 0
@@ -129,6 +131,19 @@ def _path(rules, paths, choices, state, action):
 
 def adjust(rules, obs, i, kind, state, action):
     """Apply survival priorities after drafting. Use the original legal fallback."""
+    if kind == "CARD_REWARD" and state[rules.s["floor"]] == 16 and VERB[action] == "SKIP":
+        # The first boss chest still belongs to Act 1. Fill gaps in the
+        # early draft before the Act 2 policy takes over.
+        priorities = {
+            "watcher": ("SpiritShield", "DevaForm", "Wish", "LessonLearned", "Brilliance"),
+            "silent": ("Wraith Form v2", "Burst"),
+        }.get(rules.character, ())
+        offers = {
+            CARDS[obs["cards"][i, SOURCE[b], 0]]: b
+            for b in np.flatnonzero(obs["mask"][i])
+            if VERB[b] == "SELECT_CARD"
+        }
+        return next((offers[k] for k in priorities if k in offers), action)
     if kind == "CARD_REWARD" and rules.character == "defect" and state[rules.s["act"]] == 4:
         # Dark can store damage between Heart attacks. Multi-Cast can
         # release it repeatedly without needing more copies of the orb.
