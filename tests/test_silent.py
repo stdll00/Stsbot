@@ -34,6 +34,23 @@ def test_silent_persistent_damage_and_enemy_strength():
     assert scores[4] == scores[5]
 
 
+def test_adaptive_discount_only_for_a_lone_angry_enemy():
+    game = Runs(4, 0, character="silent")
+    search = SilentSearch(game)
+    obs = game.observe()
+    obs["monsters"][:] = 0
+    obs["monsters"][:, 0, 0] = 1
+    obs["monsters"][2, 1, 0] = 2
+    p = obs["powers"]
+    p[:] = 0
+    p[:, 0, :3] = [1, search.powers["Strength"], 2]
+    p[1:, 1, :3] = [1, search.powers["Angry"], 2]
+    p[3, 0, 2] = -2
+    old = search._potential(obs)
+    search.adaptive = True
+    np.testing.assert_allclose(search._potential(obs) - old, [0, 4, 0, 0])
+
+
 def test_silent_draft_uses_the_deck_and_not_the_other_offers():
     assert set(DRAFT + POISON + AREA + UPGRADE) <= set(CARDS)
     assert set(BOSS) <= set(RELICS)

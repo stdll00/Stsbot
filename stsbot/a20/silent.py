@@ -65,6 +65,17 @@ class SilentSearch(TurnSearch):
         value = (weight * np.minimum(powers[:, :, 2], cap)).sum(1)
         state = out["scalars"]
         if not self.ascent:
+            if self.adaptive:
+                # A lone Mad Gremlin gains 2 Strength on hit. At -4 per stack
+                # even a free 6-damage Strike loses points, so we can block
+                # forever. Halve that cost once there is no other target.
+                enemy = powers[:, :, 0] == 1
+                angry = (enemy & (powers[:, :, 1] == self.powers["Angry"])).any(1)
+                alone = out["monsters"][:, 1, 0] == 0
+                if (alone & angry).any():
+                    strength = enemy & (powers[:, :, 1] == self.powers["Strength"])
+                    stacks = (strength * powers[:, :, 2]).sum(1).clip(0, cap)
+                    value += (alone & angry) * stacks * (-0.5 * ENEMY["Strength"])
             return value + 0.05 * state[:, self.s["hp"]]
         # The Heart caps damage per turn. Preserve HP and Intangible while
         # building up poison to keep damaging it during its multi-attacks.

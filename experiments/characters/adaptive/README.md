@@ -67,6 +67,44 @@
 
 旧設定から修正後までの Act 2 到達の差は、両側の正確 McNemar 検定で順に p = 0.281、0.155、0.000079。サイレントは 2 回の比較とも 300 件中 40 件増えたが、Act 3 到達への改善は確認できていない。ターン判定の変更だけを比較すると、ウォッチャーでは修正後だけが Act 2 に到達したのが 11 件、修正前だけが 5 件で、差は統計的に明確ではなかった（p = 0.210）。
 
+## 敵のブロックが消えない戦闘
+
+評価シード 2032 のディフェクトは、ターン判定を修正しても 2 件の停滞と 4 件のターン上限で負けた。6 件すべてにスフィアガーディアンが出現した。たとえばインデックス 24 の 8 ターン目、こちらの HP は 71、敵の HP は 20、ブロックは 35。旧設定では 0 コストのビームセルがあってもターンを終了した。
+
+敵に「バリケード」があると、ブロックを削った分は次のターンにも効く。ビームセルでブロックを 35 から 32 に減らしてもエンジンの与ダメージは 0 で、探索では利益を見落としていた。修正後は、その効果を持つ敵の残りブロックを候補の点数から引く。複数枚を使う場合も評価時点の残量だけを使い、通常の敵のブロックやプレイヤーのブロックは含めない。キャラや敵の名前、シードによる分岐は使わない。
+
+同じ 6 件をネオーから再推論して[修正前](defect-stalled.jsonl)と[修正後](defect-unstalled.jsonl)の行動を再生した。全件が該当戦闘を突破し、平均到達階は 21.17 から 27.67 に伸びた。全件ともその後で敗れた。この 6 件は修正に使った開発例である。
+
+| インデックス | 到達階 | 修正後の敗戦相手 |
+| ---: | ---: | --- |
+| 24 | 21 → 25 | 狂信者と選ばれし者 |
+| 39 | 21 → 25 | 奴隷商人の一団 |
+| 101 | 19 → 22 | 百人隊長とヒーラー |
+| 107 | 18 → 21 | スネッコ |
+| 119 | 29 → 33 | チャンプ |
+| 153 | 19 → 40 | ジャイアントヘッド |
+
+## 怒りで筋力が上がる敵
+
+同じ評価シード 2032 のサイレントで残ったターン上限負けは、5 階のグレムリン集団だった。最後に残った 1 体は被弾ごとに筋力が 2 上がり、探索では 8 点の減点になった。ストライクの 6 ダメージでは差し引きマイナスになるため、攻撃できても防御を続けた。
+
+Act 1 のサイレントは「怒り」を持つ敵が最後の 1 体になったときだけ、敵の正の筋力の減点を半分にした。旧記録の 15 ターン目から再開すると、HP 8 を維持して 16 ターン目に勝った。ネオーから再推論すると[従来の 5 階](silent-stalled.jsonl)から[16 階](silent-unstalled.jsonl)まで進んだ。
+
+## 停滞対策の検証
+
+[全 1,800 組の結果](stalls.csv)は `original` が旧モデル＋旧ルール、`before` がターン判定修正後の [3b5cc49](https://github.com/stdll00/Stsbot/commit/3b5cc49)、`after` がバリケードと怒りへの対策を導入した設定。各 300 件、インデックス 0〜299。表では `before` → `after` のみを比較した。2032 は敗戦の調査に使い、2033 は変更後に初めて評価した。上限や停滞による敗戦を含め、いずれも Act 4 到達、心臓撃破、違法手は 0 件。
+
+| シード | キャラ | 停滞・ターン上限 | 平均到達階 | Act 3 到達 | 到達階が増えた件数 / 減った件数 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 2032 | ディフェクト | 6 → 0 | 23.61 → 24.17 | 22 → 25 | 30 / 4 |
+| 2032 | ウォッチャー | 0 → 0 | 18.43 → 19.55 | 2 → 4 | 44 / 1 |
+| 2032 | サイレント | 1 → 0 | 20.24 → 20.60 | 1 → 1 | 21 / 9 |
+| 2033 | ディフェクト | 16 → 3 | 25.05 → 25.84 | 18 → 22 | 33 / 5 |
+| 2033 | ウォッチャー | 2 → 0 | 19.09 → 20.36 | 8 → 11 | 52 / 0 |
+| 2033 | サイレント | 0 → 0 | 20.41 → 20.87 | 3 → 3 | 25 / 0 |
+
+2033 でディフェクトのターン上限が残ったのは、33 階のチャンプ戦 2 件と 41 階のネメシス戦 1 件。いずれも最後のターンは全スロットがフロストで埋まっていた。
+
 ## 再現
 
 次の追加学習と評価シード 2031 の比較には [5213e36](https://github.com/stdll00/Stsbot/commit/5213e36) を使用した。行動記録は現行版でも再生できる。
@@ -85,15 +123,23 @@ done
 
 `benchmark` は同梱モデルで上の 5 条件と旧版の条件を評価する。再学習した重みを直接試す手順は[学習ガイド](../../../docs/a20-ja.md)を参照。
 
-評価シード 2032 では次の 2 条件を実行した。修正前の比較には [5213e36](https://github.com/stdll00/Stsbot/commit/5213e36) で同じ `adaptive` のコマンドを使用する。
+評価シード 2032 と 2033 では次の 2 条件を実行した。ターン判定の修正前には [5213e36](https://github.com/stdll00/Stsbot/commit/5213e36)、ターン判定修正後でブロック評価の追加前には [3b5cc49](https://github.com/stdll00/Stsbot/commit/3b5cc49) で同じ `adaptive` のコマンドを使用する。ターン判定修正前の比較は 2032 のみ。
 
 ```sh
-for c in defect watcher silent; do
-    uv run --locked python -m stsbot.a20 eval "models/a20/$c/specialist.npz" \
-        --character "$c" --strategy specialist --seed 2032 --episodes 300 --csv "runs/$c-old.csv"
-    uv run --locked python -m stsbot.a20 eval "models/a20/$c/paired.npz" \
-        --character "$c" --strategy adaptive --seed 2032 --episodes 300 --csv "runs/$c-new.csv"
+for seed in 2032 2033; do
+    for c in defect watcher silent; do
+        uv run --locked python -m stsbot.a20 eval "models/a20/$c/specialist.npz" \
+            --character "$c" --strategy specialist --seed "$seed" --episodes 300 --csv "runs/$seed-$c-old.csv"
+        uv run --locked python -m stsbot.a20 eval "models/a20/$c/paired.npz" \
+            --character "$c" --strategy adaptive --seed "$seed" --episodes 300 --csv "runs/$seed-$c-new.csv"
+    done
 done
 uv run --locked python -m stsbot.a20 replay experiments/characters/adaptive/watcher-corrected.jsonl \
     --model models/a20/watcher/paired.npz
+for c in defect silent; do
+    for name in stalled unstalled; do
+        uv run --locked python -m stsbot.a20 replay "experiments/characters/adaptive/$c-$name.jsonl" \
+            --model "models/a20/$c/paired.npz"
+    done
+done
 ```

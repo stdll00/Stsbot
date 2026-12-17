@@ -105,7 +105,7 @@ def test_adaptive_routes_each_slot_to_its_current_act(monkeypatch, char):
     player = SmallPolicy(games, weights, "adaptive")
     assert player.search.hp_cost_scale == (1.0 if char == "defect" else 2.0)
     assert player.endgame[1].hp_cost_scale == 1.0
-    assert player.search.stop_on_turn_change and player.endgame[1].stop_on_turn_change
+    assert player.search.adaptive and player.endgame[1].adaptive
     obs = games.observe()
     obs["scalars"][:, player.rules.s["act"]] = [1, 2, 3, 4]
     active = torch.tensor([True, False, True, True]).numpy()
@@ -138,3 +138,58 @@ def test_adaptive_finishes_turn_on_conclude_against_reptomancer():
     assert result["events"][0, player.search.e["turns_ended"]] == 0
     assert result["events"][0, player.search.e["kills"]] == 1
     assert result["events"][0, player.search.e["hp_lost"]] == 0
+
+
+def test_adaptive_breaks_the_spheric_guardian_block_loop():
+    model = Path("models/a20/defect/paired.npz")
+    directory = Path("experiments/characters/adaptive")
+    before, after = [
+        heart.read_records([directory / f"defect-{label}.jsonl"], model, seed=2032)
+        for label in ("stalled", "unstalled")
+    ]
+    assert len(before) == 6
+    for lost, improved in zip(before, after, strict=True):
+        assert lost["game_seed"] == improved["game_seed"]
+        assert heart.replay(lost)["outcome"] in {"STALLED", "TURN_CAP"}
+        assert heart.replay(improved)["floor"] > lost["floor"]
+
+    # The old search passed with full HP, even though Beam Cell was free.
+    record = before[0]
+    game = Runs(1, record["seed"], [record["game_seed"]], "defect")
+    for action in record["actions"][:317]:
+        game.step([action])
+    assert record["actions"][317] == 0
+    player = SmallPolicy(game, Student.load(model, "defect"), "adaptive")
+    planner = player.endgame[1]
+    assert planner._retained_block(game.observe())[0] == 35
+    for _ in range(planner.depth):
+        actions, _ = player.actions(np.array([True]))
+        result = game.step(actions)
+        assert result["scalars"][0, planner.s["turn"]] == 8
+        if planner._retained_block(result)[0] < 35:
+            # No HP damage appears in the engine's reward for this attack.
+            assert result["events"][0, planner.e["dmg_dealt"]] == 0
+            break
+    else:
+        pytest.fail("Did not attack the Guardian's persistent block")
+
+
+def test_silent_finishes_the_last_gremlin_in_two_turns():
+    model = Path("models/a20/silent/paired.npz")
+    path = Path("experiments/characters/adaptive/silent-stalled.jsonl")
+    (record,) = heart.read_records([path], model, seed=2032)
+    assert heart.replay(record)["outcome"] == "TURN_CAP"
+    game = Runs(1, record["seed"], [record["game_seed"]], "silent")
+    for action in record["actions"][:133]:
+        game.step([action])
+    player = SmallPolicy(game, Student.load(model, "silent"), "adaptive")
+    s = player.search.s
+    for _ in range(2 * player.search.depth):
+        state = game.observe()["scalars"][0]
+        assert state[s["turn"]] in (15, 16) and state[s["hp"]] == 8
+        actions, _ = player.actions(np.array([True]))
+        result = game.step(actions)
+        if result["events"][0, player.search.e["combat_won"]]:
+            break
+    else:
+        pytest.fail("Stuck defending against a lone Mad Gremlin")

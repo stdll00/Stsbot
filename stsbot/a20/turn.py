@@ -9,7 +9,7 @@ from .tactics import VERB
 class TurnSearch:
     def __init__(self, games, width=4, depth=7):
         self.ascent = False
-        self.stop_on_turn_change = False
+        self.adaptive = False
         self.hp_cost_scale = 1.0
         self.games = games
         self.width = width
@@ -25,6 +25,7 @@ class TurnSearch:
         self.frost = vocab_names()["orb"].index("Frost") + 1
         self.lightning = vocab_names()["orb"].index("Lightning") + 1
         self.powers = {v: i + 1 for i, v in enumerate(vocab_names()["power"])}
+        self.block_col = schema.col("monsters", "block")
         self.allowed = ~np.isin(VERB, ["DISCARD_POTION", "RESERVED"])
 
     def _potential(self, out):
@@ -53,6 +54,19 @@ class TurnSearch:
 
     def _forecast_cost(self, out, owners, ended):
         return 0
+
+    def _retained_block(self, obs):
+        """Remaining enemy block that will not expire at the turn boundary."""
+        powers = obs["powers"]
+        rows, slots = np.nonzero(
+            (powers[:, :, 1] == self.powers["Barricade"]) & (powers[:, :, 0] > 0)
+        )
+        if not len(rows):
+            return np.zeros(len(powers))
+        # Power owners index the current monster rows from 1, even after a kill.
+        monsters = powers[rows, slots, 0] - 1
+        block = obs["monsters"][rows, monsters, self.block_col]
+        return np.bincount(rows, weights=block, minlength=len(powers))
 
     def plan(self, active):
         """Return an engine action or -1 per slot. Never expand a live hidden world."""
@@ -101,7 +115,7 @@ class TurnSearch:
             scalars, events = out["scalars"], out["events"]
             won = events[:, e["combat_won"]] > 0
             ended = (events[:, e["turns_ended"]] > 0) | won | (out["terminated"] > 0)
-            if self.stop_on_turn_change:
+            if self.adaptive:
                 # Conclude can advance the turn without emitting turns_ended.
                 ended |= scalars[:, s["turn"]] > state[owners, s["turn"]]
             valid = (out["error_code"] == 0) & (out["truncated"] == 0)
@@ -115,6 +129,10 @@ class TurnSearch:
             )
             spent = spent[row] + 10 * events[:, e["potions_used"]] + events[:, e["hp_lost"]]
             score = total + self._potential(out) - self._forecast_cost(out, owners, ended)
+            if self.adaptive:
+                # dmg_dealt counts HP loss only. Charge remaining Barricade
+                # once per candidate, not cumulatively for each card played.
+                score -= self._retained_block(out)
             # Lethal lines dominate chip damage. Prefer conserving HP and potions on a win.
             score[won] = 1000 - spent[won]
             score[(out["terminated"] > 0) & ~won] -= 10000

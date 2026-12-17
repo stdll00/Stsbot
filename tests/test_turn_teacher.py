@@ -24,6 +24,22 @@ def action(verb):
     return int(np.flatnonzero(VERB == verb)[0])
 
 
+def test_retained_block_is_per_enemy_and_per_branch():
+    games = Runs(4, 74, character="defect")
+    obs = games.observe()
+    planner = TurnSearch(games)
+    obs["powers"][:] = 0
+    obs["monsters"][:] = 0
+    obs["monsters"][:, :2, planner.block_col] = [12, 40]
+    barricade = planner.powers["Barricade"]
+    # Player Barricade and ordinary enemy block do not count.
+    obs["powers"][0, 0, :3] = [0, barricade, -1]
+    obs["powers"][1, 0, :3] = [2, barricade, -1]
+    obs["powers"][2, 0, :3] = [1, barricade, -1]
+    obs["powers"][2, 1, :3] = [2, barricade, -1]
+    assert planner._retained_block(obs).tolist() == [0, 40, 52, 0]
+
+
 def test_open_only_a_legal_card_offer_before_leaving():
     game = Runs(4, 29, character="defect")
     obs = game.observe()
