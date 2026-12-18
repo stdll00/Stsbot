@@ -10,6 +10,7 @@ from sts_env import eval_seed, vocab_names
 from torch.nn import functional as F
 
 from scripts.combat_demo import export_battles
+from scripts.run_demo import export_run
 from stsbot.a20 import heart
 from stsbot.a20.environment import Runs
 from stsbot.a20.teacher import prepare
@@ -298,6 +299,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     export_model()
     export_battles(OUT, MODEL, Vocabulary)
+    export_run(OUT, MODEL, Vocabulary)
     samples = examples()
     print(sorted(samples), flush=True)
     static = Runs(1, 0).env.static_tables()
@@ -320,6 +322,7 @@ def main():
         "advisor.css",
         "demo.css",
         "demo.mjs",
+        "run.mjs",
         "combat.mjs",
         "arena.svg",
         "inference.mjs",

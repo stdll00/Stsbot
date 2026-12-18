@@ -1,6 +1,6 @@
 # Stsbot
 
-[ネオーを比較](https://stdll00.github.io/Stsbot/) ・ [カード報酬](https://stdll00.github.io/Stsbot/#card) ・ [ボスレリック](https://stdll00.github.io/Stsbot/#boss) ・ [強化](https://stdll00.github.io/Stsbot/#upgrade) ・ [削除](https://stdll00.github.io/Stsbot/#remove) ・ [戦闘デモ](https://stdll00.github.io/Stsbot/#demo)
+[ネオーを比較](https://stdll00.github.io/Stsbot/) ・ [カード報酬](https://stdll00.github.io/Stsbot/#card) ・ [ボスレリック](https://stdll00.github.io/Stsbot/#boss) ・ [強化](https://stdll00.github.io/Stsbot/#upgrade) ・ [削除](https://stdll00.github.io/Stsbot/#remove) ・ [ランデモ](https://stdll00.github.io/Stsbot/#demo)
 
 初代 Slay the Spire の 4 キャラで学習・評価・対戦の再生ができる Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
 
@@ -110,11 +110,15 @@ uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 
 [Stsbot](https://stdll00.github.io/Stsbot/) でネオーのボーナス・代償・ボスをゲーム画面に合わせると、アイアンクラッド A20H のモデルが候補を順位付けする。カード報酬・ボスレリック・強化・削除の画面では、現在のデッキとレリックを直接編集するか、PC 版の `IRONCLAD.autosave` を読み込める。入力内容はブラウザ内に保存する。ファイルは送信も変更もしない。セーブ後の変化は手で修正する。
 
-### 戦闘デモ
+### ランデモ
 
-[戦闘デモ](https://stdll00.github.io/Stsbot/#demo)を開くと、アイアンクラッドが自動で戦う。一時停止して手札・敵の行動予告・各手の評価値を確認したり、1 手ずつ進めたり戻したりできる。初手を指定すると、次の判断から再びモデルが選ぶ。再生速度は 0.5〜4 倍。戦闘開始時のデッキとレリックは盤面の下で確認できる。
+[ランデモ](https://stdll00.github.io/Stsbot/#demo)では、ネオーから 56 階の心臓戦まで 1 ランを通して観られる。階の選択と再生バーで途中から再生でき、一時停止、1 手送り、1 手戻し、0.5〜8 倍速に対応する。各場面のデッキとレリックも確認できる。
 
-[既存ラン](experiments/five_hour/ironclad-previous.jsonl.gz)の評価シード 2026、インデックス 12000 の 1・5・11・16・33・56 階を使用。各戦闘の開始までは元の行動を再現し、[ビルド時](scripts/combat_demo.py)に初手 3 通りとその後の盤面を Apotheosis で計算する。ブラウザは各盤面の埋め込みと関係情報を読み、手を進めるたびに Transformer と `grouped.npz` の戦闘用の重みで可能な行動を採点する。戦闘中の先読み補助は使わない。デモはこの 6 戦専用で、相談画面のデッキとは独立している。
+「次の報酬」でカード報酬へ移動する。「報酬だけ」を選ぶと、取得したカードと見送った候補を順に確認できる。下の一覧から各場面に戻ることもできる。全 29 回のうち 19 回は 1 枚を取得し、10 回はすべて見送った。報酬を開かずに立ち去った場合には、モデルは報酬を開くかどうかを採点する。個別のカード評価はその画面で選べる場合にだけ表示する。
+
+[プレイ記録](experiments/five_hour/ironclad-previous.jsonl.gz)の評価シード 2026、インデックス 12000 を使う。[ビルド時](scripts/run_demo.py)に Apotheosis で全 1,362 手の盤面を再現し、ブラウザで再生時に 8 層の Transformer と `grouped.npz` の各場面用の重みで行動を採点する。実際の選択と推論が一致することを確認して次の盤面に進む。デモはこのラン専用で、相談用のデッキは使わない。
+
+「戦闘を比較」では同じランの 1・5・11・16・33・56 階の戦闘を個別に再生できる。[戦闘データ](scripts/combat_demo.py)には初手ごとに 3 通りの展開を用意した。初手を変更した場合、以降はモデルが次の手を選ぶ。変更は通し再生には影響しない。
 
 ### 攻略相談での推論と実測の違い
 
@@ -124,7 +128,7 @@ uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 
 ### ビルドと照合
 
-リポジトリのルートで次を実行し、[プレビュー](http://127.0.0.1:8992/)を開く。Python 版と WebAssembly 版の選択と評価値を攻略相談 14 件と戦闘デモの全局面で照合し、初手の各分岐から最後まで進めることを検証する。
+リポジトリのルートで次を実行し、[プレビュー](http://127.0.0.1:8992/)を開く。Python 版と WebAssembly 版の選択と評価値を攻略相談 14 件、通し再生と戦闘比較の全局面で照合し、初手の各分岐から最後まで進めることを検証する。
 
 ```sh
 npm install --prefix runs/advisor --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0

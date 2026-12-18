@@ -19,6 +19,34 @@ for(const test of fixtures){
 assert.equal(fixtures.length,14);
 assert.equal(good,fixtures.length);
 
+const run = JSON.parse(read("run.json"));
+const runBank = new Float32Array(Uint8Array.from(read("run.bin")).buffer);
+const expectedRun = JSON.parse(readFileSync("runs/run-expected.json"));
+assert.equal(run.frames.length,expectedRun.length);
+assert.equal(run.frames[0].kind,"NEOW");
+assert.equal(run.frames.at(-1).enemies[0].name,"CorruptHeart");
+assert(run.frames.at(-1).effect.combat_won);
+const offers = run.frames.filter(f=>f.offer);
+assert.equal(offers.length,29);
+assert.equal(offers.filter(f=>f.taken>=0).length,19);
+assert.equal(new Set(run.frames.map(f=>f.floor)).size,57);
+assert.equal(offers[0].offer[offers[0].taken],"Anger");
+assert(offers.some(f=>f.taken===-1 && f.kind==="COMBAT_REWARD"));
+assert(offers.some(f=>f.taken===-1 && f.kind==="CARD_REWARD"));
+let matches=0;
+for (const [i,f] of run.frames.entries()) {
+  assert(run.inventory[f.inventory]);
+  assert(f.moves.some(m=>m.id===f.chosen));
+  const {values,best}=await decide(ort,session,runBank,f,v.tie);
+  const expected=expectedRun[i];
+  assert.equal(values.length,expected.length);
+  assert(values.every((x,j)=>Math.abs(x-expected[j])<.001),`run state ${i}`);
+  assert.equal(best,expected.findIndex(x=>x>=Math.max(...expected)-v.tie),`run decision ${i}`);
+  if (f.moves[best].id===f.chosen) matches++;
+}
+assert.equal(matches,run.frames.length);
+console.log("Full run",run.frames.length,"verified,",matches,"agree with recorded play");
+
 const checks = JSON.parse(readFileSync("runs/combat-expected.json"));
 const battles = JSON.parse(read("battles/index.json"));
 assert.equal(battles.length, 6);
