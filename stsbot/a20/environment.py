@@ -37,9 +37,9 @@ def config_for(character):
 class Runs:
     """Batched engine with same-step autoreset. Returned rows are valid until slot reuse."""
 
-    def __init__(self, n, seed, seeds=None, character=DEFAULT):
+    def __init__(self, n, seed, seeds=None, character=DEFAULT, *, threads=1):
         self.character = character
-        self.env = VecEnv(n, num_threads=1, seed=seed, config=config_for(character))
+        self.env = VecEnv(n, num_threads=threads, seed=seed, config=config_for(character))
         self.schema = self.env.schema()
         self.ring = self.env.alloc_ring(T=2)
         self.slot = 0

@@ -291,6 +291,8 @@ class Student(nn.Module):
         self.tactical = tactical
         self.character = character
         super().__init__()
+        self.forecast = None
+        self.refine = None
         self.dims = (states, moves)
         self.embedding = nn.Embedding(sum(VOCABS), 8)
         self.move = nn.Sequential(
@@ -301,6 +303,10 @@ class Student(nn.Module):
         self.critic = nn.Sequential(nn.SiLU(), nn.Linear(64, 1))
 
     def encoder(self, schema):
+        if self.refine is not None:
+            from .refinement import RichEncoder
+
+            return RichEncoder(schema, self.character, self.tactical)
         return Encoder(schema, self.character, self.tactical)
 
     def forward(self, x):
@@ -308,19 +314,25 @@ class Student(nn.Module):
         choices = self.move(torch.cat([x.moves, embedding], dim=2))
         legal = x.actions >= 0
         pooled = (choices * legal.unsqueeze(-1)).sum(1) / legal.sum(1, keepdim=True)
-        context = self.context(torch.cat([x.state, pooled], dim=1))
+        context = self.context(torch.cat([x.state[:, : self.dims[0]], pooled], dim=1))
         logits = self.policy(choices + context[:, None, :]).squeeze(-1)
+        if self.refine is not None:
+            return self.refine(x, logits, choices, context, legal)
         return logits.masked_fill(~legal, -1e9), self.critic(context).squeeze(-1)
 
     def save(self, path):
         path.parent.mkdir(parents=True, exist_ok=True)
+        meta = {} if self.forecast is None else {"forecast_scale": self.forecast.scale}
+        if self.refine is not None:
+            meta["refine_states"] = self.refine.states
         with path.open("wb") as f:
             np.savez_compressed(
                 f,
                 dims=self.dims,
                 tactical=self.tactical,
                 character=self.character,
-                **{k: v.numpy() for k, v in self.state_dict().items()},
+                **meta,
+                **{k: v.cpu().numpy() for k, v in self.state_dict().items()},
             )
 
     @classmethod
@@ -332,11 +344,22 @@ class Student(nn.Module):
                 character=character,
                 tactical=bool(data.get("tactical", False)),
             )
+            if "forecast_scale" in data:
+                from .forecast import Forecast
+
+                scale = float(data["forecast_scale"])
+                if not 0 <= scale <= 1:
+                    raise ValueError("Invalid forecast scale")
+                model.forecast = Forecast(data["forecast.net.0.weight"].shape[1], scale)
+            if "refine_states" in data:
+                from .refinement import Refinement
+
+                model.refine = Refinement(int(data["refine_states"]), model.dims[1])
             model.load_state_dict(
                 {
                     k: torch.from_numpy(data[k])
                     for k in data.files
-                    if k not in ("dims", "character", "tactical")
+                    if k not in ("dims", "character", "tactical", "forecast_scale", "refine_states")
                 }
             )
         return model.eval()

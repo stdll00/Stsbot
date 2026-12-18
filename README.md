@@ -4,6 +4,30 @@
 
 [開発方針と次の課題](docs/strategy-ja.md)に、キャラごとの教師の選び方、採用した判断とその根拠、勝率の読み方、Act 3 の敗戦分析の進め方をまとめた。実行コマンドは[学習と検証の手順](docs/a20-ja.md)を参照。
 
+## RTX 4070 で約 5 時間追加学習したモデル
+
+同じ 1,000 シードで比較すると、ウォッチャーのモデル単体で Act 3 到達が **4 回から 95 回**、ディフェクトの先読み付きで **75 回から 112 回** に増えた。サイレントはモデル単体の平均到達階が 16.99 階から 21.48 階に伸びたが、先読み付きの Act 3 到達は 24 回から 20 回に減った。アイアンクラッドの心臓撃破は前回版 925 回、今回版 924 回、公開教師 923 回で僅差だった。
+
+モデル指定を省略したときの挙動は維持している。[キャラ別の結果、並列化の実測、学習手順](experiments/five_hour/README.md)を参照。次の例ではアイアンクラッドに前回版を使う。
+
+```sh
+python -m stsbot.a20 heart models/a20/grouped.npz --strategy survival
+python -m stsbot.a20 heart models/a20/defect/refined.npz --character defect --strategy adaptive
+python -m stsbot.a20 heart models/a20/watcher/refined.npz --character watcher --strategy none
+python -m stsbot.a20 heart models/a20/silent/refined.npz --character silent --strategy adaptive
+```
+
+## 前回の RTX 4070 でのキャラ別学習
+
+アイアンクラッドは同一の100シードで旧版90勝、新版94勝、公開教師94勝。残る3キャラは新しいシードで各400ランを比較し、戦闘コスト予測を追加すると、Act 3到達がディフェクトで28→31回、ウォッチャーで8→14回、サイレントで5→11回になった。3キャラの心臓撃破はいずれも0回。既定のモデルは維持している。[全結果、モデルの選び方、GPUでの再学習方法](experiments/individual/README.md)を参照。
+
+```sh
+python -m stsbot.a20 heart models/a20/grouped.npz --strategy survival
+python -m stsbot.a20 heart models/a20/defect/forecast.npz --character defect
+python -m stsbot.a20 heart models/a20/watcher/individual.npz --character watcher
+python -m stsbot.a20 heart models/a20/silent/individual.npz --character silent
+```
+
 ## 全 4 キャラで A20H の心臓撃破を確認
 
 **ディフェクトがパンドラの箱なしで [心臓を撃破](experiments/characters/adaptive/defect-win.jsonl)した。** ネオーで最大 HP ＋10% を選び、3 色の鍵を集め、14 ターンで心臓を倒した。追加学習後に敗戦を調べてルールを調整した開発例。調整後に未使用のシードで各 300 ランを試したところ、ディフェクト、ウォッチャー、サイレントの撃破は計 0 / 900 だった。[検証結果と再現手順](experiments/characters/adaptive/README.md)を参照。

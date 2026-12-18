@@ -65,6 +65,7 @@ def main():
     test = commands.add_parser("eval", help="score student checkpoints on the same A20H seeds")
     test.add_argument("models", nargs="+", type=Path)
     test.add_argument("--episodes", type=positive, default=100)
+    test.add_argument("--batch-size", type=positive, default=100, help="runs per inference batch")
     for cmd in (test, heart, replay):
         cmd.add_argument("--start", type=seed_value, default=0)
     test.add_argument("--csv", type=Path)
@@ -72,6 +73,7 @@ def main():
         "--strategy",
         choices=(
             "auto",
+            "none",
             "basic",
             "rules",
             "search",
@@ -300,9 +302,10 @@ def main():
             args.seed,
             args.episodes,
             args.start,
-            not args.no_assist,
+            not args.no_assist and args.strategy != "none",
             char,
             args.strategy,
+            args.batch_size,
         )
 
 

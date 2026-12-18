@@ -45,6 +45,12 @@ class SmallPolicy:
                 self.search.hp_cost_scale = 2.0
             self.endgame = specialist(games, ascent=True)
             self.search.adaptive = self.endgame[1].adaptive = True
+            if model.forecast is not None:
+                from .forecast import FightFeatures
+
+                for planner in (self.search, self.endgame[1]):
+                    planner.forecast = model.forecast
+                    planner.features = FightFeatures(games.schema)
             return
         if strategy in ("specialist", "ascent"):
             self.rules, self.search = specialist(games, ascent=strategy == "ascent")
@@ -119,6 +125,8 @@ def play_indices(model, seed, indices, assist, strategy):
     games = Runs(episodes, seed, seeds, model.character)
     if strategy == "auto":
         strategy = "rules" if model.tactical else "basic"
+        if model.forecast is not None:
+            strategy = "adaptive"
     player = SmallPolicy(games, model, strategy if assist else "none")
     remaining = np.ones(episodes, dtype=bool)
     corrections = np.zeros(episodes, dtype=int)
@@ -180,22 +188,24 @@ def summarize(records):
     )
 
 
-def score(model, seed, episodes, start, assist=True, strategy="auto"):
+def score(model, seed, episodes, start, assist=True, strategy="auto", batch_size=100):
     records = []
-    for offset in range(0, episodes, 100):
+    for offset in range(0, episodes, batch_size):
         records.extend(
-            play(model, seed, min(100, episodes - offset), start + offset, assist, strategy)
+            play(model, seed, min(batch_size, episodes - offset), start + offset, assist, strategy)
         )
     return records
 
 
-def evaluate(paths, output, seed, episodes, start, assist, character=DEFAULT, strategy="auto"):
+def evaluate(
+    paths, output, seed, episodes, start, assist, character=DEFAULT, strategy="auto", batch_size=100
+):
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="") as f:
         writer = None
         for path in paths:
             model = Student.load(path, character)
-            records = score(model, seed, episodes, start, assist, strategy)
+            records = score(model, seed, episodes, start, assist, strategy, batch_size)
             print(f"{path.name} | {summarize(records)}", flush=True)
             if writer is None:
                 writer = csv.DictWriter(f, fieldnames=["model", "assist", *records[0]])

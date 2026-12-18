@@ -19,7 +19,7 @@ from .rescue import Rescue
 from .student import Student
 from .survival import Survival
 from .teacher import prepare
-from .transfer import PolicyHead
+from .transfer import GroupedHead, PolicyHead
 
 
 def is_transfer(path, character):
@@ -32,7 +32,8 @@ def _init(root, path, character):
     global encoder, model
     if is_transfer(path, character):
         encoder = Backbone(root, character)
-        model = PolicyHead.load(path, character)
+        with np.load(path, allow_pickle=False) as z:
+            model = GroupedHead.load(z) if "groups" in z else PolicyHead.load(path, character)
     else:
         model = Student.load(path, character)
         encoder = model.encoder(Runs(1, 0, character=character).schema)
@@ -50,6 +51,9 @@ def select(obs, screen):
     ids, context, moves = encoder(obs)
     if not np.array_equal(ids, legal):
         raise ValueError("Encoder and engine disagree on legal actions")
+    if isinstance(model, GroupedHead):
+        combat = obs["scalars"][encoder.net.col["scalars"]["turn"]] > 0
+        return model.pick(screen, context, moves, ids, combat)
     return model.pick(screen, context, moves, ids)
 
 

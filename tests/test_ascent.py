@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from replay_checks import assert_identical_play
 
 from stsbot.a20 import heart
 from stsbot.a20.characters import SEARCH_CHARACTERS
@@ -28,7 +29,7 @@ def test_ascent_wins_from_neow_without_recorded_actions(character):
     heart._init(None, model, character)
     actual = heart._play((record["seed"], record["index"], character, "ascent"))
     assert actual["heart_killed"] == 1 and actual["outcome"] == "VICTORY"
-    assert actual["actions"] == record["actions"]
+    assert_identical_play(actual, record)
 
 
 @pytest.mark.parametrize("character", SEARCH_CHARACTERS)

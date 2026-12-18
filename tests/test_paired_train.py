@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
+from replay_checks import assert_identical_play
 from sts_env import eval_seed, train_seed
 
 from stsbot.a20 import heart
@@ -210,7 +211,7 @@ def test_adaptive_defect_wins_without_a_boss_swap_or_a_recorded_policy():
 
     heart._init(None, model, "defect")
     actual = heart._play((2033, 187, "defect", "adaptive"))
-    assert actual["actions"] == record["actions"]
+    assert_identical_play(actual, record)
     game = Runs(1, 2033, [actual["game_seed"]], "defect")
     game.step(actual["actions"][:1])
     offer = game.observe()["options"][0, SOURCE[actual["actions"][1]], 1]

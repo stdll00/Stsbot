@@ -74,12 +74,12 @@ def dataset(paths, seen, character=DEFAULT):
     )
 
 
-def batches(x):
+def batches(x, batch_size=256):
     # Bucket by the number of choices to avoid doing most of the work on padding.
     sizes = (x.actions >= 0).sum(1)
     indices = torch.randperm(len(sizes))
     indices = indices[sizes[indices].argsort(stable=True)]
-    groups = indices.split(256)
+    groups = indices.split(batch_size)
     for k in torch.randperm(len(groups)):
         yield groups[k]
 

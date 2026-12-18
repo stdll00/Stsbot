@@ -14,6 +14,7 @@ class TurnSearch:
     def __init__(self, games, width=4, depth=7):
         self.ascent = False
         self.adaptive = False
+        self.forecast = None
         self.hp_cost_scale = 1.0
         self.games = games
         self.width = width
@@ -194,6 +195,22 @@ class TurnSearch:
             # Lethal lines dominate chip damage. Prefer conserving HP and potions on a win.
             score[won] = 1000 - spent[won]
             score[(out["terminated"] > 0) & ~won] -= 10000
+            if self.forecast is not None:
+                # Only compare completed turns on resampled branches. Keep wins, deaths
+                # and partial beam pruning on the original scale.
+                rows = np.flatnonzero(
+                    ended
+                    & valid
+                    & ~won
+                    & (out["terminated"] == 0)
+                    & (scalars[:, s["decision_kind"]] == self.combat)
+                )
+                if len(rows):
+                    future = self.forecast.cost(self.features(out, rows))
+                    loss = state[owners[rows], s["hp"]] - scalars[rows, s["hp"]]
+                    # spent includes 10 per potion and realized HP loss.
+                    cost = spent[rows] + 2 * future + loss
+                    score[rows] -= self.forecast.scale * (score[rows] + cost)
             finished = np.flatnonzero(ended & valid)
             if len(finished):
                 improved = finished[score[finished] > high[owners[finished]]]

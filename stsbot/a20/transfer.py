@@ -13,6 +13,39 @@ from .teacher import REVISION
 TIE = 1e-4
 
 
+class GroupedHead(nn.Module):
+    """Separate low-rank projections for combat, rewards and other decisions."""
+
+    def __init__(self, groups, left, right):
+        super().__init__()
+        self.register_buffer("groups", groups)
+        self.register_buffer("left", left)
+        self.register_buffer("right", right)
+
+    @torch.no_grad()
+    def pick(self, screen, context, moves, ids, combat):
+        group = 0 if combat else int(self.groups[screen])
+        weights = (torch.from_numpy(context) @ self.left[group]) @ self.right[group]
+        scores = (torch.from_numpy(moves) @ weights).numpy()
+        return int(ids[scores >= scores.max() - TIE].min())
+
+    def save(self, path):
+        with path.open("wb") as f:
+            np.savez_compressed(
+                f,
+                character=DEFAULT,
+                revision=REVISION,
+                **{k: v.cpu().numpy() for k, v in self.state_dict().items()},
+            )
+
+    @classmethod
+    def load(cls, z):
+        PROFILES[DEFAULT].check(z)
+        if str(z["revision"]) != REVISION:
+            raise ValueError("Incompatible backbone revision")
+        return cls(*(torch.from_numpy(z[k]) for k in ("groups", "left", "right"))).eval()
+
+
 @dataclass
 class Examples:
     context: torch.Tensor

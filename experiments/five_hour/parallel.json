@@ -1,0 +1,92 @@
+[
+  {
+    "concurrent": 2,
+    "start": "2026-12-18T13:58:26+09:00",
+    "seconds": 60,
+    "gpu_samples": 65,
+    "mean_gpu": 31.72,
+    "vram_peak_mib": 7087,
+    "processes": {
+      "five-hour": {
+        "updates": 30,
+        "decisions": 737280,
+        "decisions_per_second": 12288.0
+      },
+      "five-keys": {
+        "updates": 23,
+        "decisions": 753664,
+        "decisions_per_second": 12561.1
+      }
+    },
+    "decisions_per_second": 24849.07
+  },
+  {
+    "concurrent": 3,
+    "start": "2026-12-18T13:59:45+09:00",
+    "seconds": 60,
+    "gpu_samples": 65,
+    "mean_gpu": 38.29,
+    "vram_peak_mib": 8638,
+    "processes": {
+      "five-hour": {
+        "updates": 29,
+        "decisions": 712704,
+        "decisions_per_second": 11878.4
+      },
+      "five-keys": {
+        "updates": 22,
+        "decisions": 720896,
+        "decisions_per_second": 12014.9
+      },
+      "parallel3": {
+        "updates": 30,
+        "decisions": 737280,
+        "decisions_per_second": 12288.0,
+        "mean_update_seconds": 2.0043,
+        "features_seconds": 0.6862,
+        "engine_seconds": 0.2618,
+        "rollout_seconds": 1.2094
+      }
+    },
+    "decisions_per_second": 36181.33
+  },
+  {
+    "concurrent": 4,
+    "start": "2026-12-18T14:01:05+09:00",
+    "seconds": 60,
+    "gpu_samples": 64,
+    "mean_gpu": 43.58,
+    "vram_peak_mib": 10466,
+    "processes": {
+      "five-hour": {
+        "updates": 24,
+        "decisions": 589824,
+        "decisions_per_second": 9830.4
+      },
+      "five-keys": {
+        "updates": 17,
+        "decisions": 557056,
+        "decisions_per_second": 9284.3
+      },
+      "parallel3": {
+        "updates": 25,
+        "decisions": 614400,
+        "decisions_per_second": 10240.0,
+        "mean_update_seconds": 2.3824,
+        "features_seconds": 0.8517,
+        "engine_seconds": 0.3226,
+        "rollout_seconds": 1.4816
+      },
+      "parallel4": {
+        "updates": 25,
+        "decisions": 614400,
+        "decisions_per_second": 10240.0,
+        "mean_update_seconds": 2.3844,
+        "features_seconds": 0.8444,
+        "engine_seconds": 0.3212,
+        "rollout_seconds": 1.486
+      }
+    },
+    "decisions_per_second": 39594.67
+  }
+]
