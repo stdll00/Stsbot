@@ -1,3 +1,5 @@
+import {routeView,recovery} from "./route.mjs";
+import {parseSeed,formatSeed,simulate} from "./seed.mjs";
 const rooms = {MONSTER:"通常戦",ELITE:"エリート",EMERALD:"強化エリート",SHOP:"商人",EVENT:"？マス",TREASURE:"宝箱",BOSS:"ボス",REST:"休憩所"};
 const screens = {NEOW:"ネオーのボーナス",MAP:"ルート選択",EVENT:"イベント",COMBAT_REWARD:"報酬",CARD_REWARD:"カード報酬",BOSS_RELIC:"ボスレリック",SHOP:"商人",CAMPFIRE:"休憩所",DECK_SELECT:"カード選択"};
 const events = {"Bonfire Elementals":"焚き火の精霊",Transmorgrifier:"変化の祠","Back to Basics":"基本に返れ",Addict:"中毒者","N'loth":"エヌロス",MindBloom:"マインドブルーム","Winding Halls":"曲がりくねった廊下","Upgrade Shrine":"強化の祠","Spire Heart":"塔の心臓"};
@@ -11,6 +13,13 @@ const signed = n=>n>0?"+"+n:String(n);
 export function mountRun(root,helpers) {
   const {ort,session,tie,jp,fetchFile,gifts,costs,el,label,board,ranking,equipment,decide,changes,numberEnemies,enemyName,potions,animate,cancel}=helpers;
   let data,frames,bank,offers,starts,position=0,playing=true,busy=true,timer,version=0;
+  let journey,controller,original;
+  root.insertAdjacentHTML("afterbegin",`<form id="seedForm">
+    <label>シード <input id="seedCode" maxlength="13" autocomplete="off" spellcheck="false" required></label>
+    <button id="analyzeSeed" disabled>このシードで実行</button><button type="button" id="copySeed">コピー</button>
+    <button type="button" id="defaultSeed" disabled>初期ラン</button><button type="button" id="stopSeed" hidden>中止</button>
+    <small id="seedNote" role="status"></small>
+    <div id="progressRun" hidden><progress id="progressBar" max="56"></progress><span id="progressText"></span></div></form>`);
   el("route").innerHTML=`<div id="runStats">ネオーからのランを読み込み中…</div>
     <input type="range" min="0" value="0" id="scrub" aria-label="ランの再生位置" disabled>
     <label><input id="onlyOffers" type="checkbox" disabled>報酬だけ</label>`;
@@ -24,25 +33,25 @@ export function mountRun(root,helpers) {
     if(m.verb==="SKIP")return f.kind==="SHOP"?"店を出る":f.offer?"全スキップ":"スキップ";
     if(m.verb==="SELECT_CARD")return f.kind==="SHOP"?item+"を購入":item;
     switch(m.kind){
-      case "NEOW": return m.name?gifts[m.name][0]+(m.cost==="NONE"?"":" ／ "+costs[m.cost]):"先へ進む";
+      case "NEOW": return m.name?(gifts[m.name]?.[0]??m.name)+(m.cost==="NONE"?"":" ／ "+(costs[m.cost]??m.cost)):"先へ進む";
       case "MAP": return rooms[m.name]+(m.arg>=0?"（左から"+(m.arg+1)+"列目）":"");
       case "EVENT": {
         if(f.moves.length===1)return "先へ進む";
         const pick={4:["変化","立ち去る"],25:["削除","初期カードを強化"],27:["85 Gを払う","呪いを受ける","立ち去る"],30:["交換 ①","交換 ②","立ち去る"],37:["戦争","覚醒","富"],41:["狂気","受け入れる","引き返す"],44:["強化","立ち去る"]};
-        return pick[f.floor]?.[m.source]??"選択肢 "+(m.source+1);
+        return (data===original?.[0]?pick[f.floor]?.[m.source]:null)??"選択肢 "+(m.source+1);
       }
       case "CAMPFIRE":return actions[m.name]+(m.arg?"（"+m.arg+" HP）":"");
       case "SHOP_RELIC": case "SHOP_POTION":return item+" ／ "+m.arg+" G";
       case "SHOP_PURGE":return actions[m.kind]+" ／ "+m.arg+" G";
-      default:return actions[m.kind]??item;
+      default:return actions[m.kind]??(item||"選択肢 "+(m.source+1));
     }
   }
   function title(f) {
     if(f.enemies)return [...new Set(f.enemies.map(e=>enemyName(e).replace(/[①②③④⑤]/g,"")))].join("・");
     if(f.offer)return "カード報酬";
-    if(f.kind==="EVENT")return events[f.moves.find(m=>m.kind==="EVENT")?.name]??"イベント";
+    if(f.kind==="EVENT"){const id=f.moves.find(m=>m.kind==="EVENT")?.name;return events[id]??id??"イベント"}
     if(f.kind==="DECK_SELECT"&&purposes[f.purpose])return "カードの"+purposes[f.purpose];
-    return screens[f.kind];
+    return screens[f.kind]??f.kind;
   }
   function delta(i){
     const f=frames[i],next=frames[i+1];
@@ -50,7 +59,8 @@ export function mountRun(root,helpers) {
     if(!next)return "";
     const a=data.inventory[f.inventory],b=data.inventory[next.inventory];
     const diff=[];
-    if(f.hp!==next.hp)diff.push("HP "+signed(next.hp-f.hp));
+    if(f.healed||f.kind==="CAMPFIRE")diff.push(recovery(frames,i,data));
+    else if(f.hp!==next.hp)diff.push("HP "+signed(next.hp-f.hp));
     if(f.gold!==next.gold)diff.push(signed(next.gold-f.gold)+" G");
     if(a!==b){
       for(const key of new Set([...Object.keys(a.deck),...Object.keys(b.deck)])){
@@ -63,10 +73,21 @@ export function mountRun(root,helpers) {
   }
   function renderChoice(i,f,move) {
     const offer=f.offer;
-    const next=frames[i+1];
+    const next=frames[i+1]??f;
     const victory=frames[i-1]?.effect?.combat_won;
     const context=offer?(f.taken<0?(f.kind==="COMBAT_REWARD"?"報酬を開かずに立ち去る":"すべて見送り"):"1枚を取得"):
       victory?"戦闘勝利":f.kind==="MAP"&&next.floor>f.floor?"次は "+next.floor+" 階":"Act "+f.act+"　"+f.floor+" 階";
+    if(move.kind==="MAP"){
+      const choices=f.moves.filter(m=>m.kind==="MAP");
+      const alt=choices.filter(m=>m!==move).map(journey.where);
+      el("arena").innerHTML=`<div class="routeScene"><small>Act ${f.act}　${next.floor}階へ</small>
+        <h2>${journey.where(move)}</h2>${journey.graph(f.act,i,true)}
+        <span>金色が選んだマス　・　下から上へ進む</span></div>`;
+      el("hand").innerHTML=`<div class="hand-head"><b>到着　${title(next)}</b><small>HP ${next.hp} / ${next.max}</small></div>
+        <div class="consequence">${alt.length?"見送り　"+alt.join("、"):"一本道"}　<button id="expandMap">全体図 ↗</button></div>`;
+      el("expandMap").onclick=()=>el("showTrail").click();
+      return;
+    }
     const rows=offer?offer.map((id,j)=>[jp(id),f.taken===j]):f.moves.map(m=>[name(m,f),m===move]);
     el("arena").innerHTML=`<div class="scene"><small>${context}</small><h2>${title(f)}</h2>
       <div class="choices-run ${offer?"offer-run":""}">${rows.map(([text,on])=>`<div class="${on?"accepted":"passed"}">
@@ -84,7 +105,7 @@ export function mountRun(root,helpers) {
     let html="";
     for(let j=i-1;j>=Math.max(0,i-50);j--){
       const f=frames[j],m=selected(f);
-      if(!f.enemies&&!f.offer&&f.moves.length===1&&m.verb==="CONFIRM")continue;
+      if(!f.enemies&&!f.offer&&!f.healed&&f.moves.length===1&&m.verb==="CONFIRM")continue;
       html+=`<button data-step="${j}"><small>${f.floor}階${f.turn?" T"+f.turn:""}</small><b>${name(m,f)}</b><small>${f.offer?"見送り　"+skipped(f,jp):delta(j)}</small></button>`;
     }
     el("history").innerHTML=html||"ネオーからスタート";
@@ -136,6 +157,7 @@ export function mountRun(root,helpers) {
     el("retryRun").onclick=()=>frames?show(position,false):load();
   }
   function stats(f,i){
+    journey.update(i);
     el("floorJump").value=starts.get(f.floor);
     el("scrub").value=i;
     const inv=data.inventory[f.inventory];
@@ -156,7 +178,8 @@ export function mountRun(root,helpers) {
       busy=false;
       controls();
       renderHistory(i);
-      el("arena").innerHTML=`<div class="outcome"><strong>心臓撃破</strong><b>56階　残りHP ${data.hp}</b></div>`;
+      journey.update(i);
+      el("arena").innerHTML=`<div class="outcome"><strong>${data.win?"心臓撃破":data.hp>0?"ラン終了":"敗北"}</strong><b>${frames.at(-1).floor}階　残りHP ${data.hp}</b></div>`;
       el("nextMove").textContent="ラン終了";
       el("hand").innerHTML='<div class="finish"><button id="repeatRun">最初から再生</button><button id="reviewRun">カード報酬を振り返る</button></div>';
       el("repeatRun").onclick=restart;
@@ -204,15 +227,13 @@ export function mountRun(root,helpers) {
     if(!frames[i].offer)el("onlyOffers").checked=false;
     show(i,false);
   }
-  async function load(){
-    const id=++version;
-    controls();
-    try{
-      const [run,bytes]=await Promise.all([fetchFile("run.json"),fetchFile("run.bin",false)]);
-      if(id!==version)return;
+  function install(run,bytes){
       data=run;
       frames=data.frames;
-      bank=new Float32Array(bytes);
+      bank=bytes instanceof Float32Array?bytes:new Float32Array(bytes);
+      el("seedCode").value=formatSeed(data.seed);
+      el("floorJump").replaceChildren();
+      el("onlyOffers").checked=false;
       numberEnemies(frames);
       starts=new Map();
       offers=[];
@@ -222,12 +243,67 @@ export function mountRun(root,helpers) {
         starts.set(f.floor,i);
         el("floorJump").add(new Option(f.floor?f.floor+"階　"+title(f):"ネオー",i));
       });
-      el("floorJump").disabled=el("scrub").disabled=el("onlyOffers").disabled=false;
+      el("floorJump").disabled=el("scrub").disabled=el("analyzeSeed").disabled=el("defaultSeed").disabled=false;
+      el("onlyOffers").disabled=!offers.length;
       el("scrub").max=frames.length-1;
       renderRewards();
+      journey=routeView(data,title,rooms,jump);
       restart();
+  }
+  async function load(){
+    const id=++version;
+    controls();
+    try{
+      original=await Promise.all([fetchFile("run.json?v=4"),fetchFile("run.bin",false)]);
+      if(id!==version)return;
+      install(...original);
     }catch(e){if(id===version)fail(e)}
   }
+  for(const id of ["showTrail","showHP"])el(id).addEventListener("click",()=>{playing=false;schedule()});
+  el("copySeed").onclick=async()=>{
+    try{await navigator.clipboard.writeText(el("seedCode").value);el("seedNote").textContent="コピーしました。"}
+    catch{el("seedCode").select()}
+  };
+  el("defaultSeed").onclick=()=>{el("seedNote").textContent="";install(...original)};
+  el("stopSeed").onclick=()=>controller?.abort();
+  el("seedCode").oninput=()=>{el("seedNote").textContent="英数字のシードでA20Hを1ラン計算します。初回は追加データを読み込みます。"};
+  el("seedForm").onsubmit=async e=>{
+    e.preventDefault();
+    const note=el("seedNote");
+    let seed;
+    try{seed=parseSeed(el("seedCode").value)}catch(error){note.textContent=error.message;return}
+    if(seed===original[0].seed){el("defaultSeed").click();return}
+    if(seed===data.seed){restart();return}
+    if(controller)return;
+    playing=false;schedule();
+    const task=controller=new AbortController();
+    const lock=on=>{
+      for(const node of root.children)if(node.id!=="seedForm")node.inert=on;
+      el("seedCode").disabled=el("analyzeSeed").disabled=el("defaultSeed").disabled=on;
+      el("stopSeed").hidden=!on;
+      el("progressRun").hidden=!on;
+    };
+    lock(true);
+    el("progressBar").removeAttribute("value");
+    el("progressText").textContent="計算が終わると新しいランに切り替わります。";
+    note.textContent="シミュレーターを準備中… 初回は追加のダウンロードがあります。";
+    try{
+      let latest="";
+      const result=await simulate(seed,helpers,(f,n)=>{
+        if(f.offer)latest=f.floor+"階 "+(f.taken>=0?jp(f.offer[f.taken])+"を取得":"全スキップ");
+        el("progressBar").value=f.floor;
+        el("progressText").textContent=title(f)+(latest?"　直近のカード報酬　"+latest:"");
+        note.textContent=`新しいランを計算中　Act ${f.act}・${f.floor}階　HP ${f.hp}/${f.max}　${n}手目`;
+      },task.signal);
+      if(controller!==task)return;
+      note.textContent="計算完了。ネオーから再生します。";
+      install(...result);
+    }catch(err){
+      if(!task.signal.aborted)console.error(err);
+      note.textContent=task.signal.aborted?"計算を中止しました。":"計算できませんでした。通信環境とブラウザの空きメモリを確認してください。";
+      if(controller===task)el("seedCode").value=formatSeed(data.seed);
+    }finally{if(controller===task){controller=null;lock(false)}}
+  };
   el("floorJump").onchange=e=>jump(+e.target.value);
   el("scrub").oninput=e=>jump(+e.target.value);
   el("rewardNext").onclick=()=>jump(neighbor(1));
@@ -253,5 +329,5 @@ export function mountRun(root,helpers) {
     }
   };
   load();
-  return ()=>{version++;cancel();clearTimeout(timer)};
+  return ()=>{version++;controller?.abort();controller=null;cancel();clearTimeout(timer)};
 }

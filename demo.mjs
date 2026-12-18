@@ -1,5 +1,5 @@
 import {decide} from "./combat.mjs?v=3";
-import {mountRun} from "./run.mjs";
+import {mountRun} from "./run.mjs?v=4";
 
 const enemyNames = {
   SpikeSlime_S:"スパイクスライム小",AcidSlime_M:"アシッドスライム中",GremlinTsundere:"盾グレムリン",
@@ -38,10 +38,16 @@ const prompts = {
   CHOOSE:"手札に加えるカード", EXHAUST:"廃棄するカード", UPGRADE:"強化するカード", DUPLICATE:"複製するカード",
   TO_DRAW_TOP:"山札の一番上に戻すカード", DISCARD:"捨てるカード", TO_HAND:"手札に戻すカード"
 };
-const intents = {BUFF:"強化", DEFEND_BUFF:"防御・強化", DEBUFF:"弱体化", STRONG_DEBUFF:"弱体化", DEFEND:"防御", UNKNOWN:"不明", STUN:"スタン", DEFEND_DEBUFF:"防御・弱体"};
+const intents = {BUFF:"強化", DEFEND_BUFF:"防御・強化", DEBUFF:"弱体化", STRONG_DEBUFF:"弱体化", DEFEND:"防御", STUN:"スタン", DEFEND_DEBUFF:"防御・弱体", ESCAPE:"逃走", SLEEP:"睡眠"};
 const results = {win:"勝利",loss:"敗北",escape:"逃走"};
 
 function intent(e) {
+  if(e.intent==="HIDDEN")return "予告非表示";
+  if(e.intent==="UNKNOWN"){
+    const move={CHARGE:"チャージ",PREP_SLAM:"大技の準備",SPLIT:"分裂",SPAWN_ORBS:"オーブ召喚",
+      SPAWN_DAGGER:"短剣召喚",COUNT:"復活待ち",REBIRTH:"復活",REINCARNATE:"復活"}[e.special];
+    return "？ "+(e.name==="Exploder"&&e.special==="BLOCK"?"自爆":move??"特殊行動");
+  }
   const hit = e.damage + (e.hits > 1 ? "×" + e.hits : "");
   return e.intent.startsWith("ATTACK") ? "攻撃 " + hit + ({ATTACK_DEFEND:"＋防御",ATTACK_BUFF:"＋強化",ATTACK_DEBUFF:"＋弱体"}[e.intent]??"") : intents[e.intent]??"特殊";
 }
@@ -102,7 +108,8 @@ function mountPlayer(root,options,full) {
         <select id="speed" aria-label="再生速度">${[0.5,1,2,4,8].map(x=>`<option value="${x}" ${x===1?"selected":""}>${x}倍</option>`).join("")}</select>
       </div>
     </div>
-    ${full?`<div id="route"></div>`:""}
+    ${full?`<div id="route"></div><div class="tripTools"><button id="showTrail">ルート</button><button id="showHP">回復・休憩</button></div>
+    <dialog id="journey" aria-label="ランの記録"></dialog>`:""}
     <div class="demo-grid">
       <div class="battle-screen">
         <div id="arena"></div>
@@ -119,7 +126,7 @@ function mountPlayer(root,options,full) {
     </div>
     <details id="loadout" class="demo-box"><summary>${full?"現在のデッキとレリック":"戦闘開始時のデッキとレリック"}</summary><div id="equipment"></div></details>
     ${full?`<div class="demo-box" id="allRewards"></div>
-    <p class="demo-info">A20Hの1ランをネオーから再生。各局面で端末内のモデルが候補を採点し、実際のプレイ記録に沿って進みます。相談用デッキとは独立しています。</p>`:`
+    <p class="demo-info">A20Hのランをネオーから再生。各局面で端末内のモデルが候補を採点します。敵の「？」にはシミュレーターの現在の行動名を添えています。相談用デッキとは独立しています。</p>`:`
     <p class="demo-info">A20Hの同じランから切り出した6戦です。シミュレーターで計算済みの盤面を使い、手を進めるたびに端末内で推論します。初手を変えると、その後の展開も比較できます。相談用のデッキは使いません。</p>`} `;
 
   let frames, bank, index, timer, generation=0, current, playing, busy;
@@ -142,7 +149,7 @@ function mountPlayer(root,options,full) {
   function unit(u,player,marked,damage) {
     const status = u.powers.map(([k,n])=>(effects[k]??jp(k))+(n>0?" "+n:"")).join("　");
     return `<div class="unit ${player?"player":"opponent"} ${marked?"marked":""} ${damage>0?"hurt":""}">
-      <span class="intent">${player?"ブロック "+u.block:intent(u)}</span>
+      <span class="intent" ${u.intent==="UNKNOWN"?'title="ゲームの？予告。補足はシミュレーターの現在の行動です"':""}>${player?"ブロック "+u.block:intent(u)}</span>
       <div class="emblem">${player?shield:crystal}${damage>0?`<b>−${damage}</b>`:""}</div>
       <strong>${player?"アイアンクラッド":enemyName(u)}</strong>
       <div class="life"><i style="width:${u.hp/u.max*100}%"></i></div>
@@ -323,7 +330,7 @@ function mountPlayer(root,options,full) {
     el("nextMove").textContent="盤面を準備中…";
     const path="battles/"+battles[el("battle").selectedIndex].key;
     try {
-      const [data,bytes]=await Promise.all([fetchFile(path+".json"),fetchFile(path+".bin",false)]);
+      const [data,bytes]=await Promise.all([fetchFile(path+".json?v=4"),fetchFile(path+".bin",false)]);
       if(ticket!==generation)return;
       frames=data;
       bank=new Float32Array(bytes);
