@@ -4,6 +4,8 @@
 #seedForm button,#seedForm input,.tripTools button,#journey button,#expandMap{padding:7px 10px;font-size:13px}
 #seedForm button,#seedForm input{height:37px}
 #analyzeSeed{background:#15684e;color:white}
+#randomSeed{background:var(--mint);border-color:#95c5ae}
+#randomSeed:hover{background:#cff0dc}
 #seedNote{color:var(--muted)}
 #seedNote:empty{display:none}
 #progressRun{width:100%;background:var(--mint);border-radius:10px;padding:10px 14px;color:var(--jade);font-size:13px}
@@ -58,4 +60,9 @@
  #expandMap{font-size:11px}
  .crowd .intent{white-space:normal}
 }
-@media(max-width:380px){#seedForm label{min-width:70%}#seedForm input{min-width:98px}#seedForm #copySeed,#seedForm #defaultSeed{height:26px}}
+@media(max-width:610px){
+ #seedForm label{min-width:calc(100% - 64px);order:-2}
+ #copySeed{order:-1}
+ #seedForm input{min-width:98px}
+ #analyzeSeed,#randomSeed{flex:auto}
+}

@@ -1,5 +1,5 @@
 import {evaluate} from "./inference.mjs";
-import {mountDemo} from "./demo.mjs?v=4";
+import {mountDemo} from "./demo.mjs?v=5";
 
 const $ = id => document.getElementById(id);
 const svg = id => `<svg aria-hidden="true"><use href="./icons.svg#${id}"/></svg>`;
@@ -337,7 +337,7 @@ async function render(){
     $("theater").innerHTML='<div class="panel pending">'+svg("bot")+'ランを準備中です。初回はモデルと再生データを読み込みます。</div>';
     try{
       const [,battles]=await Promise.all([loadTask??=load(),fetchFile("battles/index.json")]);
-      if(ticket===version) disposeDemo=mountDemo($("theater"),{ort,session,battles,tie:vocab.tie,jp,fetchFile,gifts,costs});
+      if(ticket===version) disposeDemo=mountDemo($("theater"),{ort,session,battles,catalog:vocab.cards,tie:vocab.tie,jp,fetchFile,gifts,costs});
     }catch(e){
       if(ticket!==version)return;
       console.error(e);

@@ -1,5 +1,5 @@
 import {routeView,recovery} from "./route.mjs";
-import {parseSeed,formatSeed,simulate} from "./seed.mjs";
+import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=5";
 const rooms = {MONSTER:"通常戦",ELITE:"エリート",EMERALD:"強化エリート",SHOP:"商人",EVENT:"？マス",TREASURE:"宝箱",BOSS:"ボス",REST:"休憩所"};
 const screens = {NEOW:"ネオーのボーナス",MAP:"ルート選択",EVENT:"イベント",COMBAT_REWARD:"報酬",CARD_REWARD:"カード報酬",BOSS_RELIC:"ボスレリック",SHOP:"商人",CAMPFIRE:"休憩所",DECK_SELECT:"カード選択"};
 const events = {"Bonfire Elementals":"焚き火の精霊",Transmorgrifier:"変化の祠","Back to Basics":"基本に返れ",Addict:"中毒者","N'loth":"エヌロス",MindBloom:"マインドブルーム","Winding Halls":"曲がりくねった廊下","Upgrade Shrine":"強化の祠","Spire Heart":"塔の心臓"};
@@ -11,18 +11,21 @@ const count = deck=>Object.values(deck).reduce((a,b)=>a+b,0);
 const signed = n=>n>0?"+"+n:String(n);
 
 export function mountRun(root,helpers) {
-  const {ort,session,tie,jp,fetchFile,gifts,costs,el,label,board,ranking,equipment,decide,changes,numberEnemies,enemyName,potions,animate,cancel}=helpers;
+  const {ort,session,tie,jp,fetchFile,gifts,costs,el,label,board,pileButton,showPile,cardView,ranking,equipment,decide,changes,numberEnemies,enemyName,potions,animate,cancel}=helpers;
   let data,frames,bank,offers,starts,position=0,playing=true,busy=true,timer,version=0;
   let journey,controller,original;
   root.insertAdjacentHTML("afterbegin",`<form id="seedForm">
     <label>シード <input id="seedCode" maxlength="13" autocomplete="off" spellcheck="false" required></label>
-    <button id="analyzeSeed" disabled>このシードで実行</button><button type="button" id="copySeed">コピー</button>
+    <button id="analyzeSeed" disabled>このシードで実行</button>
+    <button type="button" id="randomSeed" disabled>ランダムで実行</button>
+    <button type="button" id="copySeed">コピー</button>
     <button type="button" id="defaultSeed" disabled>初期ラン</button><button type="button" id="stopSeed" hidden>中止</button>
     <small id="seedNote" role="status"></small>
     <div id="progressRun" hidden><progress id="progressBar" max="56"></progress><span id="progressText"></span></div></form>`);
   el("route").innerHTML=`<div id="runStats">ネオーからのランを読み込み中…</div>
     <input type="range" min="0" value="0" id="scrub" aria-label="ランの再生位置" disabled>
     <label><input id="onlyOffers" type="checkbox" disabled>報酬だけ</label>`;
+  el("runStats").onclick=showPile;
   el("hand").innerText="初回は約13 MBのランデータを読み込みます。";
   function name(m,f) {
     if(f.enemies)return label(m,f);
@@ -90,8 +93,8 @@ export function mountRun(root,helpers) {
     }
     const rows=offer?offer.map((id,j)=>[jp(id),f.taken===j]):f.moves.map(m=>[name(m,f),m===move]);
     el("arena").innerHTML=`<div class="scene"><small>${context}</small><h2>${title(f)}</h2>
-      <div class="choices-run ${offer?"offer-run":""}">${rows.map(([text,on])=>`<div class="${on?"accepted":"passed"}">
-        <span>${on?(offer?"✓ 取得":"✓ 選択"):offer?"見送り":"候補"}</span><b>${text}</b></div>`).join("")}</div>
+      <div class="choices-run ${offer?"offer-run":""}">${rows.map(([text,on],j)=>`<div class="${on?"accepted":"passed"}">
+        <span>${on?(offer?"✓ 取得":"✓ 選択"):offer?"見送り":"候補"}</span>${offer?cardView({name:offer[j]}):`<b>${text}</b>`}</div>`).join("")}</div>
       </div>`;
     const list=el("arena").querySelector(".choices-run"),picked=list.querySelector(".accepted");
     if(picked)list.scrollTop=picked.offsetTop-(list.clientHeight-picked.offsetHeight)/2;
@@ -161,7 +164,7 @@ export function mountRun(root,helpers) {
     el("floorJump").value=starts.get(f.floor);
     el("scrub").value=i;
     const inv=data.inventory[f.inventory];
-    el("runStats").innerHTML=`<b>Act ${f.act}　${f.floor}階</b>　${f.gold} G　${count(inv.deck)}枚　<span>${i+1} / ${frames.length} 手</span>`;
+    el("runStats").innerHTML=`<b>Act ${f.act}　${f.floor}階</b>　${f.gold} G　${pileButton("deck",count(inv.deck))}　<span>${i+1} / ${frames.length} 手</span>`;
     equipment(inv);
     el("loadout").querySelector("summary").textContent=`現在のデッキ ${count(inv.deck)}枚・レリック ${inv.relics.length}個`;
     el("allRewards").querySelector("[aria-current]")?.removeAttribute("aria-current");
@@ -243,7 +246,8 @@ export function mountRun(root,helpers) {
         starts.set(f.floor,i);
         el("floorJump").add(new Option(f.floor?f.floor+"階　"+title(f):"ネオー",i));
       });
-      el("floorJump").disabled=el("scrub").disabled=el("analyzeSeed").disabled=el("defaultSeed").disabled=false;
+      el("floorJump").disabled=el("scrub").disabled=false;
+      setSeedDisabled(false);
       el("onlyOffers").disabled=!offers.length;
       el("scrub").max=frames.length-1;
       renderRewards();
@@ -254,7 +258,7 @@ export function mountRun(root,helpers) {
     const id=++version;
     controls();
     try{
-      original=await Promise.all([fetchFile("run.json?v=4"),fetchFile("run.bin",false)]);
+      original=await Promise.all([fetchFile("run.json?v=5"),fetchFile("run.bin",false)]);
       if(id!==version)return;
       install(...original);
     }catch(e){if(id===version)fail(e)}
@@ -265,6 +269,14 @@ export function mountRun(root,helpers) {
     catch{el("seedCode").select()}
   };
   el("defaultSeed").onclick=()=>{el("seedNote").textContent="";install(...original)};
+  function setSeedDisabled(disabled){
+    for(const id of ["seedCode","analyzeSeed","randomSeed","defaultSeed"])el(id).disabled=disabled;
+  }
+  el("randomSeed").onclick=()=>{
+    const [seed]=crypto.getRandomValues(new BigUint64Array(1));
+    el("seedCode").value=formatSeed(seed);
+    el("seedForm").requestSubmit();
+  };
   el("stopSeed").onclick=()=>controller?.abort();
   el("seedCode").oninput=()=>{el("seedNote").textContent="英数字のシードでA20Hを1ラン計算します。初回は追加データを読み込みます。"};
   el("seedForm").onsubmit=async e=>{
@@ -279,7 +291,7 @@ export function mountRun(root,helpers) {
     const task=controller=new AbortController();
     const lock=on=>{
       for(const node of root.children)if(node.id!=="seedForm")node.inert=on;
-      el("seedCode").disabled=el("analyzeSeed").disabled=el("defaultSeed").disabled=on;
+      setSeedDisabled(on);
       el("stopSeed").hidden=!on;
       el("progressRun").hidden=!on;
     };

@@ -15,7 +15,7 @@ export function formatSeed(value){
 
 export function simulate(seed,{decide,ort,session,tie},onProgress,signal){
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL("./seed-worker.js",import.meta.url));
+    const worker=new Worker(new URL("./seed-worker.js?v=5",import.meta.url));
     const frames=[],inventory=[],maps={};
     let bank=new Float32Array(256*4096),size=0,previous="",lastOffer=-1;
     const close=()=>{signal.removeEventListener("abort",abort);worker.terminate()};

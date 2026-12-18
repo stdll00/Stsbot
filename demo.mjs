@@ -1,7 +1,14 @@
 import {decide} from "./combat.mjs?v=3";
-import {mountRun} from "./run.mjs?v=4";
+import {mountRun} from "./run.mjs?v=5";
+import {portrait,forecast,icon,illustratedCard} from "./art.mjs?v=5";
 
 const enemyNames = {
+  SpikeSlime_M:"スパイクスライム中",AcidSlime_S:"アシッドスライム小",BanditBear:"熊",BanditChild:"ロミオの手下",
+  BanditLeader:"盗賊のリーダー",BookOfStabbing:"刺創の本",Champ:"チャンプ",Deca:"デカ",Donu:"ドヌー",
+  FungiBeast:"キノコビースト",FuzzyLouseNormal:"赤の虱",GremlinFat:"太っちょグレムリン",GremlinLeader:"グレムリンリーダー",
+  GremlinWarrior:"怒りのグレムリン",Hexaghost:"ヘクサゴースト",Lagavulin:"ラガヴーリン",Maw:"モー",Mugger:"強盗",
+  Nemesis:"ネメシス",Serpent:"蛇",Snecko:"スネッコ",TheCollector:"コレクター",TheGuardian:"ガーディアン",
+  TorchHead:"松明の頭",WrithingMass:"もがき悶える塊",
   SpikeSlime_S:"スパイクスライム小",AcidSlime_M:"アシッドスライム中",GremlinTsundere:"盾グレムリン",
   GremlinWizard:"魔術師",GremlinThief:"盗賊グレムリン",FuzzyLouseDefensive:"緑の虱",Looter:"盗賊",
   GremlinNob:"グレムリンノブ","Shelled Parasite":"殻付きパラサイト",Chosen:"選ばれし者",Byrd:"バード",
@@ -61,13 +68,7 @@ const shield = `<svg viewBox="0 0 100 100" aria-hidden="true">
   <path fill="#258372" stroke="none" d="M50 12 19 24 22 53Q27 74 50 87Z"/>
   <path fill="#ffebb4" stroke="none" d="M50 16 59 35 54 61 70 55 70 62 54 68 55 78 45 78 46 68 30 62 30 55 46 61 41 35Z"/>
 </svg>`;
-const crystal = `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="none">
-  <path fill="#8d333b" stroke="#ffb68f" d="M50 5 82 29 76 67 50 94 24 67 18 29Z"/>
-  <path fill="#fb8160" d="M50 5 64 35 50 76 36 35Z"/><path fill="#ffd3a2" d="M50 5 36 35 18 29Z"/>
-  <path fill="#df564d" d="M50 5 82 29 64 35ZM24 67 36 35 50 76Z"/>
-  <path fill="#ffc488" d="M50 23 56 40 50 60 44 40Z"/>
-  <path stroke="#ffb68f" stroke-width="3" d="M8 40 13 68 31 84M92 40 87 68 69 84"/>
-</svg>`;
+const pileLabels={deck:"デッキ",draw:"山札",discard:"捨て札",exhaust:"廃棄札"};
 
 function changes(edge) {
   return [[edge.dmg_dealt,"ダメージ"],[edge.block_gained,"ブロック"],[edge.hp_lost,"被ダメージ"],[edge.hp_healed,"回復"]]
@@ -110,6 +111,12 @@ function mountPlayer(root,options,full) {
     </div>
     ${full?`<div id="route"></div><div class="tripTools"><button id="showTrail">ルート</button><button id="showHP">回復・休憩</button></div>
     <dialog id="journey" aria-label="ランの記録"></dialog>`:""}
+    <dialog id="pileDialog" aria-labelledby="pileTitle"></dialog>
+    <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+      <filter id="clearMist" color-interpolation-filters="sRGB">
+        <feComponentTransfer><feFuncA type="linear" slope="2" intercept="-1"/></feComponentTransfer>
+      </filter>
+    </svg>
     <div class="demo-grid">
       <div class="battle-screen">
         <div id="arena"></div>
@@ -131,6 +138,35 @@ function mountPlayer(root,options,full) {
 
   let frames, bank, index, timer, generation=0, current, playing, busy;
   const trail=[];
+  const cardView=(c,state)=>illustratedCard(c,jp,options.catalog,state);
+  let deck,combat;
+  function pileButton(key,count){
+    return `<button type="button" data-pile="${key}" aria-haspopup="dialog">${icon("pile")}${pileLabels[key]} <b>${count}枚</b></button>`;
+  }
+  function showPile(event){
+    const key=event.target.closest("[data-pile]")?.dataset.pile;
+    if(!key)return;
+    const dialog=el("pileDialog"),control=el("playback");
+    const resume=!root.classList.contains("paused")&&!control.disabled;
+    if(resume)control.click();
+    const cards=key==="deck"?deck:combat.piles[key];
+    const entries=Object.entries(cards).sort(([a],[b])=>jp(a).localeCompare(jp(b),"ja"));
+    const known=entries.reduce((n,[,v])=>n+v,0);
+    const total=key==="deck"?known:combat[key];
+    const note={deck:"戦闘中に一時的に加わったカードは含みません。",draw:"名前順でまとめています。引く順番は表示していません。",discard:"山札を補充するときに戻るカードです。",exhaust:"この戦闘で廃棄されたカードです。"};
+    dialog.innerHTML=`<form method="dialog"><button aria-label="閉じる" autofocus>×</button>
+      <h2 id="pileTitle">${pileLabels[key]}　${total}枚</h2></form>
+      <p>${note[key]}</p>
+      <div class="pile-list">${entries.map(([name,n])=>`<div>${cardView({name})}<strong>× ${n}</strong></div>`).join("")}</div>
+      ${total>known?`<p>ほか ${total-known}枚はシミュレーターの出力上限で内訳を取得できません。</p>`:""}
+      ${total?"":"<p>カードはありません。</p>"}`;
+    dialog.onclose=()=>{
+      if(resume&&control.isConnected&&root.classList.contains("paused")&&control.textContent==="▶ 再生")control.click();
+    };
+    dialog.showModal();
+    dialog.scrollTop=0;
+  }
+  el("hand").onclick=showPile;
   function numberEnemies(data) {
     for(const f of data){
       for(const e of f.enemies??[]){
@@ -149,12 +185,12 @@ function mountPlayer(root,options,full) {
   function unit(u,player,marked,damage) {
     const status = u.powers.map(([k,n])=>(effects[k]??jp(k))+(n>0?" "+n:"")).join("　");
     return `<div class="unit ${player?"player":"opponent"} ${marked?"marked":""} ${damage>0?"hurt":""}">
-      <span class="intent" ${u.intent==="UNKNOWN"?'title="ゲームの？予告。補足はシミュレーターの現在の行動です"':""}>${player?"ブロック "+u.block:intent(u)}</span>
-      <div class="emblem">${player?shield:crystal}${damage>0?`<b>−${damage}</b>`:""}</div>
+      <div class="tell">${player?`<span class="intent">${icon("defend")}ブロック ${u.block}</span>`:forecast(u,intent(u))}</div>
+      <div class="emblem">${portrait(player?null:u.name)}${damage>0?`<b>−${damage}</b>`:""}</div>
       <strong>${player?"アイアンクラッド":enemyName(u)}</strong>
       <div class="life"><i style="width:${u.hp/u.max*100}%"></i></div>
-      <b>${u.hp} / ${u.max}${!player && u.block?" ◇"+u.block:""}</b>
-      <small title="${status}">${status}</small>
+      <b>${u.hp} / ${u.max}${!player && u.block?`<span class="armor">${icon("defend")}${u.block}</span>`:""}</b>
+      <small title="${status}">${status?status.split("　").map(power=>`<span>${power}</span>`).join(""):""}</small>
     </div>`;
   }
   function board(f,move,last,prev,step) {
@@ -172,13 +208,18 @@ function mountPlayer(root,options,full) {
       <div class="recent">${last ? last.label+"　"+changes(last.edge) : "戦闘開始"}</div>`;
     const selecting=prompts[f.purpose];
     const cards=selecting ? f.moves.filter(m=>m.verb==="SELECT_CARD") : f.hand;
-    el("hand").innerHTML=`<div class="hand-head"><b>${selecting||"手札"}　<span>⚡ ${f.energy}</span></b><small>山札 ${f.draw}　捨て札 ${f.discard}</small></div>
-      <div class="cards">${cards.map(c=>{
+    combat=f;
+    const count=Object.values(deck).reduce((n,v)=>n+v,0);
+    el("hand").innerHTML=`<div class="hand-head"><b>${selecting||"手札"}　<span>${icon("energy")} ${f.energy}</span></b>
+        <div class="piles">${pileButton("deck",count)}${pileButton("draw",f.draw)}${pileButton("discard",f.discard)}${f.exhaust?pileButton("exhaust",f.exhaust):""}</div>
+      </div>
+      <div class="cards ${selecting?"selection":""}">${cards.map(c=>{
         const chosen=selecting?c.id===move.id:move.verb==="PLAY" && move.source===c.slot;
         const playable=selecting||f.moves.some(m=>m.verb==="PLAY" && m.source===c.slot);
-        const cost=c.cost===-1?"X":c.cost===-2?"–":c.cost;
-        return `<span class="${chosen?"chosen":playable?"":"dim"}">${selecting?"":`<i>${cost}</i>`}${jp(c.name)}</span>`;
+        return cardView(c,chosen?"chosen":playable?"":"dim");
       }).join("")||"手札なし"}</div>`;
+    const chosen=el("hand").querySelector(".selection .chosen");
+    if(chosen)chosen.parentElement.scrollTop=chosen.offsetTop-(chosen.parentElement.clientHeight-chosen.offsetHeight)/2;
   }
   function log() {
     el("history").innerHTML=trail.slice().reverse().map(t=>`<div><span>T${t.turn}</span><b>${t.label}</b><small>${changes(t.edge)}</small></div>`).join("") || "最初の一手を待っています";
@@ -195,7 +236,8 @@ function mountPlayer(root,options,full) {
       el("ranking").scrollTop=0;
   }
   function equipment(first) {
-      const cards=Object.entries(first.deck);
+      deck=first.deck;
+      const cards=Object.entries(deck);
       el("equipment").innerHTML=`<h3>デッキ　${cards.reduce((sum,[,n])=>sum+n,0)}枚</h3>
         ${cards.map(([name,n])=>`<span>${jp(name)}${n>1?" ×"+n:""}</span>`).join("")}
         <h3>レリック　${first.relics.length}個</h3>
@@ -330,7 +372,7 @@ function mountPlayer(root,options,full) {
     el("nextMove").textContent="盤面を準備中…";
     const path="battles/"+battles[el("battle").selectedIndex].key;
     try {
-      const [data,bytes]=await Promise.all([fetchFile(path+".json?v=4"),fetchFile(path+".bin",false)]);
+      const [data,bytes]=await Promise.all([fetchFile(path+".json?v=5"),fetchFile(path+".bin",false)]);
       if(ticket!==generation)return;
       frames=data;
       bank=new Float32Array(bytes);
@@ -346,7 +388,7 @@ function mountPlayer(root,options,full) {
     }catch(e){if(ticket===generation)failure(e)}
   }
   if(full){
-    const dispose=mountRun(root,{...options,el,label,board,ranking,equipment,decide,changes,numberEnemies,enemyName,potions,
+    const dispose=mountRun(root,{...options,el,label,board,pileButton,showPile,cardView,ranking,equipment,decide,changes,numberEnemies,enemyName,potions,
       animate:(f,next)=>animateMove(f,f.effect,generation,next),cancel:()=>generation++});
     return ()=>{dispose();root.replaceChildren()};
   }
