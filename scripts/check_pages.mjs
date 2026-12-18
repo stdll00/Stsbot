@@ -5,6 +5,8 @@ import {evaluate} from "../runs/advisor-site/inference.mjs";
 import {decide} from "../runs/advisor-site/combat.mjs";
 import {parseSeed,formatSeed} from "../runs/advisor-site/seed.mjs";
 import {recovery} from "../runs/advisor-site/route.mjs";
+import {buildJournal,outcome} from "../runs/advisor-site/journal.mjs";
+import {eventName,eventChoice} from "../runs/advisor-site/events.mjs";
 ort.env.wasm.numThreads=1;
 const read=path=>readFileSync("runs/advisor-site/"+path);
 const bank=new Float32Array(Uint8Array.from(read("vectors.bin")).buffer);
@@ -22,6 +24,24 @@ assert.equal(fixtures.length,14);
 assert.equal(good,fixtures.length);
 
 const run = JSON.parse(read("run.json"));
+const id=x=>x;
+const journal=buildJournal(run,{jp:id,potions:{},title:f=>f.kind,name:m=>m.name||m.verb,where:m=>m.name,rooms:{},changes:()=>""});
+assert.equal(journal.length,57);
+assert.deepEqual(journal.flatMap(s=>s.steps.map(x=>x.i)),run.frames.map((_,i)=>i));
+assert.equal(journal.flatMap(s=>s.rows.filter(r=>r.topic==="カード報酬")).length,29);
+assert.equal(journal[6].start,61);
+assert.equal(journal[6].arrival,62);
+assert.match(journal[6].rows[0].detail,/ELITE/);
+assert.match(journal[27].heading,/中毒者/);
+assert.match(outcome(run,418,id,{}),/-85 G.*Torii/);
+assert.match(outcome(run,42,id,{}),/削除 Strike_R.*追加 Evolve/);
+assert.match(outcome(run,121,id,{}),/強化 Dark Embrace\+/);
+assert.match(outcome(run,839,id,{}),/青い鍵/);
+assert.match(outcome(run,1194,id,{}),/GamblersBrew/);
+assert.match(outcome(run,780,id,{}),/最大HP -7/);
+assert.match(eventChoice(run.frames[499].moves[1],run.frames[499],id,{}),/Ice Cream/);
+assert.match(eventChoice(run.frames[418].moves[0],run.frames[418],id,{}),/85 G/);
+for(const key of JSON.parse(read("encoder.json")).v.event.slice(1))assert.notEqual(eventName(key),key);
 function checkPiles(f) {
   for(const key of ["draw","discard","exhaust"]){
     const counts=Object.values(f.piles[key]);
@@ -50,6 +70,7 @@ for(const [i,f] of run.frames.entries()){
   const s = new Int32Array(engine.memory.buffer,engine.observe(),80);
   assert.equal(s[3],f.floor);
   assert.equal(s[4],f.hp);
+  assert.deepEqual(f.keys,["ruby","emerald","sapphire"].filter((_,k)=>s[49+k]));
   if(f.enemies){
     checkPiles(f);
     assert.deepEqual([f.draw,f.discard,f.exhaust],Array.from(s.slice(13,16)));

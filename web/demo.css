@@ -182,11 +182,6 @@ nav a:last-child{margin-left:auto}
 .run-view #history button small{text-align:left;margin:0;grid-column:1}
 .run-view #history button small:last-child{grid-column:2}
 #allRewards{margin-top:14px}
-.reward-table{margin-top:14px}
-.reward-table>*{display:grid;grid-template-columns:7% 29% 64%;align-items:center;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:0;font-weight:500;border-top:1px solid var(--line);line-height:1.5;font-size:13px}
-.reward-table>div{background:#f3f6f2;color:var(--muted)}
-.reward-table button span:last-child{color:var(--muted)}
-.reward-table button[aria-current]{background:var(--mint);box-shadow:inset 3px 0 var(--jade)}
 #rewardNext,#rewardPrev{font-size:13px;padding:8px 12px}
 #player button:disabled{opacity:.53;cursor:default}
 .foes .unit{min-width:0}
@@ -214,8 +209,6 @@ nav a:last-child{margin-left:auto}
  .offer-run>div{padding:6px 3px;min-height:98px}
  .offer-run span{font-size:10px}
  .consequence{font-size:12px;margin-top:10px}
- .reward-table>*{grid-template-columns:9% 31% 60%;font-size:11px;padding:9px 1px;gap:0}
- .reward-table b{padding-right:4px}
  #allRewards h2{flex-wrap:wrap}
 }
 @media(min-width:761px){

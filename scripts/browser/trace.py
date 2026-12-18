@@ -8,7 +8,7 @@ from net import Net
 
 if "features" not in globals():
     from scripts.combat_demo import card, describe, features
-    from scripts.run_demo import option
+    from scripts.run_demo import option, run_state
 
 with open("encoder.json", encoding="utf8") as config:
     meta = json.load(config)
@@ -48,6 +48,7 @@ def encode(raw):
         pos += arr.nbytes
     bank.extra.clear()
     f = features(obs, bank)
+    f.update(run_state(schema, obs))
     s = obs["scalars"]
     kind = schema.enums["decision_kind"][s[0]]
     combat = bool(s[9] and obs["monsters"][:, 0].any())

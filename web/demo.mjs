@@ -1,5 +1,5 @@
 import {decide} from "./combat.mjs?v=3";
-import {mountRun} from "./run.mjs?v=5";
+import {mountRun} from "./run.mjs?v=6";
 import {portrait,forecast,icon,illustratedCard} from "./art.mjs?v=5";
 
 const enemyNames = {
@@ -22,6 +22,10 @@ const enemyNames = {
   BronzeAutomaton:"オートマトン", BronzeOrb:"ブロンズオーブ", CorruptHeart:"堕落の心臓"
 };
 const potions = {
+  AttackPotion:"アタックポーション",CultistPotion:"狂信者ポーション",DistilledChaos:"蒸留された混沌",
+  DuplicationPotion:"複製ポーション",ElixirPotion:"エリクサー",EntropicBrew:"エントロピーの醸造酒",
+  EssenceOfSteel:"鋼のエッセンス",FairyPotion:"瓶詰の妖精",HeartOfIron:"鉄の心臓",
+  LiquidBronze:"液体ブロンズ",SmokeBomb:"煙玉",SneckoOil:"スネッコオイル",
   BloodPotion:"血のポーション", SpeedPotion:"スピードポーション",
   PowerPotion:"パワーポーション", "Regen Potion":"再生ポーション", "Block Potion":"ブロックポーション",
   ColorlessPotion:"無色のポーション", "Weak Potion":"脱力ポーション", "Strength Potion":"筋力ポーション",
@@ -109,7 +113,7 @@ function mountPlayer(root,options,full) {
         <select id="speed" aria-label="再生速度">${[0.5,1,2,4,8].map(x=>`<option value="${x}" ${x===1?"selected":""}>${x}倍</option>`).join("")}</select>
       </div>
     </div>
-    ${full?`<div id="route"></div><div class="tripTools"><button id="showTrail">ルート</button><button id="showHP">回復・休憩</button></div>
+    ${full?`<div id="route"></div><div class="tripTools"><button id="showTrail">ルート</button><button id="showHP">回復・休憩</button><button id="showLog" disabled>ラン履歴 ↓</button></div>
     <dialog id="journey" aria-label="ランの記録"></dialog>`:""}
     <dialog id="pileDialog" aria-labelledby="pileTitle"></dialog>
     <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">

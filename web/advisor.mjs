@@ -1,5 +1,5 @@
 import {evaluate} from "./inference.mjs";
-import {mountDemo} from "./demo.mjs?v=5";
+import {mountDemo} from "./demo.mjs?v=6";
 
 const $ = id => document.getElementById(id);
 const svg = id => `<svg aria-hidden="true"><use href="./icons.svg#${id}"/></svg>`;

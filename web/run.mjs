@@ -1,19 +1,21 @@
+import {mountJournal,outcome} from "./journal.mjs?v=6";
+import {eventName,eventChoice} from "./events.mjs?v=6";
 import {routeView,recovery} from "./route.mjs";
-import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=5";
+import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=6";
 const rooms = {MONSTER:"通常戦",ELITE:"エリート",EMERALD:"強化エリート",SHOP:"商人",EVENT:"？マス",TREASURE:"宝箱",BOSS:"ボス",REST:"休憩所"};
-const screens = {NEOW:"ネオーのボーナス",MAP:"ルート選択",EVENT:"イベント",COMBAT_REWARD:"報酬",CARD_REWARD:"カード報酬",BOSS_RELIC:"ボスレリック",SHOP:"商人",CAMPFIRE:"休憩所",DECK_SELECT:"カード選択"};
-const events = {"Bonfire Elementals":"焚き火の精霊",Transmorgrifier:"変化の祠","Back to Basics":"基本に返れ",Addict:"中毒者","N'loth":"エヌロス",MindBloom:"マインドブルーム","Winding Halls":"曲がりくねった廊下","Upgrade Shrine":"強化の祠","Spire Heart":"塔の心臓"};
-const actions = {RestOption:"休憩",SmithOption:"鍛冶",RecallOption:"思い出す",SAPPHIRE_KEY:"青い鍵",EMERALD_KEY:"緑の鍵",CARD:"カード報酬を開く",SHOP:"店に入る",SHOP_PURGE:"カード削除"};
+const screens = {MATCH_GAME:"神経衰弱",CHEST:"宝箱",NEOW:"ネオーのボーナス",MAP:"ルート選択",EVENT:"イベント",COMBAT_REWARD:"報酬",CARD_REWARD:"カード報酬",BOSS_RELIC:"ボスレリック",SHOP:"商人",CAMPFIRE:"休憩所",DECK_SELECT:"カード選択"};
+
+const actions = {LiftOption:"筋力を上げる",TokeOption:"カード削除",DigOption:"発掘",CHEST:"宝箱を開ける",SINGING_BOWL:"カードの代わりに最大HPを増やす",RestOption:"休憩",SmithOption:"鍛冶",RecallOption:"思い出す",SAPPHIRE_KEY:"青い鍵",EMERALD_KEY:"緑の鍵",CARD:"カード報酬を開く",SHOP:"店に入る",SHOP_PURGE:"カード削除"};
 const purposes = {REMOVE:"削除",UPGRADE:"強化",TRANSFORM:"変化",DUPLICATE:"複製"};
 const selected = f=>f.moves.find(m=>m.id===f.chosen);
 const skipped = (f,jp)=>f.offer.filter((_,i)=>i!==f.taken).map(jp).join("、");
 const count = deck=>Object.values(deck).reduce((a,b)=>a+b,0);
-const signed = n=>n>0?"+"+n:String(n);
+
 
 export function mountRun(root,helpers) {
   const {ort,session,tie,jp,fetchFile,gifts,costs,el,label,board,pileButton,showPile,cardView,ranking,equipment,decide,changes,numberEnemies,enemyName,potions,animate,cancel}=helpers;
   let data,frames,bank,offers,starts,position=0,playing=true,busy=true,timer,version=0;
-  let journey,controller,original;
+  let journey,controller,original,highlight;
   root.insertAdjacentHTML("afterbegin",`<form id="seedForm">
     <label>シード <input id="seedCode" maxlength="13" autocomplete="off" spellcheck="false" required></label>
     <button id="analyzeSeed" disabled>このシードで実行</button>
@@ -38,12 +40,10 @@ export function mountRun(root,helpers) {
     switch(m.kind){
       case "NEOW": return m.name?(gifts[m.name]?.[0]??m.name)+(m.cost==="NONE"?"":" ／ "+(costs[m.cost]??m.cost)):"先へ進む";
       case "MAP": return rooms[m.name]+(m.arg>=0?"（左から"+(m.arg+1)+"列目）":"");
-      case "EVENT": {
-        if(f.moves.length===1)return "先へ進む";
-        const pick={4:["変化","立ち去る"],25:["削除","初期カードを強化"],27:["85 Gを払う","呪いを受ける","立ち去る"],30:["交換 ①","交換 ②","立ち去る"],37:["戦争","覚醒","富"],41:["狂気","受け入れる","引き返す"],44:["強化","立ち去る"]};
-        return (data===original?.[0]?pick[f.floor]?.[m.source]:null)??"選択肢 "+(m.source+1);
-      }
-      case "CAMPFIRE":return actions[m.name]+(m.arg?"（"+m.arg+" HP）":"");
+      case "EVENT":return eventChoice(m,f,jp,potions);
+      case "MATCH_SLOT":return (m.source+1)+"枚目をめくる"+(item?"（"+item+"）":"");
+      case "GOLD":case "STOLEN_GOLD":return m.arg+" Gを回収";
+      case "CAMPFIRE":return actions[m.name]??m.name;
       case "SHOP_RELIC": case "SHOP_POTION":return item+" ／ "+m.arg+" G";
       case "SHOP_PURGE":return actions[m.kind]+" ／ "+m.arg+" G";
       default:return actions[m.kind]??(item||"選択肢 "+(m.source+1));
@@ -52,7 +52,7 @@ export function mountRun(root,helpers) {
   function title(f) {
     if(f.enemies)return [...new Set(f.enemies.map(e=>enemyName(e).replace(/[①②③④⑤]/g,"")))].join("・");
     if(f.offer)return "カード報酬";
-    if(f.kind==="EVENT"){const id=f.moves.find(m=>m.kind==="EVENT")?.name;return events[id]??id??"イベント"}
+    if(f.kind==="EVENT")return eventName(f.event||f.moves.find(m=>m.kind==="EVENT")?.name);
     if(f.kind==="DECK_SELECT"&&purposes[f.purpose])return "カードの"+purposes[f.purpose];
     return screens[f.kind]??f.kind;
   }
@@ -60,19 +60,8 @@ export function mountRun(root,helpers) {
     const f=frames[i],next=frames[i+1];
     if(f.effect)return (f.effect.combat_won?"勝利　":"")+changes(f.effect);
     if(!next)return "";
-    const a=data.inventory[f.inventory],b=data.inventory[next.inventory];
-    const diff=[];
-    if(f.healed||f.kind==="CAMPFIRE")diff.push(recovery(frames,i,data));
-    else if(f.hp!==next.hp)diff.push("HP "+signed(next.hp-f.hp));
-    if(f.gold!==next.gold)diff.push(signed(next.gold-f.gold)+" G");
-    if(a!==b){
-      for(const key of new Set([...Object.keys(a.deck),...Object.keys(b.deck)])){
-        const n=(b.deck[key]||0)-(a.deck[key]||0);
-        if(n)diff.push(jp(key)+" "+signed(n));
-      }
-      for(const key of b.relics)if(!a.relics.includes(key))diff.push(jp(key)+" 入手");
-    }
-    return diff.join("　");
+    const result=outcome(data,i,jp,potions);
+    return f.kind==="CAMPFIRE"||f.healed?recovery(frames,i,data)+"　"+result.replace(/回復 (?:\+)?\d+/,""):result;
   }
   function renderChoice(i,f,move) {
     const offer=f.offer;
@@ -99,7 +88,7 @@ export function mountRun(root,helpers) {
     const list=el("arena").querySelector(".choices-run"),picked=list.querySelector(".accepted");
     if(picked)list.scrollTop=picked.offsetTop-(list.clientHeight-picked.offsetHeight)/2;
     let detail=delta(i);
-    if(offer)detail="見送り　"+skipped(f,jp);
+    if(offer)detail="見送り　"+skipped(f,jp)+(move.kind==="SINGING_BOWL"?"　"+detail:"");
     else if(!detail && i)detail=delta(i-1);
     el("hand").innerHTML=`<div class="hand-head"><b>HP ${f.hp} / ${f.max}</b><small>${f.gold} G　デッキ ${count(data.inventory[f.inventory].deck)} 枚</small></div>
       <div class="consequence">${detail||"デッキとレリックは下の欄で確認できます。"}</div>`;
@@ -113,16 +102,6 @@ export function mountRun(root,helpers) {
     }
     el("history").innerHTML=html||"ネオーからスタート";
     el("history").scrollTop=0;
-  }
-  function renderRewards() {
-    const picks=offers.filter(i=>frames[i].taken>=0).length;
-    el("allRewards").innerHTML=`<h2>カード報酬一覧 <small>取得 ${picks} 回　全スキップ ${offers.length-picks} 回</small></h2>
-      <p>行を選ぶとその判断まで移動します。報酬を開かずに立ち去った場合も含みます。</p>
-      <div class="reward-table"><div><b>階</b><b>取得</b><b>見送り</b></div>
-      ${offers.map(i=>{
-        const f=frames[i];
-        return `<button data-step="${i}"><span>${f.floor}</span><b>${f.taken>=0?jp(f.offer[f.taken]):"全スキップ"}</b><span>${skipped(f,jp)}</span></button>`;
-      }).join("")}</div>`;
   }
   const rewardsOnly=()=>el("onlyOffers").checked;
   function neighbor(direction){
@@ -167,8 +146,7 @@ export function mountRun(root,helpers) {
     el("runStats").innerHTML=`<b>Act ${f.act}　${f.floor}階</b>　${f.gold} G　${pileButton("deck",count(inv.deck))}　<span>${i+1} / ${frames.length} 手</span>`;
     equipment(inv);
     el("loadout").querySelector("summary").textContent=`現在のデッキ ${count(inv.deck)}枚・レリック ${inv.relics.length}個`;
-    el("allRewards").querySelector("[aria-current]")?.removeAttribute("aria-current");
-    el("allRewards").querySelector(`[data-step="${i}"]`)?.setAttribute("aria-current","true");
+    highlight(i);
   }
   async function show(i,play){
     cancel();
@@ -182,9 +160,10 @@ export function mountRun(root,helpers) {
       controls();
       renderHistory(i);
       journey.update(i);
+      highlight(i);
       el("arena").innerHTML=`<div class="outcome"><strong>${data.win?"心臓撃破":data.hp>0?"ラン終了":"敗北"}</strong><b>${frames.at(-1).floor}階　残りHP ${data.hp}</b></div>`;
       el("nextMove").textContent="ラン終了";
-      el("hand").innerHTML='<div class="finish"><button id="repeatRun">最初から再生</button><button id="reviewRun">カード報酬を振り返る</button></div>';
+      el("hand").innerHTML='<div class="finish"><button id="repeatRun">最初から再生</button><button id="reviewRun">ラン全体を振り返る</button></div>';
       el("repeatRun").onclick=restart;
       el("reviewRun").onclick=()=>el("allRewards").scrollIntoView();
       return;
@@ -250,20 +229,26 @@ export function mountRun(root,helpers) {
       setSeedDisabled(false);
       el("onlyOffers").disabled=!offers.length;
       el("scrub").max=frames.length-1;
-      renderRewards();
       journey=routeView(data,title,rooms,jump);
+      highlight=mountJournal(el("allRewards"),data,{jp,potions,title,name,where:journey.where,rooms,changes});
+      el("showLog").disabled=false;
       restart();
   }
   async function load(){
     const id=++version;
     controls();
     try{
-      original=await Promise.all([fetchFile("run.json?v=5"),fetchFile("run.bin",false)]);
+      original=await Promise.all([fetchFile("run.json?v=6"),fetchFile("run.bin",false)]);
       if(id!==version)return;
       install(...original);
     }catch(e){if(id===version)fail(e)}
   }
   for(const id of ["showTrail","showHP"])el(id).addEventListener("click",()=>{playing=false;schedule()});
+  el("showLog").onclick=()=>{
+    playing=false;
+    schedule();
+    el("allRewards").scrollIntoView();
+  };
   el("copySeed").onclick=async()=>{
     try{await navigator.clipboard.writeText(el("seedCode").value);el("seedNote").textContent="コピーしました。"}
     catch{el("seedCode").select()}

@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from scripts import combat_demo as demo
-from scripts.run_demo import option
+from scripts.run_demo import option, run_state
 from stsbot.a20 import heart
 from stsbot.a20.teacher import REVISION
 
@@ -82,7 +82,7 @@ def bundle_encoder(root, out):
     shutil.copyfile(root / "python/sts_bridge/net.py", out / "net.py")
     source = "\n".join(
         inspect.getsource(fn)
-        for fn in (demo.card, demo.move, demo.powers, demo.describe, demo.features, option)
+        for fn in (demo.card, demo.move, demo.powers, demo.describe, demo.features, option, run_state)
     )
     (out / "trace.py").write_text(
         source + "\n" + (BRIDGE / "trace.py").read_text(encoding="utf8"), encoding="utf8"

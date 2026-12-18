@@ -26,11 +26,28 @@ def option(schema, row):
         return {"kind": kind, "name": name, "arg": arg, "node": int(row[10])}
     elif kind == "EVENT":
         name = V["event"][key]
+        result = {"kind": kind, "name": name, "arg": arg, "params": row[3:6].tolist()}
+        entity = {1: "card", 2: "potion", 3: "relic"}.get(row[6])
+        if entity and row[7]:
+            result["item"] = V[entity][row[7]] + ("+" if entity == "card" and row[8] else "")
+        return result
+    elif kind == "MATCH_SLOT":
+        name = V["card"][key] + ("+" if extra else "")
     elif kind == "CAMPFIRE":
         name = V["campfire_option"][key]
     else:
         name = ""
     return {"kind": kind, "name": name, "arg": arg}
+
+
+def run_state(schema, obs):
+    s = obs["scalars"]
+    return {
+        "room": schema.enums["room_symbol"][s[36]],
+        "event": V["event"][s[38]],
+        "potions": [V["potion"][p[1]] for p in obs["potions"] if p[1]],
+        "keys": [key for key, have in zip(("ruby", "emerald", "sapphire"), s[49:52]) if have],
+    }
 
 
 def export_run(out, model, bank_type):
@@ -51,6 +68,7 @@ def export_run(out, model, bank_type):
         combat = bool(s[9] and obs["monsters"][:, 0].any())
         group = 0 if combat else int(heart.model.groups[s[0]])
         f = features(obs, bank)
+        f.update(run_state(schema, obs))
         if kind == "MAP" and obs["options"][0, 0] == 1 and int(s[2]) not in maps:
             maps[int(s[2])] = obs["map"][:, :2].tolist()
         f.update(
@@ -83,7 +101,9 @@ def export_run(out, model, bank_type):
         # A skipped open offer can still be visible at the subsequent reward exit.
         offers = [card(x) for x in obs["cards"] if x[1] == 9]
         if offers and (
-            (kind == "CARD_REWARD" and choice["verb"] in ("SELECT_CARD", "SKIP"))
+            (kind == "CARD_REWARD" and (
+                choice["verb"] in ("SELECT_CARD", "SKIP") or choice.get("kind") == "SINGING_BOWL"
+            ))
             or (
                 kind == "COMBAT_REWARD"
                 and choice["verb"] == "CONFIRM"
@@ -124,6 +144,7 @@ def export_run(out, model, bank_type):
         "frames": frames,
         "inventory": inventories,
         "hp": final["hp"],
+        "max": frames[-1]["max"] + int(events[schema.col("events", "max_hp_delta")]),
         "win": True,
         "maps": maps,
         "seed": str(record["game_seed"]),

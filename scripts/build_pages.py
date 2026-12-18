@@ -329,6 +329,8 @@ def main():
         "art.mjs",
         "demo.mjs",
         "run.mjs",
+        "journal.mjs",
+        "events.mjs",
         "seed.mjs",
         "seed-worker.js",
         "route.mjs",

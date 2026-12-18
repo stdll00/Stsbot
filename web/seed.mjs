@@ -15,7 +15,7 @@ export function formatSeed(value){
 
 export function simulate(seed,{decide,ort,session,tie},onProgress,signal){
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL("./seed-worker.js?v=5",import.meta.url));
+    const worker=new Worker(new URL("./seed-worker.js?v=6",import.meta.url));
     const frames=[],inventory=[],maps={};
     let bank=new Float32Array(256*4096),size=0,previous="",lastOffer=-1;
     const close=()=>{signal.removeEventListener("abort",abort);worker.terminate()};
@@ -53,7 +53,7 @@ export function simulate(seed,{decide,ort,session,tie},onProgress,signal){
         if(f.deck){
           const inv={deck:f.deck,relics:f.relics},s=JSON.stringify(inv);
           if(previous!==s){inventory.push(inv);previous=s}
-          if(f.cards.length && ((f.kind==="CARD_REWARD" && ["SELECT_CARD","SKIP"].includes(m.verb)) ||
+          if(f.cards.length && ((f.kind==="CARD_REWARD" && (["SELECT_CARD","SKIP"].includes(m.verb)||m.kind==="SINGING_BOWL")) ||
             (f.kind==="COMBAT_REWARD" && m.verb==="CONFIRM" && lastOffer!==f.floor))){
             f.offer=f.cards;
             f.taken=m.verb==="SELECT_CARD"?m.source-10:-1;
