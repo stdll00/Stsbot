@@ -1,6 +1,6 @@
 # Stsbot
 
-[ネオーを比較](https://stdll00.github.io/Stsbot/) ・ [カード報酬](https://stdll00.github.io/Stsbot/#card) ・ [ボスレリック](https://stdll00.github.io/Stsbot/#boss) ・ [強化](https://stdll00.github.io/Stsbot/#upgrade) ・ [削除](https://stdll00.github.io/Stsbot/#remove)
+[ネオーを比較](https://stdll00.github.io/Stsbot/) ・ [カード報酬](https://stdll00.github.io/Stsbot/#card) ・ [ボスレリック](https://stdll00.github.io/Stsbot/#boss) ・ [強化](https://stdll00.github.io/Stsbot/#upgrade) ・ [削除](https://stdll00.github.io/Stsbot/#remove) ・ [戦闘デモ](https://stdll00.github.io/Stsbot/#demo)
 
 初代 Slay the Spire の 4 キャラで学習・評価・対戦の再生ができる Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
 
@@ -110,7 +110,13 @@ uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 
 [Stsbot](https://stdll00.github.io/Stsbot/) でネオーのボーナス・代償・ボスをゲーム画面に合わせると、アイアンクラッド A20H のモデルが候補を順位付けする。カード報酬・ボスレリック・強化・削除の画面では、現在のデッキとレリックを直接編集するか、PC 版の `IRONCLAD.autosave` を読み込める。入力内容はブラウザ内に保存する。ファイルは送信も変更もしない。セーブ後の変化は手で修正する。
 
-### 推論と実測の違い
+### 戦闘デモ
+
+[戦闘デモ](https://stdll00.github.io/Stsbot/#demo)を開くと、アイアンクラッドが自動で戦う。一時停止して手札・敵の行動予告・各手の評価値を確認したり、1 手ずつ進めたり戻したりできる。初手を指定すると、次の判断から再びモデルが選ぶ。再生速度は 0.5〜4 倍。戦闘開始時のデッキとレリックは盤面の下で確認できる。
+
+[既存ラン](experiments/five_hour/ironclad-previous.jsonl.gz)の評価シード 2026、インデックス 12000 の 1・5・11・16・33・56 階を使用。各戦闘の開始までは元の行動を再現し、[ビルド時](scripts/combat_demo.py)に初手 3 通りとその後の盤面を Apotheosis で計算する。ブラウザは各盤面の埋め込みと関係情報を読み、手を進めるたびに Transformer と `grouped.npz` の戦闘用の重みで可能な行動を採点する。戦闘中の先読み補助は使わない。デモはこの 6 戦専用で、相談画面のデッキとは独立している。
+
+### 攻略相談での推論と実測の違い
 
 - 推論には Apotheosis の盤面エンコーダーと [grouped.npz](models/a20/grouped.npz) の非戦闘用の重みを使う。カードやレリック単体の埋め込みをビルド時に用意し、入力ごとにブラウザで数値情報と組み合わせ、8 層の Transformer と行動の採点を ONNX Runtime Web で実行する。初回の転送量は約 50 MB。評価値は手の優先度を表す。
 - 場面・Act 別の代表局面でマップやイベント履歴などを補う。ネオーでは初期状態を使う。ポーションは空で、レリックのカウンター、瓶詰め、成長したカードの数値は未反映。デッキは最大 100 枚で、同名の同じ強化状態は 10 枚まで。対象は Act 1〜3。Steam 版を操作する機能はない。
@@ -118,7 +124,7 @@ uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 
 ### ビルドと照合
 
-リポジトリのルートで次を実行し、[プレビュー](http://127.0.0.1:8992/)を開く。Python 版と WebAssembly 版の推薦と評価値を 14 件のテスト入力で照合する。
+リポジトリのルートで次を実行し、[プレビュー](http://127.0.0.1:8992/)を開く。Python 版と WebAssembly 版の選択と評価値を攻略相談 14 件と戦闘デモの全局面で照合し、初手の各分岐から最後まで進めることを検証する。
 
 ```sh
 npm install --prefix runs/advisor --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0

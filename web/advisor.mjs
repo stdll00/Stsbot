@@ -1,8 +1,11 @@
 import {evaluate} from "./inference.mjs";
+import {mountDemo} from "./demo.mjs";
 
 const $ = id => document.getElementById(id);
 const svg = id => `<svg aria-hidden="true"><use href="./icons.svg#${id}"/></svg>`;
 const titles = {neow:"ネオーのボーナス、どれを選ぶ？",card:"この報酬、デッキに入れる？",boss:"ボスレリック、どれを取る？",upgrade:"どのカードを強化する？",remove:"どのカードを削除する？"};
+titles.demo="戦闘デモ";
+let disposeDemo;
 const gifts = {
   THREE_CARDS:["カード3枚から1枚選ぶ","最初の戦闘前に攻撃札を増やせます。欲しいカードがなければ見送れます。"],
   ONE_RANDOM_RARE_CARD:["ランダムなレアカード1枚","カードを選べません。高コストのカードを引いたときの序盤の動きに注意。"],
@@ -54,7 +57,7 @@ function notice(message=""){
 async function load(){
   [ort,bank] = await Promise.all([import("./ort.wasm.min.mjs"),fetchFile("vectors.bin",false).then(b=>new Float32Array(b))]);
   ort.env.wasm.numThreads=1;
-  session=await ort.InferenceSession.create(await fetchFile("ironclad.onnx",false),{executionProviders:["wasm"]});
+  session=await ort.InferenceSession.create(await fetchFile("ironclad-v2.onnx",false),{executionProviders:["wasm"]});
 }
 
 function choices(){
@@ -319,10 +322,32 @@ window.addEventListener("scroll",showJump,{passive:true});
 
 async function render(){
   const ticket=++version;
+  disposeDemo?.();
+  disposeDemo=null;
   $("jump").hidden=true;
   kind=Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):"neow";
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+kind));
   $("title").textContent=titles[kind];
+  const demo=kind==="demo";
+  document.querySelector(".columns").hidden=$("records").hidden=demo;
+  $("theater").hidden=!demo;
+  if(demo){
+    $("answer").replaceChildren();
+    $("status").textContent="モデルを準備中";
+    $("theater").innerHTML='<div class="panel pending">'+svg("bot")+'戦闘を準備中です。初回は約50 MBを読み込みます。</div>';
+    try{
+      const [,battles]=await Promise.all([loadTask??=load(),fetchFile("battles/index.json")]);
+      if(ticket===version) disposeDemo=mountDemo($("theater"),{ort,session,battles,tie:vocab.tie,jp,fetchFile});
+    }catch(e){
+      if(ticket!==version)return;
+      console.error(e);
+      loadTask=null;
+      $("status").textContent="読み込み失敗";
+      $("theater").innerHTML='<div class="panel">モデルと戦闘データを取得できませんでした。 <button id="retry">再試行</button></div>';
+      $("retry").onclick=render;
+    }
+    return;
+  }
   $("editor").innerHTML=kind==="neow"?neowForm():editForm();
   bindEditor();
   const input=state();

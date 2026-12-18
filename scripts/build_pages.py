@@ -1,4 +1,4 @@
-"""Export Ironclad's grouped policy and a vocabulary of noncombat inputs for Pages."""
+"""Export Ironclad's grouped policy and model inputs for the advisor and combat demo."""
 
 import json
 import shutil
@@ -9,6 +9,7 @@ import torch
 from sts_env import eval_seed, vocab_names
 from torch.nn import functional as F
 
+from scripts.combat_demo import export_battles
 from stsbot.a20 import heart
 from stsbot.a20.environment import Runs
 from stsbot.a20.teacher import prepare
@@ -63,19 +64,27 @@ class Network(torch.nn.Module):
             x = x + torch.addmm(block.fc2[0], hidden, block.fc2[1])
         x = F.layer_norm(x, (256,), *heart.encoder.norm, net.eps)
         # Reward screens use group 1, Neow and grid decisions use group 2.
-        weights = torch.stack([(x[0] @ heart.model.left[g]) @ heart.model.right[g] for g in (1, 2)])
-        return x @ weights.T
+        weights = torch.stack(
+            [(x[0] @ heart.model.left[g]) @ heart.model.right[g] for g in (1, 2, 0)]
+        )
+        logits = x @ weights.T
+        return logits[:, :2], logits[:, 2]
 
 
 def export_model():
     torch.onnx.export(
         Network().eval(),
         (torch.zeros(19, 256), torch.zeros(3, 19, 19)),
-        OUT / "ironclad.onnx",
+        OUT / "ironclad-v2.onnx",
         input_names=["tokens", "relations"],
-        output_names=["scores"],
+        output_names=["scores", "combat"],
         opset_version=18,
-        dynamic_axes={"tokens": {0: "n"}, "relations": {1: "n", 2: "n"}, "scores": {0: "n"}},
+        dynamic_axes={
+            "tokens": {0: "n"},
+            "relations": {1: "n", 2: "n"},
+            "scores": {0: "n"},
+            "combat": {0: "n"},
+        },
         dynamo=False,
     )
 
@@ -288,6 +297,7 @@ def main():
     heart._init(ROOT, MODEL, "ironclad")
     OUT.mkdir(parents=True, exist_ok=True)
     export_model()
+    export_battles(OUT, MODEL, Vocabulary)
     samples = examples()
     print(sorted(samples), flush=True)
     static = Runs(1, 0).env.static_tables()
@@ -308,6 +318,10 @@ def main():
         "index.html",
         "advisor.mjs",
         "advisor.css",
+        "demo.css",
+        "demo.mjs",
+        "combat.mjs",
+        "arena.svg",
         "inference.mjs",
         "icons.svg",
         "ONNX-LICENSE.txt",

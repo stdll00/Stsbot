@@ -2,11 +2,12 @@ import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import * as ort from "../runs/advisor-site/ort.wasm.min.mjs";
 import {evaluate} from "../runs/advisor-site/inference.mjs";
+import {decide} from "../runs/advisor-site/combat.mjs";
 ort.env.wasm.numThreads=1;
 const read=path=>readFileSync("runs/advisor-site/"+path);
 const bank=new Float32Array(Uint8Array.from(read("vectors.bin")).buffer);
 const v=JSON.parse(read("vocab.json"));
-const session=await ort.InferenceSession.create(Uint8Array.from(read("ironclad.onnx")),{executionProviders:["wasm"]});
+const session=await ort.InferenceSession.create(Uint8Array.from(read("ironclad-v2.onnx")),{executionProviders:["wasm"]});
 const fixtures=JSON.parse(readFileSync("runs/expected.json"));
 let good=0;
 for(const test of fixtures){
@@ -17,3 +18,35 @@ for(const test of fixtures){
 }
 assert.equal(fixtures.length,14);
 assert.equal(good,fixtures.length);
+
+const checks = JSON.parse(readFileSync("runs/combat-expected.json"));
+const battles = JSON.parse(read("battles/index.json"));
+assert.equal(battles.length, 6);
+for (const {key} of battles) {
+  const frames = JSON.parse(read(`battles/${key}.json`));
+  const vectors = new Float32Array(Uint8Array.from(read(`battles/${key}.bin`)).buffer);
+  const reachable = new Set([0]);
+  assert.equal(Object.keys(frames[0].edges).length, 3);
+  assert(frames[0].relics.includes("Burning Blood"));
+  assert(frames[0].deck.AscendersBane === 1);
+  assert.equal(frames.length, checks[key].length);
+  for (const [i, frame] of frames.entries()) {
+    assert(reachable.has(i));
+    const {values, best} = await decide(ort, session, vectors, frame, v.tie);
+    const expected = checks[key][i];
+    assert.equal(values.length, expected.length);
+    assert(values.every((value,j)=>Math.abs(value - expected[j]) < .001), `${key} state ${i}`);
+    assert.equal(best, expected.findIndex(x=>x>=Math.max(...expected)-v.tie));
+    assert(frame.edges[frame.moves[best].id], `${key} missing transition at ${i}`);
+    if (i) assert.equal(Object.keys(frame.edges).length, 1);
+    for (const [id, edge] of Object.entries(frame.edges)) {
+      assert(frame.moves.some(m=>m.id===+id));
+      if (edge.result) assert(Number.isInteger(edge.hp));
+      else {
+        assert(edge.next > i && edge.next < frames.length);
+        reachable.add(edge.next);
+      }
+    }
+  }
+  console.log(key, frames.length, "combat decisions verified");
+}
