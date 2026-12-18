@@ -62,6 +62,13 @@ def powers(obs, owner):
 
 def describe(game, obs):
     s = obs["scalars"]
+    now = {
+        int(x[1]): V["move"][x[0]].split(":")[-1]
+        for x in obs["intents"]
+        if x[0]
+        and game.schema.enums["intent_when"][x[2]] == "NOW"
+        and game.schema.enums["intent"][x[4]] == "UNKNOWN"
+    }
     enemies = []
     for slot, m in enumerate(obs["monsters"]):
         if not m[0] or m[10] or m[11]:
@@ -74,6 +81,7 @@ def describe(game, obs):
                 "max": int(m[4]),
                 "block": int(m[5]),
                 "intent": game.schema.enums["intent"][m[6]],
+                **({"special": now[slot]} if slot in now else {}),
                 "damage": int(m[7]),
                 "hits": int(m[8]),
                 "powers": powers(obs, slot + 1),

@@ -23,6 +23,7 @@ def option(schema, row):
         return {"kind": kind, "name": name, "cost": V["neow_drawback"][arg]}
     elif kind == "MAP":
         name = schema.enums["room_symbol"][val]
+        return {"kind": kind, "name": name, "arg": arg, "node": int(row[10])}
     elif kind == "EVENT":
         name = V["event"][key]
     elif kind == "CAMPFIRE":
@@ -41,6 +42,7 @@ def export_run(out, model, bank_type):
     frames = []
     checks = []
     inventories = []
+    maps = {}
     resolved = set()
     for i, action in enumerate(record["actions"]):
         obs = snapshot(game)
@@ -49,6 +51,8 @@ def export_run(out, model, bank_type):
         combat = bool(s[9] and obs["monsters"][:, 0].any())
         group = 0 if combat else int(heart.model.groups[s[0]])
         f = features(obs, bank)
+        if kind == "MAP" and obs["options"][0, 0] == 1 and int(s[2]) not in maps:
+            maps[int(s[2])] = obs["map"][:, :2].tolist()
         f.update(
             act=int(s[2]),
             floor=int(s[3]),
@@ -96,8 +100,9 @@ def export_run(out, model, bank_type):
         weights = (context @ net.left[group].numpy()) @ net.right[group].numpy()
         checks.append((moves @ weights).tolist())
         result = game.step([action])
+        events = result["events"][0]
+        f["healed"] = int(events[schema.col("events", "hp_healed")])
         if combat:
-            events = result["events"][0]
             f["effect"] = {
                 k: int(events[schema.col("events", k)])
                 for k in (
@@ -115,7 +120,14 @@ def export_run(out, model, bank_type):
     final = game.result(0)
     if not final["heart_killed"] or final["illegal_actions"] or not result["terminated"][0]:
         raise ValueError(final)
-    data = {"frames": frames, "inventory": inventories, "hp": final["hp"]}
+    data = {
+        "frames": frames,
+        "inventory": inventories,
+        "hp": final["hp"],
+        "win": True,
+        "maps": maps,
+        "seed": str(record["game_seed"]),
+    }
     (out / "run.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     (out / "run.bin").write_bytes(b"".join(bank.bank))
     Path("runs/run-expected.json").write_text(json.dumps(checks))

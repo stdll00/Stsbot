@@ -30,6 +30,7 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: Export the Ironclad model and compare WebAssembly with PyTorch
         run: |
+          rustup target add wasm32-unknown-unknown
           npm install --prefix runs/advisor --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0
           uv run --locked --with onnx==1.17.0 python -m scripts.build_pages
           uv run --locked python -m scripts.check_advisor

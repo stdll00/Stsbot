@@ -1,0 +1,77 @@
+"""Encode an observation in the browser worker. The shared helpers are prepended by seed_pages."""
+
+import json
+from types import SimpleNamespace
+
+import numpy as np
+from net import Net
+
+if "features" not in globals():
+    from scripts.combat_demo import card, describe, features
+    from scripts.run_demo import option
+
+with open("encoder.json", encoding="utf8") as config:
+    meta = json.load(config)
+V, VERB, SOURCE = meta["v"], meta["verb"], meta["source"]
+LAYOUT = {"tgt_row": meta["target"]}
+schema = SimpleNamespace(
+    enums=meta["enums"], col=lambda table, key: meta["columns"][table].index(key)
+)
+game = SimpleNamespace(schema=schema)
+with np.load("encoder.npz") as params:
+    heart = SimpleNamespace(encoder=SimpleNamespace(net=Net(meta["cfg"], params)))
+
+
+class Bank:
+    def __init__(self):
+        self.rows = {}
+        self.extra = bytearray()
+
+    def add(self, v):
+        key = v.astype("<f4").tobytes()
+        if key not in self.rows:
+            self.rows[key] = len(self.rows)
+            self.extra.extend(key)
+        return self.rows[key]
+
+
+bank = Bank()
+
+
+def encode(raw):
+    obs = {}
+    pos = 0
+    for key, dtype, shape in meta["tables"]:
+        n = int(np.prod(shape))
+        arr = np.frombuffer(raw, dtype=dtype, count=n, offset=pos).reshape(shape)
+        obs[key] = arr
+        pos += arr.nbytes
+    bank.extra.clear()
+    f = features(obs, bank)
+    s = obs["scalars"]
+    kind = schema.enums["decision_kind"][s[0]]
+    combat = bool(s[9] and obs["monsters"][:, 0].any())
+    f.update(
+        act=int(s[2]),
+        floor=int(s[3]),
+        gold=int(s[32]),
+        hp=int(s[4]),
+        max=int(s[5]),
+        kind=kind,
+        group=0 if combat else meta["groups"][s[0]],
+    )
+    if combat:
+        f.update(describe(game, obs))
+    else:
+        f.update(
+            purpose=schema.enums["select_purpose"][s[20]],
+            deck={card(x): int(x[3]) for x in obs["cards"] if x[1] == 8},
+            relics=[V["relic"][x[0]] for x in obs["relics"] if x[0]],
+            cards=[card(x) for x in obs["cards"] if x[1] == 9],
+        )
+        for m in f["moves"]:
+            if m["verb"] == "CHOOSE_OPTION":
+                m.update(option(schema, obs["options"][m["source"]]))
+        if kind == "MAP" and obs["options"][0, 0] == 1:
+            f["map"] = obs["map"][:, :2].tolist()
+    return json.dumps(f)

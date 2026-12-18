@@ -116,7 +116,11 @@ uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 
 「次の報酬」でカード報酬へ移動する。「報酬だけ」を選ぶと、取得したカードと見送った候補を順に確認できる。下の一覧から各場面に戻ることもできる。全 29 回のうち 19 回は 1 枚を取得し、10 回はすべて見送った。報酬を開かずに立ち去った場合には、モデルは報酬を開くかどうかを採点する。個別のカード評価はその画面で選べる場合にだけ表示する。
 
-[プレイ記録](experiments/five_hour/ironclad-previous.jsonl.gz)の評価シード 2026、インデックス 12000 を使う。[ビルド時](scripts/run_demo.py)に Apotheosis で全 1,362 手の盤面を再現し、ブラウザで再生時に 8 層の Transformer と `grouped.npz` の各場面用の重みで行動を採点する。実際の選択と推論が一致することを確認して次の盤面に進む。デモはこのラン専用で、相談用のデッキは使わない。
+「ルート」を開くと各 Act の地図に緑で選択経路、金色で再生位置を表示する。分岐で見送った部屋と「？」マスの到着先も見られる。「回復・休憩」には実際の回復量、最大 HP の増加、休憩所での選択を記録する。敵の「？」の補足にはシミュレーターの現在の行動（`intents` の `NOW`）を使う。
+
+初期ランのシードは `45GQMYXH920N6`。[プレイ記録](experiments/five_hour/ironclad-previous.jsonl.gz)の評価シード 2026、インデックス 12000 に対応する。[ビルド時](scripts/run_demo.py)に Apotheosis で全 1,362 手の盤面を再現し、再生時に 8 層の Transformer と `grouped.npz` の各場面用の重みで行動を採点する。実際の選択と推論が一致することを確認して次の盤面に進む。
+
+英数字のシードを入力して「このシードで実行」を押すと、[Apotheosis のシミュレーター](https://github.com/StS-Apotheosis/Apotheosis)を WebAssembly で動かし、端末内でアイアンクラッド A20H のランを生成してから再生する。相談用デッキは使わない。入力の処理用に Pyodide 0.27.7 と NumPy を jsDelivr から読み込む。処理時間は端末によって異なる。別のランへの切り替えや画面を離れると計算結果は消える。実機と条件やバージョンが違えば進行も変わり得る。
 
 「戦闘を比較」では同じランの 1・5・11・16・33・56 階の戦闘を個別に再生できる。[戦闘データ](scripts/combat_demo.py)には初手ごとに 3 通りの展開を用意した。初手を変更した場合、以降はモデルが次の手を選ぶ。変更は通し再生には影響しない。
 
@@ -131,6 +135,7 @@ uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 リポジトリのルートで次を実行し、[プレビュー](http://127.0.0.1:8992/)を開く。Python 版と WebAssembly 版の選択と評価値を攻略相談 14 件、通し再生と戦闘比較の全局面で照合し、初手の各分岐から最後まで進めることを検証する。
 
 ```sh
+rustup target add wasm32-unknown-unknown
 npm install --prefix runs/advisor --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0
 uv run --locked --with onnx==1.17.0 python -m scripts.build_pages
 uv run --locked python -m scripts.check_advisor

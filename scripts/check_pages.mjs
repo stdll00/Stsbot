@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import * as ort from "../runs/advisor-site/ort.wasm.min.mjs";
 import {evaluate} from "../runs/advisor-site/inference.mjs";
 import {decide} from "../runs/advisor-site/combat.mjs";
+import {parseSeed,formatSeed} from "../runs/advisor-site/seed.mjs";
+import {recovery} from "../runs/advisor-site/route.mjs";
 ort.env.wasm.numThreads=1;
 const read=path=>readFileSync("runs/advisor-site/"+path);
 const bank=new Float32Array(Uint8Array.from(read("vectors.bin")).buffer);
@@ -20,6 +22,28 @@ assert.equal(fixtures.length,14);
 assert.equal(good,fixtures.length);
 
 const run = JSON.parse(read("run.json"));
+assert.equal(formatSeed(run.seed),"45GQMYXH920N6");
+assert.equal(parseSeed("45gqmyxh92on6"),run.seed);
+assert.throws(()=>parseSeed("???"));
+assert.equal(run.frames[72].enemies[1].special,"CHARGE");
+assert.equal(run.frames[240].enemies[0].special,"SPLIT");
+assert.match(recovery(run.frames,1188,run),/回復 0/);
+assert.match(recovery(run.frames,14,run),/48 → 54/);
+assert.match(recovery(run.frames,585,run),/107 → 112/);
+const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.wasm"));
+engine.start(BigInt(run.seed));
+for(const [i,f] of run.frames.entries()){
+  const s = new Int32Array(engine.memory.buffer,engine.observe(),80);
+  assert.equal(s[3],f.floor);
+  assert.equal(s[4],f.hp);
+  for(const m of f.moves.filter(m=>m.kind==="MAP")){
+    assert(run.maps[f.act][m.node][0]);
+    if(m.arg>=0)assert.equal(m.arg,m.node%7);
+  }
+  assert.equal(engine.step(f.chosen),Number(i===run.frames.length-1));
+  assert.equal(new Int32Array(engine.memory.buffer,engine.events(),4)[3],f.healed);
+}
+assert.equal(new Int32Array(engine.memory.buffer,engine.stats(),32)[14],run.hp);
 const runBank = new Float32Array(Uint8Array.from(read("run.bin")).buffer);
 const expectedRun = JSON.parse(readFileSync("runs/run-expected.json"));
 assert.equal(run.frames.length,expectedRun.length);

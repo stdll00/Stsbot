@@ -11,6 +11,7 @@ from torch.nn import functional as F
 
 from scripts.combat_demo import export_battles
 from scripts.run_demo import export_run
+from scripts.seed_pages import build_engine, bundle_encoder
 from stsbot.a20 import heart
 from stsbot.a20.environment import Runs
 from stsbot.a20.teacher import prepare
@@ -298,6 +299,8 @@ def main():
     heart._init(ROOT, MODEL, "ironclad")
     OUT.mkdir(parents=True, exist_ok=True)
     export_model()
+    build_engine(OUT)
+    bundle_encoder(ROOT, OUT)
     export_battles(OUT, MODEL, Vocabulary)
     export_run(OUT, MODEL, Vocabulary)
     samples = examples()
@@ -323,6 +326,10 @@ def main():
         "demo.css",
         "demo.mjs",
         "run.mjs",
+        "seed.mjs",
+        "seed-worker.js",
+        "route.mjs",
+        "route.css",
         "combat.mjs",
         "arena.svg",
         "inference.mjs",

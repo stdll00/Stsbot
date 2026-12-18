@@ -1,0 +1,61 @@
+#seedForm,.tripTools,.journeyHead,.acts,#seedForm label{display:flex;align-items:center;gap:8px}
+#seedForm{margin-bottom:12px;flex-wrap:wrap}
+#seedForm input{font:600 14px/1.6 monospace;letter-spacing:.06em;text-transform:uppercase;width:182px}
+#seedForm button,#seedForm input,.tripTools button,#journey button,#expandMap{padding:7px 10px;font-size:13px}
+#seedForm button,#seedForm input{height:37px}
+#analyzeSeed{background:#15684e;color:white}
+#seedNote{color:var(--muted)}
+#seedNote:empty{display:none}
+#progressRun{width:100%;background:var(--mint);border-radius:10px;padding:10px 14px;color:var(--jade);font-size:13px}
+#progressBar{display:block;width:100%;height:9px;accent-color:var(--jade);margin-bottom:5px}
+.tripTools{margin-bottom:12px}
+.tripTools button{justify-content:space-between;line-height:1.55;text-align:left;min-height:38px}
+#showTrail{flex:1}
+#showHP{color:#40605b}
+#showHP.activeHeal{background:#dcf6e8;color:#095f42;border-color:#b8e3cf}
+#expandMap{padding:4px 10px}
+#journey{width:min(94%,815px)}
+#journey p{font-size:13px;margin:12px 0;line-height:1.7}
+#journey button[aria-pressed=true]{color:white;background:var(--jade)}
+#closeTrip{margin-left:auto}
+.acts{margin-top:15px}
+.acts button{flex:1}
+.mapFull{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
+.mapPlot{width:100%;height:auto;display:block;border-radius:13px;padding:6px;background:#12353a;color:white;stroke:none}
+.mapPlot path{stroke:#708f93;stroke-width:1.7}
+.mapPlot path.walked{stroke:#6df0c6;stroke-width:5}
+.mapPlot circle{fill:#23464c;stroke:#52787c;stroke-width:1}
+.mapPlot text{fill:#c1d6da;font:600 11px system-ui;text-anchor:middle;dominant-baseline:central}
+.mapPlot .visited circle{fill:#8ee7c6}
+.mapPlot .visited text,.mapPlot .here text{fill:#142e30}
+.mapPlot .here circle{fill:#ffe0a0;stroke:#ffebc4;stroke-width:2}
+.mapPlot .alt circle{stroke:#fff;stroke-dasharray:3 2}
+.routeScene{display:grid;justify-items:center;align-content:center;gap:9px;height:100%;background:#0b22298c}
+.routeScene small{color:#ede7c7;font-weight:600}
+.routeScene h2{font-size:23px;color:#ffe0a0}
+.routeScene span{font-size:12px}
+.routeScene .mapPlot{width:min(460px,95%);background:#0c252edb}
+.tripRows button{display:grid;gap:3px;justify-content:stretch;width:100%;text-align:left;color:var(--ink);border:none;border-radius:0;border-top:1px solid var(--line)}
+.tripRows button[aria-current]{background:var(--mint)}
+.tripRows button span{color:var(--muted);font-weight:400;font-size:12px}
+.heals button{grid-template-columns:55px auto}
+.heals button span{font-size:14px;color:var(--jade)}
+.run-view .many .intent{max-width:100%;white-space:normal}
+@media(max-width:760px){
+ #seedForm{gap:4px;margin:0 0 8px}
+ #seedForm button,#seedForm input,#seedForm label,.tripTools button,#journey button{font-size:11px;padding:4px 6px}
+ #seedForm label{flex:1;padding:0;gap:4px}
+ #seedForm input{width:0;min-width:113px;flex:1;letter-spacing:0}
+ #seedForm button,#seedForm input{height:32px}
+ .tripTools{align-items:stretch;gap:5px}
+ .tripTools button{flex:1}
+ #journey{padding:14px}
+ .mapFull{grid-template-columns:1fr}
+ .mapFull .mapPlot{max-width:340px;margin:auto}
+ .routeScene h2{font-size:19px}
+ .routeScene .mapPlot{max-height:148px}
+ .heals button span{font-size:12px}
+ #expandMap{font-size:11px}
+ .crowd .intent{white-space:normal}
+}
+@media(max-width:380px){#seedForm label{min-width:70%}#seedForm input{min-width:98px}#seedForm #copySeed,#seedForm #defaultSeed{height:26px}}
