@@ -1,63 +1,55 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Stsbot | 初手の定石</title>
-  <meta name="description" content="アイアンクラッドの初手を同じ局面で比較。戦闘終了時のHP差を調べ、Botに代打ちを任せられます。">
-  <link rel="stylesheet" href="./style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23136a59' d='M19 1 36 11v18L19 39 3 29V11z'/%3E%3Cpath fill='white' d='M11 26 19 6l9 20-9-5zm0 4 8-6 9 6-9-2z'/%3E%3C/svg%3E">
-  <script type="module" src="./app.mjs"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stsbot ｜ アイアンクラッドの攻略相談</title>
+<meta name="description" content="ネオーのボーナス、報酬カード、ボスレリックで迷ったら。今のデッキでStsbotの学習済みモデルに相談できます。">
+<link rel="stylesheet" href="./advisor.css">
+<link rel="icon" href="data:,">
+<script type="module" src="./advisor.mjs"></script>
 </head>
 <body>
-  <header><div class="wrap top">
-    <a class="brand" href="./"><svg><use href="./icons.svg#logo"/></svg>Stsbot</a>
-    <nav>
-      <a id="analysisTab" href="#analysis"><svg><use href="./icons.svg#chart"/></svg>定石分析</a>
-      <a id="botTab" href="#bot"><svg><use href="./icons.svg#bot"/></svg>AI代打ち</a>
-    </nav>
-    <button class="plain" id="method"><svg><use href="./icons.svg#book"/></svg>検証方法</button>
-    <a class="repo" href="https://github.com/stdll00/Stsbot">GitHub <svg><use href="./icons.svg#ext"/></svg></a>
-  </div></header>
-  <main class="wrap">
-    <div class="title">
-      <h1>初手の定石</h1>
-      <div class="profile"><svg><use href="./icons.svg#spark"/></svg>アイアンクラッド <b>A20H</b></div>
-    </div>
-    <p id="notice" role="status">データを読み込んでいます…</p>
-    <div id="layout" hidden>
-      <aside class="panel">
-        <div class="filters">
-          <h2><svg><use href="./icons.svg#filter"/></svg>比較条件<button class="plain" id="reset">リセット</button></h2>
-          <div class="row">
-            <label>Act<select id="act"><option value="">すべて</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-            <label>被弾予告<select id="threat"><option value="">すべて</option><option value="false">なし</option><option value="true">あり</option></select></label>
-          </div>
-          <label>カード<select id="card"><option value="">すべてのカード</option></select></label>
-        </div>
-        <div class="listHeader">初手の組み合わせ <span id="count"></span></div>
-        <div id="pairs"></div>
-      </aside>
-      <section id="board" aria-label="分析結果"></section>
-    </div>
-  </main>
-  <footer class="wrap">
-    <span>Stsbot &nbsp; / &nbsp; Apotheosis v1.6.0 &nbsp; · &nbsp; transfer.npz</span>
-    <a href="./Apotheosis-LICENSE.txt">ライセンス</a>
-  </footer>
-  <dialog id="about">
-    <form method="dialog"><button class="plain" aria-label="閉じる">×</button></form>
-    <h2>検証方法</h2>
-    <h3>同じ局面で、最初の1枚を替える</h3>
-    <p>対象は攻撃できる敵が1体で、敵の行動予告が見え、両方のカードが使える場面です。Botがどちらかを最初に使ったターンのうち、各条件で1ランにつき最初の1件を採用しました。敵の最大予告ダメージがブロックを上回ると「被弾予告あり」です。</p>
-    <p>初手を指定した後は同じBotに任せます。もう一方のカードを使うとは限りません。戦闘後の自動回復を含む残りHPを比べます。心臓撃破率への効果は未検証です。</p>
-    <h3>探索と追加検証</h3>
-    <p>評価シードは2026です。探索ではインデックス0〜49で候補を選び、50〜99で比較しました。強打とストライクは別の200ラン（100〜299）で追加検証しました。条件間で局面が重なることがあります。</p>
-    <p>平均HP差の95%区間は対応する差を1万回復元抽出して計算しました。p値は同値を除いた両側符号検定で、多重比較補正はしていません。少数の探索例からは結論を急がず、比較数と差の内訳も確認してください。</p>
-    <h3>ブラウザでの代打ち</h3>
-    <p>記録から再現した局面で、転移学習モデルが合法手を採点します。初手は2通りから指定することもできます。盤面の特徴量とその後の遷移は事前に生成し、各手の採点をブラウザで行います。任意の新規ランやSteam版の操作には対応していません。</p>
-    <a href="https://github.com/stdll00/Stsbot/tree/master/experiments/ironclad">元データと再現手順 ↗</a>
-  </dialog>
-  <noscript>表示にはJavaScriptが必要です。</noscript>
+<header><div class="wrap top">
+  <a class="brand" href="#neow"><svg><use href="./icons.svg#logo"/></svg>Stsbot</a>
+  <span class="profile">アイアンクラッド <b>A20H</b></span>
+  <button id="help"><svg><use href="./icons.svg#book"/></svg>使い方</button>
+  <a href="https://github.com/stdll00/Stsbot" class="github">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+  <nav aria-label="相談する場面">
+    <a href="#neow">ネオー</a><a href="#card">カード報酬</a><a href="#boss">ボスレリック</a><a href="#upgrade">強化</a><a href="#remove">削除</a>
+  </nav>
+  <div class="headline"><h1 id="title">ネオーのボーナス、どれを選ぶ？</h1><span id="status" role="status">準備中…</span></div>
+  <div id="error" hidden role="alert"></div>
+  <div class="columns">
+    <section id="editor"></section>
+    <section id="answer" aria-live="polite"></section>
+  </div>
+  <section id="records"></section>
+</main>
+<footer class="wrap">Stsbot　/　Ironclad · grouped.npz <span><a href="./Apotheosis-LICENSE">Apotheosis</a>　<a href="./ONNX-LICENSE.txt">ONNX Runtime</a></span></footer>
+<dialog id="guide">
+  <form method="dialog"><button aria-label="閉じる">×</button></form>
+  <h2>プレイ中の使い方</h2>
+  <p>迷っている場面を上のタブで選び、ゲーム画面に出た候補を入力してください。最初は入力例です。選択を変えると自動で再計算します。</p>
+  <h3>今のデッキを使う</h3>
+  <p>カード報酬・ボスレリック・強化・削除では、カードやレリックを手で追加するか、PC版の saves フォルダの IRONCLAD.autosave を読み込めます。セーブ時点からの変化は手で直してください。入力はこのブラウザに保存します。ファイルは送信・上書きしません。</p>
+  <h3>モデルが見る情報</h3>
+  <p>アイアンクラッドのA20心臓戦を目標に学習したモデルです。初回に約50 MBを読み込み、端末内で候補の優先順位を推論します。ネオーは初期デッキで比較します。ほかの場面では所持カード・強化・レリック・階・HP・所持金などを反映します。</p>
+  <p>未入力のマップや過去のイベントなどは代表局面で補います。ポーションは空、レリックのカウンター・瓶詰め・成長したカードの数値は未反映です。実機の操作や戦闘の先読みは行いません。</p>
+  <h3>モデルの順位と実測値</h3>
+  <p>推論の評価値はモデルの選びやすさで、勝率には換算できません。実測値は別のランで各候補を実際に選び、その後をBotに任せた結果です。選択肢ごとに対象シードが異なるので、同じシードの他の選択肢との差と試行数も見てください。</p>
+  <a href="https://github.com/stdll00/Stsbot">モデルと実験について ↗</a>
+</dialog>
+<dialog id="picker">
+  <form method="dialog"><button aria-label="閉じる">×</button></form>
+  <h2 id="pickerTitle"></h2>
+  <input id="query" type="search" placeholder="日本語・英語で検索" aria-label="候補を検索">
+  <div id="choices"></div>
+</dialog>
+<input type="file" id="file" hidden accept=".autosave,.json,.run">
+<button id="jump" hidden></button>
+<noscript>JavaScriptを有効にしてください。</noscript>
 </body>
 </html>

@@ -28,13 +28,15 @@ jobs:
           python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: uv.lock
-      - name: Reproduce paired experiments and check browser inference
+      - name: Export the Ironclad model and compare WebAssembly with PyTorch
         run: |
-          uv run --locked python -m scripts.build_pages
+          npm install --prefix runs/advisor --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0
+          uv run --locked --with onnx==1.17.0 python -m scripts.build_pages
+          uv run --locked python -m scripts.check_advisor
           node scripts/check_pages.mjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: runs/pages
+          path: runs/advisor-site
   deploy:
     needs: build
     runs-on: ubuntu-24.04

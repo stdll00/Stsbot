@@ -1,219 +1,322 @@
-"""Build the static decision explorer from the checked-in paired experiments."""
+"""Export Ironclad's grouped policy and a vocabulary of noncombat inputs for Pages."""
 
-import base64
-import csv
 import json
 import shutil
-from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import torch
-from sts_env import eval_seed, layout
+from sts_env import eval_seed, vocab_names
+from torch.nn import functional as F
 
 from stsbot.a20 import heart
-from stsbot.a20.discover import paired_stats
-from stsbot.a20.environment import CONFIG, Runs
-from stsbot.a20.review import V, describe, snapshot
-from stsbot.a20.student import LAYOUT
+from stsbot.a20.environment import Runs
 from stsbot.a20.teacher import prepare
 from stsbot.a20.transfer import TIE
 
-SOURCE = Path("experiments/ironclad")
-MODEL = Path("models/a20/transfer.npz")
-TEACHER = Path("runs/a20/teacher")
-OUT = Path("runs/pages")
-SEED = 2026
+ROOT = Path("runs/a20/teacher")
+MODEL = Path("models/a20/grouped.npz")
+OUT = Path("runs/advisor-site")
+ORT = Path("runs/advisor/node_modules/onnxruntime-web/dist")
+V = vocab_names()
+FIELDS = [
+    "hp",
+    "max_hp",
+    "gold",
+    "floor",
+    "deck_size",
+    "energy_master",
+    "act_boss_id",
+    "room_kind",
+    "runic_dome",
+    "frozen_eye",
+    "potion_slots",
+]
 
 
-def read(name):
-    with (SOURCE / f"{name}.csv").open(encoding="utf-8", newline="") as stream:
-        return list(csv.DictReader(stream))
+class Network(torch.nn.Module):
+    """Dynamic sequence length. Only the GLOBAL and PLAYER token mixers depend on live scalars."""
+
+    def forward(self, tokens, relations):
+        net = heart.encoder.net
+        x = tokens
+        parts = []
+        for index, name in [(0, "GLOBAL"), (2, "PLAYER")]:
+            w, b, fc1, fc2 = net.mixer[name]
+            raw = x[index : index + 1]
+            y = F.layer_norm(raw, (256,), torch.from_numpy(w), torch.from_numpy(b), net.eps)
+            y = F.gelu(y @ torch.from_numpy(fc1.wt) + torch.from_numpy(fc1.b))
+            parts.append(raw + (y @ torch.from_numpy(fc2.wt) + torch.from_numpy(fc2.b)))
+        x = torch.cat((parts[0], x[1:2], parts[1], x[3:]))
+        for block in heart.encoder.blocks:
+            # Keep the layer norm width static for ONNX, even when the deck size changes.
+            length = x.size(0)
+            bias = (block.bias @ relations.flatten(1)).reshape(1, 8, length, length)
+            norm = F.layer_norm(x, (256,), *block.ln1, block.eps)
+            qkv = torch.addmm(block.qkv[0], norm, block.qkv[1]).reshape(length, 3, 8, 32)
+            q, k, v = qkv.permute(1, 2, 0, 3).unsqueeze(1)
+            values = F.scaled_dot_product_attention(q, k, v, attn_mask=bias)
+            merged = values[0].transpose(0, 1).reshape(length, 256)
+            x = x + torch.addmm(block.proj[0], merged, block.proj[1])
+            norm = F.layer_norm(x, (256,), *block.ln2, block.eps)
+            hidden = F.gelu(torch.addmm(block.fc1[0], norm, block.fc1[1]))
+            x = x + torch.addmm(block.fc2[0], hidden, block.fc2[1])
+        x = F.layer_norm(x, (256,), *heart.encoder.norm, net.eps)
+        # Reward screens use group 1, Neow and grid decisions use group 2.
+        weights = torch.stack([(x[0] @ heart.model.left[g]) @ heart.model.right[g] for g in (1, 2)])
+        return x @ weights.T
 
 
-def experiments():
-    for group in ("confirmation", "all", "acquired"):
-        trials = defaultdict(list)
-        for row in read(group + "-trials"):
-            trials[int(row["rank"])].append(
-                {
-                    k: int(v)
-                    for k, v in row.items()
-                    if k not in ("first", "other", "incoming", "chose_first")
-                }
-            )
-        for row in read(group):
-            threat = row["incoming"] == "True"
-            rank = int(row.get("rank", threat))
-            cases = trials.pop(rank)
-            stats = paired_stats(cases)
-            if len(cases) != int(row.get("eligible") or row["confirmation_n"]) or any(
-                float(row[key]) != value for key, value in stats.items()
+def export_model():
+    torch.onnx.export(
+        Network().eval(),
+        (torch.zeros(19, 256), torch.zeros(3, 19, 19)),
+        OUT / "ironclad.onnx",
+        input_names=["tokens", "relations"],
+        output_names=["scores"],
+        opset_version=18,
+        dynamic_axes={"tokens": {0: "n"}, "relations": {1: "n", 2: "n"}, "scores": {0: "n"}},
+        dynamo=False,
+    )
+
+
+def examples():
+    """Keep one real observation as a template per screen and act, including its route token."""
+    records = heart.read_records([Path("experiments/ironclad/records.jsonl")])
+    samples = {}
+    for record in records[:15]:
+        game = Runs(1, 2026, [record["game_seed"]])
+        schema = game.schema
+        for step, action in enumerate(record["actions"]):
+            obs = game.observe()
+            state = obs["scalars"][0]
+            kind = schema.enums["decision_kind"][state[0]]
+            act = int(state[2])
+            key = None
+            if kind == "NEOW" and step == 1:
+                key = "neow" + str(state[37])
+            elif (
+                kind == "CARD_REWARD"
+                and act <= 3
+                and obs["cards"][0, 10, 1] == 9
+                and obs["mask"][0, 240]
             ):
-                raise ValueError(f"Summary mismatch for {group} {rank}")
-            yield (
-                {
-                    "id": f"{group}-{rank}",
-                    "act": int(row["act"]),
-                    "incoming": threat,
-                    "cards": [
-                        row.get("first") or row["preferred"],
-                        row.get("other") or row["alternative"],
-                    ],
-                    "selected": int(row.get("selected") or row["confirmation"]),
-                    **stats,
-                    "cases": [],
-                },
-                cases,
-            )
-        if trials:
-            raise ValueError(f"Unmatched trials for {group}")
+                key = "card" + str(act)
+            elif kind == "BOSS_RELIC" and act <= 2:
+                key = "boss" + str(act)
+            elif kind == "DECK_SELECT" and act <= 3 and state[20] in (3, 4) and state[18] in (5, 6):
+                key = ("upgrade" if state[20] == 3 else "remove") + str(act)
+            if key is not None and key not in samples:
+                samples[key] = {k: v[0].copy() for k, v in obs.items()}
+            if len(samples) == 14:
+                return samples
+            game.step([action])
+    return samples
 
 
-def frame(game, vectors):
-    obs = snapshot(game)
-    schema = game.schema
-
-    def value(name):
-        return int(obs["scalars"][schema.col("scalars", name)])
-
-    screen = value("decision_kind")
-    ids, context, moves = heart.encoder(obs)
-    if not np.array_equal(ids, np.flatnonzero(obs["mask"])):
-        raise ValueError("Missing legal move")
-    action = heart.model.pick(screen, context, moves, ids)
-    offset = len(vectors) // 4
-    for tensor in (context, moves):
-        vectors.extend(tensor.astype("<f4", copy=False).tobytes())
-    enemies = [
-        [V["monster"][m[0]], int(m[schema.col("monsters", "hp")])]
-        for m in obs["monsters"]
-        if m[schema.col("monsters", "card_targetable")]
-    ]
-    return {
-        **{
-            key: value(key)
-            for key in ("turn", "floor", "hp", "max_hp", "energy", "block", "incoming_max")
-        },
-        "enemies": enemies,
-        "hand": [V["card"][r[0]] + ("+" if r[4] else "") for r in obs["cards"][:10] if r[0]],
-        "screen": screen,
-        "offset": offset,
-        "options": [[int(i), describe(obs, i), layout.VERBS[LAYOUT["verb"][i]]] for i in ids],
-        "pick": action,
-    }
+def embed(obs):
+    net = heart.encoder.net
+    tokens, frac = net.encode(obs)
+    return tokens, net._embed(tokens, frac)
 
 
-def branch(game, action, vectors):
-    steps = []
-    schema = game.schema
-    for _ in range(CONFIG["decision_cap"]):
-        out = game.step([action])
-        done = out["terminated"][0]
-        if done or any(
-            out["events"][0, schema.col("events", k)] for k in ("combat_won", "escaped")
-        ):
-            hp = (
-                game.result(0)["hp"]
-                if done
-                else int(out["scalars"][0, schema.col("scalars", "hp")])
-            )
-            return steps, hp
-        step = frame(game, vectors)
-        steps.append(step)
-        action = step["pick"]
-    raise ValueError("Fight exceeded decision limit")
+def card_row(cid, meta, up):
+    cost = meta[4 + up]
+    dmg, block, magic = [meta[i] + up * meta[i + 1] for i in (6, 8, 10)]
+    row = [cid, 8, -1, 1, up, cost, cost, dmg, -1, block, -1, magic, 0, 0, 0]
+    eth, exhaust, innate = meta[12:15]
+    if up and V["card"][cid - 1] in (
+        "Limit Break",
+        "Discovery",
+        "Thinking Ahead",
+        "Secret Technique",
+        "Secret Weapon",
+    ):
+        exhaust = 0
+    if up and V["card"][cid - 1] in ("Brutality", "Mind Blast", "Dramatic Entrance"):
+        innate = 1
+    if up and V["card"][cid - 1] == "Ghostly":
+        eth = 0
+    return row, [0, 0, 0, 0, 0, eth, exhaust, 0, innate, 0, 0, 0]
 
 
-def write_json(path, data):
-    path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+class Vocabulary:
+    def __init__(self):
+        self.bank = []
+        self.refs = {}
+
+    def add(self, vector):
+        binary = vector.astype("<f4").tobytes()
+        if binary not in self.refs:
+            self.refs[binary] = len(self.bank)
+            self.bank.append(binary)
+        return self.refs[binary]
+
+    def templates(self, samples):
+        net = heart.encoder.net
+        slots = {}
+        fields = {}
+        for name in ("GLOBAL", "PLAYER"):
+            group = net.groups[name]
+            slots[name] = {}
+            for field in FIELDS:
+                col = net.col["scalars"][field]
+                if col not in group.cols:
+                    continue
+                i = int(np.flatnonzero(group.cols == col)[0])
+                slots[name][i] = field
+                fields[field] = [
+                    self.add(net.weight[0 if v == 0 else group.off[i] + v])
+                    for v in range(group.hi[i] + 1)
+                ]
+        templates = {}
+        for key, obs in samples.items():
+            tok, x = embed(obs)
+            template = {"group": int(heart.model.groups[obs["scalars"][0]]) - 1}
+            for name in ("GLOBAL", "PLAYER"):
+                ids = tok.idx[tok.types.index(name)]
+                template[name] = [
+                    slots[name].get(i, self.add(net.weight[v])) for i, v in enumerate(ids)
+                ]
+            for name in ("VALUE", "ROOM"):
+                template[name] = self.add(x[tok.types.index(name)])
+            templates[key] = template
+        return {
+            "templates": templates,
+            "fields": fields,
+            "hpCurve": [self.add(v) for v in net.frac["PLAYER"]],
+        }
+
+    def cards(self, samples, static):
+        cards = {}
+        for cid, name in enumerate(V["card"][:133], 1):
+            m = static["card_meta"][cid]
+            if m[0] == 4:
+                continue
+            for up in range(1 if m[0] == 5 else 2):
+                key = name + "+" * up
+                row, flags = card_row(cid, m, up)
+                card = cards[key] = {
+                    "type": int(m[0]),
+                    "reward": bool(m[2] == 1 and m[1] >= 3),
+                    "deck": [],
+                }
+                # Identical copies in the master deck are one token with a count.
+                obs = blank(samples["card1"])
+                for i in range(10):
+                    obs["cards"][10 + i] = row
+                    obs["cards"][10 + i, 3] = i + 1
+                    obs["cards_b"][10 + i] = flags
+                _, x = embed(obs)
+                card["deck"] = [self.add(v) for v in x[3:13]]
+                for kind in ("card", "upgrade", "remove"):
+                    obs = blank(samples[kind + "1"])
+                    obs["cards"][10] = row
+                    obs["cards_b"][10] = flags
+                    obs["cards_b"][10, 0] = 1
+                    obs["cards"][10, 1] = 9 if kind == "card" else 12
+                    if kind == "card":
+                        obs["cards"][10, 2] = 0
+                    else:
+                        obs["cards"][10, 14] = 8
+                        for i in range(1, 10):
+                            obs["cards"][10 + i] = obs["cards"][10]
+                            obs["cards"][10 + i, 3] = i + 1
+                            obs["cards_b"][10 + i] = obs["cards_b"][10]
+                    obs["mask"][121] = 1
+                    _, x = embed(obs)
+                    card[kind] = [self.add(x[3]), self.add(x[-1])]
+                    if kind == "upgrade":
+                        card["grid"] = [self.add(v) for v in x[3:13]]
+        return cards
+
+    def option(self, base, row):
+        obs = blank(base)
+        obs["options"][0] = row
+        obs["mask"][207] = 1
+        tok, x = embed(obs)
+        return [self.add(x[tok.types.index("OPTION")]), self.add(x[-1])]
+
+    def options(self, samples, static):
+        rewards = {}
+        for index in range(300):
+            game = Runs(1, 2026, [int(eval_seed(2026, index))])
+            game.step([207])
+            for row in game.observe()["options"][0, :4]:
+                bonus = V["neow_type"][row[1] - 1]
+                cost = V["neow_drawback"][row[2] - 1]
+                key = bonus + "/" + cost
+                if key not in rewards:
+                    rewards[key] = {
+                        "slot": int(row[3]),
+                        "refs": self.option(samples["neow55"], row),
+                    }
+        if len(rewards) != 37:
+            raise ValueError(len(rewards))
+        relics = {}
+        bosses = {}
+        for i, name in enumerate(V["relic"][:151], 1):
+            obs = blank(samples["card1"])
+            obs["relics"][0, :2] = [i, -1]
+            tok, x = embed(obs)
+            relics[name] = self.add(x[tok.types.index("RELIC")])
+            if static["relic_meta"][i, 0] == 7:
+                bosses[name] = self.option(samples["boss1"], [9, i, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0])
+        obs = blank(samples["card1"])
+        obs["mask"][240] = 1
+        tok, x = embed(obs)
+        return {
+            "neow": rewards,
+            "relics": relics,
+            "bosses": bosses,
+            "skip": self.add(x[-1]),
+            "empty": self.add(x[tok.types.index("POTION")]),
+        }
 
 
-def export_case(pair, row, prefix):
-    index, step = row["index"], row["step"]
-    vectors = bytearray()
-    fight = {"actions": [], "branches": []}
-    for side, key in enumerate(("preferred", "alternative")):
-        game = Runs(1, SEED, [int(eval_seed(SEED, index))])
-        for action in prefix[:step]:
-            if game.step([action])["terminated"][0]:
-                raise ValueError("Unexpected end of run")
-        if not side:
-            first = fight["start"] = frame(game, vectors)
-            names = {a: name.split(">")[0] for a, name, _ in first["options"]}
-        action = row[key + "_action"]
-        if names[action] != pair["cards"][side]:
-            raise ValueError(f"Different opening at index {index}, step {step}")
-        fight["actions"].append(action)
-        steps, hp = branch(game, action, vectors)
-        if hp != row[key + "_hp"]:
-            raise ValueError(f"Different final HP at {index}, step {step}, {key}: {hp}")
-        fight["branches"].append(steps)
-    if first["pick"] not in fight["actions"] or first["pick"] != prefix[step]:
-        raise ValueError(f"Different bot decision at {index}, step {step}")
-    fight["vectors"] = base64.b64encode(vectors).decode("ascii")
-    write_json(OUT / "cases" / f"{pair['id']}-{index}.json", fight)
-    return {
-        "index": index,
-        "floor": first["floor"],
-        "enemy": first["enemies"][0][0],
-        "hp": [row["preferred_hp"], row["alternative_hp"]],
-        "choice": fight["actions"].index(first["pick"]),
-    }
-
-
-def initialize():
-    torch.set_num_threads(1)
-    heart._init(TEACHER, MODEL, "ironclad")
-
-
-def export_run(job):
-    index, items, prefix = job
-    if prefix is None:
-        # The additional confirmation set stores decisions but not the prefixes.
-        game = Runs(1, SEED, [int(eval_seed(SEED, index))])
-        prefix = []
-        for _ in range(max(row["step"] for _, row in items) + 1):
-            obs = snapshot(game)
-            a = heart.select(obs, int(obs["scalars"][game.schema.col("scalars", "decision_kind")]))
-            prefix.append(a)
-            if game.step([a])["terminated"][0]:
-                break
-    return [(pair["id"], export_case(pair, row, prefix)) for pair, row in items]
+def blank(base):
+    obs = {k: v.copy() for k, v in base.items()}
+    for field in ("mask", "cards", "cards_b", "relics", "options", "potions"):
+        obs[field].fill(0)
+    obs["potions"][:2, 0] = 1
+    return obs
 
 
 def main():
-    prepare(TEACHER)
-    records = heart.read_records([SOURCE / "records.jsonl"], MODEL, seed=SEED)
-    prefixes = {r["index"]: r["actions"] for r in records}
-    (OUT / "cases").mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "style.css", "app.mjs", "policy.mjs", "icons.svg"):
+    torch.set_num_threads(1)
+    prepare(ROOT)
+    heart._init(ROOT, MODEL, "ironclad")
+    OUT.mkdir(parents=True, exist_ok=True)
+    export_model()
+    samples = examples()
+    print(sorted(samples), flush=True)
+    static = Runs(1, 0).env.static_tables()
+    vocab = Vocabulary()
+    data = {
+        **vocab.templates(samples),
+        **vocab.options(samples, static),
+        "cards": vocab.cards(samples, static),
+        "tie": TIE,
+    }
+    (OUT / "vocab.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    (OUT / "vectors.bin").write_bytes(b"".join(vocab.bank))
+    for file in ("ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"):
+        shutil.copyfile(ORT / file, OUT / file)
+    for file in ("LICENSE", "NOTICE.md"):
+        shutil.copyfile(ROOT / file, OUT / ("Apotheosis-" + file))
+    for name in (
+        "index.html",
+        "advisor.mjs",
+        "advisor.css",
+        "inference.mjs",
+        "icons.svg",
+        "ONNX-LICENSE.txt",
+        "names.json",
+        "trials.json",
+    ):
         shutil.copyfile(Path("web") / name, OUT / name)
-    shutil.copyfile(TEACHER / "LICENSE", OUT / "Apotheosis-LICENSE.txt")
-    with np.load(MODEL, allow_pickle=False) as model, (OUT / "policy.bin").open("wb") as output:
-        for name in ("base", "center", "adjust.0.weight", "adjust.1.weight"):
-            output.write(model[name].astype("<f4").tobytes())
-
-    pairs = []
-    jobs = defaultdict(list)
-    for pair, cases in experiments():
-        pairs.append(pair)
-        for row in cases:
-            jobs[row["index"]].append((pair, row))
-    groups = {pair["id"]: pair for pair in pairs}
-    tasks = [(i, items, prefixes.get(i)) for i, items in sorted(jobs.items())]
-    with ProcessPoolExecutor(max_workers=4, initializer=initialize) as pool:
-        for count, results in enumerate(pool.map(export_run, tasks), 1):
-            for key, case in results:
-                groups[key]["cases"].append(case)
-            if count % 25 == 0:
-                print(f"Verified {count}/{len(tasks)} runs", flush=True)
-    for pair in pairs:
-        if sum(c["choice"] == 0 for c in pair["cases"]) != pair["selected"]:
-            raise ValueError(f"Different opening frequency for {pair['id']}")
-    write_json(OUT / "experiments.json", {"seed": SEED, "tie": TIE, "pairs": pairs})
-    print(f"Built {len(pairs)} comparisons in {OUT}")
+    (OUT / ".nojekyll").touch()
+    print("Built", OUT, len(vocab.bank), "vectors")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Stsbot
 
-[初手の定石を分析する](https://stdll00.github.io/Stsbot/) ・ [AI に代打ちさせる](https://stdll00.github.io/Stsbot/#bot/confirmation-0/109)
+[ネオーを比較](https://stdll00.github.io/Stsbot/) ・ [カード報酬](https://stdll00.github.io/Stsbot/#card) ・ [ボスレリック](https://stdll00.github.io/Stsbot/#boss) ・ [強化](https://stdll00.github.io/Stsbot/#upgrade) ・ [削除](https://stdll00.github.io/Stsbot/#remove)
 
 初代 Slay the Spire の 4 キャラで学習・評価・対戦の再生ができる Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
 
@@ -106,23 +106,31 @@ uv run --locked python -m stsbot.a20 eval models/a20/defect/paired.npz --charact
 uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 ```
 
-## Web で定石を比較して Bot に代打ちさせる
+## プレイ中にブラウザで相談する
 
-アイアンクラッドの初手を Act、被弾予告、カードで絞り込み、戦闘終了時の HP 差を調べられる。棒グラフか選択欄で局面を選び、「この局面で代打ち」を押す。初手は Bot に任せるか、比較対象のどちらかを指定する。各手の記録を開くと合法手の評価値が見られる。
+[Stsbot](https://stdll00.github.io/Stsbot/) でネオーのボーナス・代償・ボスをゲーム画面に合わせると、アイアンクラッド A20H のモデルが候補を順位付けする。カード報酬・ボスレリック・強化・削除の画面では、現在のデッキとレリックを直接編集するか、PC 版の `IRONCLAD.autosave` を読み込める。入力内容はブラウザ内に保存する。ファイルは送信も変更もしない。セーブ後の変化は手で修正する。
 
-対象は[初手の比較実験](experiments/ironclad/README.md)の 32 条件、延べ 732 件。別の条件で同じ局面を使う場合がある。ビルド時に既存の戦闘を再現し、両方の初手からの遷移と盤面の特徴量を生成する。ブラウザでは `transfer.npz` の採点部分を実行し、各手が Python 版と一致することを確認する。自由な新規ランの生成や Steam 版の操作は対象外。
+### 推論と実測の違い
 
-リポジトリのルートで以下を実行し、[プレビュー](http://127.0.0.1:8987/)を開く。初回は教師の特徴抽出モデルを取得する。生成物は `runs/pages/` に保存し、ブラウザでは選んだ局面のファイルだけを随時読み込む。
+- 推論には Apotheosis の盤面エンコーダーと [grouped.npz](models/a20/grouped.npz) の非戦闘用の重みを使う。カードやレリック単体の埋め込みをビルド時に用意し、入力ごとにブラウザで数値情報と組み合わせ、8 層の Transformer と行動の採点を ONNX Runtime Web で実行する。初回の転送量は約 50 MB。評価値は手の優先度を表す。
+- 場面・Act 別の代表局面でマップやイベント履歴などを補う。ネオーでは初期状態を使う。ポーションは空で、レリックのカウンター、瓶詰め、成長したカードの数値は未反映。デッキは最大 100 枚で、同名の同じ強化状態は 10 枚まで。対象は Act 1〜3。Steam 版を操作する機能はない。
+- [比較記録](web/trials.json) は評価シード 2026 の [既存ラン](experiments/five_hour/ironclad-previous.jsonl.gz) から、ネオーはインデックス 12000〜12199 の 200 件、Act 1 ボスレリックは 12600〜12699 のうち到達した 98 件を使った。各シードで候補を一つずつ選び、以降を同じ `grouped.npz` と `survival` に任せた。配列は候補 ID、代償 ID、心臓撃破の成否を表す。他の候補との差は同一シード内の撃破率の差を平均したもの。少数例を含み、手入力した局面の勝率を示すものではない。
+
+### ビルドと照合
+
+リポジトリのルートで次を実行し、[プレビュー](http://127.0.0.1:8992/)を開く。Python 版と WebAssembly 版の推薦と評価値を 14 件のテスト入力で照合する。
 
 ```sh
-uv run --locked python -m scripts.build_pages
+npm install --prefix runs/advisor --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0
+uv run --locked --with onnx==1.17.0 python -m scripts.build_pages
+uv run --locked python -m scripts.check_advisor
 node scripts/check_pages.mjs
-uv run --locked python -m http.server 8987 --bind 127.0.0.1 --directory runs/pages
+uv run --locked python -m http.server 8992 --bind 127.0.0.1 --directory runs/advisor-site
 ```
 
-[公開サイト](https://stdll00.github.io/Stsbot/)は `gh-pages` ブランチのルートから配信している。更新時は検証済みの `runs/pages/` の中身を `gh-pages` のルートに反映し、`.nojekyll` を残して push する。`master` への push だけではサイトは更新されない。
+[公開サイト](https://stdll00.github.io/Stsbot/)は `gh-pages` ブランチのルートから配信している。更新時は検証済みの `runs/advisor-site/` の中身を `gh-pages` のルートに反映し、`.nojekyll` を残して push する。`master` への push だけではサイトは更新されない。
 
-GitHub Actions からの公開に切り替える場合は、リポジトリの **Settings → Pages → Source** で **GitHub Actions** を選択し、**Actions → Stsbot Pages → Run workflow** で `master` を指定する。[公開ワークフロー](.github/workflows/pages.yml)は手動実行時に再現と採点を検証し、成功した場合に `runs/pages/` だけを配信する。
+GitHub Actions からの公開に切り替える場合は、リポジトリの **Settings → Pages → Source** で **GitHub Actions** を選択し、**Actions → Stsbot Pages → Run workflow** で `master` を指定する。[公開ワークフロー](.github/workflows/pages.yml)は手動実行時に再現と採点を検証し、成功した場合に `runs/advisor-site/` だけを配信する。
 
 ## 定石の候補を探す
 
