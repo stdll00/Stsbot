@@ -22,6 +22,20 @@ assert.equal(fixtures.length,14);
 assert.equal(good,fixtures.length);
 
 const run = JSON.parse(read("run.json"));
+function checkPiles(f) {
+  for(const key of ["draw","discard","exhaust"]){
+    const counts=Object.values(f.piles[key]);
+    assert(counts.every(n=>Number.isInteger(n)&&n>0));
+    const total=counts.reduce((a,b)=>a+b,0);
+    // Very large exhaust piles can exceed the simulator's observation limit.
+    if(f.overflow)assert(total<=f[key]);
+    else assert.equal(total,f[key],key);
+  }
+}
+assert.equal(run.frames[4].piles.draw.Strike_R,4);
+assert.equal(run.frames[6].piles.discard.Bash,1);
+assert.equal(run.frames[4].hand[2].attack,8);
+assert.equal(run.frames[4].hand[0].guard,5);
 assert.equal(formatSeed(run.seed),"45GQMYXH920N6");
 assert.equal(parseSeed("45gqmyxh92on6"),run.seed);
 assert.throws(()=>parseSeed("???"));
@@ -36,6 +50,10 @@ for(const [i,f] of run.frames.entries()){
   const s = new Int32Array(engine.memory.buffer,engine.observe(),80);
   assert.equal(s[3],f.floor);
   assert.equal(s[4],f.hp);
+  if(f.enemies){
+    checkPiles(f);
+    assert.deepEqual([f.draw,f.discard,f.exhaust],Array.from(s.slice(13,16)));
+  }
   for(const m of f.moves.filter(m=>m.kind==="MAP")){
     assert(run.maps[f.act][m.node][0]);
     if(m.arg>=0)assert.equal(m.arg,m.node%7);
@@ -83,6 +101,7 @@ for (const {key} of battles) {
   assert(frames[0].deck.AscendersBane === 1);
   assert.equal(frames.length, checks[key].length);
   for (const [i, frame] of frames.entries()) {
+    checkPiles(frame);
     assert(reachable.has(i));
     const {values, best} = await decide(ort, session, vectors, frame, v.tie);
     const expected = checks[key][i];

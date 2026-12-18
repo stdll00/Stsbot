@@ -87,6 +87,15 @@ def describe(game, obs):
                 "powers": powers(obs, slot + 1),
             }
         )
+    # Keep combat piles separate from the permanent deck. An observation may
+    # aggregate copies or contain several rows for the same upgraded card.
+    piles = {"draw": {}, "discard": {}, "exhaust": {}}
+    for r in obs["cards"]:
+        if r[0]:
+            pile = piles.get(game.schema.enums["loc"][r[1]].lower())
+            if pile is not None:
+                name = card(r)
+                pile[name] = pile.get(name, 0) + int(r[3])
     return {
         "turn": int(s[9]),
         "hp": int(s[4]),
@@ -95,12 +104,21 @@ def describe(game, obs):
         "energy": int(s[7]),
         "draw": int(s[13]),
         "discard": int(s[14]),
+        "exhaust": int(s[15]),
+        "piles": piles,
+        **({"overflow": True} if s[31] else {}),
         "powers": powers(obs, 0),
         "enemies": enemies,
         "incoming": int(s[game.schema.col("scalars", "incoming_max")]),
         "purpose": game.schema.enums["select_purpose"][s[20]],
         "hand": [
-            {"slot": i, "name": card(r), "cost": int(r[6])}
+            {
+                "slot": i,
+                "name": card(r),
+                "cost": int(r[6]),
+                **({"attack": int(r[8])} if r[7] >= 0 and r[8] >= 0 else {}),
+                **({"guard": int(r[10])} if r[9] >= 0 and r[10] >= 0 else {}),
+            }
             for i, r in enumerate(obs["cards"][:10])
             if r[0]
         ],

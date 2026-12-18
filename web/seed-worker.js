@@ -15,7 +15,7 @@ async function setup(seed){
   sim=engine.instance.exports;
   py=runtime;
   await Promise.all(["trace.py","net.py","encoder.json","encoder.npz"].map(async file=>{
-    const buf=await fetchBytes(file);
+    const buf=await fetchBytes(file==="trace.py"?file+"?v=5":file);
     py.FS.writeFile(file,buf);
     if(file==="encoder.json"){
       const config=JSON.parse(new TextDecoder().decode(buf));
