@@ -104,6 +104,22 @@ uv run --locked python -m stsbot.a20 eval models/a20/defect/paired.npz --charact
 uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 ```
 
+## Web で定石を比較して Bot に代打ちさせる
+
+アイアンクラッドの初手を Act、被弾予告、カードで絞り込み、戦闘終了時の HP 差を調べられる。棒グラフか選択欄で局面を選び、「この局面で代打ち」を押す。初手は Bot に任せるか、比較対象のどちらかを指定する。各手の記録を開くと合法手の評価値が見られる。
+
+対象は[初手の比較実験](experiments/ironclad/README.md)の 32 条件、延べ 732 件。別の条件で同じ局面を使う場合がある。ビルド時に既存の戦闘を再現し、両方の初手からの遷移と盤面の特徴量を生成する。ブラウザでは `transfer.npz` の採点部分を実行し、各手が Python 版と一致することを確認する。自由な新規ランの生成や Steam 版の操作は対象外。
+
+リポジトリのルートで以下を実行し、[プレビュー](http://127.0.0.1:8987/)を開く。初回は教師の特徴抽出モデルを取得する。生成物は `runs/pages/` に保存し、ブラウザでは選んだ局面のファイルだけを随時読み込む。
+
+```sh
+uv run --locked python -m scripts.build_pages
+node scripts/check_pages.mjs
+uv run --locked python -m http.server 8987 --bind 127.0.0.1 --directory runs/pages
+```
+
+GitHub Pages に公開する場合は、変更を `master` に反映後、リポジトリの **Settings → Pages → Source** で **GitHub Actions** を選択し、**Actions → Stsbot Pages → Run workflow** で `master` を指定する。[公開ワークフロー](.github/workflows/pages.yml)は手動実行時に再現と採点を検証し、成功した場合に `runs/pages/` だけを配信する。
+
 ## 定石の候補を探す
 
 [初手の比較実験](experiments/ironclad/README.md)では、Act 1 で敵が 1 体、被弾予告がなく、未強化の強打とストライクが両方使える場面を調べた。追加の 200 シードのうち条件に合った 174 件で、強打を先に出したほうが戦闘終了 HP は平均 0.75 高かった。被弾予告がある場合は明確な差が出なかった。
