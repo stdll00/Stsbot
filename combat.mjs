@@ -1,0 +1,19 @@
+// Only expose observations to the model. Edges are consulted after inference.
+export async function decide(ort, session, bank, frame, tie) {
+  const n = frame.refs.length;
+  const tokens = new Float32Array(n * 256);
+  const relations = new Float32Array(3 * n * n);
+  frame.refs.forEach((id, i) => {
+    if ((id + 1) * 256 > bank.length) throw Error("Incomplete combat input");
+    tokens.set(bank.subarray(id * 256, (id + 1) * 256), i * 256);
+  });
+  for (const link of frame.links) relations[link] = 1;
+  const {combat} = await session.run({
+    tokens: new ort.Tensor("float32", tokens, [n, 256]),
+    relations: new ort.Tensor("float32", relations, [3, n, n])
+  });
+  const values = Array.from(combat.data.slice(-frame.moves.length));
+  if (!values.length || !values.every(Number.isFinite)) throw Error("Invalid logits");
+  const best = values.findIndex(value => value >= Math.max(...values) - tie);
+  return {values, best};
+}
