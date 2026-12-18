@@ -132,3 +132,77 @@ nav a:last-child{margin-left:auto}
 }
 @media(max-width:370px){nav a{font-size:10px;padding-inline:1px}.transport{gap:4px}.transport button{width:35px}#speed{max-width:66px}#help{white-space:nowrap;padding:6px}}
 @media(prefers-reduced-motion:reduce){#theater *{animation:none!important}.emblem b{display:none}}
+.modes{display:flex;gap:5px;margin:0 0 14px}
+.modes button{border:0;background:transparent;color:var(--muted);padding:7px 16px}
+.modes button[aria-pressed=true]{background:var(--mint);box-shadow:inset 0 0 0 1px #a9ceba;color:var(--jade)}
+#floorJump{width:220px}
+#route{display:flex;align-items:center;gap:16px;font-size:13px;margin:8px 0 13px}
+#runStats span{color:var(--muted)}
+#route label{display:flex;align-items:center;white-space:nowrap;cursor:pointer}
+#scrub{flex:1;min-width:50px;cursor:pointer;height:18px;padding:0}
+#route input{accent-color:var(--jade)}
+#onlyOffers{width:16px;height:16px;margin:0 6px 0 0}
+.scene{height:100%;background:linear-gradient(#0c2833ba,#13373ab3);padding:22px 5%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scene small{color:#ffe6ac;font-size:14px;font-weight:600;letter-spacing:.08em}
+.scene h2{font-size:25px;margin:3px 0 20px}
+.choices-run{width:min(100%,480px);display:grid;gap:7px;position:relative;overflow:auto;scrollbar-width:thin}
+.choices-run>div{display:flex;align-items:center;gap:14px;background:#0e2832e6;color:#eff9f5;border:1px solid #a7cccc5e;padding:9px 15px;border-radius:9px;text-align:left;line-height:1.4}
+.choices-run span{font-size:11px;color:#b4d6d9;white-space:nowrap;min-width:44px}
+.choices-run .accepted{background:#ffdfa0;color:#38250f;border-color:#ffefc7}
+.choices-run .accepted span{color:#78410a;font-weight:700}
+.offer-run{display:flex;justify-content:center;width:100%;gap:12px}
+.offer-run>div{flex:1;min-height:104px;justify-content:center;flex-direction:column;text-align:center;border-radius:12px;gap:9px;padding:10px 4px;font-size:16px}
+.offer-run span{font-size:12px}
+.consequence{margin-top:15px;font-size:14px;color:#ddf8ef}
+.run-view #history button{display:grid;grid-template-columns:62px auto;align-items:center;gap:0 8px;justify-content:stretch;text-align:left;font-size:13px;padding:6px 1px;width:100%;border:0;border-radius:0;border-top:1px solid var(--line)}
+.run-view #history button small{text-align:left;margin:0;grid-column:1}
+.run-view #history button small:last-child{grid-column:2}
+#allRewards{margin-top:14px}
+.reward-table{margin-top:14px}
+.reward-table>*{display:grid;grid-template-columns:7% 29% 64%;align-items:center;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:0;font-weight:500;border-top:1px solid var(--line);line-height:1.5;font-size:13px}
+.reward-table>div{background:#f3f6f2;color:var(--muted)}
+.reward-table button span:last-child{color:var(--muted)}
+.reward-table button[aria-current]{background:var(--mint);box-shadow:inset 3px 0 var(--jade)}
+#rewardNext,#rewardPrev{font-size:13px;padding:8px 12px}
+#player button:disabled{opacity:.53;cursor:default}
+.crowd .foes{width:73%}
+.crowd .player{width:24%}
+.crowd .unit strong{font-size:12px;min-height:34px}
+.crowd .intent{font-size:10px;padding:4px}
+.crowd .emblem{width:70px}
+.foes .unit{min-width:0}
+.foes .intent{display:inline-block;line-height:1.2}
+@media(min-width:761px){
+ main:has(.run-view) .headline{margin-bottom:12px}
+ main:has(.run-view) .modes{margin:-47px auto 23px 175px}
+}
+@media(max-width:960px){
+ #floorJump{max-width:174px}
+ .run-view .demo-tools{gap:6px}
+}
+@media(max-width:760px){
+ .modes button{font-size:12px;padding:6px 12px}
+ .modes{margin:0 0 9px}
+ #floorJump{max-width:none;width:0;flex:1}
+ #rewardPrev,#rewardNext{font-size:11px;padding:7px}
+ #route{flex-wrap:wrap;gap:4px;font-size:11px;margin-bottom:6px;justify-content:space-between}
+ #route label{font-size:11px}
+ #scrub{order:3;flex-basis:100%}
+ .scene{padding:12px}
+ .scene small{font-size:12px}
+ .scene h2{font-size:21px;margin-bottom:10px}
+ .choices-run{gap:5px}
+ .choices-run>div{font-size:12px;gap:6px;padding:7px}
+ .offer-run>div{padding:6px 3px;min-height:98px}
+ .offer-run span{font-size:10px}
+ .consequence{font-size:12px;margin-top:10px}
+ .reward-table>*{grid-template-columns:9% 31% 60%;font-size:11px;padding:9px 1px;gap:0}
+ .reward-table b{padding-right:4px}
+ .crowd .unit strong{font-size:10px;min-height:40px}
+ .crowd .intent{font-size:9px;white-space:normal;padding:2px}
+ .crowd .emblem{width:44px;height:56px}
+ .crowd .foes{width:75%;gap:2px}
+ .crowd .player{width:23%}
+ .many .foes .intent{white-space:normal;max-width:100%}
+ #allRewards h2{flex-wrap:wrap}
+}

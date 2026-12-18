@@ -1,33 +1,53 @@
-import {decide} from "./combat.mjs";
+import {decide} from "./combat.mjs?v=3";
+import {mountRun} from "./run.mjs";
 
 const enemyNames = {
+  SpikeSlime_S:"スパイクスライム小",AcidSlime_M:"アシッドスライム中",GremlinTsundere:"盾グレムリン",
+  GremlinWizard:"魔術師",GremlinThief:"盗賊グレムリン",FuzzyLouseDefensive:"緑の虱",Looter:"盗賊",
+  GremlinNob:"グレムリンノブ","Shelled Parasite":"殻付きパラサイト",Chosen:"選ばれし者",Byrd:"バード",
+  SnakePlant:"スネークプラント",SlaverBlue:"青奴隷商人",SlaverRed:"赤奴隷商人",SlaverBoss:"タスクマスター",
+  Healer:"ミスティック",Centurion:"百人隊長","Orb Walker":"オーブウォーカー",Spiker:"スパイカー",
+  Repulsor:"リパルサー",Exploder:"爆発機",SphericGuardian:"球体ガーディアン",Dagger:"短剣",
+  Reptomancer:"レプトマンサー",GiantHead:"大頭",Darkling:"ダークリング",Transient:"一過性の者",
+  TimeEater:"タイムイーター",AwakenedOne:"目覚めし者",SpireShield:"尖塔の盾",SpireSpear:"尖塔の矛",
   Cultist:"狂信者", JawWorm:"ジョーワーム", Sentry:"セントリー", SlimeBoss:"スライムボス",
   SpikeSlime_L:"スパイクスライム", AcidSlime_L:"アシッドスライム",
   BronzeAutomaton:"オートマトン", BronzeOrb:"ブロンズオーブ", CorruptHeart:"堕落の心臓"
 };
 const potions = {
+  BloodPotion:"血のポーション", SpeedPotion:"スピードポーション",
+  PowerPotion:"パワーポーション", "Regen Potion":"再生ポーション", "Block Potion":"ブロックポーション",
+  ColorlessPotion:"無色のポーション", "Weak Potion":"脱力ポーション", "Strength Potion":"筋力ポーション",
+  "Ancient Potion":"古代のポーション",EnergyPotion:"エナジーポーション", "Energy Potion":"エナジーポーション",
+  LiquidMemories:"液体の記憶",FearPotion:"恐怖ポーション", "Explosive Potion":"爆発ポーション",
+  "Fruit Juice":"フルーツジュース", "Dexterity Potion":"敏捷性ポーション", SkillPotion:"スキルポーション",
   BlessingOfTheForge:"鍛冶場の祝福", "Swift Potion":"スイフトポーション",
   SteroidPotion:"ステロイドポーション", "Fire Potion":"火炎ポーション", GamblersBrew:"ギャンブラーの醸造酒"
 };
 const effects = {
+  "Curl Up":"丸まり",Thievery:"窃盗",Anger:"怒り","Plated Armor":"プレートアーマー",Flight:"飛行",Malleable:"順応",
+  "Generic Strength Up Power":"筋力上昇",Thorns:"トゲ",Explosive:"爆発",Slow:"鈍化","Life Link":"ライフリンク",
+  Fading:"消滅",Shifting:"変動",Shackled:"筋力低下","Time Warp":"タイムワープ",Regenerate:"再生",
+  Curiosity:"好奇心",Unawakened:"覚醒前",BackAttack:"背面攻撃",Hex:"呪詛",Regeneration:"再生",
+  "Draw Reduction":"ドロー減少",Surrounded:"包囲",
   Vulnerable:"弱体", Weakened:"脱力", Strength:"筋力", Ritual:"儀式", Artifact:"アーティファクト",
   Frail:"脆弱", BeatOfDeath:"死の鼓動", Invincible:"無敵", Stasis:"停滞", Split:"分裂",
   "No Draw":"ドロー不可", NoBlockPower:"ブロック不可", Minion:"手下", "Painful Stabs":"痛みを伴う刺突"
 };
 const prompts = {
-  CHOOSE:"手札に加えるカード", EXHAUST:"廃棄するカード", UPGRADE:"強化するカード",
+  CHOOSE:"手札に加えるカード", EXHAUST:"廃棄するカード", UPGRADE:"強化するカード", DUPLICATE:"複製するカード",
   TO_DRAW_TOP:"山札の一番上に戻すカード", DISCARD:"捨てるカード", TO_HAND:"手札に戻すカード"
 };
-const intents = {BUFF:"強化", DEFEND_BUFF:"防御・強化", DEBUFF:"弱体化", STRONG_DEBUFF:"弱体化", DEFEND:"防御", UNKNOWN:"不明"};
+const intents = {BUFF:"強化", DEFEND_BUFF:"防御・強化", DEBUFF:"弱体化", STRONG_DEBUFF:"弱体化", DEFEND:"防御", UNKNOWN:"不明", STUN:"スタン", DEFEND_DEBUFF:"防御・弱体"};
 const results = {win:"勝利",loss:"敗北",escape:"逃走"};
 
 function intent(e) {
   const hit = e.damage + (e.hits > 1 ? "×" + e.hits : "");
-  return e.intent.startsWith("ATTACK") ? "攻撃 " + hit + (e.intent==="ATTACK_DEFEND"?" ＋防御":"") : intents[e.intent];
+  return e.intent.startsWith("ATTACK") ? "攻撃 " + hit + ({ATTACK_DEFEND:"＋防御",ATTACK_BUFF:"＋強化",ATTACK_DEBUFF:"＋弱体"}[e.intent]??"") : intents[e.intent]??"特殊";
 }
 function enemyName(e) {
-  const suffix = e.name==="Sentry" ? "①②③"[e.slot] : e.name==="BronzeOrb" ? (e.slot?"②":"①") : "";
-  return enemyNames[e.name] + suffix;
+  const suffix = ["Sentry","BronzeOrb","GremlinThief","Cultist","Spiker","Dagger","Darkling"].includes(e.name) && e.number ? e.number : "";
+  return (enemyNames[e.name]??e.name) + suffix;
 }
 
 const shield = `<svg viewBox="0 0 100 100" aria-hidden="true">
@@ -48,20 +68,41 @@ function changes(edge) {
     .filter(([n])=>n>0).map(([n,what])=>what+" "+n).join("　");
 }
 
-export function mountDemo(root,{ort,session,battles,tie,jp,fetchFile}) {
+export function mountDemo(root,options) {
+  root.innerHTML=`<div class="modes"><button id="fullRun">ランを通して観る</button><button id="singleFight">戦闘を比較</button></div><div id="player"></div>`;
+  let cleanup;
+  const run=root.querySelector("#fullRun"), fight=root.querySelector("#singleFight");
+  function open(full) {
+    cleanup?.();
+    run.setAttribute("aria-pressed",full);
+    fight.setAttribute("aria-pressed",!full);
+    cleanup=mountPlayer(root.querySelector("#player"),options,full);
+  }
+  run.onclick=()=>open(true);
+  fight.onclick=()=>open(false);
+  open(true);
+  return ()=>{cleanup();root.replaceChildren()};
+}
+
+function mountPlayer(root,options,full) {
+  root.classList.toggle("run-view",full);
+  const {ort,session,battles,tie,jp,fetchFile}=options;
   const el = id => document.getElementById(id);
   root.innerHTML = `
     <div class="demo-tools">
+      ${full?`<label>移動<select id="floorJump" disabled></select></label>
+      <button id="rewardPrev" disabled>前の報酬</button><button id="rewardNext" disabled>次の報酬 →</button>`:`
       <label>戦闘<select id="battle">${battles.map(b=>`<option>${b.floor}階　${b.title}</option>`).join("")}</select></label>
-      <label>初手<select id="opener" disabled></select></label>
+      <label>初手<select id="opener" disabled></select></label>`}
       <div class="transport">
         <button id="restart" title="最初から" aria-label="最初から">↺</button>
         <button id="prev" aria-label="1手戻る" title="1手戻る">◂</button>
         <button id="playback">一時停止</button>
         <button id="step" title="1手進む" aria-label="1手進む">▸</button>
-        <select id="speed" aria-label="再生速度">${[0.5,1,2,4].map(x=>`<option value="${x}" ${x===1?"selected":""}>${x}倍</option>`).join("")}</select>
+        <select id="speed" aria-label="再生速度">${[0.5,1,2,4,8].map(x=>`<option value="${x}" ${x===1?"selected":""}>${x}倍</option>`).join("")}</select>
       </div>
     </div>
+    ${full?`<div id="route"></div>`:""}
     <div class="demo-grid">
       <div class="battle-screen">
         <div id="arena"></div>
@@ -71,17 +112,27 @@ export function mountDemo(root,{ort,session,battles,tie,jp,fetchFile}) {
       <div class="demo-side">
         <div class="demo-box"><h2>行動の評価値 <small id="timing"></small></h2>
           <div id="ranking"></div>
-          <p>数値が高いほどモデルが選びやすい手です。丸数字は敵、# は手札の位置です。</p>
+          <p>${full?"★ は端末で推論したモデルの選択です。評価値は勝率を表しません。":"数値が高いほどモデルが選びやすい手です。丸数字は敵、# は手札の位置です。"}</p>
         </div>
-        <div class="demo-box"><h2>戦闘ログ <small>新しい順</small></h2><div id="history"></div></div>
+        <div class="demo-box"><h2>${full?"行動履歴":"戦闘ログ"} <small>新しい順</small></h2><div id="history"></div></div>
       </div>
     </div>
-    <details id="loadout" class="demo-box"><summary>戦闘開始時のデッキとレリック</summary><div id="equipment"></div></details>
-    <p class="demo-info">A20Hの同じランから切り出した6戦です。シミュレーターで計算済みの盤面を使い、手を進めるたびに端末内で推論します。初手を変えると、その後の展開も比較できます。相談用のデッキは使いません。</p>`;
+    <details id="loadout" class="demo-box"><summary>${full?"現在のデッキとレリック":"戦闘開始時のデッキとレリック"}</summary><div id="equipment"></div></details>
+    ${full?`<div class="demo-box" id="allRewards"></div>
+    <p class="demo-info">A20Hの1ランをネオーから再生。各局面で端末内のモデルが候補を採点し、実際のプレイ記録に沿って進みます。相談用デッキとは独立しています。</p>`:`
+    <p class="demo-info">A20Hの同じランから切り出した6戦です。シミュレーターで計算済みの盤面を使い、手を進めるたびに端末内で推論します。初手を変えると、その後の展開も比較できます。相談用のデッキは使いません。</p>`} `;
 
   let frames, bank, index, timer, generation=0, current, playing, busy;
   const trail=[];
+  function numberEnemies(data) {
+    for(const f of data){
+      for(const e of f.enemies??[]){
+        if(f.enemies.length>1)e.number="①②③④⑤"[e.slot];
+      }
+    }
+  }
   function label(m,f) {
+    if(m.verb==="SKIP") return "スキップ";
     if(m.verb==="END_TURN") return "ターン終了";
     if(m.verb==="CONFIRM") return "選択を確定";
     const name = potions[m.name] ?? jp(m.name);
@@ -99,13 +150,12 @@ export function mountDemo(root,{ort,session,battles,tie,jp,fetchFile}) {
       <small title="${status}">${status}</small>
     </div>`;
   }
-  function board(f,move,last) {
-    const prev=last && frames[last.index];
+  function board(f,move,last,prev,step) {
     const many=f.enemies.length>1;
     el("arena").innerHTML=`
-      <div class="hud"><b>ターン ${f.turn}　<span>${trail.length+1}手目</span></b>
+      <div class="hud"><b>ターン ${f.turn}　<span>${step}手目</span></b>
       <b>不足ブロック <em>${Math.max(0,f.incoming-f.block)}</em><span> ／ 敵の攻撃 ${f.incoming}</span></b></div>
-      <div class="units ${many?"many":""}">
+      <div class="units ${f.enemies.length>3?"crowd":""} ${many?"many":""}">
         ${unit(f,true,false,prev?.hp-f.hp)}
         <div class="foes">${f.enemies.map(e=>{
           const before=prev?.enemies.find(p=>p.slot===e.slot && p.name===e.name);
@@ -126,6 +176,23 @@ export function mountDemo(root,{ort,session,battles,tie,jp,fetchFile}) {
   function log() {
     el("history").innerHTML=trail.slice().reverse().map(t=>`<div><span>T${t.turn}</span><b>${t.label}</b><small>${changes(t.edge)}</small></div>`).join("") || "最初の一手を待っています";
     el("history").scrollTop=0;
+  }
+  function ranking(f,selected,values,best,describe) {
+      const ranked=f.moves.map((m,i)=>({m,i,value:values[i]})).sort((a,b)=>b.value-a.value);
+      const min=ranked.at(-1).value, span=ranked[0].value-min;
+      el("ranking").innerHTML=ranked.map(({m,i,value})=>{
+        const suffix=m.verb==="PLAY"?" #"+(m.source+1):"";
+        const width=span?8+92*(value-min)/span:100;
+        return `<div class="${m===selected?"picked":""}"><span>${i===best?"★ ":""}${describe(m,f)}<small>${suffix}</small></span><b>${value.toFixed(2)}</b><i style="width:${width}%"></i></div>`;
+      }).join("");
+      el("ranking").scrollTop=0;
+  }
+  function equipment(first) {
+      const cards=Object.entries(first.deck);
+      el("equipment").innerHTML=`<h3>デッキ　${cards.reduce((sum,[,n])=>sum+n,0)}枚</h3>
+        ${cards.map(([name,n])=>`<span>${jp(name)}${n>1?" ×"+n:""}</span>`).join("")}
+        <h3>レリック　${first.relics.length}個</h3>
+        ${first.relics.map(name=>`<span>${jp(name)}</span>`).join("")}`;
   }
   function controls() {
     const done=!!trail.at(-1)?.edge.result;
@@ -166,23 +233,16 @@ export function mountDemo(root,{ort,session,battles,tie,jp,fetchFile}) {
       const manual=!index && el("opener").value!=="";
       current=manual?f.moves.find(m=>m.id===+el("opener").value):f.moves[best];
       el("timing").textContent=Math.round(performance.now()-started)+" ms";
-      const ranked=f.moves.map((m,i)=>({m,i,value:values[i]})).sort((a,b)=>b.value-a.value);
-      const min=ranked.at(-1).value, span=ranked[0].value-min;
-      el("ranking").innerHTML=ranked.map(({m,i,value})=>{
-        const suffix=m.verb==="PLAY"?" #"+(m.source+1):"";
-        const width=span?8+92*(value-min)/span:100;
-        return `<div class="${m===current?"picked":""}"><span>${i===best?"★ ":""}${label(m,f)}<small>${suffix}</small></span><b>${value.toFixed(2)}</b><i style="width:${width}%"></i></div>`;
-      }).join("");
-      el("ranking").scrollTop=0;
+      ranking(f,current,values,best,label);
       el("nextMove").innerHTML=`<span>${manual?"指定した初手":"AIの選択"}</span><strong>${label(current,f)}</strong>`;
-      board(f,current,trail.at(-1));
+      board(f,current,trail.at(-1),frames[trail.at(-1)?.index],trail.length+1);
       log();
       busy=false;
       schedule();
     }catch(e){if(ticket===generation)failure(e)}
   }
   // Draw effects between the actual positions of the units, including on narrow screens.
-  async function animateMove(f,edge,ticket) {
+  async function animateMove(f,edge,ticket,next=frames[edge.next]) {
     if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const arena=el("arena");
     const player=arena.querySelector(".player .emblem");
@@ -208,7 +268,7 @@ export function mountDemo(root,{ort,session,battles,tie,jp,fetchFile}) {
     }else if(edge.block_gained){
       await player.animate([{filter:"none"},{filter:"drop-shadow(0 0 16px #78fff3)"},{filter:"none"}],duration).finished;
     }
-    if(ticket!==generation || !edge.next || frames[edge.next].turn===f.turn)return;
+    if(ticket!==generation || !next?.enemies || next.turn===f.turn)return;
     el("nextMove").innerHTML='<span>敵の行動</span><strong>'+f.enemies.map(intent).join(" ・ ")+'</strong>';
     const attacks=f.enemies.flatMap((e,i)=>e.damage>0?[trace(foes[i],player,"#ff875d")]:[]);
     await Promise.all([...attacks,new Promise(resolve=>setTimeout(resolve,duration*1.65))]);
@@ -268,11 +328,8 @@ export function mountDemo(root,{ort,session,battles,tie,jp,fetchFile}) {
       frames=data;
       bank=new Float32Array(bytes);
       const first=frames[0];
-      const cards=Object.entries(first.deck);
-      el("equipment").innerHTML=`<h3>デッキ　${cards.reduce((sum,[,n])=>sum+n,0)}枚</h3>
-        ${cards.map(([name,n])=>`<span>${jp(name)}${n>1?" ×"+n:""}</span>`).join("")}
-        <h3>レリック　${first.relics.length}個</h3>
-        ${first.relics.map(name=>`<span>${jp(name)}</span>`).join("")}`;
+      numberEnemies(data);
+      equipment(first);
       el("opener").add(new Option("AIに任せる",""));
       for(const m of first.moves){
         if(first.edges[m.id])el("opener").add(new Option(label(m,first),m.id));
@@ -280,6 +337,11 @@ export function mountDemo(root,{ort,session,battles,tie,jp,fetchFile}) {
       el("opener").disabled=false;
       start();
     }catch(e){if(ticket===generation)failure(e)}
+  }
+  if(full){
+    const dispose=mountRun(root,{...options,el,label,board,ranking,equipment,decide,changes,numberEnemies,enemyName,potions,
+      animate:(f,next)=>animateMove(f,f.effect,generation,next),cancel:()=>generation++});
+    return ()=>{dispose();root.replaceChildren()};
   }
   el("battle").onchange=load;
   el("opener").onchange=start;

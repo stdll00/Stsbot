@@ -8,11 +8,13 @@ export async function decide(ort, session, bank, frame, tie) {
     tokens.set(bank.subarray(id * 256, (id + 1) * 256), i * 256);
   });
   for (const link of frame.links) relations[link] = 1;
-  const {combat} = await session.run({
+  const {combat,scores} = await session.run({
     tokens: new ort.Tensor("float32", tokens, [n, 256]),
     relations: new ort.Tensor("float32", relations, [3, n, n])
   });
-  const values = Array.from(combat.data.slice(-frame.moves.length));
+  const values = frame.group
+    ? frame.moves.map((_,i)=>scores.data[(n-frame.moves.length+i)*2+frame.group-1])
+    : Array.from(combat.data.slice(-frame.moves.length));
   if (!values.length || !values.every(Number.isFinite)) throw Error("Invalid logits");
   const best = values.findIndex(value => value >= Math.max(...values) - tie);
   return {values, best};

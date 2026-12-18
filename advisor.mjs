@@ -1,10 +1,10 @@
 import {evaluate} from "./inference.mjs";
-import {mountDemo} from "./demo.mjs";
+import {mountDemo} from "./demo.mjs?v=3";
 
 const $ = id => document.getElementById(id);
 const svg = id => `<svg aria-hidden="true"><use href="./icons.svg#${id}"/></svg>`;
 const titles = {neow:"ネオーのボーナス、どれを選ぶ？",card:"この報酬、デッキに入れる？",boss:"ボスレリック、どれを取る？",upgrade:"どのカードを強化する？",remove:"どのカードを削除する？"};
-titles.demo="戦闘デモ";
+titles.demo="ランデモ";
 let disposeDemo;
 const gifts = {
   THREE_CARDS:["カード3枚から1枚選ぶ","最初の戦闘前に攻撃札を増やせます。欲しいカードがなければ見送れます。"],
@@ -334,10 +334,10 @@ async function render(){
   if(demo){
     $("answer").replaceChildren();
     $("status").textContent="モデルを準備中";
-    $("theater").innerHTML='<div class="panel pending">'+svg("bot")+'戦闘を準備中です。初回は約50 MBを読み込みます。</div>';
+    $("theater").innerHTML='<div class="panel pending">'+svg("bot")+'ランを準備中です。初回はモデルと再生データを読み込みます。</div>';
     try{
       const [,battles]=await Promise.all([loadTask??=load(),fetchFile("battles/index.json")]);
-      if(ticket===version) disposeDemo=mountDemo($("theater"),{ort,session,battles,tie:vocab.tie,jp,fetchFile});
+      if(ticket===version) disposeDemo=mountDemo($("theater"),{ort,session,battles,tie:vocab.tie,jp,fetchFile,gifts,costs});
     }catch(e){
       if(ticket!==version)return;
       console.error(e);

@@ -6,9 +6,9 @@
 <title>Stsbot ｜ アイアンクラッドの攻略相談</title>
 <meta name="description" content="ネオーのボーナス、報酬カード、ボスレリックで迷ったら。今のデッキでStsbotの学習済みモデルに相談できます。">
 <link rel="stylesheet" href="./advisor.css">
-<link rel="stylesheet" href="./demo.css">
+<link rel="stylesheet" href="./demo.css?v=3">
 <link rel="icon" href="data:,">
-<script type="module" src="./advisor.mjs?v=2"></script>
+<script type="module" src="./advisor.mjs?v=3"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -20,7 +20,7 @@
 <main class="wrap">
   <nav aria-label="相談とデモ">
     <a href="#neow">ネオー</a><a href="#card">カード報酬</a><a href="#boss">ボスレリック</a><a href="#upgrade">強化</a><a href="#remove">削除</a>
-    <a href="#demo">戦闘デモ</a>
+    <a href="#demo">ランデモ</a>
   </nav>
   <div class="headline"><h1 id="title">ネオーのボーナス、どれを選ぶ？</h1><span id="status" role="status">準備中…</span></div>
   <div id="error" hidden role="alert"></div>
@@ -38,8 +38,8 @@
   <p>迷っている場面を上のタブで選び、ゲーム画面に出た候補を入力してください。最初は入力例です。選択を変えると自動で再計算します。</p>
   <h3>今のデッキを使う</h3>
   <p>カード報酬・ボスレリック・強化・削除では、カードやレリックを手で追加するか、PC版の saves フォルダの IRONCLAD.autosave を読み込めます。セーブ時点からの変化は手で直してください。入力はこのブラウザに保存します。ファイルは送信・上書きしません。</p>
-  <h3>戦闘デモを観る</h3>
-  <p>戦闘を選ぶと自動で進みます。一時停止して、手札と各行動の評価値を見比べられます。初手を指定するとその一手だけ変更し、以降はモデルに任せます。相談で入力したデッキは変更しません。</p>
+  <h3>ランデモを観る</h3>
+  <p>ネオーから順に自動再生します。「次の報酬」でカードの選択まで進みます。報酬一覧の行を押すとその時のデッキと評価値を確認できます。「戦闘を比較」では初手を変更できます。デモは相談で入力したデッキに影響しません。</p>
   <h3>モデルが見る情報</h3>
   <p>アイアンクラッドのA20心臓戦を目標に学習したモデルです。初回に約50 MBを読み込み、端末内で候補の優先順位を推論します。ネオーは初期デッキで比較します。ほかの場面では所持カード・強化・レリック・階・HP・所持金などを反映します。</p>
   <p>未入力のマップや過去のイベントなどは代表局面で補います。ポーションは空、レリックのカウンター・瓶詰め・成長したカードの数値は未反映です。実機の操作や戦闘の先読みは行いません。</p>
