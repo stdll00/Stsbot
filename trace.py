@@ -122,11 +122,27 @@ def option(schema, row):
         return {"kind": kind, "name": name, "arg": arg, "node": int(row[10])}
     elif kind == "EVENT":
         name = V["event"][key]
+        result = {"kind": kind, "name": name, "arg": arg, "params": row[3:6].tolist()}
+        entity = {1: "card", 2: "potion", 3: "relic"}.get(row[6])
+        if entity and row[7]:
+            result["item"] = V[entity][row[7]] + ("+" if entity == "card" and row[8] else "")
+        return result
+    elif kind == "MATCH_SLOT":
+        name = V["card"][key] + ("+" if extra else "")
     elif kind == "CAMPFIRE":
         name = V["campfire_option"][key]
     else:
         name = ""
     return {"kind": kind, "name": name, "arg": arg}
+
+def run_state(schema, obs):
+    s = obs["scalars"]
+    return {
+        "room": schema.enums["room_symbol"][s[36]],
+        "event": V["event"][s[38]],
+        "potions": [V["potion"][p[1]] for p in obs["potions"] if p[1]],
+        "keys": [key for key, have in zip(("ruby", "emerald", "sapphire"), s[49:52]) if have],
+    }
 
 """Encode an observation in the browser worker. The shared helpers are prepended by seed_pages."""
 
@@ -138,7 +154,7 @@ from net import Net
 
 if "features" not in globals():
     from scripts.combat_demo import card, describe, features
-    from scripts.run_demo import option
+    from scripts.run_demo import option, run_state
 
 with open("encoder.json", encoding="utf8") as config:
     meta = json.load(config)
@@ -178,6 +194,7 @@ def encode(raw):
         pos += arr.nbytes
     bank.extra.clear()
     f = features(obs, bank)
+    f.update(run_state(schema, obs))
     s = obs["scalars"]
     kind = schema.enums["decision_kind"][s[0]]
     combat = bool(s[9] and obs["monsters"][:, 0].any())

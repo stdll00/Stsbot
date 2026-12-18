@@ -66,3 +66,52 @@
  #seedForm input{min-width:98px}
  #analyzeSeed,#randomSeed{flex:auto}
 }
+#showLog{background:var(--mint);border-color:#bfdbce;white-space:nowrap;flex:none}
+#allRewards{scroll-margin-top:62px}
+.logHeader,.logFilters,.logLocation{display:flex;align-items:center;gap:10px}
+.logHeader{justify-content:space-between}
+.logHeader h2{margin-bottom:0;font-size:20px}
+.logHeader button{font-size:13px;white-space:nowrap;padding:7px 11px}
+.logFilters{margin:16px 0;flex-wrap:wrap}
+.logFilters select,.logFilters input{font-size:13px;padding-block:7px}
+.logFilters select{width:auto}
+.logFilters input{flex:1;max-width:380px}
+.logFilters output{margin-left:auto;font-size:12px;color:var(--muted)}
+.logStages{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.logStages article{border:1px solid var(--line);border-radius:12px;overflow:hidden;scroll-margin-top:65px}
+.logStages article.current{border-color:#32a27d;box-shadow:0 0 0 1px #32a27d}
+.logLocation,.logRows button{display:grid;text-align:left;width:100%;justify-content:stretch;border:none;border-radius:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.logLocation{grid-template-columns:90px 1fr 135px 110px;background:#edf3ef;color:#163e34;padding:11px 15px}
+.logLocation strong{font-size:15px}
+.logLocation span:first-child{color:#13674d}
+.logLocation span:last-child{text-align:right}
+.current .logLocation{background:#d9f3e7}
+.logRows button{grid-template-columns:90px minmax(0,1fr) minmax(0,1.55fr);padding:9px 15px;gap:10px;border-top:1px solid #edf1ed;color:var(--ink)}
+.logRows button>span{font-size:12px;color:var(--jade)}
+.logRows small{color:#4e655e;font-size:13px}
+.logRows button[aria-current]{box-shadow:inset 4px 0 #159071;background:var(--mint)}
+.logStages button:hover{background:#e4f6ed;color:#135b45}
+.logStages button:focus-visible{outline-offset:-3px}
+.logStages details{border-top:1px solid #edf1ed}
+.logStages summary{padding:7px 15px;color:var(--jade);font-size:12px;font-weight:600}
+.logStages details .logRows{background:#f8faf7;max-height:400px;overflow:auto}
+.logStages details button{background:transparent}
+@media(max-width:760px){
+ #allRewards{padding:12px}
+ .logHeader h2{font-size:17px}
+ .logHeader small{font-size:11px;display:block}
+ .logHeader button{font-size:11px;padding:6px 8px}
+ .logFilters{gap:5px;margin:12px 0}
+ .logFilters select{font-size:12px;padding-left:6px}
+ .logFilters input{flex-basis:100%;order:1;max-width:none}
+ .logStages{gap:10px}
+ .logLocation{grid-template-columns:auto 1fr;gap:2px 9px;font-size:11px;padding:9px}
+ .logLocation strong{font-size:13px;text-align:right}
+ .logRows button{grid-template-columns:65px 1fr;gap:2px 5px;padding:8px 9px;font-size:12px}
+ .logRows button>span{font-size:10px}
+ .logRows small{grid-column:2;font-size:11px}
+ .logRows small:empty{display:none}
+ .logStages summary{padding:6px 9px}
+ .logStages article{scroll-margin-top:105px}
+}
+@media(max-width:900px){#allRewards{scroll-margin-top:112px}}
