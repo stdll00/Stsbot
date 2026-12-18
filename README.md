@@ -1,5 +1,7 @@
 # Stsbot
 
+[初手の定石を分析する](https://stdll00.github.io/Stsbot/) ・ [AI に代打ちさせる](https://stdll00.github.io/Stsbot/#bot/confirmation-0/109)
+
 初代 Slay the Spire の 4 キャラで学習・評価・対戦の再生ができる Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
 
 [開発方針と次の課題](docs/strategy-ja.md)に、キャラごとの教師の選び方、採用した判断とその根拠、勝率の読み方、Act 3 の敗戦分析の進め方をまとめた。実行コマンドは[学習と検証の手順](docs/a20-ja.md)を参照。
@@ -118,7 +120,9 @@ node scripts/check_pages.mjs
 uv run --locked python -m http.server 8987 --bind 127.0.0.1 --directory runs/pages
 ```
 
-GitHub Pages に公開する場合は、変更を `master` に反映後、リポジトリの **Settings → Pages → Source** で **GitHub Actions** を選択し、**Actions → Stsbot Pages → Run workflow** で `master` を指定する。[公開ワークフロー](.github/workflows/pages.yml)は手動実行時に再現と採点を検証し、成功した場合に `runs/pages/` だけを配信する。
+[公開サイト](https://stdll00.github.io/Stsbot/)は `gh-pages` ブランチのルートから配信している。更新時は検証済みの `runs/pages/` の中身を `gh-pages` のルートに反映し、`.nojekyll` を残して push する。`master` への push だけではサイトは更新されない。
+
+GitHub Actions からの公開に切り替える場合は、リポジトリの **Settings → Pages → Source** で **GitHub Actions** を選択し、**Actions → Stsbot Pages → Run workflow** で `master` を指定する。[公開ワークフロー](.github/workflows/pages.yml)は手動実行時に再現と採点を検証し、成功した場合に `runs/pages/` だけを配信する。
 
 ## 定石の候補を探す
 
