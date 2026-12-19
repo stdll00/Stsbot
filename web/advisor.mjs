@@ -1,9 +1,11 @@
 import {evaluate} from "./inference.mjs";
-import {mountDemo} from "./demo.mjs?v=7";
+import {mountHome} from "./stats.mjs?v=8";
+import {mountDemo} from "./demo.mjs?v=8";
 
 const $ = id => document.getElementById(id);
 const svg = id => `<svg aria-hidden="true"><use href="./icons.svg#${id}"/></svg>`;
 const titles = {neow:"ネオーのボーナス、どれを選ぶ？",card:"この報酬、デッキに入れる？",boss:"ボスレリック、どれを取る？",upgrade:"どのカードを強化する？",remove:"どのカードを削除する？"};
+titles.home="AIの戦績";
 titles.demo="ランデモ";
 let disposeDemo;
 const gifts = {
@@ -325,19 +327,27 @@ async function render(){
   disposeDemo?.();
   disposeDemo=null;
   $("jump").hidden=true;
-  kind=Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):"neow";
+  kind=Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):"home";
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+kind));
   $("title").textContent=titles[kind];
-  const demo=kind==="demo";
+  const demo=kind==="demo"||kind==="home";
+  document.querySelector(".profile").innerHTML=(demo?"4キャラ対応":"アイアンクラッド")+" <b>A20H</b>";
   document.querySelector(".columns").hidden=$("records").hidden=demo;
   $("theater").hidden=!demo;
   if(demo){
     $("answer").replaceChildren();
+    if(kind==="home"){
+      disposeDemo=mountHome($("theater"),async()=>{
+        try{await (loadTask??=load())}catch(err){loadTask=null;throw err}
+        return {ort,session,tie:vocab.tie};
+      });
+      return;
+    }
     $("status").textContent="モデルを準備中";
     $("theater").innerHTML='<div class="panel pending">'+svg("bot")+'ランを準備中です。初回はモデルと再生データを読み込みます。</div>';
     try{
-      const [,battles]=await Promise.all([loadTask??=load(),fetchFile("battles/index.json")]);
-      if(ticket===version) disposeDemo=mountDemo($("theater"),{ort,session,battles,catalog:vocab.cards,tie:vocab.tie,jp,fetchFile,gifts,costs});
+      const [,battles,catalog]=await Promise.all([loadTask??=load(),fetchFile("battles/index.json"),fetchFile("run-cards.json?v=8")]);
+      if(ticket===version) disposeDemo=mountDemo($("theater"),{ort,session,battles,catalog,tie:vocab.tie,jp,fetchFile,gifts,costs});
     }catch(e){
       if(ticket!==version)return;
       console.error(e);
@@ -414,7 +424,7 @@ $("file").onchange=async e=>{
   }catch{notice("このファイルは読み込めません。アイアンクラッドの非Mod・Act 1〜3のセーブを確認してください。未対応カードや複数回の強化がある場合は手入力してください。")}
 };
 try{
-  [vocab,names,trials]=await Promise.all(["vocab.json","names.json","trials.json"].map(p=>fetchFile(p)));
+  [vocab,names,trials]=await Promise.all(["vocab.json","names.json","trials.json"].map(p=>fetchFile(p==="names.json"?p+"?v=8":p)));
   try{const saved=JSON.parse(localStorage.getItem(memory));if(saved){validate(saved);run=saved}}catch{}
   window.onhashchange=()=>{notice();render();window.scrollTo(0,0)};
   render();

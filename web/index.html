@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stsbot ｜ アイアンクラッドの攻略相談</title>
+<title>Stsbot ｜ AIの戦績・ランデモ・攻略相談</title>
 <meta name="description" content="ネオーのボーナス、報酬カード、ボスレリックで迷ったら。今のデッキでStsbotの学習済みモデルに相談できます。">
 <link rel="stylesheet" href="./advisor.css">
-<link rel="stylesheet" href="./demo.css?v=7">
-<link rel="stylesheet" href="./route.css?v=7">
-<link rel="stylesheet" href="./viewer.css?v=7">
+<link rel="stylesheet" href="./demo.css?v=8">
+<link rel="stylesheet" href="./route.css?v=8">
+<link rel="stylesheet" href="./viewer.css?v=8">
 <link rel="icon" href="data:,">
-<script type="module" src="./advisor.mjs?v=7"></script>
+<script type="module" src="./advisor.mjs?v=8"></script>
 </head>
 <body>
 <header><div class="wrap top">
-  <a class="brand" href="#neow"><svg><use href="./icons.svg#logo"/></svg>Stsbot</a>
-  <span class="profile">アイアンクラッド <b>A20H</b></span>
+  <a class="brand" href="#home"><svg><use href="./icons.svg#logo"/></svg>Stsbot</a>
+  <span class="profile">4キャラ対応 <b>A20H</b></span>
   <button id="help"><svg><use href="./icons.svg#book"/></svg>使い方</button>
   <a href="https://github.com/stdll00/Stsbot" class="github">GitHub ↗</a>
 </div></header>
 <main class="wrap">
   <nav aria-label="相談とデモ">
+    <a href="#home">戦績</a><a href="#demo">ランデモ</a>
     <a href="#neow">ネオー</a><a href="#card">カード報酬</a><a href="#boss">ボスレリック</a><a href="#upgrade">強化</a><a href="#remove">削除</a>
-    <a href="#demo">ランデモ</a>
   </nav>
   <div class="headline"><h1 id="title">ネオーのボーナス、どれを選ぶ？</h1><span id="status" role="status">準備中…</span></div>
   <div id="error" hidden role="alert"></div>
@@ -33,10 +33,11 @@
   <section id="records"></section>
   <section id="theater" hidden></section>
 </main>
-<footer class="wrap">Stsbot　/　Ironclad · grouped.npz <span><a href="./Apotheosis-LICENSE">Apotheosis</a>　<a href="./ONNX-LICENSE.txt">ONNX Runtime</a></span></footer>
+<footer class="wrap">Stsbot　/　A20H · grouped / student <span><a href="./Apotheosis-LICENSE">Apotheosis</a>　<a href="./ONNX-LICENSE.txt">ONNX Runtime</a></span></footer>
 <dialog id="guide">
   <form method="dialog"><button aria-label="閉じる">×</button></form>
   <h2>プレイ中の使い方</h2>
+  <p>「戦績」では4キャラのAIをランダムシードで実行します。勝率はこのブラウザでの実測です。ランデモのシード実行も集計します。攻略相談と「戦闘を比較」はアイアンクラッド専用です。</p>
   <p>迷っている場面を上のタブで選び、ゲーム画面に出た候補を入力してください。最初は入力例です。選択を変えると自動で再計算します。</p>
   <h3>今のデッキを使う</h3>
   <p>カード報酬・ボスレリック・強化・削除では、カードやレリックを手で追加するか、PC版の saves フォルダの IRONCLAD.autosave を読み込めます。セーブ時点からの変化は手で直してください。入力はこのブラウザに保存します。ファイルは送信・上書きしません。</p>
@@ -45,10 +46,10 @@
   <p>シード欄に英数字を入力すると、A20Hの初期条件でモデルが1ランを計算します。初回は追加でシミュレーターとPyodideを読み込みます。シードの計算はこの端末で行い、終了後に再生します。ゲームのバージョンや設定によって実機と結果が異なる場合があります。</p>
   <p>ネオーから順に自動再生します。「次の報酬」でカードの選択まで進みます。ラン履歴の行を押すとその時のデッキと評価値を確認できます。「戦闘を比較」では初手を変更できます。デモは相談で入力したデッキに影響しません。</p>
   <h3>別の手を試す</h3>
-  <p>「この手に介入」か行動の評価値から別の手を選べます。地図の白い点線のマスからは、その分岐で別のルートを試せます。変更後は同じシードで最後までAIが推論します。「次の手も自分で選ぶ」にチェックすると、続けて介入できます。</p>
+  <p>手札や報酬を押すと、その場で自分の選択を試せます。敵が複数いる場合は対象を選びます。「AIに任せる」で自動進行に戻ります。地図の白い点線のマスからは、その分岐で別のルートを試せます。</p>
   <p>計算後は「表示中」で元のランと介入後のランを切り替えられます。「結果を比較」では階ごとの到着時のHPや所持金を確認できます。介入結果はこの画面内にだけ残ります。</p>
   <h3>モデルが見る情報</h3>
-  <p>アイアンクラッドのA20心臓戦を目標に学習したモデルです。初回に約50 MBを読み込み、端末内で候補の優先順位を推論します。ネオーは初期デッキで比較します。ほかの場面では所持カード・強化・レリック・階・HP・所持金などを反映します。</p>
+  <p>攻略相談ではアイアンクラッドのA20心臓戦を目標に学習したモデルを使います。初回に約50 MBを読み込み、端末内で候補の優先順位を推論します。ネオーは初期デッキで比較します。ほかの場面では所持カード・強化・レリック・階・HP・所持金などを反映します。</p>
   <p>未入力のマップや過去のイベントなどは代表局面で補います。ポーションは空、レリックのカウンター・瓶詰め・成長したカードの数値は未反映です。実機の操作や戦闘の先読みは行いません。</p>
   <h3>モデルの順位と実測値</h3>
   <p>推論の評価値はモデルの選びやすさで、勝率には換算できません。実測値は別のランで各候補を実際に選び、その後をBotに任せた結果です。選択肢ごとに対象シードが異なるので、同じシードの他の選択肢との差と試行数も見てください。</p>

@@ -1,5 +1,6 @@
-import {decide} from "./combat.mjs?v=3";
-import {mountRun} from "./run.mjs?v=7";
+import {heroes} from "./stats.mjs?v=8";
+import {decide} from "./combat.mjs?v=8";
+import {mountRun} from "./run.mjs?v=8";
 import {portrait,forecast,icon,illustratedCard} from "./art.mjs?v=5";
 
 const enemyNames = {
@@ -47,7 +48,7 @@ const effects = {
 };
 const prompts = {
   CHOOSE:"手札に加えるカード", EXHAUST:"廃棄するカード", UPGRADE:"強化するカード", DUPLICATE:"複製するカード",
-  TO_DRAW_TOP:"山札の一番上に戻すカード", DISCARD:"捨てるカード", TO_HAND:"手札に戻すカード"
+  TO_DRAW_TOP:"山札の一番上に戻すカード", SCRY:"捨てるカードを占う", RETAIN:"保留するカード", TO_DRAW_BOTTOM:"山札の底に戻すカード", DISCARD:"捨てるカード", TO_HAND:"手札に戻すカード"
 };
 const intents = {BUFF:"強化", DEFEND_BUFF:"防御・強化", DEBUFF:"弱体化", STRONG_DEBUFF:"弱体化", DEFEND:"防御", STUN:"スタン", DEFEND_DEBUFF:"防御・弱体", ESCAPE:"逃走", SLEEP:"睡眠"};
 const results = {win:"勝利",loss:"敗北",escape:"逃走"};
@@ -96,6 +97,7 @@ export function mountDemo(root,options) {
 }
 
 function mountPlayer(root,options,full) {
+  root.dataset.hero="ironclad";
   root.classList.toggle("run-view",full);
   const {ort,session,battles,tie,jp,fetchFile}=options;
   const el = id => document.getElementById(id);
@@ -133,7 +135,7 @@ function mountPlayer(root,options,full) {
       <div class="demo-side">
         <div class="demo-box"><h2>行動の評価値 <small id="timing"></small></h2>
           <div id="ranking"></div>
-          <p>${full?"★ はAIの推奨、緑は実際の手です。別の候補を押すと介入できます。":"数値が高いほどモデルが選びやすい手です。丸数字は敵、# は手札の位置です。"}</p>
+          <p>${full?"★ はAIの推奨です。手札や報酬を直接押して介入できます。攻撃先が複数なら敵を選んでください。":"数値が高いほどモデルが選びやすい手です。丸数字は敵、# は手札の位置です。"}</p>
         </div>
         <div class="demo-box"><h2>${full?"行動履歴":"戦闘ログ"} <small>新しい順</small></h2><div id="history"></div></div>
       </div>
@@ -145,7 +147,7 @@ function mountPlayer(root,options,full) {
 
   let frames, bank, index, timer, generation=0, current, playing, busy;
   const trail=[];
-  const cardView=(c,state)=>illustratedCard(c,jp,options.catalog,state);
+  const cardView=(c,state)=>illustratedCard({cost:options.catalog[c.name]?.cost,...c},jp,options.catalog,state);
   let deck,combat;
   function pileButton(key,count){
     return `<button type="button" data-pile="${key}" aria-haspopup="dialog">${icon("pile")}${pileLabels[key]} <b>${count}枚</b></button>`;
@@ -190,11 +192,13 @@ function mountPlayer(root,options,full) {
     return name + (target && f.enemies.length>1 ? " → "+enemyName(target) : "");
   }
   function unit(u,player,marked,damage) {
-    const status = u.powers.map(([k,n])=>(effects[k]??jp(k))+(n>0?" "+n:"")).join("　");
+    const stances={CALM:"平静",WRATH:"憤怒",DIVINITY:"神聖",NEUTRAL:"構えなし"};
+    const orbs={Lightning:"雷",Dark:"闇",Frost:"氷",Plasma:"プラズマ",Empty:"空"};
+    const status = [stances[u.stance],u.orbs?.map(o=>orbs[o]??o).join("・"),...u.powers.map(([k,n])=>(effects[k]??jp(k))+(n>0?" "+n:""))].filter(Boolean).join("　");
     return `<div class="unit ${player?"player":"opponent"} ${marked?"marked":""} ${damage>0?"hurt":""}">
       <div class="tell">${player?`<span class="intent">${icon("defend")}ブロック ${u.block}</span>`:forecast(u,intent(u))}</div>
       <div class="emblem">${portrait(player?null:u.name)}${damage>0?`<b>−${damage}</b>`:""}</div>
-      <strong>${player?"アイアンクラッド":enemyName(u)}</strong>
+      <strong>${player?heroes[root.dataset.hero??"ironclad"]:enemyName(u)}</strong>
       <div class="life"><i style="width:${u.hp/u.max*100}%"></i></div>
       <b>${u.hp} / ${u.max}${!player && u.block?`<span class="armor">${icon("defend")}${u.block}</span>`:""}</b>
       <small title="${status}">${status?status.split("　").map(power=>`<span>${power}</span>`).join(""):""}</small>
@@ -213,7 +217,7 @@ function mountPlayer(root,options,full) {
         }).join("")}</div>
       </div>
       <div class="recent">${last ? last.label+"　"+changes(last.edge) : "戦闘開始"}</div>`;
-    const selecting=prompts[f.purpose];
+    const selecting=f.moves.some(m=>m.verb==="SELECT_CARD")?(prompts[f.purpose]??"カードを選択"):null;
     const cards=selecting ? f.moves.filter(m=>m.verb==="SELECT_CARD") : f.hand;
     combat=f;
     const count=Object.values(deck).reduce((n,v)=>n+v,0);

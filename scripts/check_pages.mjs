@@ -66,7 +66,13 @@ assert.match(recovery(run.frames,1188,run),/回復 0/);
 assert.match(recovery(run.frames,14,run),/48 → 54/);
 assert.match(recovery(run.frames,585,run),/107 → 112/);
 const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.wasm"));
-engine.start(BigInt(run.seed));
+for(const [hero,max] of [75,66,71,68].entries()){
+  engine.start(1n,hero);
+  const s=new Int32Array(engine.memory.buffer,engine.observe(),80);
+  assert.deepEqual([s[60],s[5]],[hero+1,max]);
+}
+assert.equal((await decide(null,null,null,{moves:[{},{}],scores:[-1,3]})).best,1);
+engine.start(BigInt(run.seed),0);
 for(const [i,f] of run.frames.entries()){
   const s = new Int32Array(engine.memory.buffer,engine.observe(),80);
   assert.equal(s[3],f.floor);
@@ -86,7 +92,7 @@ for(const [i,f] of run.frames.entries()){
 assert.equal(new Int32Array(engine.memory.buffer,engine.stats(),32)[14],run.hp);
 // The worker fast-forwards the recorded decisions without re-encoding them.
 // End turn instead of playing Second Wind in the last battle.
-engine.start(BigInt(run.seed));
+engine.start(BigInt(run.seed),0);
 for(const f of run.frames.slice(0,1359))assert.equal(engine.step(f.chosen),0);
 assert.equal(new Int32Array(engine.memory.buffer,engine.observe(),80)[4],run.frames[1359].hp);
 assert.equal(engine.step(0),1);

@@ -14,7 +14,7 @@ import numpy as np
 
 from scripts import combat_demo as demo
 from scripts.run_demo import option, run_state
-from stsbot.a20 import heart
+from stsbot.a20 import heart, student
 from stsbot.a20.teacher import REVISION
 
 BRIDGE = Path("scripts/browser")
@@ -57,7 +57,39 @@ def build_engine(out):
     )
 
 
+def bundle_students(out):
+    """Reuse the training encoder, with its single torch conversion left as numpy."""
+    layout = student.layout
+    source = inspect.getsource(student.Encoder)
+    conversion = "return Choices(*map(torch.from_numpy, (globals_, moves, ids, actions)))"
+    if conversion not in source:
+        raise ValueError("Update the browser encoder for the new Choices format")
+    header = [
+        "import numpy as np",
+        "from types import SimpleNamespace",
+        "DEFAULT = 'ironclad'",
+        f"TABLES = {student.TABLES!r}",
+        f"VOCABS = {student.VOCABS!r}",
+        "OFFSETS = np.cumsum((0, *VOCABS[:-1]))",
+        "LAYOUT = {}",
+    ]
+    for key in ("verb", "src_table", "src_row", "tgt_row"):
+        header.append(f"LAYOUT[{key!r}] = np.array({student.LAYOUT[key].tolist()!r})")
+    for key in ("PLAY_BASE", "USE_POTION_BASE", "FREE_KILL_WORD_BITS", "ACTION_COUNT"):
+        header.append(f"{key} = {int(getattr(layout, key))}")
+    header += [
+        inspect.getsource(layout.free_kill_mask),
+        f"layout = SimpleNamespace(VERBS={layout.VERBS!r}, free_kill_mask=free_kill_mask)",
+        source.replace(conversion, "return globals_, moves, ids, actions"),
+        (BRIDGE / "policy.py").read_text(encoding="utf8"),
+    ]
+    (out / "policy.py").write_text("\n".join(header), encoding="utf8")
+    for hero in ("silent", "defect", "watcher"):
+        shutil.copyfile(Path("models/a20") / hero / "student.npz", out / f"{hero}.npz")
+
+
 def bundle_encoder(root, out):
+    bundle_students(out)
     model = root / "models/pi3c10"
     cfg = json.loads((model / "agent.json").read_text(encoding="utf8"))
     # Only input features go through numpy. All the transformer layers run in ONNX.
@@ -66,6 +98,15 @@ def bundle_encoder(root, out):
         arrays = {k: params[k] for k in params if not k.startswith(("trunk.blocks.", "w_tower."))}
     np.savez(out / "encoder.npz", **arrays)
     g = demo.Runs(1, 1, [1])
+    # Display metadata stays separate from the Ironclad-only consultation vocabulary.
+    card_meta = g.env.static_tables()["card_meta"]
+    run_cards = {
+        name + "+" * up: {"type": int(card_meta[i, 0]), "cost": int(card_meta[i, 4 + up])}
+        for i, name in enumerate(demo.V["card"])
+        if i
+        for up in (0, 1)
+    }
+    (out / "run-cards.json").write_text(json.dumps(run_cards), encoding="utf8")
     schema = g.schema
     meta = {
         "cfg": cfg,
@@ -82,7 +123,15 @@ def bundle_encoder(root, out):
     shutil.copyfile(root / "python/sts_bridge/net.py", out / "net.py")
     source = "\n".join(
         inspect.getsource(fn)
-        for fn in (demo.card, demo.move, demo.powers, demo.describe, demo.features, option, run_state)
+        for fn in (
+            demo.card,
+            demo.move,
+            demo.powers,
+            demo.describe,
+            demo.features,
+            option,
+            run_state,
+        )
     )
     (out / "trace.py").write_text(
         source + "\n" + (BRIDGE / "trace.py").read_text(encoding="utf8"), encoding="utf8"

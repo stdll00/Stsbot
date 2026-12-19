@@ -13,13 +13,13 @@ export function formatSeed(value){
   return code;
 }
 
-export function simulate(seed,{decide,ort,session,tie},onProgress,signal,fork){
+export function simulate(seed,{decide,ort,session,tie,onDecision},onProgress,signal,fork,hero=fork?.run.hero??"ironclad"){
   return new Promise((resolve,reject)=>{
     const frames=fork?fork.run.frames.slice(0,fork.index):[];
     const inventory=fork?fork.run.inventory.slice(0,(frames.at(-1)?.inventory??-1)+1):[];
     const maps={};
     for(const f of frames)if(f.kind==="MAP"&&fork.run.maps[f.act])maps[f.act]=fork.run.maps[f.act];
-    const worker=new Worker(new URL("./seed-worker.js?v=7",import.meta.url));
+    const worker=new Worker(new URL("./seed-worker.js?v=8",import.meta.url));
     let bank=new Float32Array(256*512),size=0,previous=JSON.stringify(inventory.at(-1));
     let lastOffer=frames.findLast(f=>f.offer)?.floor??-1;
     const close=()=>{signal.removeEventListener("abort",abort);worker.terminate()};
@@ -36,7 +36,7 @@ export function simulate(seed,{decide,ort,session,tie},onProgress,signal,fork){
           if(f.enemies)f.effect=e;
           if(data.end){
             close();
-            resolve([{frames,inventory,maps,hp:data.end.hp,max:data.end.max_hp,win:!!data.end.heart_killed,seed},bank.subarray(0,size)]);
+            resolve([{frames,inventory,maps,hp:data.end.hp,max:data.end.max_hp,win:!!data.end.heart_killed,seed,hero},bank.subarray(0,size)]);
           }
           return;
         }
@@ -59,8 +59,8 @@ export function simulate(seed,{decide,ort,session,tie},onProgress,signal,fork){
             throw Error("Replay state mismatch");
           }
           action=fork.action;
-        }else if(fork){
-          action=await fork.choose(f,values,best,frames.length);
+        }else if(fork||onDecision){
+          action=await (fork?.choose??onDecision)(f,values,best,frames.length,{frames,inventory,maps});
           if(signal.aborted)return;
         }
         const m=action==null?f.moves[best]:f.moves.find(m=>m.id===action);
@@ -85,6 +85,6 @@ export function simulate(seed,{decide,ort,session,tie},onProgress,signal,fork){
         worker.postMessage({action:m.id});
       }catch(e){fail(e)}
     };
-    worker.postMessage({seed,prefix:frames.map(f=>f.chosen)});
+    worker.postMessage({seed,hero,prefix:frames.map(f=>f.chosen)});
   });
 }

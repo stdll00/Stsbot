@@ -1,30 +1,36 @@
 // The simulator and numpy encoder are loaded only for a user-supplied seed.
 const indexURL="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
-let sim,py,bytes,columns;
+let sim,py,bytes,columns,outcomes;
 async function fetchBytes(path){
   const res=await fetch(path);
   if(!res.ok)throw Error(path+" "+res.status);
   return new Uint8Array(await res.arrayBuffer());
 }
-async function setup(seed){
+async function setup(seed,hero){
+  const index=["ironclad","silent","defect","watcher"].indexOf(hero);
+  if(index<0)throw Error("Unknown character");
   importScripts(indexURL+"pyodide.js");
   const [runtime,engine]=await Promise.all([
     loadPyodide({indexURL,packages:["numpy"]}),
-    fetchBytes("engine.wasm").then(buf=>WebAssembly.instantiate(buf))
+    fetchBytes("engine.wasm?v=8").then(buf=>WebAssembly.instantiate(buf))
   ]);
   sim=engine.instance.exports;
   py=runtime;
-  await Promise.all(["trace.py","net.py","encoder.json","encoder.npz"].map(async file=>{
-    const buf=await fetchBytes(file==="trace.py"?file+"?v=6":file);
+  const model=index?["policy.py",hero+".npz"]:["net.py","encoder.npz"];
+  await Promise.all(["trace.py","encoder.json",...model].map(async file=>{
+    const buf=await fetchBytes(file+"?v=8");
     py.FS.writeFile(file,buf);
     if(file==="encoder.json"){
       const config=JSON.parse(new TextDecoder().decode(buf));
       columns=config.columns;
+      outcomes=config.enums.outcome;
       bytes=config.tables.reduce((sum,[,dtype,shape])=>sum+Number(dtype.at(-1))*shape.reduce((a,b)=>a*b),0);
     }
   }));
   py.runPython("import sys; sys.path.insert(0,'.'); import trace as encoder_trace");
-  sim.start(BigInt(seed));
+  py.globals.set("hero",hero);
+  py.runPython("encoder_trace.setup(hero)");
+  sim.start(BigInt(seed),index);
 }
 function metrics(key,ptr) {
   const row=new Int32Array(sim.memory.buffer,ptr,columns[key].length);
@@ -33,7 +39,7 @@ function metrics(key,ptr) {
 onmessage=async ({data})=>{
   try{
     if(data.seed){
-      await setup(data.seed);
+      await setup(data.seed,data.hero);
       // Step the exact recorded prefix in the engine without encoding it again.
       for(const action of data.prefix){
         if(sim.step(action))throw Error("Replay ended before the requested decision");
@@ -41,7 +47,12 @@ onmessage=async ({data})=>{
     }
     else{
       const done=sim.step(data.action);
-      postMessage({events:metrics("events",sim.events()),end:done?metrics("ep_stats",sim.stats()):null});
+      const end=done?metrics("ep_stats",sim.stats()):null;
+      if(end&&(end.ascension!==20||end.start_floor!==0||end.illegal_actions||
+          ["NONE","UNIMPLEMENTED","ENGINE_ERROR"].includes(outcomes[end.outcome]))){
+        throw Error("Invalid A20H run: "+outcomes[end.outcome]);
+      }
+      postMessage({events:metrics("events",sim.events()),end});
       if(done)return;
     }
     const ptr=sim.observe();

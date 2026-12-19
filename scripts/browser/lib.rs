@@ -2,7 +2,7 @@
 use std::cell::RefCell;
 use sts_env::{
     EnvConfig, buffers::RingStore, slot::EnvSlot,
-    sts::{Episode, StsConfig, StsGame},
+    sts::{CHARACTER_NAMES, Episode, StsConfig, StsGame},
 };
 
 struct Run {
@@ -17,7 +17,7 @@ thread_local! {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn start(seed: u64) {
+pub extern "C" fn start(seed: u64, hero: u32) {
     let cfg = EnvConfig {
         decision_cap: 3000, turn_cap: 30, stall_turns: 20, turn_stall_plays: 15,
         stall_best: true, revive_turn_cap: 50, caps_lose: true,
@@ -27,7 +27,7 @@ pub extern "C" fn start(seed: u64) {
         episode: Episode::Run, neow_fraction: 1.0, neow_ascension: vec![20],
         final_act: Some(true), free_kill: true, gold_escrow: true,
         ..Default::default()
-    };
+    }.with_character(CHARACTER_NAMES[hero as usize].1);
     let mut slot = EnvSlot::new(0, 2026, &sts);
     let mut ring = RingStore::new(1, 1);
     slot.set_seed_queue(&[seed]);
