@@ -13,11 +13,15 @@ export function formatSeed(value){
   return code;
 }
 
-export function simulate(seed,{decide,ort,session,tie},onProgress,signal){
+export function simulate(seed,{decide,ort,session,tie},onProgress,signal,fork){
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL("./seed-worker.js?v=6",import.meta.url));
-    const frames=[],inventory=[],maps={};
-    let bank=new Float32Array(256*4096),size=0,previous="",lastOffer=-1;
+    const frames=fork?fork.run.frames.slice(0,fork.index):[];
+    const inventory=fork?fork.run.inventory.slice(0,(frames.at(-1)?.inventory??-1)+1):[];
+    const maps={};
+    for(const f of frames)if(f.kind==="MAP"&&fork.run.maps[f.act])maps[f.act]=fork.run.maps[f.act];
+    const worker=new Worker(new URL("./seed-worker.js?v=7",import.meta.url));
+    let bank=new Float32Array(256*512),size=0,previous=JSON.stringify(inventory.at(-1));
+    let lastOffer=frames.findLast(f=>f.offer)?.floor??-1;
     const close=()=>{signal.removeEventListener("abort",abort);worker.terminate()};
     const fail=e=>{close();reject(e)};
     const abort=()=>fail(new DOMException("Cancelled","AbortError"));
@@ -45,9 +49,23 @@ export function simulate(seed,{decide,ort,session,tie},onProgress,signal){
         }
         bank.set(vectors,size);
         size+=vectors.length;
-        const {best}=await decide(ort,session,bank.subarray(0,size),f,tie);
+        const {best,values}=await decide(ort,session,bank.subarray(0,size),f,tie);
         if(signal.aborted)return;
-        const m=f.moves[best];
+        let action;
+        if(fork&&frames.length===fork.index){
+          const expected=fork.run.frames[fork.index];
+          if(["kind","act","floor","hp","gold","turn"].some(k=>f[k]!==expected[k])||
+             f.moves.map(m=>m.id).join()!==expected.moves.map(m=>m.id).join()){
+            throw Error("Replay state mismatch");
+          }
+          action=fork.action;
+        }else if(fork){
+          action=await fork.choose(f,values,best,frames.length);
+          if(signal.aborted)return;
+        }
+        const m=action==null?f.moves[best]:f.moves.find(m=>m.id===action);
+        if(!m)throw Error("Unavailable action");
+        if(action!=null)f.manual=true;
         f.chosen=m.id;
         if(f.map){maps[f.act]??=f.map;delete f.map}
         if(f.deck){
@@ -63,10 +81,10 @@ export function simulate(seed,{decide,ort,session,tie},onProgress,signal){
         }
         f.inventory=inventory.length-1;
         frames.push(f);
-        onProgress(f,frames.length);
+        onProgress(f,frames.length,{frames,inventory});
         worker.postMessage({action:m.id});
       }catch(e){fail(e)}
     };
-    worker.postMessage({seed});
+    worker.postMessage({seed,prefix:frames.map(f=>f.chosen)});
   });
 }

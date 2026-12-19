@@ -32,7 +32,13 @@ function metrics(key,ptr) {
 }
 onmessage=async ({data})=>{
   try{
-    if(data.seed)await setup(data.seed);
+    if(data.seed){
+      await setup(data.seed);
+      // Step the exact recorded prefix in the engine without encoding it again.
+      for(const action of data.prefix){
+        if(sim.step(action))throw Error("Replay ended before the requested decision");
+      }
+    }
     else{
       const done=sim.step(data.action);
       postMessage({events:metrics("events",sim.events()),end:done?metrics("ep_stats",sim.stats()):null});

@@ -1,5 +1,5 @@
 nav a:last-child{margin-left:auto}
-.demo-tools,.demo-tools label,.transport,.hud,.units,.foes,.hand-head,#nextMove,.cards,.finish,.demo-box h2,#ranking>div,#history>div{display:flex;align-items:center}
+.demo-tools,.demo-tools label,.transport,.hud,.units,.foes,.hand-head,#nextMove,.cards,.finish,.demo-box h2,#ranking>*,#history>div{display:flex;align-items:center}
 .demo-tools{gap:14px;margin-bottom:14px;flex-wrap:wrap}
 .demo-tools label,.transport{gap:6px}
 .demo-tools label{font-weight:600;font-size:13px}
@@ -22,7 +22,7 @@ nav a:last-child{margin-left:auto}
 #loadout summary{font-weight:600;color:var(--jade)}
 #loadout h3{font-size:14px;margin:14px 0 6px}
 #loadout span{display:inline-block;border-radius:6px;background:var(--mint);margin:3px;padding:4px 8px;font-size:13px}
-.hud,.hand-head,.demo-box h2,#ranking>div{justify-content:space-between}
+.hud,.hand-head,.demo-box h2,#ranking>*{justify-content:space-between}
 .hud{padding:10px 20px;font-size:15px;background:linear-gradient(#031a2177,transparent)}
 .hud span,.hand-head small{font-size:12px;font-weight:500;color:#c4dadb}
 .hud em{font-style:normal;color:#ffb681}
@@ -111,7 +111,7 @@ nav a:last-child{margin-left:auto}
 .demo-info{font-size:13px;line-height:1.85}
 #ranking,#history{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 #ranking{height:211px}
-#ranking>div{position:relative;padding:8px 7px 9px;gap:6px;font-size:13px}
+#ranking>*{position:relative;padding:8px 7px 9px;gap:6px;font-size:13px}
 #ranking i{height:3px;position:absolute;bottom:0;left:0;background:#d5e2df;border-radius:5px}
 #ranking .picked{color:var(--jade);font-weight:bold;background:#edfaf3;border-radius:6px}
 #ranking .picked i{background:#28a27a}
@@ -185,10 +185,6 @@ nav a:last-child{margin-left:auto}
 #rewardNext,#rewardPrev{font-size:13px;padding:8px 12px}
 #player button:disabled{opacity:.53;cursor:default}
 .foes .unit{min-width:0}
-@media(min-width:761px){
- main:has(.run-view) .headline{margin-bottom:12px}
- main:has(.run-view) .modes{margin:-47px auto 23px 175px}
-}
 @media(max-width:960px){
  #floorJump{max-width:174px}
  .run-view .demo-tools{gap:6px}
@@ -212,7 +208,7 @@ nav a:last-child{margin-left:auto}
  #allRewards h2{flex-wrap:wrap}
 }
 @media(min-width:761px){
- main.wrap:has(#theater:not([hidden])){width:min(1200px,94%)}
+ main.wrap:has(#theater:not([hidden])):not(:has(.run-view)){width:min(1200px,94%)}
  .many .unit strong{font-size:12px}
  .crowd .intent{font-size:11px;padding:4px}
  .crowd .unit strong{min-height:32px}
