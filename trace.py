@@ -150,10 +150,9 @@ import json
 from types import SimpleNamespace
 
 import numpy as np
-from net import Net
 
 if "features" not in globals():
-    from scripts.combat_demo import card, describe, features
+    from scripts.combat_demo import card, describe, features, move
     from scripts.run_demo import option, run_state
 
 with open("encoder.json", encoding="utf8") as config:
@@ -164,8 +163,21 @@ schema = SimpleNamespace(
     enums=meta["enums"], col=lambda table, key: meta["columns"][table].index(key)
 )
 game = SimpleNamespace(schema=schema)
-with np.load("encoder.npz") as params:
-    heart = SimpleNamespace(encoder=SimpleNamespace(net=Net(meta["cfg"], params)))
+
+
+def setup(hero):
+    global heart, policy, character
+    character = hero
+    if hero == "ironclad":
+        from net import Net
+
+        policy = None
+        with np.load("encoder.npz") as params:
+            heart = SimpleNamespace(encoder=SimpleNamespace(net=Net(meta["cfg"], params)))
+    else:
+        from policy import load_policy
+
+        policy = load_policy(meta, hero)
 
 
 class Bank:
@@ -193,7 +205,10 @@ def encode(raw):
         obs[key] = arr
         pos += arr.nbytes
     bank.extra.clear()
-    f = features(obs, bank)
+    if policy is None:
+        f = features(obs, bank)
+    else:
+        f = {"moves": [move(obs, a) for a in np.flatnonzero(obs["mask"])], "scores": policy(obs)}
     f.update(run_state(schema, obs))
     s = obs["scalars"]
     kind = schema.enums["decision_kind"][s[0]]
@@ -209,6 +224,10 @@ def encode(raw):
     )
     if combat:
         f.update(describe(game, obs))
+        if character == "defect":
+            f["orbs"] = [V["orb"][r[0]] for r in obs["orbs"] if r[0]]
+        if character == "watcher":
+            f["stance"] = schema.enums["stance"][s[schema.col("scalars", "stance")]]
     else:
         f.update(
             purpose=schema.enums["select_purpose"][s[20]],

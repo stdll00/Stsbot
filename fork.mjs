@@ -1,4 +1,4 @@
-import {simulate} from "./seed.mjs?v=7";
+import {simulate} from "./seed.mjs?v=8";
 import {outcome} from "./journal.mjs?v=7";
 
 const selected=f=>f.moves.find(m=>m.id===f.chosen);
@@ -103,7 +103,7 @@ export function mountFork(helpers,view){
     };
   }
   function reset(run,bank){
-    current={label:"元のAIラン",run,bank,index:0};
+    current={label:run.manual?"元の手動ラン":"元のAIラン",run,bank,index:0};
     entries=[current];
     active=null;
     panel.hidden=true;
@@ -149,6 +149,32 @@ export function mountFork(helpers,view){
     dialog.showModal();
     const initial=list.querySelector(`[data-action="${action}"]:enabled`);
     if(initial){select(initial);initial.scrollIntoView({block:"nearest"})}
+  }
+  async function direct(index,action,live,card){
+    if(task)return;
+    const parent=current,run=parent.run,f=run.frames[index];
+    const controller=task=new AbortController();
+    const move=f.moves.find(m=>m.id===action);
+    live.begin(controller,run.hero??"ironclad",card?jp(card.name):actionName(move,f),card);
+    try{
+      const [branch,bank]=await simulate(run.seed,helpers,()=>{},controller.signal,{run,index,action,choose:live.choose});
+      if(task!==controller)return;
+      live.finish();
+      current=active={run:branch,bank,index,parent,label:"介入 "+entries.length};
+      entries.push(current);
+      install(branch,index);
+      summary();
+      el("forkComparison").hidden=false;
+      panel.scrollIntoView({block:"nearest"});
+    }catch(err){
+      if(task!==controller)return;
+      live.finish();
+      install(run,index);
+      if(!controller.signal.aborted){
+        console.error(err);
+        el("seedNote").textContent="再計算に失敗したため、介入前に戻りました。";
+      }
+    }finally{if(task===controller)task=null}
   }
   async function calculate(index,action){
     const parent=current,run=parent.run,first=run.frames[index];
@@ -217,10 +243,5 @@ export function mountFork(helpers,view){
       body.textContent="再計算できませんでした。元のランはそのままです。通信環境を確認してもう一度お試しください。";
     }
   }
-  function restore(){
-    current=entries[0];
-    install(current.run);
-    summary();
-  }
-  return {open,reset,restore,bank:i=>bankFor(current,i),dispose:close};
+  return {open,direct,reset,bank:i=>bankFor(current,i),dispose:close};
 }

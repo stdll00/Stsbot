@@ -47,7 +47,7 @@ main:has(.run-view) .modes button{font-size:13px;padding:6px 12px}
  main:has(.run-view) .modes{position:absolute;left:120px;top:-48px}
 }
 @media(min-width:1220px){
- main:has(.run-view) #seedForm{position:relative;top:-49px;justify-content:end;margin:0 195px -34px 380px;min-height:35px}
+ main:has(.run-view) #seedForm{min-height:35px}
  #seedForm #seedNote,#seedForm #progressRun{flex-basis:100%}
 }
 @media(max-width:1180px) and (min-width:761px){
@@ -183,4 +183,81 @@ main:has(.run-view) .modes button{font-size:13px;padding:6px 12px}
 #forkDialog .forkChoices button:disabled{opacity:.85;background:#edf3ef}
 @media(max-width:760px){
  .run-view #showTrail{max-height:54px;overflow:auto}
+}
+
+/* A20H results */
+main nav a:last-child{margin-left:0}
+nav a:nth-child(3){margin-left:auto}
+.league{display:grid;gap:20px}
+.league h2{font-size:18px;margin-bottom:12px}
+.league p{color:var(--muted);font-size:13px}
+.league>p+p{margin-top:-15px}
+.scoreBoard{background:white;display:grid;grid-template-columns:35% 1fr;border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.totals{background:linear-gradient(110deg,#103a38 10%,#103a3880),#184743 url(./arena.svg) center/cover;color:#e2fbef;display:flex;flex-direction:column;justify-content:center;padding:30px 10%;font-size:16px}
+.totals strong{font:750 59px/1.3 system-ui;color:#ffdd94;margin:7px 0}
+.runner{padding:28px 6%}
+.batch,#liveBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.batch select{flex:1 1 auto;width:auto}
+#battleStart,#delegate,#liveSeed{background:var(--jade);color:white;border-color:var(--jade)}
+#battleStart:hover,#delegate:hover,#liveSeed:hover{background:#174838}
+#battleStart,#battleStop{padding-inline:25px}
+#battleStop{color:#a83e30}
+#running{margin-top:13px}
+#battleProgress{width:100%;accent-color:var(--jade)}
+#watchLast{font-size:13px;margin-top:10px}
+#standings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#standings button{--hue:#b95139;align-items:flex-start;flex-direction:column;gap:3px;padding:18px 10%;border-top:4px solid var(--hue);border-radius:12px;color:var(--ink)}
+#standings [data-hero=silent]{--hue:#238465}
+#standings [data-hero=defect]{--hue:#246db1}
+#standings [data-hero=watcher]{--hue:#7950af}
+#standings button[aria-pressed=true]{background:#fffdfa;box-shadow:0 0 0 2px var(--hue);border-color:transparent;border-top-color:var(--hue)}
+#standings b{color:var(--hue);font-size:16px}
+#standings strong{font:750 30px/1.4 system-ui}
+#standings small,#lastRuns code{color:var(--muted)}
+#lastRuns>div{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+#lastRuns code{text-align:right}
+#lastRuns .won{color:var(--jade);font-weight:700}
+
+/* Live decision controls */
+#runHero{height:33px;font-size:13px;padding:4px 8px}
+#player[data-hero=silent] .player .emblem{filter:hue-rotate(115deg)}
+#player[data-hero=defect] .player .emblem{filter:hue-rotate(190deg)}
+#player[data-hero=watcher] .player .emblem{filter:hue-rotate(260deg)}
+#liveBar{margin-bottom:10px;padding:10px 14px;background:#e0f5ed;border:1px solid #98c3b5;border-radius:12px}
+#liveStatus{margin-right:auto}
+#inlineHint{padding:7px 10px;background:#ffedc9;color:#59410b;border-radius:8px;margin:8px 0}
+#inlineHint button{font-size:12px;padding:3px 8px}
+#liveBar button{padding:6px 12px}
+#player.inLive :is(.demo-tools,#seedForm,#route,.tripTools,#allRewards,#variations){display:none}
+#player.inLive #mapRail p{padding:15px}
+.cards [role=button],.foes [role=button]{cursor:pointer;touch-action:manipulation}
+.cards [role=button]:is(:hover,:focus-visible,.aiming){outline:3px solid #8dffcc;outline-offset:2px;transform:translateY(-6px)}
+.foes [role=button]{outline:2px dashed #ffda85;border-radius:15px;background:#e8b35718}
+.foes [role=button]:is(:hover,:focus-visible){outline:3px solid #ffda85;background:#e8b35740}
+#directAction,#aim button{padding:6px 11px;font-size:13px;border-color:#ffc769;color:#ffe29e;white-space:nowrap;background:#15353a}
+#directAction:hover,#aim button:hover{background:#285058}
+#nextMove:has(#aim)>:not(#aim){display:none}
+#aim{color:#ffdb94;font-weight:700}
+#nextMove{flex-wrap:wrap}
+.run-view .cards [role=button]:not(.chosen){border-bottom-color:#87e2cb}
+#arena .offer-run [role=button]:hover{color:white}
+#arena .offer-run [role=button]:hover span{color:#ffdb94}
+@media(max-width:760px){
+ main nav{gap:13px;overflow:auto;white-space:nowrap}
+ .scoreBoard{grid-template-columns:1fr}
+ .totals{padding:16px 6%;display:grid;grid-template-columns:1fr 1fr;font-size:13px}
+ .totals strong{font-size:34px;grid-row:1/3;grid-column:2;text-align:right}
+ .runner{padding:16px 5%}
+ #standings{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #standings button{padding:11px}
+ #standings b{font-size:14px}
+ #lastRuns>div{font-size:12px;grid-template-columns:1.6fr 1fr .7fr 1.3fr}
+ .recentRuns{padding:12px}
+ .batch select,.batch button,#liveBar button{padding:7px;font-size:12px}
+ #liveBar{font-size:13px;padding:8px;gap:5px}
+ #liveStatus{flex-basis:100%}
+ #runHero{font-size:11px;max-width:135px}
+ #player #seedForm label{order:0;min-width:145px}
+ #player #seedForm button{order:0}
+ #nextMove{padding:7px}
 }

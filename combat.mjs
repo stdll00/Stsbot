@@ -1,5 +1,11 @@
 // Only expose observations to the model. Edges are consulted after inference.
 export async function decide(ort, session, bank, frame, tie) {
+  // Student policies are evaluated alongside the observation in the worker.
+  if (frame.scores) {
+    const values = frame.scores;
+    if (values.length !== frame.moves.length || !values.every(Number.isFinite)) throw Error("Invalid student logits");
+    return {values, best: values.indexOf(Math.max(...values))};
+  }
   const n = frame.refs.length;
   const tokens = new Float32Array(n * 256);
   const relations = new Float32Array(3 * n * n);
