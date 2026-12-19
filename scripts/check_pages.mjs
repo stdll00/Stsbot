@@ -7,6 +7,7 @@ import {parseSeed,formatSeed} from "../runs/advisor-site/seed.mjs";
 import {recovery} from "../runs/advisor-site/route.mjs";
 import {buildJournal,outcome} from "../runs/advisor-site/journal.mjs";
 import {eventName,eventChoice} from "../runs/advisor-site/events.mjs";
+import {bankFor} from "../runs/advisor-site/fork.mjs";
 ort.env.wasm.numThreads=1;
 const read=path=>readFileSync("runs/advisor-site/"+path);
 const bank=new Float32Array(Uint8Array.from(read("vectors.bin")).buffer);
@@ -83,6 +84,18 @@ for(const [i,f] of run.frames.entries()){
   assert.equal(new Int32Array(engine.memory.buffer,engine.events(),4)[3],f.healed);
 }
 assert.equal(new Int32Array(engine.memory.buffer,engine.stats(),32)[14],run.hp);
+// The worker fast-forwards the recorded decisions without re-encoding them.
+// End turn instead of playing Second Wind in the last battle.
+engine.start(BigInt(run.seed));
+for(const f of run.frames.slice(0,1359))assert.equal(engine.step(f.chosen),0);
+assert.equal(new Int32Array(engine.memory.buffer,engine.observe(),80)[4],run.frames[1359].hp);
+assert.equal(engine.step(0),1);
+assert.equal(new Int32Array(engine.memory.buffer,engine.stats(),32)[14],133);
+assert.equal(run.hp,143);
+const base={bank:"base"},first={parent:base,index:16,bank:"first"};
+const second={parent:first,index:61,bank:"second"};
+assert.deepEqual([15,16,60,61].map(i=>bankFor(second,i)),["base","first","first","second"]);
+assert.equal(bankFor({parent:second,index:4,bank:"early"},16),"early");
 const runBank = new Float32Array(Uint8Array.from(read("run.bin")).buffer);
 const expectedRun = JSON.parse(readFileSync("runs/run-expected.json"));
 assert.equal(run.frames.length,expectedRun.length);

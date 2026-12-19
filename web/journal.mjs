@@ -72,7 +72,7 @@ export function buildJournal(data,{jp,potions,title,name,where,rooms,changes}){
     if(m.verb==="USE_POTION"&&f.enemies)label+="を使用";
     if(m.verb==="DISCARD_POTION"&&f.enemies)label+="を破棄";
     const detail=f.enemies?join([changes(f.effect),effect.replace(/回復 \+\d+　?/,"")]):effect;
-    const step={i,label,detail,context:f.enemies?"T"+f.turn:title(f)};
+    const step={i,label:f.manual?"介入　"+label:label,detail,context:f.enemies?"T"+f.turn:title(f)};
     stage.steps.push(step);
     return {m,label,effect};
   });
@@ -153,6 +153,8 @@ export function buildJournal(data,{jp,potions,title,name,where,rooms,changes}){
       }
       if(frames[i+1]?.act>f.act)add(i,"ルート","Act "+frames[i+1].act+" へ");
     }
+    for(const step of s.steps)if(frames[step.i].manual)add(step.i,"介入",step.label.slice(3),step.detail);
+    s.rows.sort((a,b)=>a.i-b.i);
     if(event)s.topics.add("イベント");
     if(room==="SHOP"&&!s.topics.has("商人"))add(s.arrival,"商人","買い物をせずに通過");
     if(index===stages.length-1)add(last,"結果",data.win?"心臓撃破":data.hp<=0?"敗北":"ラン終了","残りHP "+data.hp);
@@ -173,7 +175,7 @@ export function mountJournal(root,data,helpers){
     <p>各階の行動を選ぶと、その場面で一時停止します。HPと所持金は入室前から次の階に進むまでの変化です。</p>
     <div class="logFilters">
       <select aria-label="Actで絞り込み"><option value="">全Act</option>${acts.map(n=>`<option value="${n}">Act ${n}</option>`).join("")}</select>
-      <select aria-label="行動で絞り込み"><option value="">すべての行動</option>${["イベント","カード報酬","戦闘","商人","休憩所","ボスレリック","デッキ","ポーション","報酬","ルート"].map(t=>`<option>${t}</option>`).join("")}</select>
+      <select aria-label="行動で絞り込み"><option value="">すべての行動</option>${["介入","イベント","カード報酬","戦闘","商人","休憩所","ボスレリック","デッキ","ポーション","報酬","ルート"].map(t=>`<option>${t}</option>`).join("")}</select>
       <input type="search" placeholder="敵・イベント・カード名で検索" aria-label="ラン履歴を検索">
       <output></output>
     </div>

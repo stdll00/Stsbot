@@ -1,5 +1,5 @@
 import {decide} from "./combat.mjs?v=3";
-import {mountRun} from "./run.mjs?v=6";
+import {mountRun} from "./run.mjs?v=7";
 import {portrait,forecast,icon,illustratedCard} from "./art.mjs?v=5";
 
 const enemyNames = {
@@ -100,6 +100,7 @@ function mountPlayer(root,options,full) {
   const {ort,session,battles,tie,jp,fetchFile}=options;
   const el = id => document.getElementById(id);
   root.innerHTML = `
+    ${full?`<div id="variations" hidden></div><dialog id="forkDialog" aria-label="介入シミュレーション"></dialog>`:""}
     <div class="demo-tools">
       ${full?`<label>移動<select id="floorJump" disabled></select></label>
       <button id="rewardPrev" disabled>前の報酬</button><button id="rewardNext" disabled>次の報酬 →</button>`:`
@@ -112,6 +113,7 @@ function mountPlayer(root,options,full) {
         <button id="step" title="1手進む" aria-label="1手進む">▸</button>
         <select id="speed" aria-label="再生速度">${[0.5,1,2,4,8].map(x=>`<option value="${x}" ${x===1?"selected":""}>${x}倍</option>`).join("")}</select>
       </div>
+      ${full?`<button id="intervene" disabled>この手に介入</button>`:""}
     </div>
     ${full?`<div id="route"></div><div class="tripTools"><button id="showTrail">ルート</button><button id="showHP">回復・休憩</button><button id="showLog" disabled>ラン履歴 ↓</button></div>
     <dialog id="journey" aria-label="ランの記録"></dialog>`:""}
@@ -122,6 +124,7 @@ function mountPlayer(root,options,full) {
       </filter>
     </svg>
     <div class="demo-grid">
+      ${full?'<aside id="mapRail" aria-label="ルート地図"></aside>':""}
       <div class="battle-screen">
         <div id="arena"></div>
         <div id="nextMove" role="status"></div>
@@ -130,7 +133,7 @@ function mountPlayer(root,options,full) {
       <div class="demo-side">
         <div class="demo-box"><h2>行動の評価値 <small id="timing"></small></h2>
           <div id="ranking"></div>
-          <p>${full?"★ は端末で推論したモデルの選択です。評価値は勝率を表しません。":"数値が高いほどモデルが選びやすい手です。丸数字は敵、# は手札の位置です。"}</p>
+          <p>${full?"★ はAIの推奨、緑は実際の手です。別の候補を押すと介入できます。":"数値が高いほどモデルが選びやすい手です。丸数字は敵、# は手札の位置です。"}</p>
         </div>
         <div class="demo-box"><h2>${full?"行動履歴":"戦闘ログ"} <small>新しい順</small></h2><div id="history"></div></div>
       </div>
@@ -235,7 +238,8 @@ function mountPlayer(root,options,full) {
       el("ranking").innerHTML=ranked.map(({m,i,value})=>{
         const suffix=m.verb==="PLAY"?" #"+(m.source+1):"";
         const width=span?8+92*(value-min)/span:100;
-        return `<div class="${m===selected?"picked":""}"><span>${i===best?"★ ":""}${describe(m,f)}<small>${suffix}</small></span><b>${value.toFixed(2)}</b><i style="width:${width}%"></i></div>`;
+        const tag=full?"button":"div";
+        return `<${tag} class="${m===selected?"picked":""}" ${full?`data-action="${m.id}" ${m===selected?"disabled":""}`:""}><span>${i===best?"★ ":""}${describe(m,f)}<small>${suffix}</small></span><b>${value.toFixed(2)}</b><i style="width:${width}%"></i></${tag}>`;
       }).join("");
       el("ranking").scrollTop=0;
   }

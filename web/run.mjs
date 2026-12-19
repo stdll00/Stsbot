@@ -1,7 +1,8 @@
-import {mountJournal,outcome} from "./journal.mjs?v=6";
+import {mountFork} from "./fork.mjs?v=7";
+import {mountJournal,outcome} from "./journal.mjs?v=7";
 import {eventName,eventChoice} from "./events.mjs?v=6";
-import {routeView,recovery} from "./route.mjs";
-import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=6";
+import {routeView,recovery} from "./route.mjs?v=7";
+import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=7";
 const rooms = {MONSTER:"通常戦",ELITE:"エリート",EMERALD:"強化エリート",SHOP:"商人",EVENT:"？マス",TREASURE:"宝箱",BOSS:"ボス",REST:"休憩所"};
 const screens = {MATCH_GAME:"神経衰弱",CHEST:"宝箱",NEOW:"ネオーのボーナス",MAP:"ルート選択",EVENT:"イベント",COMBAT_REWARD:"報酬",CARD_REWARD:"カード報酬",BOSS_RELIC:"ボスレリック",SHOP:"商人",CAMPFIRE:"休憩所",DECK_SELECT:"カード選択"};
 
@@ -14,11 +15,11 @@ const count = deck=>Object.values(deck).reduce((a,b)=>a+b,0);
 
 export function mountRun(root,helpers) {
   const {ort,session,tie,jp,fetchFile,gifts,costs,el,label,board,pileButton,showPile,cardView,ranking,equipment,decide,changes,numberEnemies,enemyName,potions,animate,cancel}=helpers;
-  let data,frames,bank,offers,starts,position=0,playing=true,busy=true,timer,version=0;
+  let data,frames,scores,offers,starts,position=0,playing=true,busy=true,timer,version=0;
   let journey,controller,original,highlight;
   root.insertAdjacentHTML("afterbegin",`<form id="seedForm">
     <label>シード <input id="seedCode" maxlength="13" autocomplete="off" spellcheck="false" required></label>
-    <button id="analyzeSeed" disabled>このシードで実行</button>
+    <button id="analyzeSeed" disabled>実行</button>
     <button type="button" id="randomSeed" disabled>ランダムで実行</button>
     <button type="button" id="copySeed">コピー</button>
     <button type="button" id="defaultSeed" disabled>初期ラン</button><button type="button" id="stopSeed" hidden>中止</button>
@@ -29,6 +30,26 @@ export function mountRun(root,helpers) {
     <label><input id="onlyOffers" type="checkbox" disabled>報酬だけ</label>`;
   el("runStats").onclick=showPile;
   el("hand").innerText="初回は約13 MBのランデータを読み込みます。";
+  const fork=mountFork(helpers,{
+    name,title,jump,pause:()=>{playing=false;schedule()},
+    install:(run,i)=>install(run,null,i)
+  });
+  function intervene(action){
+    if(!busy&&scores&&frames?.[position]?.moves.length>1){
+      fork.open(position,scores.values,scores.best,action);
+    }
+  }
+  el("intervene").onclick=()=>intervene();
+  el("ranking").onclick=e=>{
+    const b=e.target.closest("[data-action]:enabled");
+    if(b)intervene(+b.dataset.action);
+  };
+  async function visit(i,action){
+    if(controller)return;
+    el("onlyOffers").checked=false;
+    await show(i,false);
+    if(position===i&&action!=null)intervene(action);
+  }
   function name(m,f) {
     if(f.enemies)return label(m,f);
     const item=potions[m.name]??jp(m.name);
@@ -69,14 +90,19 @@ export function mountRun(root,helpers) {
     const victory=frames[i-1]?.effect?.combat_won;
     const context=offer?(f.taken<0?(f.kind==="COMBAT_REWARD"?"報酬を開かずに立ち去る":"すべて見送り"):"1枚を取得"):
       victory?"戦闘勝利":f.kind==="MAP"&&next.floor>f.floor?"次は "+next.floor+" 階":"Act "+f.act+"　"+f.floor+" 階";
+    el("arena").onclick=null;
+    el("arena").onkeydown=null;
     if(move.kind==="MAP"){
       const choices=f.moves.filter(m=>m.kind==="MAP");
-      const alt=choices.filter(m=>m!==move).map(journey.where);
+      const alt=choices.filter(m=>m!==move);
       el("arena").innerHTML=`<div class="routeScene"><small>Act ${f.act}　${next.floor}階へ</small>
         <h2>${journey.where(move)}</h2>${journey.graph(f.act,i,true)}
         <span>金色が選んだマス　・　下から上へ進む</span></div>`;
       el("hand").innerHTML=`<div class="hand-head"><b>到着　${title(next)}</b><small>HP ${next.hp} / ${next.max}</small></div>
-        <div class="consequence">${alt.length?"見送り　"+alt.join("、"):"一本道"}　<button id="expandMap">全体図 ↗</button></div>`;
+        <div class="routeOptions">${alt.length?alt.map(m=>`<button data-road="${m.id}">${journey.where(m)}を試す</button>`).join(""):"一本道"}<button id="expandMap">全体図 ↗</button></div>`;
+      el("arena").onclick=journey.activate;
+      el("arena").onkeydown=journey.key;
+      for(const b of el("hand").querySelectorAll("[data-road]"))b.onclick=()=>intervene(+b.dataset.road);
       el("expandMap").onclick=()=>el("showTrail").click();
       return;
     }
@@ -86,6 +112,20 @@ export function mountRun(root,helpers) {
         <span>${on?(offer?"✓ 取得":"✓ 選択"):offer?"見送り":"候補"}</span>${offer?cardView({name:offer[j]}):`<b>${text}</b>`}</div>`).join("")}</div>
       </div>`;
     const list=el("arena").querySelector(".choices-run"),picked=list.querySelector(".accepted");
+    // The reward screen can also show cards the bot never opened. Only enable
+    // cards that can actually be selected at this decision.
+    [...list.children].forEach((node,j)=>{
+      const m=offer?f.moves.find(x=>x.verb==="SELECT_CARD"&&x.source===10+j):f.moves[j];
+      if(!m||m===move)return;
+      node.tabIndex=0;
+      node.setAttribute("role","button");
+      node.setAttribute("aria-label",name(m,f)+"を試す");
+      node.title="この手に介入";
+      node.onclick=()=>intervene(m.id);
+      node.onkeydown=e=>{
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();node.click()}
+      };
+    });
     if(picked)list.scrollTop=picked.offsetTop-(list.clientHeight-picked.offsetHeight)/2;
     let detail=delta(i);
     if(offer)detail="見送り　"+skipped(f,jp)+(move.kind==="SINGING_BOWL"?"　"+detail:"");
@@ -98,7 +138,7 @@ export function mountRun(root,helpers) {
     for(let j=i-1;j>=Math.max(0,i-50);j--){
       const f=frames[j],m=selected(f);
       if(!f.enemies&&!f.offer&&!f.healed&&f.moves.length===1&&m.verb==="CONFIRM")continue;
-      html+=`<button data-step="${j}"><small>${f.floor}階${f.turn?" T"+f.turn:""}</small><b>${name(m,f)}</b><small>${f.offer?"見送り　"+skipped(f,jp):delta(j)}</small></button>`;
+      html+=`<button data-step="${j}"><small>${f.floor}階${f.turn?" T"+f.turn:""}</small><b>${f.manual?"介入　":""}${name(m,f)}</b><small>${f.offer?"見送り　"+skipped(f,jp):delta(j)}</small></button>`;
     }
     el("history").innerHTML=html||"ネオーからスタート";
     el("history").scrollTop=0;
@@ -111,6 +151,9 @@ export function mountRun(root,helpers) {
     const done=frames&&position===frames.length;
     const end=done||(frames&&rewardsOnly()&&neighbor(1)==null);
     el("restart").disabled=el("playback").disabled=!frames;
+    el("intervene").disabled=busy||!(frames?.[position]?.moves.length>1);
+    el("intervene").title=el("intervene").disabled?"複数の候補がある手で介入できます":"別の手を試す";
+    el("ranking").inert=busy||done;
     el("prev").disabled=busy||!position||(rewardsOnly()&&neighbor(-1)==null);
     el("step").disabled=busy||end;
     el("rewardPrev").disabled=!offers||neighbor(-1)==null;
@@ -154,6 +197,7 @@ export function mountRun(root,helpers) {
     clearTimeout(timer);
     position=i;
     playing=play;
+    scores=null;
     if(i===frames.length){
       playing=false;
       busy=false;
@@ -173,15 +217,16 @@ export function mountRun(root,helpers) {
     const f=frames[i];
     try {
       const start=performance.now();
-      const {values,best}=await decide(ort,session,bank,f,tie);
+      const {values,best}=await decide(ort,session,fork.bank(i),f,tie);
       if(id!==version)return;
-      const move=f.moves[best];
-      if(move.id!==f.chosen)throw Error("No matching run transition at "+i);
+      scores={values,best};
+      const move=selected(f);
+      if(!move||(!f.manual&&f.moves[best].id!==f.chosen))throw Error("No matching run transition at "+i);
       el("timing").textContent=Math.round(performance.now()-start)+" ms";
       ranking(f,move,values,best,name);
       stats(f,i);
       renderHistory(i);
-      el("nextMove").innerHTML=`<span>AIの選択</span><strong>${name(move,f)}</strong>`;
+      el("nextMove").innerHTML=`<span>${f.manual?"あなたの介入":"AIの選択"}</span><strong>${name(move,f)}</strong>`;
       if(f.enemies){
         const prev=frames[i-1];
         const last=prev?.enemies?{label:name(selected(prev),prev),edge:prev.effect}:null;
@@ -209,10 +254,10 @@ export function mountRun(root,helpers) {
     if(!frames[i].offer)el("onlyOffers").checked=false;
     show(i,false);
   }
-  function install(run,bytes){
+  function install(run,bytes,at){
       data=run;
       frames=data.frames;
-      bank=bytes instanceof Float32Array?bytes:new Float32Array(bytes);
+      if(bytes)fork.reset(run,bytes instanceof Float32Array?bytes:new Float32Array(bytes));
       el("seedCode").value=formatSeed(data.seed);
       el("floorJump").replaceChildren();
       el("onlyOffers").checked=false;
@@ -229,10 +274,10 @@ export function mountRun(root,helpers) {
       setSeedDisabled(false);
       el("onlyOffers").disabled=!offers.length;
       el("scrub").max=frames.length-1;
-      journey=routeView(data,title,rooms,jump);
+      journey=routeView(data,title,rooms,jump,visit);
       highlight=mountJournal(el("allRewards"),data,{jp,potions,title,name,where:journey.where,rooms,changes});
       el("showLog").disabled=false;
-      restart();
+      if(at==null)restart();else show(at,false);
   }
   async function load(){
     const id=++version;
@@ -269,8 +314,8 @@ export function mountRun(root,helpers) {
     const note=el("seedNote");
     let seed;
     try{seed=parseSeed(el("seedCode").value)}catch(error){note.textContent=error.message;return}
+    if(seed===data.seed){fork.restore();return}
     if(seed===original[0].seed){el("defaultSeed").click();return}
-    if(seed===data.seed){restart();return}
     if(controller)return;
     playing=false;schedule();
     const task=controller=new AbortController();
@@ -326,5 +371,5 @@ export function mountRun(root,helpers) {
     }
   };
   load();
-  return ()=>{version++;controller?.abort();controller=null;cancel();clearTimeout(timer)};
+  return ()=>{fork.dispose();version++;controller?.abort();controller=null;cancel();clearTimeout(timer)};
 }

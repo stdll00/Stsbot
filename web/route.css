@@ -23,15 +23,6 @@
 .acts{margin-top:15px}
 .acts button{flex:1}
 .mapFull{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
-.mapPlot{width:100%;height:auto;display:block;border-radius:13px;padding:6px;background:#12353a;color:white;stroke:none}
-.mapPlot path{stroke:#708f93;stroke-width:1.7}
-.mapPlot path.walked{stroke:#6df0c6;stroke-width:5}
-.mapPlot circle{fill:#23464c;stroke:#52787c;stroke-width:1}
-.mapPlot text{fill:#c1d6da;font:600 11px system-ui;text-anchor:middle;dominant-baseline:central}
-.mapPlot .visited circle{fill:#8ee7c6}
-.mapPlot .visited text,.mapPlot .here text{fill:#142e30}
-.mapPlot .here circle{fill:#ffe0a0;stroke:#ffebc4;stroke-width:2}
-.mapPlot .alt circle{stroke:#fff;stroke-dasharray:3 2}
 .routeScene{display:grid;justify-items:center;align-content:center;gap:9px;height:100%;background:#0b22298c}
 .routeScene small{color:#ede7c7;font-weight:600}
 .routeScene h2{font-size:23px;color:#ffe0a0}

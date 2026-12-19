@@ -329,6 +329,8 @@ def main():
         "art.mjs",
         "demo.mjs",
         "run.mjs",
+        "fork.mjs",
+        "viewer.css",
         "journal.mjs",
         "events.mjs",
         "seed.mjs",
