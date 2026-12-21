@@ -9,33 +9,64 @@ from stsbot.a20.student import LAYOUT
 from stsbot.a20.tactics import SOURCE, VERB
 
 
+def _ordered_hand(obs, schema):
+    """Align the hand without changing the live engine or any other pile."""
+    cards = obs["cards"][0]
+    hand = np.flatnonzero(cards[:, schema.col("cards", "loc")] == schema.code("loc", "HAND"))
+    pos = schema.col("cards", "pos")
+    assert np.array_equal(cards[hand, pos], hand)
+    rows = np.column_stack((np.delete(cards[hand], pos, axis=1), obs["cards_b"][0, hand]))
+    order = hand[np.lexsort(rows.T)]
+    result = dict(obs)
+    for key in ("cards", "cards_b"):
+        result[key] = obs[key].copy()
+        result[key][0, hand] = obs[key][0, order]
+    result["cards"][0, hand, pos] = hand
+    return result
+
+
 def assert_identical_play(actual, record):
     if actual["actions"] == record["actions"]:
         return
     # CPU kernels can break a tie between two identical cards differently.
-    # Require identical observations (including hashes) and terminal result.
+    # Require identical observations up to hand order, and the same terminal result.
     assert heart.replay(actual) == heart.replay(record)
     games = [Runs(1, record["seed"], [record["game_seed"]], record["character"]) for _ in range(2)]
     pos = games[0].schema.col("cards", "pos")
     for a, b in zip(actual["actions"], record["actions"], strict=True):
-        if a != b:
+        obs, other = (game.observe() for game in games)
+        reordered = not np.array_equal(obs["cards"], other["cards"])
+        if a != b or (reordered and VERB[a] in ("PLAY", "SELECT_CARD")):
             assert VERB[a] == VERB[b] and VERB[a] in ("PLAY", "SELECT_CARD")
             assert LAYOUT["tgt_row"][a] == LAYOUT["tgt_row"][b]
-            obs = games[0].observe()
             i, j = SOURCE[a], SOURCE[b]
-            cards = np.delete(obs["cards"][0], pos, axis=1)
-            np.testing.assert_array_equal(cards[i], cards[j])
-            np.testing.assert_array_equal(obs["cards_b"][0, i], obs["cards_b"][0, j])
-            x = heart.encoder(obs)
+            np.testing.assert_array_equal(
+                np.delete(obs["cards"][0, i], pos), np.delete(other["cards"][0, j], pos)
+            )
+            np.testing.assert_array_equal(obs["cards_b"][0, i], other["cards_b"][0, j])
+            x, y = heart.encoder(obs), heart.encoder(other)
             # Identical inputs can differ by a few float32 ULPs in different
             # rows of a batched matrix multiply. Check the inputs exactly.
-            for features in (x.moves, x.ids):
+            for f, g in ((x.moves, y.moves), (x.ids, y.ids)):
+                torch.testing.assert_close(f[x.actions == a], g[y.actions == b], rtol=0, atol=0)
+            with torch.no_grad():
                 torch.testing.assert_close(
-                    features[x.actions == a], features[x.actions == b], rtol=0, atol=0
+                    heart.model(x)[0][x.actions == a], heart.model(y)[0][y.actions == b]
                 )
-            logits = heart.model(x)[0].detach()
-            torch.testing.assert_close(logits[x.actions == a], logits[x.actions == b])
         left = games[0].step([a])
         right = games[1].step([b])
+        if not np.array_equal(left["cards"], right["cards"]):
+            assert reordered or a != b
+            # Hashes cover whole tables in their original order. Compare both
+            # card tables directly after alignment and all other hashes as-is.
+            changed = [
+                games[0].schema.obs_tables.index(k)
+                for k in ("cards", "cards_b")
+                if not np.array_equal(left[k], right[k])
+            ]
+            left = _ordered_hand(left, games[0].schema)
+            right = _ordered_hand(right, games[1].schema)
+            for obs in (left, right):
+                obs["hashes"] = np.delete(obs["hashes"], changed, axis=1)
         for key in games[0].schema.obs_tables:
             assert np.array_equal(left[key], right[key]), key

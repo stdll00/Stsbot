@@ -11,6 +11,18 @@ from stsbot.a20.characters import SEARCH_CHARACTERS
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_watcher_tied_copies_keep_the_same_play_across_hand_positions():
+    model = ROOT / "models/a20/watcher/specialist.npz"
+    path = ROOT / "experiments/characters/ascent/watcher.jsonl"
+    (record,) = heart.read_records([path], model, seed=2026, character="watcher")
+    heart._init(None, model, "watcher")
+    # Play the other copy of Mental Fortress first, with Vault between the copies.
+    actions = record["actions"].copy()
+    assert actions[888:891] == [22, 23, 8]
+    actions[888:891] = [8, 23, 15]
+    assert_identical_play(dict(record, actions=actions), record)
+
+
 @pytest.mark.parametrize("character", SEARCH_CHARACTERS)
 def test_ascent_wins_from_neow_without_recorded_actions(character):
     example = ROOT / "experiments/characters/ascent" / f"{character}.jsonl"
