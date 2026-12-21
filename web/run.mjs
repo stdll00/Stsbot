@@ -6,7 +6,7 @@ import {mountFork} from "./fork.mjs?v=10";
 import {mountJournal,outcome} from "./journal.mjs?v=7";
 import {eventName,eventChoice} from "./events.mjs?v=6";
 import {routeView,recovery} from "./route.mjs?v=7";
-import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=10";
+import {parseSeed,formatSeed,simulate,finalFloor} from "./seed.mjs?v=10";
 const rooms = {MONSTER:"通常戦",ELITE:"エリート",EMERALD:"強化エリート",SHOP:"商人",EVENT:"？マス",TREASURE:"宝箱",BOSS:"ボス",REST:"休憩所"};
 const screens = {MATCH_GAME:"神経衰弱",CHEST:"宝箱",NEOW:"ネオーのボーナス",MAP:"ルート選択",EVENT:"イベント",COMBAT_REWARD:"報酬",CARD_REWARD:"カード報酬",BOSS_RELIC:"ボスレリック",SHOP:"商人",CAMPFIRE:"休憩所",DECK_SELECT:"カード選択"};
 
@@ -233,7 +233,7 @@ export function mountRun(root,helpers) {
       renderHistory(i);
       journey.update(i);
       highlight(i);
-      el("arena").innerHTML=`<div class="outcome"><strong>${data.win?"心臓撃破":data.hp>0?"ラン終了":"敗北"}</strong><b>${data.endFloor??frames.at(-1).floor}階　残りHP ${data.hp}</b></div>`;
+      el("arena").innerHTML=`<div class="outcome"><strong>${data.win?"心臓撃破":data.hp>0?"ラン終了":"敗北"}</strong><b>${finalFloor(data)}階　残りHP ${data.hp}</b></div>`;
       el("nextMove").textContent="ラン終了";
       el("hand").innerHTML='<div class="finish"><button id="repeatRun">最初から再生</button><button id="reviewRun">ラン全体を振り返る</button></div>';
       el("repeatRun").onclick=restart;

@@ -1,4 +1,4 @@
-import {simulate,parseSeed,formatSeed} from "./seed.mjs?v=10";
+import {simulate,parseSeed,formatSeed,finalFloor} from "./seed.mjs?v=10";
 import {decide} from "./combat.mjs?v=10";
 import {modelHash,modelSearch,modelVersion,comparisonVersions,exampleSeed,examples} from "./versions.mjs?v=10";
 
@@ -117,7 +117,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron){
     }
     result.replaceChildren();
     for(const [i,[run,bank]] of pair.entries()){
-      const end=run.frames.at(-1),floor=run.endFloor??end.floor;
+      const end=run.frames.at(-1),floor=finalFloor(run);
       const row=document.createElement("div");
       const firstKey=run.frames.findIndex(frame=>frame.keyGuard);
       const boss=run.frames.findIndex(frame=>frame.floor===33&&frame.enemies?.length);

@@ -1,8 +1,8 @@
-import {simulate} from "./seed.mjs?v=10";
+import {simulate,finalFloor} from "./seed.mjs?v=10";
 import {outcome} from "./journal.mjs?v=7";
 
 const selected=f=>f.moves.find(m=>m.id===f.chosen);
-const result=run=>(run.win?"心臓撃破":run.hp<=0?"敗北":"終了")+" · "+(run.endFloor??run.frames.at(-1).floor)+"階 · HP "+run.hp;
+const result=run=>(run.win?"心臓撃破":run.hp<=0?"敗北":"終了")+" · "+finalFloor(run)+"階 · HP "+run.hp;
 const place=f=>`Act ${f.act} ・ ${f.floor}階${f.turn?" ・ T"+f.turn:""}`;
 
 // A fork owns only the encoder vectors generated after its split point.

@@ -1,4 +1,4 @@
-import {simulate,formatSeed} from "./seed.mjs?v=10";
+import {simulate,formatSeed,finalFloor} from "./seed.mjs?v=10";
 import {decide} from "./combat.mjs?v=10";
 import {modelVersion,describeModel,isVersion,releaseNote} from "./versions.mjs?v=10";
 import {mountComparison} from "./compare.mjs?v=10";
@@ -21,7 +21,7 @@ export function recordRun(run){
   const {hero,seed,win}=run,version=run.version??modelVersion(hero);
   const original=prefix+hero+"."+seed;
   const key=original+"."+(version||"unknown");
-  const row={hero,seed,win,version,floor:run.endFloor??run.frames.at(-1).floor,at:Date.now()};
+  const row={hero,seed,win,version,floor:finalFloor(run),at:Date.now()};
   if(temporary.has(key))return false;
   try{
     if(localStorage.getItem(key)||(version===initialVersion&&localStorage.getItem(original)))return false;
@@ -41,6 +41,7 @@ function records(){
         if(!Object.hasOwn(heroes,row.hero)||!/^\d{1,20}$/.test(row.seed)||!Number.isInteger(row.floor))continue;
         if(!Object.hasOwn(row,"version"))row.version=initialVersion;
         if(!isVersion(row.version))row.version="";
+        if(row.win&&row.floor===56)row.floor=57;
         rows.set(key,row);
       }catch{}
     }

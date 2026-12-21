@@ -15,6 +15,12 @@ export function formatSeed(value){
   return code;
 }
 
+// Before v1.7 a saved run only retained the last decision floor. The Heart
+// is fought on floor 56 and a victory advances the simulator to floor 57.
+export function finalFloor(run){
+  return run.endFloor??(run.win?57:run.frames.at(-1).floor);
+}
+
 export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false,opening},onProgress,signal,fork,hero=fork?.run.hero??"ironclad"){
   return new Promise((resolve,reject)=>{
     const old=fork?fork.run.previous??false:previous;

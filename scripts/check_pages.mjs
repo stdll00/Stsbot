@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import * as ort from "../runs/advisor-site/ort.wasm.min.mjs";
 import {evaluate} from "../runs/advisor-site/inference.mjs";
 import {decide,recommendation} from "../runs/advisor-site/combat.mjs";
-import {parseSeed,formatSeed} from "../runs/advisor-site/seed.mjs";
+import {parseSeed,formatSeed,finalFloor} from "../runs/advisor-site/seed.mjs";
 import {recovery} from "../runs/advisor-site/route.mjs";
 import {buildJournal,outcome} from "../runs/advisor-site/journal.mjs";
 import {eventName,eventChoice} from "../runs/advisor-site/events.mjs";
@@ -87,6 +87,9 @@ function checkPiles(f) {
     else assert.equal(total,f[key],key);
   }
 }
+assert.equal(finalFloor(run),57);
+assert.equal(finalFloor({win:false,frames:[{floor:56}]}),56);
+assert.equal(finalFloor({win:false,endFloor:52,frames:[{floor:51}]}),52);
 assert.equal(run.frames[4].piles.draw.Strike_R,4);
 assert.equal(run.frames[6].piles.discard.Bash,1);
 assert.equal(run.frames[4].hand[2].attack,8);
@@ -148,7 +151,7 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
           count++;
         }
         const stats=new Int32Array(engine.memory.buffer,engine.stats(),columns.ep_stats.length);
-        for(const [key,value] of Object.entries({hp:replay.hp,heart_killed:+replay.win,illegal_actions:0,ascension:20}))
+        for(const [key,value] of Object.entries({floor:finalFloor(replay),hp:replay.hp,heart_killed:+replay.win,illegal_actions:0,ascension:20}))
           assert.equal(stats[columns.ep_stats.indexOf(key)],value);
       }
     }
