@@ -1,4 +1,4 @@
-import {modelHash} from "./versions.mjs?v=9";
+import {modelHash,modelVersion} from "./versions.mjs?v=10";
 
 const alphabet="0123456789ABCDEFGHIJKLMNPQRSTUVWXYZ";
 export function parseSeed(value){
@@ -15,14 +15,17 @@ export function formatSeed(value){
   return code;
 }
 
-export function simulate(seed,{decide,ort,session,tie,onDecision},onProgress,signal,fork,hero=fork?.run.hero??"ironclad"){
+export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false},onProgress,signal,fork,hero=fork?.run.hero??"ironclad"){
   return new Promise((resolve,reject)=>{
+    const old=fork?!!fork.run.previous:previous;
+    const version=modelVersion(hero,old),sha256=modelHash(hero,old);
+    if(old&&(!version||!sha256))throw Error("Missing previous model");
     const frames=fork?fork.run.frames.slice(0,fork.index):[];
     const inventory=fork?fork.run.inventory.slice(0,(frames.at(-1)?.inventory??-1)+1):[];
     const maps={};
     for(const f of frames)if(f.kind==="MAP"&&fork.run.maps[f.act])maps[f.act]=fork.run.maps[f.act];
-    const worker=new Worker(new URL("./seed-worker.js?v=9",import.meta.url));
-    let bank=new Float32Array(256*512),size=0,previous=JSON.stringify(inventory.at(-1));
+    const worker=new Worker(new URL("./seed-worker.js?v=10",import.meta.url));
+    let bank=new Float32Array(256*512),size=0,lastInventory=JSON.stringify(inventory.at(-1));
     let lastOffer=frames.findLast(f=>f.offer)?.floor??-1;
     const close=()=>{signal.removeEventListener("abort",abort);worker.terminate()};
     const fail=e=>{close();reject(e)};
@@ -38,7 +41,7 @@ export function simulate(seed,{decide,ort,session,tie,onDecision},onProgress,sig
           if(f.enemies)f.effect=e;
           if(data.end){
             close();
-            resolve([{frames,inventory,maps,hp:data.end.hp,max:data.end.max_hp,win:!!data.end.heart_killed,seed,hero},bank.subarray(0,size)]);
+            resolve([{frames,inventory,maps,hp:data.end.hp,max:data.end.max_hp,win:!!data.end.heart_killed,seed,hero,version,previous:old},bank.subarray(0,size)]);
           }
           return;
         }
@@ -72,7 +75,7 @@ export function simulate(seed,{decide,ort,session,tie,onDecision},onProgress,sig
         if(f.map){maps[f.act]??=f.map;delete f.map}
         if(f.deck){
           const inv={deck:f.deck,relics:f.relics},s=JSON.stringify(inv);
-          if(previous!==s){inventory.push(inv);previous=s}
+          if(lastInventory!==s){inventory.push(inv);lastInventory=s}
           if(f.cards.length && ((f.kind==="CARD_REWARD" && (["SELECT_CARD","SKIP"].includes(m.verb)||m.kind==="SINGING_BOWL")) ||
             (f.kind==="COMBAT_REWARD" && m.verb==="CONFIRM" && lastOffer!==f.floor))){
             f.offer=f.cards;
@@ -87,6 +90,6 @@ export function simulate(seed,{decide,ort,session,tie,onDecision},onProgress,sig
         worker.postMessage({action:m.id});
       }catch(e){fail(e)}
     };
-    worker.postMessage({seed,hero,sha256:modelHash(hero),prefix:frames.map(f=>f.chosen)});
+    worker.postMessage({seed,hero,sha256,previous:old,prefix:frames.map(f=>f.chosen)});
   });
 }

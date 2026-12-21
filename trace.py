@@ -208,7 +208,7 @@ def encode(raw):
     if policy is None:
         f = features(obs, bank)
     else:
-        f = {"moves": [move(obs, a) for a in np.flatnonzero(obs["mask"])], "scores": policy(obs)}
+        f = {"moves": [move(obs, a) for a in np.flatnonzero(obs["mask"])], **policy(obs)}
     f.update(run_state(schema, obs))
     s = obs["scalars"]
     kind = schema.enums["decision_kind"][s[0]]

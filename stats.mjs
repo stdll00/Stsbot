@@ -1,6 +1,7 @@
-import {simulate,formatSeed} from "./seed.mjs?v=9";
-import {decide} from "./combat.mjs?v=8";
-import {modelVersion,describeModel,isVersion,releaseNote} from "./versions.mjs?v=9";
+import {simulate,formatSeed} from "./seed.mjs?v=10";
+import {decide} from "./combat.mjs?v=10";
+import {modelVersion,describeModel,isVersion,releaseNote} from "./versions.mjs?v=10";
+import {mountComparison} from "./compare.mjs?v=10";
 
 export const heroes={ironclad:"アイアンクラッド",silent:"サイレント",defect:"ディフェクト",watcher:"ウォッチャー"};
 export const heroOptions=Object.entries(heroes).map(([key,name])=>`<option value="${key}">${name}</option>`).join("");
@@ -16,8 +17,8 @@ export function takePreview(){
 }
 
 export function recordRun(run){
-  if(run.manual||run.frames.some(f=>f.manual))return false;
-  const {hero,seed,win}=run,version=modelVersion(hero);
+  if(run.manual||run.previous||run.frames.some(f=>f.manual))return false;
+  const {hero,seed,win}=run,version=run.version??modelVersion(hero);
   const original=prefix+hero+"."+seed;
   const key=original+"."+(version||"unknown");
   const row={hero,seed,win,version,floor:run.frames.at(-1).floor,at:Date.now()};
@@ -71,12 +72,21 @@ export function mountHome(root,loadIron){
     <button hidden id="releaseNote" aria-haspopup="dialog" aria-controls="versions">
       <span class="releaseMore">更新履歴 <svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></span>
     </button>
+    <section id="modelMatch" class="panel" hidden></section>
     <section class="panel recentRuns"><h2>最近の結果</h2><div id="lastRuns"></div></section>
     <p id="storageNote"></p>
     <p>勝利条件はA20での心臓撃破です。キャラ・モデルのバージョン・シードの組み合わせごとに1回集計します。バージョン表示を始める前の記録は同じモデルの v1.0 に含めます。初期デモの再生・手動介入・中止は対象外です。別の画面に移動すると実行中の計算を中止します。</p>
-    <p>アイアンクラッドは grouped、他の3キャラは各キャラ専用の paired を使用します。モデルによって学習量や強さが異なります。</p>
+    <p>アイアンクラッドは grouped、他の3キャラは各キャラ専用の keyed を使用します。モデルによって学習量や強さが異なります。</p>
   </div>`;
   releaseNote(el("releaseNote"),heroes);
+  const disposeComparison=mountComparison(el("modelMatch"),heroes,result=>{
+    preview=result;
+    location.hash="demo";
+  },on=>{
+    root.querySelector(".scoreBoard").inert=on;
+    el("standings").inert=on;
+    el("status").textContent=on?"端末内で比較中":"このブラウザの記録";
+  });
   el("scope").hidden=!modelVersion("ironclad");
   el("recordScope").onchange=refresh;
   function refresh(){
@@ -87,8 +97,11 @@ export function mountHome(root,loadIron){
     el("standings").innerHTML=Object.entries(heroes).map(([key,label])=>{
       const subset=rows.filter(r=>r.hero===key);
       const best=subset.length?subset.reduce((n,r)=>Math.max(n,r.floor),0)+"階":"—";
-      return `<button data-hero="${key}" aria-pressed="${key===el("hero").value}"><b>${label} <span class="modelTag">${modelVersion(key)}</span></b><strong>${rate(subset)}</strong>
-        <span>${wins(subset)} 勝 / ${subset.length} ラン</span><small>最高到達　${best}</small></button>`;
+      const mean=subset.length?(subset.reduce((n,r)=>n+r.floor,0)/subset.length).toFixed(1)+"階":"—";
+      const current=modelVersion(key);
+      const version=subset.some(r=>r.version!==current)?"全バージョン":current;
+      return `<button data-hero="${key}" aria-pressed="${key===el("hero").value}"><b>${label} <span class="modelTag">${version}</span></b><strong>${rate(subset)}</strong>
+        <span>${wins(subset)} 勝 / ${subset.length} ラン</span><small>平均 ${mean}　最高 ${best}</small></button>`;
     }).join("");
     el("lastRuns").innerHTML=rows.slice(0,8).map(r=>`<div><b>${heroes[r.hero]} <span class="modelTag">${r.version||"版不明"}</span></b><span class="${r.win?"won":""}">${r.win?"心臓撃破":"敗北"}</span><span>${r.floor}階</span><code>${formatSeed(r.seed)}</code></div>`).join("")||"<p>まだ記録はありません。最初のランが終わると、ここに結果が残ります。</p>";
     el("storageNote").textContent=temporary.size?"ブラウザに保存できなかった結果は、ページを閉じると消えます。":"成績はこのブラウザに保存されます。";
@@ -98,6 +111,7 @@ export function mountHome(root,loadIron){
     el("hero").disabled=el("attempts").disabled=el("battleStart").hidden=on;
     el("battleStop").hidden=el("battleProgress").hidden=!on;
     el("standings").inert=on;
+    el("modelMatch").inert=on;
     el("status").textContent=on?"端末内で対戦中":"このブラウザの記録";
     refresh();
   }
@@ -152,5 +166,5 @@ export function mountHome(root,loadIron){
   function sync(e){if(!e.key||e.key.startsWith(prefix))refresh()}
   window.addEventListener("storage",sync);
   lock(false);
-  return ()=>{window.removeEventListener("storage",sync);el("scope").hidden=true;el("recordScope").onchange=null;task?.abort();task=null;root.replaceChildren()};
+  return ()=>{disposeComparison();window.removeEventListener("storage",sync);el("scope").hidden=true;el("recordScope").onchange=null;task?.abort();task=null;root.replaceChildren()};
 }

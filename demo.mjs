@@ -1,6 +1,6 @@
-import {heroes} from "./stats.mjs?v=9";
-import {decide} from "./combat.mjs?v=8";
-import {mountRun} from "./run.mjs?v=9";
+import {heroes} from "./stats.mjs?v=10";
+import {decide} from "./combat.mjs?v=10";
+import {mountRun} from "./run.mjs?v=10";
 import {portrait,forecast,icon,illustratedCard} from "./art.mjs?v=5";
 
 const enemyNames = {
@@ -239,8 +239,9 @@ function mountPlayer(root,options,full) {
   function ranking(f,selected,values,best,describe) {
       const ranked=f.moves.map((m,i)=>({m,i,value:values[i]})).sort((a,b)=>b.value-a.value);
       const min=ranked.at(-1).value, span=ranked[0].value-min;
+      if(f.keyGuard)ranked.unshift(...ranked.splice(ranked.findIndex(r=>r.i===best),1));
       el("ranking").innerHTML=ranked.map(({m,i,value})=>{
-        const suffix=m.verb==="PLAY"?" #"+(m.source+1):"";
+        const suffix=i===best&&f.keyGuard?" 鍵を優先":m.verb==="PLAY"?" #"+(m.source+1):"";
         const width=span?8+92*(value-min)/span:100;
         const tag=full?"button":"div";
         return `<${tag} class="${m===selected?"picked":""}" ${full?`data-action="${m.id}" ${m===selected?"disabled":""}`:""}><span>${i===best?"★ ":""}${describe(m,f)}<small>${suffix}</small></span><b>${value.toFixed(2)}</b><i style="width:${width}%"></i></${tag}>`;
