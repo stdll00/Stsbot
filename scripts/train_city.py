@@ -1,4 +1,4 @@
-"""Rebuild Silent's floor 33 evaluator from the published boss entrances."""
+"""Rebuild a character's floor 33 evaluator from the published boss entrances."""
 
 import argparse
 import gzip
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sts_env import EVAL_BIT, vocab_names
+from sts_env import EVAL_BIT, train_seed, vocab_names
 from sts_env._native import EnvEpisode
 from torch.nn import functional as F
 
@@ -19,6 +19,8 @@ from stsbot.a20.student import Student
 
 SOURCE = Path("experiments/browser-v1.6/encounters.jsonl.gz")
 SOURCES = ("act2", "focus")
+COHORTS = {"silent": SOURCES, "defect": ("defect",), "watcher": ("watcher",)}
+TRAIN_MASTER = 37402511
 WIDTH = 384
 BOSSES = ["BronzeAutomaton", "Champ", "TheCollector"]
 MONSTERS = [vocab_names()["monster"].index(name) + 1 for name in BOSSES]
@@ -30,14 +32,26 @@ def boss_hp(obs, schema):
     return (data[:, :, schema.col("monsters", "hp")].clip(0) * bosses).sum(1)
 
 
+def character(source):
+    return "silent" if source in SOURCES else source
+
+
 def entrances(source, fold):
-    if source not in SOURCES or fold not in ("fit", "dev"):
+    hero = character(source)
+    if source not in COHORTS.get(hero, ()) or fold not in ("fit", "dev"):
         raise ValueError("Unexpected training cohort")
-    with gzip.open(SOURCE, "rt") as stream:
+    path = (
+        SOURCE if hero == "silent" else Path(f"experiments/browser-v1.7/{hero}-encounters.jsonl.gz")
+    )
+    with gzip.open(path, "rt") as stream:
         for row in map(json.loads, stream):
             if row["source"] == source and row["fold"] == fold:
                 seed = row["seed"]
                 actual = "fit" if seed % 20 < 14 else "dev" if seed % 20 < 17 else "test"
+                if hero != "silent":
+                    if seed != train_seed(TRAIN_MASTER, 0, row["index"]):
+                        raise ValueError("Unexpected training parent")
+                    actual = "fit" if seed % 20 < 17 else "dev"
                 if seed & EVAL_BIT or actual != fold:
                     raise ValueError("Boss fights must stay in the training split of their parent")
                 yield row
@@ -45,7 +59,7 @@ def entrances(source, fold):
 
 def bank(source, fold):
     for row in entrances(source, fold):
-        ep = EnvEpisode(config_for("silent"), row["seed"])
+        ep = EnvEpisode(config_for(character(source)), row["seed"])
         for move in row["actions"][:-1]:
             if ep.step(move):
                 raise ValueError("Incomplete boss entrance")
@@ -54,12 +68,15 @@ def bank(source, fold):
 
 @torch.inference_mode()
 def collect(root, source, fold, device):
-    seed = 71200732 + SOURCES.index(source) + 10 * (fold == "dev")
+    hero = character(source)
+    seed = 71200732 + COHORTS[hero].index(source) + 10 * (fold == "dev")
     rng = np.random.default_rng(seed)
     pool = list(bank(source, fold))
     width, steps = WIDTH, 2100 if fold == "fit" else 360
-    g = Runs(width, 9831, character="silent", threads=3)
-    model = Student.load(MODELS["silent"], "silent").to(device)
+    if hero != "silent":
+        steps = 3000 if fold == "fit" else 640
+    g = Runs(width, 9831, character=hero, threads=3)
+    model = Student.load(MODELS[hero], hero).to(device)
     # The original rollout policy predates the floor 33 head.
     model.city = model.endgame = None
     encode = model.encoder(g.schema)
@@ -142,10 +159,10 @@ def collect(root, source, fold, device):
     print(source, fold, games, "fights", keep.sum(), "turns", flush=True)
 
 
-def dataset(root, fold, device):
+def dataset(root, fold, device, hero):
     x, y = [], []
     counts = {}
-    for source in SOURCES:
+    for source in COHORTS[hero]:
         with np.load(root / f"{source}-{fold}.npz") as z:
             parents = np.unique(z["parents"])
             expected = {r["seed"] for r in entrances(source, fold)}
@@ -166,10 +183,10 @@ def dataset(root, fold, device):
     return torch.cat(x), torch.cat(y), counts
 
 
-def fit(root, output, device, epochs):
+def fit(root, output, device, epochs, hero="silent"):
     torch.manual_seed(71321010)
-    x, y, train = dataset(root, "fit", device)
-    vx, vy, dev = dataset(root, "dev", device)
+    x, y, train = dataset(root, "fit", device, hero)
+    vx, vy, dev = dataset(root, "dev", device, hero)
     cols = torch.nonzero(x.amax(0) != x.amin(0)).flatten()
     net = TurnValue(cols).to(device)
     x, vx = (a.index_select(1, cols) for a in (x, vx))
@@ -206,19 +223,24 @@ def fit(root, output, device, epochs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("runs/train-city"))
+    parser.add_argument("--character", choices=COHORTS, default="silent")
+    parser.add_argument("--output", type=Path)
     parser.add_argument(
         "--device", choices=("cpu", "cuda"), default="cuda" if torch.cuda.is_available() else "cpu"
     )
     parser.add_argument("--reuse", action="store_true", help="Reuse generated turn observations")
     args = parser.parse_args()
+    if args.output is None:
+        args.output = Path("runs/train-city")
+        if args.character != "silent":
+            args.output /= args.character
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=True)
     if not args.reuse:
-        for source in SOURCES:
+        for source in COHORTS[args.character]:
             for fold in ("fit", "dev"):
                 collect(args.output, source, fold, args.device)
-    fit(args.output, args.output / "city.npz", args.device, 18)
+    fit(args.output, args.output / "city.npz", args.device, 18, args.character)
 
 
 if __name__ == "__main__":

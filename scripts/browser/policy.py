@@ -16,7 +16,7 @@ if "Encoder" not in globals():
     from stsbot.a20.student import LAYOUT, OFFSETS, TABLES, Encoder, layout
 
 
-def load_policy(meta, hero, directory=".", *, previous=False, search=None, advance=None):
+def setup_schema(meta):
     global vocab_names, VERB, SOURCE, REWARDS, CARDS, RELICS
 
     VERB = np.asarray(layout.VERBS)[LAYOUT["verb"]]
@@ -43,7 +43,11 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
                 columns=[SimpleNamespace(name=k, offset=i) for i, k in enumerate(fields)]
             )
 
-    schema = Schema()
+    return Schema()
+
+
+def load_policy(meta, hero, directory=".", *, previous=False, search=None, advance=None):
+    schema = setup_schema(meta)
     filename = hero + ("-previous.npz" if previous else ".npz")
     with np.load(Path(directory) / filename) as data:
         if str(data["character"]) != hero or any(
@@ -60,12 +64,13 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
         }
     act3 = (search or {}).get("act3")
     if search:
-        if hero != "silent" or advance is None:
-            raise ValueError("Expected a Silent simulator for lookahead")
-        with np.load(Path(directory) / "late.npz") as value:
-            params.update({"late." + k: value[k] for k in value.files})
+        if advance is None:
+            raise ValueError("Expected a simulator for lookahead")
+        if hero == "silent":
+            with np.load(Path(directory) / "late.npz") as value:
+                params.update({"late." + k: value[k] for k in value.files})
         if search.get("city"):
-            with np.load(Path(directory) / "city.npz") as value:
+            with np.load(Path(directory) / f"{hero}-city.npz") as value:
                 params.update({"boss." + k: value[k] for k in value.files})
         if act3:
             with np.load(Path(directory) / "act3.npz") as value:
@@ -110,6 +115,20 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
     def boss_fight(s):
         return city and s[fields.floor] == 33 and s[fields.turn] > 0
 
+    def align_duplicates(logits, rows, starts, ids, moves):
+        # BLAS kernels can round the last few rows differently. If identical
+        # action features tie for first place, keep legal order on every backend.
+        peaks = np.maximum.reduceat(logits, starts)[rows]
+        near = np.flatnonzero((logits < peaks) & (peaks - logits < 1e-4))
+        if len(near):
+            winners = np.minimum.reduceat(
+                np.where(logits == peaks, np.arange(len(rows)), len(rows)), starts
+            )[rows[near]]
+            same = (ids[near] == ids[winners]).all(1) & (moves[near] == moves[winners]).all(1)
+            tied = near[same]
+            logits[tied] = peaks[tied]
+        return logits
+
     def batch_scores(batch, head):
         state, moves, ids, actions = encoder(batch)
         # Pack legal options before the dense layers. All rollout rows use the
@@ -132,7 +151,7 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
         hidden = linear(silu(choices + context[rows]), "policy.1")
         logits = linear(silu(hidden), "policy.3").ravel()
         if late is None:
-            return logits
+            return align_duplicates(logits, rows, starts, ids, moves)
 
         embedding = params[head + "emb.weight"][ids].reshape(len(ids), -1)
         inputs = np.concatenate((moves, embedding, choices / 10), axis=1)
@@ -160,14 +179,14 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
                 params[head + "draft.scale"] * result + bonus * ((verb == take) | (verb == skip)),
                 result,
             )
-        return result
+        return align_duplicates(result, rows, starts, ids, moves)
 
     def scores(obs):
         s = obs["scalars"]
         head = "endgame." if late is not None and s[fields.floor] >= late else "refine."
         if boss_fight(s):
             head = "city."
-        if search and s[fields.floor] == 56:
+        if search and hero == "silent" and s[fields.floor] == 56:
             head = "late.heart."
         return batch_scores({k: obs[k][None] for k in encoder_tables}, head)
 
@@ -180,7 +199,7 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
         return 1 / (1 + np.exp(np.clip(-linear(x, net + "9"), -80, 80)))
 
     if search:
-        plan = make_search(meta, schema, search, advance, batch_scores, evaluate)
+        plan = make_search(meta, schema, search, advance, batch_scores, evaluate, hero)
 
     def guided(obs):
         if guide is None:
@@ -197,7 +216,7 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
         if late is not None:
             if boss_fight(obs["scalars"]):
                 result["city"] = True
-            if search and obs["scalars"][fields.floor] == 56:
+            if search and hero == "silent" and obs["scalars"][fields.floor] == 56:
                 result["heart"] = True
             action = guided(obs)
             if action is not None:
@@ -221,6 +240,8 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
             if search:
                 decision = plan(obs, action)
                 if decision:
+                    if obs["scalars"][fields.floor] == 33:
+                        result["city"] = True
                     result["search"] = decision
                     action = decision.get("action", action)
             # An elite search must not escape the last chance to get the green key.

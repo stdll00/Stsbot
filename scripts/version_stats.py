@@ -1,4 +1,4 @@
-"""Compute version-to-version changes on the same Silent starts."""
+"""Compute version-to-version changes on matched A20H starts."""
 
 import csv
 import gzip
@@ -24,18 +24,18 @@ START = 122880
 COUNT = 20000
 
 
-def read_rows(split):
-    with gzip.open(ROOT / f"{split}.csv.gz", "rt") as stream:
+def read_rows(split, root=ROOT):
+    with gzip.open(root / f"{split}.csv.gz", "rt") as stream:
         yield from csv.DictReader(stream)
 
 
-def city_floor(row, threshold):
-    if row["estimate"] and float(row["estimate"]) < threshold:
+def city_floor(row, threshold, minimum=0):
+    if row["estimate"] and minimum <= float(row["estimate"]) < threshold:
         return int(row["city_floor"])
     return int(row["prior_floor"])
 
 
-def benchmark(threshold):
+def benchmark(threshold, minimum=None):
     """Each row records arrivals, new arrivals, and lost arrivals relative to the previous version."""
     floors = []
     for index, (row, older) in enumerate(
@@ -47,7 +47,11 @@ def benchmark(threshold):
         if not int(row["index"]) == int(older["index"]) == index:
             raise ValueError("Unordered version comparisons")
         previous = [int(older[f"v1{i}_floor"]) for i in range(5)]
-        floors.append([*previous, int(row["prior_floor"]), city_floor(row, threshold)])
+        versions = [*previous, int(row["prior_floor"])]
+        if minimum is not None:
+            versions.append(city_floor(row, 0.5))
+        versions.append(city_floor(row, threshold, minimum or 0))
+        floors.append(versions)
     if len(floors) != COUNT:
         raise ValueError("Incomplete version comparisons")
     floors = np.array(floors)
@@ -59,6 +63,41 @@ def benchmark(threshold):
         raise ValueError("Only Act III changed from v1.4 to v1.5")
     if not (floors[:, 5:].clip(max=33) == floors[:, 5:6].clip(max=33)).all():
         raise ValueError("First new decision must be on floor 33")
+    return summarize("silent", [f"v1.{i}" for i in range(floors.shape[1])], floors)
+
+
+def comparisons():
+    """New-vs-old cohorts. Each column pair is measured on exactly the same seeds."""
+    from scripts.model_versions import current_search
+
+    folder = Path("experiments/browser-v1.7")
+    results = []
+    for hero, previous in (
+        ("ironclad", "v1.0"),
+        ("silent", "v1.6"),
+        ("defect", "v1.2"),
+        ("watcher", "v1.2"),
+    ):
+        if hero == "ironclad":
+            rows = [
+                (int(r["prior_floor"]), int(r["protected_floor"])) for r in read_rows(hero, folder)
+            ]
+        elif hero == "silent":
+            rows = [
+                (int(r["v16_floor"]), int(r["candidate_floor"]))
+                for split in ("silent", "silent-repeat")
+                for r in read_rows(split, folder)
+            ]
+        else:
+            threshold = current_search(hero)["city"]["threshold"]
+            rows = [
+                (int(r["prior_floor"]), city_floor(r, threshold)) for r in read_rows(hero, folder)
+            ]
+        results.append(summarize(hero, [previous, "v1.7"], np.asarray(rows)))
+    return results
+
+
+def summarize(hero, versions, floors):
     stages = []
     for floor, label in STAGES.items():
         reached = floors >= floor
@@ -66,9 +105,9 @@ def benchmark(threshold):
         rows = np.stack([reached.sum(0), (delta > 0).sum(0), (delta < 0).sum(0)], axis=1)
         stages.append({"floor": floor, "label": label, "rows": rows.tolist()})
     return {
-        "hero": "silent",
-        "count": COUNT,
-        "versions": [f"v1.{i}" for i in range(7)],
+        "hero": hero,
+        "count": len(floors),
+        "versions": versions,
         "stages": stages,
     }
 
@@ -101,12 +140,12 @@ def paired_interval(row, count):
 if __name__ == "__main__":
     from scripts.model_versions import check_versions
 
-    threshold = check_versions()["models"]["silent"]["search"]["city"]["threshold"]
-    data = benchmark(threshold)
+    rule = check_versions()["models"]["silent"]["search"]["city"]
+    data = benchmark(rule["threshold"], rule["minimum"])
     print(data["count"], *data["versions"], "gained lost")
     for stage in data["stages"]:
         rows = stage["rows"]
         print(stage["label"], *(r[0] for r in rows), *rows[-1][1:])
         if stage["floor"] == 34:
             low, high = paired_interval(rows[-1], data["count"])
-            print(f"v1.6 - v1.5, 95% bootstrap interval: {low:+.3f} to {high:+.3f} pp")
+            print(f"v1.7 - v1.6, 95% bootstrap interval: {low:+.3f} to {high:+.3f} pp")

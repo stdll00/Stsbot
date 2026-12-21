@@ -1,4 +1,4 @@
-"""Play the published Silent policies on a local CPU, using the browser's seed format."""
+"""Play the published A20H policies on a local CPU, using the browser's seed format."""
 
 import argparse
 import hashlib
@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from scripts.model_versions import check_versions
+from scripts.model_versions import MODELS, check_versions
 from scripts.seed_pages import bundle_students
 from stsbot.a20.environment import Runs
 from stsbot.a20.review import V
@@ -80,14 +80,43 @@ class NativeSearch:
             self.game.env.pool_clear()
 
 
-def play(seed, release, directory, load_policy):
-    game = Runs(1, 2026, [seed], character="silent")
+def ironclad_policy(game, release, bridge):
+    from scripts.browser.protect import make_protection
+    from stsbot.a20 import heart
+
+    screen = game.schema.col("scalars", "decision_kind")
+    protect = make_protection(game.schema, bridge.advance) if release.get("search") else None
+
+    def predict(obs):
+        kind = int(obs["scalars"][screen])
+        action = heart.select(obs, kind)
+        restriction = protect(obs) if protect else None
+        if restriction and action in restriction[0]:
+            reason = restriction[0][action]
+            action = heart.select(dict(obs, mask=restriction[1]), kind)
+            return {"keyGuard" if reason != "lethal" else "rescue": {"action": action}}
+        return {"guide": action}
+
+    return predict
+
+
+def play(seed, release, directory, load_policy, hero="silent"):
+    game = Runs(1, 2026, [seed], character=hero)
     bridge = NativeSearch(game)
-    policy = load_policy(
-        metadata(game), "silent", directory, search=release.get("search"), advance=bridge.advance
-    )
+    if hero == "ironclad":
+        policy = ironclad_policy(game, release, bridge)
+    else:
+        previous = release["family"] != MODELS[hero].stem
+        policy = load_policy(
+            metadata(game),
+            hero,
+            directory,
+            previous=previous,
+            search=release.get("search"),
+            advance=bridge.advance,
+        )
     moves = []
-    searches = changes = 0
+    searches = changes = key_assists = rescues = 0
     floor = game.schema.col("scalars", "floor")
     while True:
         obs = {k: v[0] for k, v in game.observe().items()}
@@ -95,8 +124,11 @@ def play(seed, release, directory, load_policy):
         search = answer.get("search", {})
         searches += int("trials" in search)
         changes += int(search.get("changed", False))
+        key_assists += int("keyGuard" in answer)
+        rescues += int("rescue" in answer)
         # Same precedence as web/combat.mjs. Action zero is valid.
-        action = answer.get("keyGuard", {}).get("action", search.get("action", answer.get("guide")))
+        priority = answer.get("keyGuard") or answer.get("rescue") or search
+        action = priority.get("action", answer.get("guide"))
         if action is None:
             action = np.flatnonzero(obs["mask"])[np.argmax(answer["scores"])]
         if not obs["mask"][action]:
@@ -108,21 +140,35 @@ def play(seed, release, directory, load_policy):
                 **game.result(0),
                 "searches": searches,
                 "changes": changes,
+                "key_assists": key_assists,
+                "rescues": rescues,
             }, moves
 
 
 def main():
     manifest = check_versions()
-    current = manifest["models"]["silent"]
-    releases = [current, manifest["previous"]["silent"], *manifest["archive"]["silent"]]
+    options = argparse.ArgumentParser(add_help=False)
+    options.add_argument("--character", choices=MODELS, default="silent")
+    hero = options.parse_known_args()[0].character
+    parser = argparse.ArgumentParser(description=__doc__, parents=[options])
+    parser.add_argument("--teacher", type=Path, default=Path("runs/a20/teacher"))
+    current = manifest["models"][hero]
+    releases = [current, manifest["previous"][hero], *manifest["archive"].get(hero, [])]
     versions = {r["version"]: r for r in releases}
-    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=parse_seed, help="Seed as displayed on the browser site")
     parser.add_argument("--version", choices=versions, default=current["version"])
     parser.add_argument("--compare", choices=versions, help="Also play this earlier release")
     parser.add_argument("--actions", action="store_true", help="Include [floor, action] pairs")
     args = parser.parse_args()
-    result = {"seed": str(args.seed), "runs": []}
+    if hero == "ironclad":
+        import torch
+
+        from stsbot.a20 import heart
+
+        torch.set_num_threads(1)
+        heart.prepare(args.teacher, hero)
+        heart._init(args.teacher, MODELS[hero], hero)
+    result = {"character": hero, "seed": str(args.seed), "runs": []}
     first = None
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
@@ -132,9 +178,7 @@ def main():
             if not version:
                 continue
             release = versions[version]
-            if release["sha256"] != current["sha256"]:
-                raise ValueError("Expected shared Silent policy weights")
-            stats, moves = play(args.seed, release, out, load_policy)
+            stats, moves = play(args.seed, release, out, load_policy, hero)
             if args.actions:
                 stats["actions"] = moves
             result["runs"].append(stats)

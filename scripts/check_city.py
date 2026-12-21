@@ -1,38 +1,42 @@
-"""Replay Silent v1.6 comparisons and recompute the entry estimate on each saved hand."""
+"""Replay Act II comparisons and recompute the entry estimate on each saved hand."""
 
 import gzip
 import json
+from pathlib import Path
 
 import numpy as np
 import torch
 from sts_env import vocab_names
 
 from scripts.check_act3 import replay_traces
-from scripts.model_versions import CITY_VALUE, check_versions
+from scripts.model_versions import CITY_VALUES, check_versions
 from scripts.version_stats import ROOT, read_rows
 from stsbot.a20.combat_value import TurnFeatures, TurnValue
 from stsbot.a20.environment import Runs
 
 
-def logs(split):
-    with gzip.open(ROOT / (split + ".jsonl.gz"), "rt") as f:
+def logs(split, root=ROOT):
+    with gzip.open(root / (split + ".jsonl.gz"), "rt") as f:
         yield from map(json.loads, f)
 
 
 @torch.inference_mode()
-def verify(split):
-    rows = {int(r["index"]): r for r in read_rows(split)}
-    traces = list(logs(split))
+def verify(split, hero="silent"):
+    root = ROOT if hero == "silent" else Path("experiments/browser-v1.7")
+    rows = {int(r["index"]): r for r in read_rows(split, root)}
+    traces = list(logs(split, root))
     # Selection retains all Act IV runs, holdout includes every Act II boss.
     stage = 55 if split == "selection" else 33
     expected = [
         i for i, r in rows.items() if max(int(r["prior_floor"]), int(r["city_floor"])) >= stage
     ]
     assert [trace["index"] for trace in traces] == expected
-    threshold = check_versions()["models"]["silent"]["search"]["city"]["threshold"]
-    schema = Runs(1, 0, character="silent").schema
+    manifest = check_versions()
+    release = manifest["previous" if hero == "silent" else "models"][hero]
+    threshold = release["search"]["city"]["threshold"]
+    schema = Runs(1, 0, character=hero).schema
     features = TurnFeatures(schema)
-    value = TurnValue.load(CITY_VALUE)
+    value = TurnValue.load(CITY_VALUES[hero])
     boss = schema.col("scalars", "act_boss_id")
     names = ["", *vocab_names()["encounter"]]
 
@@ -51,6 +55,7 @@ def verify(split):
         ("prior", "city"),
         entry_tables=(*features.tables, "relics"),
         check_entry=check_entry,
+        hero=hero,
     )
     print(split, len(traces), "boss estimates, shared prefixes and both tails verified")
     if split == "holdout":
@@ -93,3 +98,5 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     for split in ("selection", "holdout"):
         verify(split)
+    for name in ("defect", "watcher"):
+        verify(name, name)

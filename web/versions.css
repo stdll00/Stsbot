@@ -25,7 +25,7 @@
 #matchVersions{font-weight:700;color:var(--jade);font-size:13px}
 #matchLibrary{margin:0 0 16px}
 #matchLibrary p{font-size:13px;margin:0 0 6px}
-#matchSamples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#matchSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #matchSamples button{display:grid;gap:4px;text-align:left;padding:10px 14px;color:var(--ink);background:#f5f8f6;border-color:#d8e5dc}
 #matchSamples small{font:600 12px/1.35 system-ui;color:var(--jade)}
 #matchSamples button:is(:hover,[aria-pressed=true]){background:var(--mint);border-color:var(--jade)}
@@ -70,7 +70,7 @@
 #publishedModels [data-character=watcher]{border-left-color:#7950af}
 #versionBench{border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin:0 0 24px}
 .benchHeader{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
-.benchHeader h3{margin:0}
+#versionBench h3{margin:0 0 8px}
 .benchHeader select{width:auto;padding:6px 28px 6px 9px;font-size:13px}
 #versionBench p{font-size:12px;line-height:1.6;margin:8px 0 10px}
 .benchBars{display:grid;gap:2px}
@@ -97,6 +97,17 @@
 .versionMetrics small:first-child,.versionSample{display:block}
 .versionMetrics span{font-size:13px;color:#536d63}
 .versionMetrics strong{font-size:18px;margin-right:3px}
+.releaseChart.allHeroes{grid-row:2;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+#releaseNote:has(.allHeroes){grid-template-columns:1fr auto}
+.allHeroes b{display:block;font:600 14px/1.6 system-ui;color:var(--ink)}
+.allHeroes b+small{display:block;font-size:11px;color:var(--muted)}
+.versionMetrics.allHeroes div{flex-basis:50%;padding:0 12px}
+.versionMetrics.allHeroes div:nth-child(odd){border-left:none}
+#versionTimeline .versionMetrics.allHeroes .versionReplay{display:block;width:fit-content;margin:4px 0 0;padding:5px 8px;border-radius:6px;font-size:12px;background:#e4efe9}
+#versionTimeline .versionMetrics.allHeroes .versionReplay:hover{background:#cfe4db}
+@media(max-width:440px){
+ #versionTimeline .versionMetrics.allHeroes .versionReplay{margin-inline:auto}
+}
 @media(max-width:760px){
  #modelMatch{padding:14px}
  .matchHeader h2{font-size:15px}
@@ -137,7 +148,7 @@
  #publishedModels b,#publishedModels code{font-size:12px}
  #publishedModels small{font-size:10px}
  #versionBench{padding:10px}
- .benchHeader h3{font-size:14px}
+ #versionBench h3{font-size:14px}
  .benchHeader select{font-size:12px}
  .benchBars button{grid-template-columns:31px minmax(24px,1fr) 54px 53px;gap:5px;padding:7px 4px;font-size:12px}
  .benchBars code{font-size:12px}
@@ -151,6 +162,13 @@
  .versionMetrics strong{font-size:14px;margin-right:1px}
  .versionSample{font-size:11px}
 }
+@media(max-width:620px){
+ .releaseChart.allHeroes{grid-template-columns:1fr 1fr;gap:12px 16px}
+ .releaseChart.allHeroes span span{font-size:12px}
+ .releaseChart.allHeroes strong{font-size:14px}
+ .allHeroes b{font-size:13px}
+ .allHeroes b+small{font-size:10px}
+}
 @media(max-width:550px){
  #matchResult>div>div:first-child{display:grid;gap:2px}
  #matchResult strong{margin:0}
@@ -159,10 +177,16 @@
  .top:has(#openVersions:not([hidden])) .profile :is(span,b){display:none}
 }
 @media(max-width:440px){
+ .benchHeader select{flex:1 1 100%;width:100%;max-width:100%}
+ .benchBars button{grid-template-columns:30px minmax(15px,1fr) 61px 55px}
  .versionMetrics div{padding-inline:3px;text-align:center}
  .versionMetrics span{display:block}
+ .versionMetrics.allHeroes div{padding-inline:2px}
+ .versionMetrics.allHeroes span{display:inline;font-size:10px}
 }
 @media(max-width:358px){
+ .versionMetrics.allHeroes span{display:block}
+ .releaseChart.allHeroes span span,.releaseChart.allHeroes strong{font-size:11px}
  #matchSamples button{font-size:11px}
  #matchSamples small{font-size:10px}
  .releaseChart{gap:2%;font-size:10px}

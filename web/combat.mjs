@@ -2,6 +2,7 @@ const keyReasons={route:"緑の鍵への道を確保",smoke:"緑の鍵のため�
 const guideReasons={MAP:"体力と経路を評価",CAMPFIRE:"体力に応じて休憩・強化",DECK_SELECT:"強化するカードを評価",
   CARD_REWARD:"デッキに合う報酬を評価",BOSS_RELIC:"ボスレリックを評価"};
 export function recommendation(frame){
+  if(frame.rescue)return "3通りの山札で即敗北を確認・別の手を推奨";
   if(frame.keyGuard)return keyReasons[frame.keyGuard.reason]??"鍵を優先";
   if(frame.search?.guard)return "脱出計画のループを回避";
   if(frame.city&&frame.search?.trials)return `第2幕ボス戦・${frame.search.turns}ターン先読み${frame.search.changed?"・推奨を変更":""}`;
@@ -17,12 +18,13 @@ export function recommendation(frame){
 
 // Only expose observations to the model. Edges are consulted after inference.
 export async function decide(ort, session, bank, frame, tie) {
-  // Student policies are evaluated alongside the observation in the worker.
+  // Student policies and previously ranked Ironclad frames already carry their logits.
   if (frame.scores) {
     const values = frame.scores;
-    if (values.length !== frame.moves.length || !values.every(Number.isFinite)) throw Error("Invalid student logits");
-    const priority=frame.keyGuard?.action??frame.search?.action??frame.guide;
-    const best=priority==null?values.indexOf(Math.max(...values)):frame.moves.findIndex(m=>m.id===priority);
+    if (values.length !== frame.moves.length || !values.every(Number.isFinite)) throw Error("Invalid policy logits");
+    const priority=frame.keyGuard?.action??frame.rescue?.action??frame.search?.action??frame.guide;
+    const cutoff=Math.max(...values)-(frame.tie??0);
+    const best=priority==null?values.findIndex(v=>v>=cutoff):frame.moves.findIndex(m=>m.id===priority);
     if(best<0)throw Error(frame.keyGuard?"Unavailable key action":frame.search?"Unavailable search action":"Unavailable guide action");
     return {values,best};
   }
@@ -42,6 +44,16 @@ export async function decide(ort, session, bank, frame, tie) {
     ? frame.moves.map((_,i)=>scores.data[(n-frame.moves.length+i)*2+frame.group-1])
     : Array.from(combat.data.slice(-frame.moves.length));
   if (!values.length || !values.every(Number.isFinite)) throw Error("Invalid logits");
-  const best = values.findIndex(value => value >= Math.max(...values) - tie);
+  let best = values.findIndex(value => value >= Math.max(...values) - tie);
+  const reason=frame.protection?.reasons[frame.moves[best].id];
+  if(reason){
+    const subset={...frame.protection.filtered,group:frame.group};
+    const retry=await decide(ort,session,bank,subset,tie);
+    const action=subset.moves[retry.best].id;
+    best=frame.moves.findIndex(m=>m.id===action);
+    if(best<0||frame.protection.reasons[action])throw Error("Invalid protected move");
+    if(reason==="lethal")frame.rescue={action};
+    else frame.keyGuard={reason,action};
+  }
   return {values, best};
 }

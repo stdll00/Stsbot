@@ -21,7 +21,7 @@ export function recordRun(run){
   const {hero,seed,win}=run,version=run.version??modelVersion(hero);
   const original=prefix+hero+"."+seed;
   const key=original+"."+(version||"unknown");
-  const row={hero,seed,win,version,floor:run.frames.at(-1).floor,at:Date.now()};
+  const row={hero,seed,win,version,floor:run.endFloor??run.frames.at(-1).floor,at:Date.now()};
   if(temporary.has(key))return false;
   try{
     if(localStorage.getItem(key)||(version===initialVersion&&localStorage.getItem(original)))return false;
@@ -76,7 +76,7 @@ export function mountHome(root,loadIron){
     <section class="panel recentRuns"><h2>最近の結果</h2><div id="lastRuns"></div></section>
     <p id="storageNote"></p>
     <p>勝利条件はA20での心臓撃破です。キャラ・モデルのバージョン・シードの組み合わせごとに1回集計します。バージョン表示を始める前の記録は同じモデルの v1.0 に含めます。初期デモの再生・手動介入・中止は対象外です。別の画面に移動すると実行中の計算を中止します。</p>
-    <p>アイアンクラッドは grouped、サイレントは city-route と第2〜4幕の先読み、ディフェクトとウォッチャーは各キャラ専用の keyed を使用します。モデルによって学習量や強さが異なります。</p>
+    <p>アイアンクラッドは鍵の取り逃しと即敗北を確認します。他の3キャラは第2幕ボス戦で各キャラ専用のモデルを使い、サイレントは第3〜4幕でも先読みします。モデルによって学習量や強さが異なります。</p>
   </div>`;
   releaseNote(el("releaseNote"),heroes);
   const disposeComparison=mountComparison(el("modelMatch"),heroes,result=>{
@@ -86,7 +86,7 @@ export function mountHome(root,loadIron){
     root.querySelector(".scoreBoard").inert=on;
     el("standings").inert=on;
     el("status").textContent=on?"端末内で比較中":"このブラウザの記録";
-  });
+  },loadIron);
   el("scope").hidden=!modelVersion("ironclad");
   el("recordScope").onchange=refresh;
   function refresh(){

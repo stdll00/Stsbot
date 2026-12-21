@@ -9,8 +9,12 @@ from pathlib import Path
 
 LATE_VALUE = Path("models/a20/silent/planner/late.npz")
 ACT3_VALUE = Path("models/a20/silent/planner/act3.npz")
-CITY_VALUE = Path("models/a20/silent/planner/city.npz")
-PREVIOUS = {
+CITY_VALUES = {
+    hero: Path("models/a20") / hero / "planner/city.npz" for hero in ("silent", "defect", "watcher")
+}
+CITY_VALUE = CITY_VALUES["silent"]
+# Alternate student files. Silent reuses its main weights for every retained edition.
+ALTERNATE = {
     "silent": Path("models/a20/silent/city-route.npz"),
     "defect": Path("models/a20/defect/paired.npz"),
     "watcher": Path("models/a20/watcher/paired.npz"),
@@ -57,14 +61,32 @@ def silent_search(*, act3, city=False):
     return config
 
 
+def current_search(hero):
+    if hero == "ironclad":
+        return {"protection": True}
+    if hero == "silent":
+        config = silent_search(act3=True, city=True)
+        config["city"].update(minimum=0.005, threshold=0.9)
+        return config
+    thresholds = {"defect": 0.5, "watcher": 0.9}
+    return {
+        "city": {
+            "sha256": hashlib.sha256(CITY_VALUES[hero].read_bytes()).hexdigest(),
+            "turns": 1,
+            "trials": 2,
+            "threshold": thresholds[hero],
+        }
+    }
+
+
 def check_versions(path=Path("web/versions.json")):
     info = json.loads(path.read_text(encoding="utf8"))
     models, history = info["models"], info["history"]
-    if models.keys() != MODELS.keys() or info["previous"].keys() != PREVIOUS.keys():
+    if models.keys() != MODELS.keys() or info["previous"].keys() != MODELS.keys():
         raise ValueError("The release list must cover all browser models")
     for hero, source in MODELS.items():
         item = models[hero]
-        search = silent_search(act3=True, city=True) if hero == "silent" else None
+        search = current_search(hero)
         if (
             item["family"] != source.stem
             or item["sha256"] != hashlib.sha256(source.read_bytes()).hexdigest()
@@ -99,9 +121,9 @@ def check_versions(path=Path("web/versions.json")):
             raise ValueError("Stale browser release")
         if entry.get("metrics") and not entry.get("sample"):
             raise ValueError("Measurements need an evaluation cohort")
-    for hero, source in PREVIOUS.items():
+    for hero, source in MODELS.items():
         old = info["previous"][hero]
-        search = silent_search(act3=True) if hero == "silent" else None
+        search = silent_search(act3=True, city=True) if hero == "silent" else None
         if (
             old["family"] != source.stem
             or old.get("search") != search
@@ -119,8 +141,8 @@ def check_versions(path=Path("web/versions.json")):
     # All archived Silent versions share one policy file. Only the search budgets differ.
     archived = info.get("archive", {}).get("silent", [])
     old = info["previous"]["silent"]
-    expected = {"v1.4": silent_search(act3=False), "v1.3": None}
-    if set(info.get("archive", {})) != {"silent"} or len(archived) != len(expected):
+    expected = {"v1.5": silent_search(act3=True), "v1.4": silent_search(act3=False), "v1.3": None}
+    if info.get("archive", {}).keys() != ALTERNATE.keys() or len(archived) != len(expected):
         raise ValueError("Invalid archived browser release for silent")
     for item, (version, search) in zip(archived, expected.items(), strict=True):
         if (
@@ -138,21 +160,45 @@ def check_versions(path=Path("web/versions.json")):
             )
         ):
             raise ValueError("Invalid archived browser release for silent")
-    live = models["silent"]
-    examples = live.get("examples", [])
-    if (
-        not examples
-        or live["example"] != examples[0]["seed"]
-        or [e["from"] for e in examples] != [old["version"], *expected]
-    ):
-        raise ValueError("Invalid silent comparison examples")
-    for example in examples:
-        if not re.fullmatch(r"[0-9A-NP-Z]{1,13}", example["seed"]):
-            raise ValueError("Invalid comparison seed")
-        folder = Path("experiments") / ("browser-" + live["version"])
-        data = gzip.decompress((folder / f"match-{example['seed']}.json.gz").read_bytes())
-        if hashlib.sha256(data).hexdigest() != example["sha256"]:
-            raise ValueError("Invalid recorded comparison digest")
+    for hero in ("defect", "watcher"):
+        entries = info["archive"][hero]
+        source = ALTERNATE[hero]
+        if len(entries) != 1 or entries[0] != {
+            "version": "v1.1",
+            "family": source.stem,
+            "date": next(
+                r["date"] for r in history if r["version"] == "v1.1" and hero in targets(r)
+            ),
+            "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        }:
+            raise ValueError(f"Invalid archived browser release for {hero}")
+    seeds = set()
+    for hero, live in models.items():
+        old = info["previous"][hero]
+        examples = live.get("examples", [])
+        versions = [old["version"]]
+        if hero == "silent":
+            versions.extend(expected)
+        if (
+            not examples
+            or live["example"] != examples[0]["seed"]
+            or [e["from"] for e in examples] != versions
+        ):
+            raise ValueError(f"Invalid {hero} comparison examples")
+        for example in examples:
+            seed = example["seed"]
+            if not re.fullmatch(r"[0-9A-NP-Z]{1,13}", seed) or seed in seeds:
+                raise ValueError("Invalid comparison seed")
+            seeds.add(seed)
+            version = example.get("to", live["version"])
+            if version != (
+                live["version"] if example["from"] == old["version"] else old["version"]
+            ):
+                raise ValueError("Invalid comparison target")
+            folder = Path("experiments") / ("browser-" + version)
+            data = gzip.decompress((folder / f"match-{seed}.json.gz").read_bytes())
+            if hashlib.sha256(data).hexdigest() != example["sha256"]:
+                raise ValueError("Invalid recorded comparison digest")
     return info
 
 

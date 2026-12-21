@@ -20,20 +20,26 @@ game = SimpleNamespace(schema=schema)
 
 
 def setup(hero, search=None, rollout=None):
-    global heart, policy, character
+    global heart, policy, character, protect
     character = hero
+    protect = None
+
+    def advance(request):
+        raw = rollout(request)
+        return None if raw is None else raw.to_py()
+
     if hero == "ironclad":
         from net import Net
 
         policy = None
+        if search and search.get("protection"):
+            from policy import make_protection, setup_schema
+
+            protect = make_protection(setup_schema(meta), advance)
         with np.load("encoder.npz") as params:
             heart = SimpleNamespace(encoder=SimpleNamespace(net=Net(meta["cfg"], params)))
     else:
         from policy import load_policy
-
-        def advance(request):
-            raw = rollout(request)
-            return None if raw is None else raw.to_py()
 
         policy = load_policy(meta, hero, search=search, advance=advance)
 
@@ -65,6 +71,13 @@ def encode(raw):
     bank.extra.clear()
     if policy is None:
         f = features(obs, bank)
+        restriction = protect(obs) if protect else None
+        if restriction:
+            reasons, mask = restriction
+            f["protection"] = {
+                "reasons": reasons,
+                "filtered": features(dict(obs, mask=mask), bank),
+            }
     else:
         f = {"moves": [move(obs, a) for a in np.flatnonzero(obs["mask"])], **policy(obs)}
     f.update(run_state(schema, obs))

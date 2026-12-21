@@ -26,10 +26,18 @@ def verify():
 
 
 def replay_traces(
-    rows, traces, start, variants, *, entry_tables=(), check_entry=None, protect_keys=True
+    rows,
+    traces,
+    start,
+    variants,
+    *,
+    entry_tables=(),
+    check_entry=None,
+    protect_keys=True,
+    hero="silent",
 ):
     """Check shared prefixes and complete tails, optionally evaluating the first observation."""
-    schema = Runs(1, 0, character="silent").schema
+    schema = Runs(1, 0, character=hero).schema
     guard = KeyGuard(schema)
     floor, hp = (schema.col("scalars", k) for k in ("floor", "hp"))
     keys = [schema.col("scalars", key + "_key") for key in ("ruby", "emerald", "sapphire")]
@@ -47,7 +55,7 @@ def replay_traces(
                 tables.extend(k for k in entry_tables if k not in tables)
             obs = schema.alloc_rows(len(moves), tables=tables)
             result = replay_games(
-                config_for("silent"),
+                config_for(hero),
                 [int(g["game_seed"]) for g in games],
                 moves,
                 bounds,

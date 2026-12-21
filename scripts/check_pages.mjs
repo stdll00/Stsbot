@@ -11,9 +11,9 @@ import {eventName,eventChoice} from "../runs/advisor-site/events.mjs";
 import {bankFor} from "../runs/advisor-site/fork.mjs";
 import {firstDifference,sharedDecisions,unpackExample} from "../runs/advisor-site/compare.mjs";
 const versions=JSON.parse(readFileSync("runs/advisor-site/versions.json"));
-assert.equal(parseSeed(versions.models.silent.example),"17581108320874744813");
+assert.equal(parseSeed(versions.models.silent.example),"9225106750088465577");
 assert.deepEqual(versions.models.silent.examples.map(e=>parseSeed(e.seed)),
-  ["17581108320874744813","9976855668059727242","14503501355134772913"]);
+  ["9225106750088465577","17581108320874744813","9976855668059727242","14503501355134772913"]);
 for(const hero of Object.keys(versions.previous)){
   const model=versions.models[hero];
   assert.notEqual(model.version,versions.previous[hero].version);
@@ -104,40 +104,53 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
   // Replay both sides of every quick comparison. No recorded action may override
   // the recommendation or diverge from a legal A20H engine transition.
   const {columns}=JSON.parse(read("encoder.json"));
-  const {examples,version}=versions.models.silent;
+  const expected={
+    silent:[[506,33,0],[491,33,25],[534,40,0],[1352,55,17]],
+    ironclad:[[770,40,104]],
+    defect:[[429,33,0]],
+    watcher:[[322,33,0]]
+  };
   let count=0;
-  for(const [n,example] of examples.entries()){
-    const bytes=read("match-"+example.seed+".json.gz");
-    const [[old],[current]]=await unpackExample(bytes,example,"silent",version);
-    await assert.rejects(unpackExample(bytes,example,"silent","v0.0"),/version mismatch/);
-    const at=firstDifference(old.frames,current.frames);
-    const index=sharedDecisions(old,version,true);
-    assert(index>0&&index<=at);
-    assert.equal(current.frames[index].floor,33);
-    assert.deepEqual(old.frames.slice(0,index),current.frames.slice(0,index));
-    assert.equal(sharedDecisions({...old,frames:old.frames.slice(0,index-1)},version,true),index-1);
-    assert.equal(sharedDecisions(old,version,false),0);
-    assert.equal(sharedDecisions({...old,hero:"defect"},version,true),0);
-    assert.equal(sharedDecisions(old,"v1.7",true),0);
-    assert.equal(at,[491,534,1352][n]);
-    assert.equal(current.frames[at].floor,[33,40,55][n]);
-    assert.equal(current.hp,[25,0,17][n]);
-    for(const replay of [old,current]){
-      engine.start(BigInt(replay.seed),1);
-      for(const [i,frame] of replay.frames.entries()){
-        const state=new Int32Array(engine.memory.buffer,engine.observe(),columns.scalars.length);
-        for(const k of ["floor","hp","act","gold"])
-          assert.equal(state[columns.scalars.indexOf(k)],frame[k]);
-        if(frame.enemies)assert.equal(state[columns.scalars.indexOf("turn")],frame.turn);
-        assert(!frame.manual);
-        const {best}=await decide(null,null,null,frame);
-        assert.equal(frame.moves[best].id,frame.chosen);
-        assert.equal(engine.step(frame.chosen),Number(i===replay.frames.length-1));
-        count++;
+  for(const [hero,{examples,version}] of Object.entries(versions.models)){
+    const index=["ironclad","silent","defect","watcher"].indexOf(hero);
+    assert.equal(examples.length,expected[hero].length);
+    for(const [n,example] of examples.entries()){
+      const bytes=read("match-"+example.seed+".json.gz");
+      const [[old],[current]]=await unpackExample(bytes,example,hero,version);
+      await assert.rejects(unpackExample(bytes,{...example,to:"v0.0"},hero,version),/version mismatch/);
+      assert.equal(current.previous,example.to??false);
+      const at=firstDifference(old.frames,current.frames);
+      const shared=sharedDecisions(old,version,true);
+      if(hero==="ironclad"){
+        assert.equal(shared,0);
+        assert.equal(current.frames[at].keyGuard.reason,"smoke");
+        assert.deepEqual([old.endFloor,current.endFloor],[52,57]);
+      }else{
+        assert(shared>0&&shared<=at);
+        assert.equal(current.frames[shared].floor,33);
+        assert.deepEqual(old.frames.slice(0,shared),current.frames.slice(0,shared));
+        assert.equal(sharedDecisions({...old,frames:old.frames.slice(0,shared-1)},version,true),shared-1);
       }
-      const stats=new Int32Array(engine.memory.buffer,engine.stats(),columns.ep_stats.length);
-      for(const [key,value] of Object.entries({hp:replay.hp,heart_killed:+replay.win,illegal_actions:0,ascension:20}))
-        assert.equal(stats[columns.ep_stats.indexOf(key)],value);
+      assert.equal(sharedDecisions(old,version,false),0);
+      assert.equal(sharedDecisions(old,"v1.8",true),0);
+      assert.deepEqual([at,current.frames[at].floor,current.hp],expected[hero][n]);
+      for(const replay of [old,current]){
+        engine.start(BigInt(replay.seed),index);
+        for(const [i,frame] of replay.frames.entries()){
+          const state=new Int32Array(engine.memory.buffer,engine.observe(),columns.scalars.length);
+          for(const k of ["floor","hp","act","gold"])
+            assert.equal(state[columns.scalars.indexOf(k)],frame[k]);
+          if(frame.enemies)assert.equal(state[columns.scalars.indexOf("turn")],frame.turn);
+          assert(!frame.manual);
+          const {best}=await decide(null,null,null,frame);
+          assert.equal(frame.moves[best].id,frame.chosen);
+          assert.equal(engine.step(frame.chosen),Number(i===replay.frames.length-1));
+          count++;
+        }
+        const stats=new Int32Array(engine.memory.buffer,engine.stats(),columns.ep_stats.length);
+        for(const [key,value] of Object.entries({hp:replay.hp,heart_killed:+replay.win,illegal_actions:0,ascension:20}))
+          assert.equal(stats[columns.ep_stats.indexOf(key)],value);
+      }
     }
   }
   console.log(count,"recorded comparison decisions matched the WASM simulator");
@@ -147,7 +160,7 @@ for(const sample of JSON.parse(readFileSync("runs/expected-search.json"))){
   const {steps}=sample;
   const {tables,columns}=JSON.parse(read("encoder.json"));
   const width=tables.reduce((n,[,dt,shape])=>n+Number(dt.at(-1))*shape.reduce((a,b)=>a*b),0);
-  engine.start(BigInt(sample.seed),1);
+  engine.start(BigInt(sample.seed),sample.hero??1);
   for(const a of sample.prefix)assert.equal(engine.step(a),0);
   const observe=()=>{const ptr=engine.observe();return new Uint8Array(engine.memory.buffer,ptr,width).slice()};
   const before=observe();

@@ -34,26 +34,39 @@ function metadata(entry,heroes){
 function checkpoint(hero,label,model){
   const card=node("div");
   card.dataset.character=hero;
-  const family=model.family+(model.search?.city?" + 第2〜4幕の先読み":model.search?.act3?" + 第3幕・終盤の先読み":model.search?" + 先読み":"");
+  const family=model.family+(model.search?.protection?" + 鍵・生存判断":model.search?.act3?" + 第2〜4幕の先読み":model.search?.city?" + 第2幕の先読み":"");
   card.append(node("b",label),node("code",model.version),node("small",family+" ・ "+model.date.replaceAll("-",".")));
   card.title="SHA-256  "+model.sha256;
   return card;
 }
-function benchmark(data,heroes){
+function benchmark(data,heroes,comparisons=[]){
   const root=el("versionBench");
   if(!data)return;
-  const {hero,count,versions,stages}=data;
-  const header=node("div",null,"benchHeader"),picker=node("select");
-  const label=node("h3",heroes[hero]+"の歴代モデル");
-  picker.setAttribute("aria-label","歴代モデルの比較指標");
-  for(const stage of stages)picker.add(new Option(stage.label,stage.floor));
-  picker.value="34";
-  header.append(label,picker);
-  const note=node("p",`PCで同じ${number.format(count)}シードを比較。A20H、ネオー開始。棒の長さは指標ごとの最大値が基準です。各行を押すと前の版との差が分かります。`);
+  const cohorts=[data,...comparisons];
+  const header=node("div",null,"benchHeader"),picker=node("select"),group=node("select");
+  group.setAttribute("aria-label","キャラと比較対象");
+  group.id="benchGroup";
+  for(const [i,cohort] of cohorts.entries()){
+    const scope=i?"新旧2版":"歴代"+cohort.versions.length+"版";
+    group.add(new Option(heroes[cohort.hero]+"・"+scope,i));
+  }
+  picker.id="benchStage";
+  picker.setAttribute("aria-label","モデルの比較指標");
+  header.append(group,picker);
+  const note=node("p");
   const bars=node("div",null,"benchBars"),detail=node("p",null,"benchDetail");
   detail.setAttribute("role","status");
-  let selected=versions.length-1;
+  let selected;
+  function switchGroup(){
+    const {hero,count,versions,stages}=cohorts[group.selectedIndex];
+    picker.replaceChildren(...stages.map(stage=>new Option(stage.label,stage.floor)));
+    picker.value=hero==="ironclad"?"57":"34";
+    selected=versions.length-1;
+    note.textContent=`A20H、ネオー開始。PCで同じ${number.format(count)}シードを比較。棒の長さは指標ごとの最大値が基準です。各行を押すと前の版との差が分かります。`;
+    draw();
+  }
   function draw(){
+    const {count,versions,stages}=cohorts[group.selectedIndex];
     const {label,rows}=stages[picker.selectedIndex];
     const max=Math.max(1,...rows.map(r=>r[0]));
     bars.replaceChildren();
@@ -76,16 +89,24 @@ function benchmark(data,heroes){
       const [,gained,lost]=rows[selected],net=gained-lost;
       detail.textContent=selected
         ?`${versions[selected-1]} → ${versions[selected]}　${label} ${net>0?"+":""}${number.format(net)}回。新たに達成したシードは${number.format(gained)}件、達成できなくなったシードは${number.format(lost)}件です。`
-        :`${versions[0]} は初回公開版です。${label}は${number.format(count)}件中${number.format(rows[0][0])}件でした。`;
+        :`${versions[0]} を比較の基準にしています。${label}は${number.format(count)}件中${number.format(rows[0][0])}件でした。`;
     }
     update();
   }
+  group.onchange=switchGroup;
   picker.onchange=draw;
-  root.replaceChildren(header,note,bars,detail);
+  root.replaceChildren(node("h3","モデル別の到達数"),header,note,bars,detail);
   root.hidden=false;
-  draw();
+  switchGroup();
 }
-function changes(entry,heroes,model){
+function changes(entry,heroes,models){
+  const model=models[entry.hero];
+  function replayLink(example,label){
+    const replay=node("a",label+" →","versionReplay");
+    replay.href="#compare/"+example.seed;
+    replay.onclick=()=>el("versions").close();
+    return replay;
+  }
   const row=node("article"),head=metadata(entry,heroes);
   const date=node("time",entry.date.replaceAll("-","."));
   date.dateTime=entry.date;
@@ -98,23 +119,24 @@ function changes(entry,heroes,model){
     row.append(node("small",live.map(h=>heroes[h]).join("・")+"で現在も使用中","versionSample"));
   }
   if(entry.metrics?.length){
-    const box=node("div",null,"versionMetrics");
-    for(const {label,before,after,unit} of entry.metrics){
+    const box=node("div",null,entry.hero==="all"?"versionMetrics allHeroes":"versionMetrics");
+    for(const {hero,label,before,after,unit,count} of entry.metrics){
       const stat=node("div");
-      stat.append(node("small",label),node("span",number.format(before)+" → "),
+      if(hero)stat.append(node("b",heroes[hero]),node("small",label+" / "+number.format(count)+"件"));
+      else stat.append(node("small",label));
+      stat.append(node("span",number.format(before)+" → "),
         node("strong",number.format(after)),node("small",unit));
+      if(hero&&models[hero].version===entry.version){
+        const sample=models[hero].examples[0];
+        stat.append(replayLink(sample,sample.from+" と比較"));
+      }
       box.append(stat);
     }
     row.append(box);
   }
   if(entry.sample)row.append(node("small",entry.sample,"versionSample"));
-  if(model?.examples?.length&&model.version===entry.version){
-    const example=model.examples[0];
-    const replay=node("a",example.from+" と比較したプレイ例を見る →","versionReplay");
-    replay.href="#compare/"+example.seed;
-    replay.onclick=()=>el("versions").close();
-    row.append(replay);
-  }
+  const archived=model?.examples?.find(item=>item.to===entry.version);
+  if(archived)row.append(replayLink(archived,archived.from+" と比較したプレイ例を見る"));
   if(entry.url?.startsWith("https://")){
     const link=node("a","詳細を見る ↗");
     link.href=entry.url;
@@ -130,11 +152,11 @@ export function showVersions(){
   dialog.showModal();
   dialog.querySelector(".versionsBody").scrollTop=0;
 }
-export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements},heroes){
+export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons},heroes){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
-  benchmark(measurements,heroes);
-  el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes,models[entry.hero])));
+  benchmark(measurements,heroes,comparisons);
+  el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes,models)));
   if(/^[a-f0-9]{40}$/.test(revision)){
     const source=node("a","サイトのソース · "+revision.slice(0,7)+" ↗");
     source.href="https://github.com/stdll00/Stsbot/commit/"+revision;
@@ -160,10 +182,13 @@ export function releaseNote(button,heroes){
   button.prepend(heading);
   if(latest.metrics?.length){
     const chart=node("span",null,"releaseChart");
-    const max=Math.max(...latest.metrics.flatMap(m=>[m.before,m.after]),1);
-    for(const {label,before,after,unit} of latest.metrics){
+    const common=Math.max(...latest.metrics.flatMap(m=>[m.before,m.after]),1);
+    if(latest.hero==="all")chart.classList.add("allHeroes");
+    for(const {hero,label,before,after,unit,count} of latest.metrics){
       const item=node("span");
-      item.append(node("small",label),node("span",number.format(before)+" → "),
+      const max=hero?Math.max(before,after,1):common;
+      if(hero)item.append(node("b",heroes[hero]));
+      item.append(node("small",hero?label+" / "+number.format(count)+"件":label),node("span",number.format(before)+" → "),
         node("strong",number.format(after)+unit));
       for(const value of [before,after]){
         const bar=node("i");

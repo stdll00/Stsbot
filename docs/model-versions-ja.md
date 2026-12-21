@@ -2,7 +2,7 @@
 
 [モデルの更新履歴](https://stdll00.github.io/Stsbot/#versions)では、ブラウザで動作するモデルとPCでの検証結果を分けている。公開中の重み、表示する版、日付、計測結果は [web/versions.json](../web/versions.json) で管理する。
 
-サイレントの歴代グラフでは、v1.0〜v1.6 を同じ2万シードで比較できる。プルダウンで到達地点を選び、各版の行を押すと、直前の版から新たに達成した件数と達成できなくなった件数が分かる。下の更新履歴には各公開時の評価を残しているため、シード群や件数はグラフと異なる場合がある。
+グラフの最初のプルダウンでキャラ別の新旧比較を選べる。サイレントの歴代グラフでは、v1.0〜v1.7 を同じ2万シードで比較できる。プルダウンで到達地点を選び、各版の行を押すと、直前の版から新たに達成した件数と達成できなくなった件数が分かる。下の更新履歴には各公開時の評価を残しているため、シード群や件数はグラフと異なる場合がある。
 
 ## 自動公開
 
@@ -19,14 +19,14 @@ node scripts/check_mobile.mjs
 
 ## 公開中のモデルを更新する
 
-1. [scripts/model_versions.py](../scripts/model_versions.py) の `MODELS` で公開版、`PREVIOUS` で比較用の旧版を指定する。アイアンクラッドは grouped を ONNX に書き出す。サイレントの v1.3〜v1.6 は共通の city-route を使う。v1.4 から終盤用の late.npz、v1.5 から第3幕用の act3.npz、v1.6 から第2幕ボス用の city.npz を追加した。ディフェクトとウォッチャーは keyed と paired を配布する。ブラウザは選択したキャラの npz のみを必要に応じて読み込み、SHA-256 を検証する。
+1. [scripts/model_versions.py](../scripts/model_versions.py) の `MODELS` で公開版、`ALTERNATE` で旧版の重み、`current_search` でキャラ別の先読みと補助を指定する。アイアンクラッドは grouped を ONNX に書き出す。サイレントの v1.3〜v1.7 は共通の city-route を使う。v1.4 から終盤用の late.npz、v1.5 から第3幕用の act3.npz、v1.6 から第2幕ボス用の city.npz を追加した。ディフェクトとウォッチャーは keyed と paired、v1.7 専用の第2幕ボス評価モデルを配布する。ブラウザは選択したキャラの npz のみを必要に応じて読み込み、SHA-256 を検証する。
 2. 更新するキャラの旧版を JSON の `previous` へ移し、`models` に版、公開日、ファイル名の拡張子を除いた `family`、元の npz の SHA-256 を記入する。Windows では `Get-FileHash -Algorithm SHA256` で求められる。英字は小文字で記入する。`example` は新モデルが終盤まで進んだことをブラウザで確認した表示用シード。
 3. `history` の先頭に公開日・キャラ・版を合わせた `live` の項目を追加する。複数キャラは `hero` に配列で記載し、全員に共通する変更だけを `all` とする。一部だけを更新したら旧版の `retired` 配列に更新したキャラを加える。全員の更新が済んだら `retired` を外し、旧版の状態を `past` にする。戦績画面では最新の `live` の成績を比較する。グラフには同じ単位の指標を使う。
 4. `python -m scripts.model_versions` と `python -m pytest -q tests/test_model_versions.py` で一致を確かめる。更新した重みと設定、比較結果をまとめて `master` へ push し、配信後に `#versions` とランデモを開いて確認する。
 
 ブラウザの集計単位はキャラ・版・シード。最初の4キャラ公開時の記録には版がないので、同じ重みの v1.0 として読み取る。既存の保存キーはそのまま残す。[新旧比較](https://stdll00.github.io/Stsbot/#compare)では旧版・公開版の順に実行し、再生時に手動で介入した後もそれぞれの版を使う。比較ランは通常の戦績に含めない。
 
-[v1.2 の比較記録](../experiments/browser-v1.2/README.md)では公開構成に合わせ、PC 側で paired は `--no-assist`、keyed は `--strategy keys` を使う。配信用のファイルを生成後、`python -m scripts.check_students` で新旧両版の推論を PyTorch と照合する。配信後に `#compare` の「終盤の例を入力」から分岐点と鍵判断を開けることも確認する。
+[v1.2 の比較記録](../experiments/browser-v1.2/README.md)では公開構成に合わせ、PC 側で paired は `--no-assist`、keyed は `--strategy keys` を使う。配信用のファイルを生成後、`python -m scripts.check_students` で新旧両版の推論を PyTorch と照合する。配信後に `#compare` の保存例から分岐点と鍵判断を開けることも確認する。
 
 [v1.3 の比較記録](../experiments/browser-v1.3/README.md)では新旧とも `--strategy keys` を使用した。PC はガイドが選んだ手に候補を絞り、ブラウザは手動介入できるよう元の候補と評価値を残す。鍵の取得補助が働くときは、鍵を逃さない候補の中から再度選ぶ。
 
@@ -38,9 +38,11 @@ node scripts/check_mobile.mjs
 
 [v1.6 の比較記録](../experiments/browser-v1.6/README.md)には、33階のボス戦を先読みする条件と歴代グラフの元データを掲載した。`python -m scripts.check_city` で予測値と保存した行動を検証する。グラフは [scripts/version_stats.py](../scripts/version_stats.py) で集計し、`versions.json` の `benchmark` と一致することをテストする。
 
-比較用の `previous.silent` は v1.5、`archive.silent` は v1.4 と v1.3。端末で比較するときは、共通の重みと戦術を使う32階までの行動を再利用し、33階の最初の判断で状態と合法手を照合する。今後、共通区間を変更するときは `web/compare.mjs` の `sharedDecisions` とテストも更新する。
+[v1.7 の4キャラ比較](../experiments/browser-v1.7/README.md)では、直前の版を `previous`、それ以前を `archive` に残した。サイレントは v1.3〜v1.6、ディフェクトとウォッチャーは v1.2 との比較で、共通の重みと戦術を使う32階までの行動を再利用する。33階の最初の判断で状態と合法手を照合する。共通区間を変えたら `web/compare.mjs` の `sharedDecisions` とテストも更新する。
 
-[33階で分岐する例](https://stdll00.github.io/Stsbot/#compare/573B8GB4KX5VD)など、3組の保存済みランを `models.silent.examples` で指定する。各ファイルは旧版と公開版の順で2ランを格納した JSON を gzip 圧縮し、展開後の SHA-256 を記入する。ブラウザは選んだ記録だけを取得する。保存記録の再生には端末での再計算が不要で、介入時はその版のモデルを読み込む。PC上で同じ2版を計算するには `uv run --locked python -m scripts.play_browser 573B8GB4KX5VD --compare v1.5` を使う。
+各キャラの `examples` には、直前の版と公開版の順で2ランを格納した JSON を gzip 圧縮し、展開後の SHA-256 を記入する。過去の例は `to` で当時の版を指定する。保存済みの評価値を使って再生し、介入時にはその版のモデルを読み込む。アイアンクラッドの通常のランでも、推論後に各手の評価値を保存するので再生時の再計算は不要。
+
+PC では例として `uv run --locked python -m scripts.play_browser 3H74TA5CJIS4R --character defect --compare v1.2` を実行する。公開した旧版の比較を再現する場合は `--version` で比較先も指定する。
 
 ## PC での検証結果だけを追加する
 

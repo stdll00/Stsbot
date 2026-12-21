@@ -1,4 +1,4 @@
-"""Batched, public-information lookahead for one live Silent decision."""
+"""Batched, public-information lookahead for a live combat decision."""
 
 import numpy as np
 
@@ -7,7 +7,7 @@ if "TurnFeatures" not in globals():
     from stsbot.a20.cycles import EscapePlanGuard
 
 
-def make_search(meta, schema, config, advance, batch_scores, evaluate):
+def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="silent"):
     features = TurnFeatures(schema)
     guard = EscapePlanGuard(schema)
     s = features.s
@@ -72,12 +72,13 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate):
             if not encounter or encounter["floor"] != floor:
                 rule = city if boss else act3
                 entry = features({k: v[None] for k, v in obs.items()}, np.array([0]))
-                active = bool(
-                    evaluate(entry, "boss." if boss else "act3.")[0, 0] < rule["threshold"]
-                )
+                score = float(evaluate(entry, "boss." if boss else "act3.")[0, 0])
+                active = rule.get("minimum", 0) <= score < rule["threshold"]
                 encounter = {"floor": floor, "active": active}
             result = search(obs, prior, floor, state) if encounter["active"] else None
             return {"encounter": encounter, **(result or {})}
+        if hero != "silent":
+            return None
         if floor == 50 and pair is None:
             entry = features({k: v[None] for k, v in obs.items()}, np.array([0]))
             pair = bool(evaluate(entry)[0, 0] < config["threshold"])
@@ -97,9 +98,14 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate):
         boss, elite = floor == 33, 35 <= floor < 49
         budget = city if boss else act3 if elite else config
         value = "boss." if boss else "act3." if elite else "late."
-        head = "city." if boss else "late.heart." if floor == 56 else "endgame."
+        if boss:
+            head = "city." if hero == "silent" else "refine."
+        else:
+            head = "late.heart." if floor == 56 else "endgame."
         trials, turns = budget["trials"], budget["turns"]
-        mask = guard({k: v[None] for k, v in obs.items()})["mask"][0]
+        mask = obs["mask"]
+        if hero == "silent":
+            mask = guard({k: v[None] for k, v in obs.items()})["mask"][0]
         actions = np.flatnonzero(mask)
         guarded = not mask[prior]
         if guarded:
@@ -154,7 +160,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate):
             ids, hp = ids[live], hp[live]
             request[:, 2] = -1
         expected = scores.reshape(-1, trials).mean(1) + 0.018 * (actions == prior)
-        chosen = int(actions[expected.argmax()])
+        # A float32 rollout can differ by a few ulps between WASM and desktop BLAS.
+        chosen = int(actions[np.argmax(expected >= expected.max() - 1e-6)])
         result = {
             "action": chosen,
             "trials": trials,

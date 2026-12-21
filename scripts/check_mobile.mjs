@@ -6,7 +6,7 @@ import {chromium} from "../runs/site-test/node_modules/playwright-core/index.mjs
 
 const root=resolve("runs/advisor-site");
 const manifest=JSON.parse(readFileSync(resolve(root,"versions.json"),"utf8"));
-const {benchmark,models:{silent}}=manifest;
+const {benchmark,comparisons}=manifest;
 const site="https://stsbot.test";
 const browser=await chromium.launch(process.env.STSBOT_HEADLESS_SHELL?{}:{channel:"chrome"});
 try{
@@ -31,38 +31,51 @@ try{
   assert.equal(await buttons.count(),benchmark.versions.length);
   for(const width of [320,360,375,412,768,1280]){
     await page.setViewportSize({width,height:850});
+    await chart.locator("#benchGroup").selectOption("2");
     // A number can run into the next column even when the page itself fits.
     const overflow=await page.evaluate(()=>{
       const nodes=document.querySelectorAll(
-        ".versionsBody, #versionBench, .benchBars, .releaseChart, #versionTimeline article:first-child .versionMetrics div"
+        ".versionsBody, #versionBench, .benchBars, .benchBars button, .benchHeader, .releaseChart, #versionTimeline article:first-child .versionMetrics div"
       );
       return [...nodes].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.innerText);
     });
     assert.deepEqual(overflow,[],"Overflow at "+width+"px: "+overflow.join(", "));
   }
   await page.setViewportSize({width:360,height:850});
-  for(const {floor,label,rows} of benchmark.stages){
-    await chart.locator("select").selectOption(String(floor));
-    for(const [i,version] of benchmark.versions.entries()){
-      const row=buttons.nth(i);
-      assert.equal(await row.locator("code").innerText(),version);
-      assert.equal(await row.locator("b").innerText(),rows[i][0].toLocaleString("ja-JP")+"回");
-      await row.click();
-      assert.equal(await row.getAttribute("aria-pressed"),"true");
-      assert.equal(await chart.locator("button[aria-pressed=true]").count(),1);
-      const detail=await chart.locator(".benchDetail").innerText();
-      assert(detail.includes(label)&&detail.includes(version));
+  for(const [index,cohort] of [benchmark,...comparisons].entries()){
+    await chart.locator("#benchGroup").selectOption(String(index));
+    assert.equal(await buttons.count(),cohort.versions.length);
+    assert((await chart.innerText()).includes(cohort.count.toLocaleString("ja-JP")+"シード"));
+    for(const {floor,label,rows} of cohort.stages){
+      await chart.locator("#benchStage").selectOption(String(floor));
+      for(const [i,version] of cohort.versions.entries()){
+        const row=buttons.nth(i);
+        assert.equal(await row.locator("code").innerText(),version);
+        assert.equal(await row.locator("b").innerText(),rows[i][0].toLocaleString("ja-JP")+"回");
+        await row.click();
+        assert.equal(await row.getAttribute("aria-pressed"),"true");
+        assert.equal(await chart.locator("button[aria-pressed=true]").count(),1);
+        const detail=await chart.locator(".benchDetail").innerText();
+        assert(detail.includes(label)&&detail.includes(version));
+        if(i)for(const n of rows[i].slice(1))assert(detail.includes(n.toLocaleString("ja-JP")+"件"));
+      }
     }
   }
-  await page.locator(".versionReplay").first().click();
-  const runs=page.locator("#matchResult:not([hidden])>div");
-  await runs.first().waitFor();
-  assert.equal(new URL(page.url()).hash,"#compare/"+silent.example);
-  assert.equal(await runs.count(),2);
-  assert((await runs.last().innerText()).includes(silent.version));
-  await runs.last().locator("button").first().click();
-  await page.waitForSelector("#intervene:enabled");
-  assert((await page.locator("#runStats").innerText()).includes(silent.version));
+  for(const model of Object.values(manifest.models)){
+    await page.locator(`.versionReplay[href="#compare/${model.example}"]`).click();
+    // A previously viewed pair can remain visible until the hash change remounts the page.
+    await page.locator(`#matchSamples [data-seed="${model.example}"][aria-pressed=true]`).waitFor();
+    const runs=page.locator("#matchResult:not([hidden])>div");
+    await runs.nth(1).waitFor();
+    assert.equal(new URL(page.url()).hash,"#compare/"+model.example);
+    assert.equal(await runs.count(),2);
+    assert((await runs.last().innerText()).includes(model.version));
+    await runs.last().locator("button").first().click();
+    await page.waitForSelector("#intervene:enabled");
+    assert((await page.locator("#runStats").innerText()).includes(model.version));
+    await page.goto(site+"/#versions");
+    await chart.waitFor();
+  }
   assert.deepEqual(heavy,[]);
   assert.deepEqual(errors,[]);
   console.log("Mobile layout, version history and lightweight comparison playback passed");

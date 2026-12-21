@@ -43,7 +43,7 @@ export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false,
           if(f.enemies)f.effect=e;
           if(data.end){
             close();
-            resolve([{frames,inventory,maps,hp:data.end.hp,max:data.end.max_hp,win:!!data.end.heart_killed,seed,hero,version,previous:old},bank.subarray(0,size)]);
+            resolve([{frames,inventory,maps,endFloor:data.end.floor,hp:data.end.hp,max:data.end.max_hp,win:!!data.end.heart_killed,seed,hero,version,previous:old},new Float32Array()]);
           }
           return;
         }
@@ -58,6 +58,15 @@ export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false,
         size+=vectors.length;
         const {best,values}=await decide(ort,session,bank.subarray(0,size),f,tie);
         if(signal.aborted)return;
+        // Cache the original Ironclad logits for instant playback and manual review.
+        // Only fresh decisions need the ONNX input vectors and the restricted ranking.
+        if(!f.scores){
+          f.scores=values;
+          f.tie=tie;
+          delete f.refs;
+          delete f.links;
+          delete f.protection;
+        }
         let action;
         if(source&&frames.length===source.index){
           const expected=source.run.frames[source.index];
@@ -95,6 +104,6 @@ export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false,
     const search=modelSearch(hero,old);
     const pair=frames.find(f=>f.floor===50)?.search?.pair;
     const encounter=frames.findLast(f=>f.search?.encounter)?.search.encounter;
-    worker.postMessage({seed,hero,sha256,search:search&&{...search,pair,encounter},previous:!!old,prefix:frames.map(f=>f.chosen)});
+    worker.postMessage({seed,hero,sha256,search:search&&{...search,pair,encounter},previous:sha256!==modelHash(hero),prefix:frames.map(f=>f.chosen)});
   });
 }

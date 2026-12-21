@@ -59,7 +59,7 @@ def test_stale_release_is_not_live(tmp_path):
 
 def test_mismatched_comparison_model(tmp_path):
     info = check_versions()
-    info["previous"]["defect"]["sha256"] = info["models"]["defect"]["sha256"]
+    info["previous"]["defect"]["sha256"] = info["archive"]["defect"][0]["sha256"]
     path = tmp_path / "wrong-comparison.json"
     path.write_text(json.dumps(info))
     with pytest.raises(ValueError, match="previous browser release for defect"):
@@ -69,9 +69,11 @@ def test_mismatched_comparison_model(tmp_path):
 def test_partial_release_preserves_the_original_benchmark(tmp_path):
     info = check_versions()
     old = next(item for item in info["history"] if item["version"] == "v1.2")
+    assert current_targets(old) == set()
+    old.update(status="live", retired=["silent"])
     assert current_targets(old) == {"defect", "watcher"}
-    assert [m["version"] for m in info["archive"]["silent"]] == ["v1.4", "v1.3"]
-    assert info["previous"]["silent"]["version"] == "v1.5"
+    assert [m["version"] for m in info["archive"]["silent"]] == ["v1.5", "v1.4", "v1.3"]
+    assert info["previous"]["silent"]["version"] == "v1.6"
     old.pop("retired")
     path = tmp_path / "overlap.json"
     path.write_text(json.dumps(info))
@@ -82,9 +84,9 @@ def test_partial_release_preserves_the_original_benchmark(tmp_path):
 @pytest.mark.parametrize("field", ["trials", "turns", "threshold", "sha256"])
 def test_late_search_is_pinned_to_the_current_silent_release(tmp_path, field):
     info = check_versions()
-    assert "search" not in info["archive"]["silent"][1]
-    assert "act3" not in info["archive"]["silent"][0]["search"]
-    assert "city" not in info["previous"]["silent"]["search"]
+    assert "search" not in info["archive"]["silent"][2]
+    assert "act3" not in info["archive"]["silent"][1]["search"]
+    assert "city" not in info["archive"]["silent"][0]["search"]
     path = tmp_path / "wrong-search.json"
     info["models"]["silent"]["search"][field] = 0
     path.write_text(json.dumps(info))
@@ -370,7 +372,7 @@ def test_city_comparison_reproduces_the_homepage():
     )
 
     info = check_versions()
-    threshold = info["models"]["silent"]["search"]["city"]["threshold"]
+    threshold = info["previous"]["silent"]["search"]["city"]["threshold"]
     assert threshold == 0.5
     games = set()
     for split, start, count in (("selection", 0, 100000), ("holdout", START, COUNT)):
@@ -417,7 +419,8 @@ def test_city_comparison_reproduces_the_homepage():
 
     # Only the later, disjoint starts contribute to the chart.
     data = benchmark(threshold)
-    assert info["benchmark"] == data
+    rule = info["models"]["silent"]["search"]["city"]
+    assert info["benchmark"] == benchmark(rule["threshold"], rule["minimum"])
     entry = next(item for item in info["history"] if item["version"] == "v1.6")
     assert entry["hero"] == data["hero"] and entry["metrics"] == metrics(data)
     assert data["count"] == 20000 and "2万" in entry["sample"]
@@ -447,8 +450,9 @@ def test_floor_33_preview_matches_both_native_runs():
     from scripts.version_stats import ROOT, read_rows
 
     info = check_versions()
-    release = info["models"]["silent"]
-    example = release["examples"][0]
+    release = info["previous"]["silent"]
+    example = info["models"]["silent"]["examples"][1]
+    assert example["to"] == release["version"]
     with gzip.open(ROOT / f"match-{example['seed']}.json.gz") as f:
         old, new = json.load(f)
     assert old["version"] == example["from"] and new["version"] == release["version"]
@@ -521,3 +525,212 @@ def test_exported_models_match_pytorch(tmp_path):
         check(tmp_path, {"defect": 14258142112050326651, "silent": 16260378068595104715})
     finally:
         torch.set_num_threads(previous)
+
+
+def test_release_17_reuses_the_published_policy_and_distinct_assistance(tmp_path):
+    info = check_versions()
+    assert {r["version"] for r in info["models"].values()} == {"v1.7"}
+    for hero, model in info["models"].items():
+        previous = info["previous"][hero]
+        assert model["sha256"] == previous["sha256"]
+        assert model["search"] != previous.get("search")
+        broken = check_versions()
+        broken["models"][hero]["search"] = previous.get("search")
+        path = tmp_path / (hero + ".json")
+        path.write_text(json.dumps(broken))
+        with pytest.raises(ValueError, match=hero):
+            check_versions(path)
+    assert info["previous"]["ironclad"]["version"] == "v1.0"
+    assert [info["previous"][h]["version"] for h in ("defect", "watcher")] == ["v1.2"] * 2
+
+
+def test_latest_silent_gate_on_two_additional_cohorts():
+    from sts_env import eval_seed
+
+    from scripts.version_stats import MASTER, read_rows
+
+    info = check_versions()
+    rule = info["models"]["silent"]["search"]["city"]
+    metric = next(m for m in info["history"][0]["metrics"] if m["hero"] == "silent")
+    folder = Path("experiments/browser-v1.7")
+    stages = (34, 45, 50, 51, 55, 56, 57)
+    totals = [0, 0]
+    seen = set()
+    for split, start, expected in (
+        ("silent", 143360, [[6135, 1619, 839, 127, 20, 11, 0], [6331, 1729, 907, 134, 23, 10, 0]]),
+        (
+            "silent-repeat",
+            245760,
+            [[6066, 1628, 817, 100, 11, 6, 0], [6319, 1691, 858, 111, 12, 7, 0]],
+        ),
+    ):
+        floors = [[], []]
+        for i, row in enumerate(read_rows(split, folder), start):
+            seed = int(row["seed"])
+            assert int(row["index"]) == i and seed == eval_seed(MASTER, i) and seed not in seen
+            seen.add(seed)
+            a, b = int(row["v16_floor"]), int(row["candidate_floor"])
+            old, new = int(row["v16_search"]), int(row["candidate_search"])
+            if a >= 33:
+                p = float(row["estimate"])
+                assert 0 <= p <= 1 and b >= 33
+                assert old == (p < 0.5)
+                assert new == (rule["minimum"] <= p < rule["threshold"])
+            else:
+                assert not row["estimate"] and old == new == 0
+            if old == new:
+                assert a == b
+            for j, f in enumerate((a, b)):
+                floors[j].append(f)
+        for j, values in enumerate(floors):
+            assert len(values) == 100000
+            assert [sum(x >= n for x in values) for n in stages] == expected[j]
+            totals[j] += expected[j][0]
+    assert (metric["before"], metric["after"], metric["count"]) == (*totals, len(seen))
+
+
+@pytest.mark.parametrize("hero", ["defect", "watcher"])
+def test_character_boss_training_and_evaluation_splits(hero):
+    import gzip
+
+    from sts_env import EVAL_BIT, eval_seed
+
+    from scripts.train_city import entrances
+    from scripts.version_stats import city_floor, read_rows
+
+    info = check_versions()
+    rule = info["models"][hero]["search"]["city"]
+    metric = next(m for m in info["history"][0]["metrics"] if m["hero"] == hero)
+    folder = Path("experiments/browser-v1.7")
+    training = json.loads((folder / f"{hero}-fit.json").read_text(encoding="utf8"))
+    assert training["best"] == min(e["score"] for e in training["history"])
+    seen = set()
+    with gzip.open(folder / f"{hero}-encounters.jsonl.gz", "rt") as f:
+        cases = list(map(json.loads, f))
+    for split in ("fit", "dev"):
+        parents = {r["seed"] for r in entrances(hero, split)}
+        assert len(parents) == training[split][hero]["parents"]
+        assert not seen.intersection(parents) and not any(x & EVAL_BIT for x in parents)
+        seen.update(parents)
+    assert len(cases) == len(seen) and all(c["actions"] and c["seed"] in seen for c in cases)
+    for name, master, count in ((hero + "-dev", 351622701, 1024), (hero, 351622773, 3072)):
+        data = list(read_rows(name, folder))
+        assert len(data) == count
+        for i, row in enumerate(data):
+            seed = int(row["game_seed"])
+            assert int(row["index"]) == i and seed == eval_seed(master, i) and seed not in seen
+            seen.add(seed)
+            if int(row["prior_floor"]) < 33:
+                assert row["prior_floor"] == row["city_floor"] and not row["estimate"]
+            else:
+                assert int(row["city_floor"]) >= 33 and 0 <= float(row["estimate"]) <= 1
+            for model in ("prior", "city"):
+                assert (int(row[model + "_floor"]) >= 50) == (int(row[model + "_hp50"]) > 0)
+        if name == hero:
+            before = sum(int(r["prior_floor"]) >= 34 for r in data)
+            after = sum(city_floor(r, rule["threshold"]) >= 34 for r in data)
+            assert (metric["before"], metric["after"], metric["count"]) == (before, after, count)
+
+
+def test_ironclad_protection_replays_the_changed_runs():
+    import gzip
+
+    from sts_env import eval_seed
+
+    from scripts.version_stats import read_rows
+    from stsbot.a20.environment import Runs
+
+    info = check_versions()
+    metric = next(m for m in info["history"][0]["metrics"] if m["hero"] == "ironclad")
+    folder = Path("experiments/browser-v1.7")
+    with gzip.open(folder / "ironclad.jsonl.gz", "rt") as f:
+        tails = {r["index"]: r for r in map(json.loads, f)}
+    with gzip.open("experiments/five_hour/ironclad-previous.jsonl.gz", "rt") as f:
+        original = list(map(json.loads, f))
+    data = list(read_rows("ironclad", folder))
+    assert len(data) == metric["count"] == 1000
+    assert len(tails) == 14
+    for i, (row, src) in enumerate(zip(data, original, strict=True), 12000):
+        seed = int(row["game_seed"])
+        assert int(row["index"]) == src["index"] == i
+        assert seed == src["game_seed"] == eval_seed(2026, i)
+        assert src["model_sha256"] == info["models"]["ironclad"]["sha256"]
+        for version in ("prior", "protected"):
+            outcome = src
+            if i in tails:
+                r = tails[i]
+                actions = src["actions"][: r["shared"]] + r[version]
+                game = Runs(1, 2026, [seed], character="ironclad")
+                keys = [
+                    game.schema.col("scalars", k + "_key") for k in ("ruby", "emerald", "sapphire")
+                ]
+                for j, action in enumerate(actions):
+                    if j == len(actions) - 1:
+                        held = game.observe()["scalars"][0, keys].sum()
+                    assert bool(game.step([action])["terminated"][0]) == (j == len(actions) - 1)
+                outcome = dict(game.result(0), keys=int(held))
+            assert outcome["floor"] == int(row[version + "_floor"])
+            assert outcome["keys"] == int(row[version + "_keys"])
+            assert outcome["heart_killed"] == int(row[version + "_win"])
+    assert (
+        [metric["before"], metric["after"]]
+        == [sum(int(r[version + "_win"]) for r in data) for version in ("prior", "protected")]
+        == [924, 925]
+    )
+
+
+def test_all_character_comparison_charts_match_the_release():
+    from scripts.version_stats import comparisons
+
+    info = check_versions()
+    assert info["comparisons"] == comparisons()
+    metrics = info["history"][0]["metrics"]
+    assert [m["hero"] for m in metrics] == list(info["models"])
+    for chart, metric in zip(info["comparisons"], metrics, strict=True):
+        hero = chart["hero"]
+        assert hero == metric["hero"] and chart["count"] == metric["count"]
+        assert chart["versions"] == [
+            info[section][hero]["version"] for section in ("previous", "models")
+        ]
+        for stage in chart["stages"]:
+            (before, _, _), (after, gained, lost) = stage["rows"]
+            assert before + gained - lost == after
+            if stage["label"] == metric["label"]:
+                assert (before, after) == (metric["before"], metric["after"])
+
+
+def test_watcher_replay_keeps_identical_card_copies_in_legal_order(tmp_path):
+    import gzip
+    import runpy
+
+    import numpy as np
+
+    from scripts.play_browser import NativeSearch, metadata
+    from scripts.seed_pages import bundle_students
+    from stsbot.a20.environment import Runs
+
+    model = check_versions()["models"]["watcher"]
+    with gzip.open(f"experiments/browser-v1.7/match-{model['example']}.json.gz") as f:
+        _, run = json.load(f)
+    bundle_students(tmp_path)
+    game = Runs(1, 2026, [int(run["seed"])], character="watcher")
+    bridge = NativeSearch(game)
+    load = runpy.run_path(str(tmp_path / "policy.py"))["load_policy"]
+    predict = load(
+        metadata(game), "watcher", tmp_path, search=model["search"], advance=bridge.advance
+    )
+    for i, frame in enumerate(run["frames"][:339]):
+        if i in (80, 313, 338) or frame["floor"] == 33:
+            obs = {k: v[0] for k, v in game.observe().items()}
+            result = bridge.predict(predict, obs)
+            legal = np.flatnonzero(obs["mask"])
+            scores = result["scores"]
+            if i in (80, 313):
+                # Strike+ and Consecrate copies can occupy different SIMD lanes on the CPU.
+                ids = [9, 23] if i == 80 else [1, 29]
+                assert [
+                    a for a, score in zip(legal, scores, strict=True) if score == max(scores)
+                ] == ids
+            action = result.get("search", {}).get("action", legal[np.argmax(scores)])
+            assert action == frame["chosen"]
+        assert not game.step([frame["chosen"]])["terminated"][0]

@@ -37,7 +37,8 @@ async function setup(seed,hero,sha256,previous,search){
   sim=engine.instance.exports;
   py=runtime;
   const model=index?["policy.py",hero+".npz"]:["net.py","encoder.npz"];
-  const planners={"late.npz":search,"act3.npz":search?.act3,"city.npz":search?.city};
+  if(search?.protection)model.push("policy.py");
+  const planners={"late.npz":search?.sha256&&search,"act3.npz":search?.act3,[hero+"-city.npz"]:search?.city};
   for(const [file,plan] of Object.entries(planners))if(plan)model.push(file);
   await Promise.all(["trace.py","encoder.json",...model].map(async file=>{
     const weights=index>0&&file===hero+".npz";

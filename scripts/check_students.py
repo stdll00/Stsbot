@@ -20,7 +20,11 @@ from stsbot.a20.student import Student
 def check_search(out, meta, release, load_policy):
     """Drive the exported search on a frozen boss decision with the native simulator."""
     params = release["search"]
-    for name, config in (("late", params), ("act3", params["act3"]), ("city", params["city"])):
+    for name, config in (
+        ("late", params),
+        ("act3", params["act3"]),
+        ("silent-city", params["city"]),
+    ):
         if hashlib.sha256((out / (name + ".npz")).read_bytes()).hexdigest() != config["sha256"]:
             raise ValueError(f"Wrong published {name} model")
     example = json.loads(Path("experiments/browser-v1.4/example.json").read_text(encoding="utf8"))
@@ -49,7 +53,9 @@ def check_search(out, meta, release, load_policy):
         trace = next(t for t in map(json.loads, f) if t["index"] == 32756)
     game = Runs(1, 2026, [14503501355134772913], character="silent")
     bridge = NativeSearch(game, record=True)
-    predict = load_policy(meta, "silent", out, search=params, advance=bridge.advance)
+    # The archived Heart win used v1.6's original 50% gate.
+    v16 = check_versions()["previous"]["silent"]["search"]
+    predict = load_policy(meta, "silent", out, search=v16, advance=bridge.advance)
     floor = game.schema.col("scalars", "floor")
     verified = set()
     expected = trace["prefix"] + trace["planned"]
@@ -147,22 +153,105 @@ def check_search(out, meta, release, load_policy):
     ]
 
 
+def check_samples(out, meta, releases, module):
+    """Run the first changed decision of each v1.7 demo through the bundled code."""
+    folder = Path("experiments/browser-v1.7")
+    samples = []
+    for index, hero in enumerate(("ironclad", "silent", "defect", "watcher")):
+        release = releases["models"][hero]
+        with gzip.open(folder / f"match-{release['example']}.json.gz") as f:
+            old, current = json.load(f)
+        assert old["seed"] == current["seed"]
+        assert current["version"] == release["version"]
+        assert old["version"] == releases["previous"][hero]["version"]
+        cut = next(
+            i
+            for i, (a, b) in enumerate(zip(old["frames"], current["frames"]))
+            if a["chosen"] != b["chosen"]
+        )
+        prefix = [f["chosen"] for f in old["frames"][:cut]]
+        game = Runs(1, 2026, [int(old["seed"])], character=hero)
+        for move in prefix:
+            assert not game.step([move])["terminated"][0]
+        bridge = NativeSearch(game, record=True)
+        obs = {k: v[0] for k, v in game.observe().items()}
+        prior = old["frames"][cut]["chosen"]
+        chosen = current["frames"][cut]["chosen"]
+        if hero == "ironclad":
+            protect = module["make_protection"](module["setup_schema"](meta), bridge.advance)
+            reasons, allowed = bridge.predict(protect, obs)
+            assert reasons[prior] == "smoke" and allowed[chosen] and not allowed[prior]
+        else:
+            load = module["load_policy"]
+            config = release["search"]
+            if hero != "silent":
+                p = out / (hero + "-city.npz")
+                assert hashlib.sha256(p.read_bytes()).hexdigest() == config["city"]["sha256"]
+            # Resume inside the fight using the gate evaluated at its entrance.
+            entry = current["frames"][cut]["search"]["encounter"]
+            assert entry == {"floor": 33, "active": True}
+            predict = load(
+                meta, hero, out, search=dict(config, encounter=entry), advance=bridge.advance
+            )
+            result = bridge.predict(predict, obs)
+            assert result["city"] and result["search"]["action"] == chosen
+            assert result["search"]["changed"] and bridge.steps
+            assert np.flatnonzero(obs["mask"])[np.argmax(result["scores"])] == prior
+        samples.append(
+            {
+                "hero": index,
+                "seed": old["seed"],
+                "prefix": prefix,
+                "chosen": chosen,
+                "steps": bridge.steps,
+            }
+        )
+
+    # Verify an immediate loss check separately from the key opportunity.
+    with gzip.open("experiments/five_hour/ironclad-previous.jsonl.gz", "rt") as stream:
+        case = next(row for row in map(json.loads, stream) if row["index"] == 12162)
+    game = Runs(1, 2026, [case["game_seed"]], character="ironclad")
+    prefix = case["actions"][:1128]
+    for move in prefix:
+        assert not game.step([move])["terminated"][0]
+    bridge = NativeSearch(game, record=True)
+    obs = {k: v[0] for k, v in game.observe().items()}
+    protect = module["make_protection"](module["setup_schema"](meta), bridge.advance)
+    reasons, allowed = bridge.predict(protect, obs)
+    assert reasons[0] == "lethal" and not allowed[0] and allowed[51]
+    assert len(bridge.steps) == 1
+    samples.append(
+        {
+            "hero": 0,
+            "seed": str(case["game_seed"]),
+            "prefix": prefix,
+            "chosen": 51,
+            "steps": bridge.steps,
+        }
+    )
+    print("Verified four published decisions and one Ironclad rescue")
+    return samples
+
+
 @torch.no_grad()
 def check(out, seeds=None):
     releases = check_versions()
     meta = json.loads((out / "encoder.json").read_text(encoding="utf8"))
-    load_policy = runpy.run_path(str(out / "policy.py"))["load_policy"]
-    for hero in releases["previous"]:
+    module = runpy.run_path(str(out / "policy.py"))
+    load_policy = module["load_policy"]
+    for hero in releases["archive"]:
         for previous in (True, False):
             path = out / (hero + ("-previous.npz" if previous else ".npz"))
-            release = releases["previous" if previous else "models"][hero]
+            release = releases["archive"][hero][-1] if previous else releases["models"][hero]
             if hashlib.sha256(path.read_bytes()).hexdigest() != release["sha256"]:
                 raise ValueError(f"Wrong published weights for {hero}")
             game = Runs(1, 2026, [(seeds or {}).get(hero, 1)], character=hero)
             model = Student.load(path, hero)
             predict = load_policy(meta, hero, out, previous=previous)
             verify_run(game, model, predict, previous)
-    return check_search(out, meta, releases["models"]["silent"], load_policy)
+    return check_search(out, meta, releases["models"]["silent"], load_policy) + check_samples(
+        out, meta, releases, module
+    )
 
 
 def verify_run(game, model, predict, previous):

@@ -16,10 +16,10 @@ import numpy as np
 from scripts import combat_demo as demo
 from scripts.model_versions import (
     ACT3_VALUE,
-    CITY_VALUE,
+    ALTERNATE,
+    CITY_VALUES,
     LATE_VALUE,
     MODELS,
-    PREVIOUS,
     check_versions,
 )
 from scripts.run_demo import option, run_state
@@ -153,13 +153,14 @@ def bundle_students(out):
         *guide_source(),
         source.replace(conversion, "return globals_, moves, ids, actions"),
         (BRIDGE / "search.py").read_text(encoding="utf8"),
+        (BRIDGE / "protect.py").read_text(encoding="utf8"),
         (BRIDGE / "policy.py").read_text(encoding="utf8"),
     ]
     (out / "policy.py").write_text("\n".join(header), encoding="utf8")
     shutil.copyfile(LATE_VALUE, out / "late.npz")
     shutil.copyfile(ACT3_VALUE, out / "act3.npz")
-    shutil.copyfile(CITY_VALUE, out / "city.npz")
-    for hero, previous in PREVIOUS.items():
+    for hero, previous in ALTERNATE.items():
+        shutil.copyfile(CITY_VALUES[hero], out / f"{hero}-city.npz")
         shutil.copyfile(MODELS[hero], out / f"{hero}.npz")
         shutil.copyfile(previous, out / f"{hero}-previous.npz")
 
@@ -203,11 +204,11 @@ def bundle_encoder(root, out):
 
 def bundle_comparisons(out):
     """Ship the recorded comparison pairs separately for on-demand playback."""
-    model = check_versions()["models"]["silent"]
-    directory = Path("experiments") / ("browser-" + model["version"])
-    for item in model["examples"]:
-        filename = f"match-{item['seed']}.json.gz"
-        shutil.copyfile(directory / filename, out / filename)
+    for model in check_versions()["models"].values():
+        for item in model["examples"]:
+            directory = Path("experiments") / ("browser-" + item.get("to", model["version"]))
+            filename = f"match-{item['seed']}.json.gz"
+            shutil.copyfile(directory / filename, out / filename)
 
 
 def bundle_trace(out):

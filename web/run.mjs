@@ -233,7 +233,7 @@ export function mountRun(root,helpers) {
       renderHistory(i);
       journey.update(i);
       highlight(i);
-      el("arena").innerHTML=`<div class="outcome"><strong>${data.win?"心臓撃破":data.hp>0?"ラン終了":"敗北"}</strong><b>${frames.at(-1).floor}階　残りHP ${data.hp}</b></div>`;
+      el("arena").innerHTML=`<div class="outcome"><strong>${data.win?"心臓撃破":data.hp>0?"ラン終了":"敗北"}</strong><b>${data.endFloor??frames.at(-1).floor}階　残りHP ${data.hp}</b></div>`;
       el("nextMove").textContent="ラン終了";
       el("hand").innerHTML='<div class="finish"><button id="repeatRun">最初から再生</button><button id="reviewRun">ラン全体を振り返る</button></div>';
       el("repeatRun").onclick=restart;

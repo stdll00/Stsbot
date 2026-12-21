@@ -14,8 +14,10 @@ export function firstDifference(a,b){
 
 // These releases use the same base policy and have no differing rules before 33.
 export function sharedDecisions(run,version,matchingWeights){
-  if(!matchingWeights||run.hero!=="silent"||version!=="v1.6"||
-      !["v1.3","v1.4","v1.5"].includes(run.version))return 0;
+  if(!matchingWeights||version!=="v1.7")return 0;
+  const common=run.hero==="silent"?["v1.3","v1.4","v1.5","v1.6"]:
+    ["defect","watcher"].includes(run.hero)?["v1.2"]:[];
+  if(!common.includes(run.version))return 0;
   const index=run.frames.findIndex(f=>f.floor>=33);
   return index===-1?run.frames.length:index;
 }
@@ -34,13 +36,15 @@ export async function unpackExample(bytes,example,hero,version=modelVersion(hero
   return runs.map((run,i)=>{
     const previous=i===0?example.from:false;
     if(run.hero!==hero||formatSeed(run.seed)!==example.seed||run.previous!==previous||
-        run.version!==(previous||version)||!run.frames.length)
+        run.version!==(previous||example.to||version)||!run.frames.length)
       throw Error("Recorded comparison version mismatch");
+    // A manual fork of an archived example must keep both original policies.
+    if(!previous&&example.to)run.previous=example.to;
     return [run,new Float32Array()];
   });
 }
 
-export function mountComparison(root,heroes,watch,lock){
+export function mountComparison(root,heroes,watch,lock,loadIron){
   const available=Object.keys(heroes).filter(hero=>modelVersion(hero,true));
   if(!available.length)return ()=>{};
   root.hidden=false;
@@ -81,16 +85,17 @@ export function mountComparison(root,heroes,watch,lock){
       button.dataset.seed=item.seed;
       button.onclick=()=>compare(item);
       const version=document.createElement("small");
-      version.textContent=item.from+" → "+modelVersion(hero.value);
+      version.textContent=item.from+" → "+(item.to??modelVersion(hero.value));
       button.append(version,item.label);
       samples.append(button);
     }
   }
   function ready(){
     el("matchVersions").textContent=from.value+" → "+modelVersion(hero.value);
+    start.textContent="端末で比較する";
     example.hidden=!library.hidden||!exampleSeed(hero.value);
     for(const b of samples.children)b.setAttribute("aria-pressed","false");
-    status.textContent=modelSearch(hero.value)?.city
+    status.textContent=modelSearch(hero.value)?.city&&modelHash(hero.value)===modelHash(hero.value,from.value)
       ?"32階までの共通部分は一度だけ計算します。終盤まで進むと1分以上かかる場合があります。比較結果は戦績に含めません。"
       :"ネオーから2ランを計算します。比較結果は戦績に含めません。";
     result.hidden=true;
@@ -98,11 +103,13 @@ export function mountComparison(root,heroes,watch,lock){
   function show(){
     const [old,now]=pair.map(([run])=>run);
     const at=firstDifference(old.frames,now.frames);
-    const early=modelSearch(now.hero)?.city&&now.frames.at(-1).floor<33;
-    const same=early?"32階までの共通区間で終了。保存済みの比較で違いを確認できます。":"最後まで同じ行動";
+    el("matchVersions").textContent=old.version+" → "+now.version;
+    const early=sharedDecisions(old,now.version,modelHash(old.hero,old.version)===modelHash(now.hero))===old.frames.length;
+    const same=early?"32階までの共通区間で終了。":"最後まで同じ行動";
     const where=at<0?same:`最初に手が分かれたのは${old.frames[at].floor===0?"ネオー":old.frames[at].floor+"階"}（${at+1}手目）`;
     status.textContent=`${recording?"保存済み":"端末で計算"}　${heroes[now.hero]}　${formatSeed(now.seed)}　·　${where}`;
     if(recording){
+      if(recording.to)start.textContent="公開版と比較する";
       const detail=document.createElement("span");
       detail.textContent=recording.detail;
       status.append(detail);
@@ -110,17 +117,18 @@ export function mountComparison(root,heroes,watch,lock){
     }
     result.replaceChildren();
     for(const [i,[run,bank]] of pair.entries()){
-      const end=run.frames.at(-1);
+      const end=run.frames.at(-1),floor=run.endFloor??end.floor;
       const row=document.createElement("div");
       const firstKey=run.frames.findIndex(frame=>frame.keyGuard);
       const boss=run.frames.findIndex(frame=>frame.floor===33&&frame.enemies?.length);
       const searched=run.frames.filter(frame=>frame.search?.trials);
       const changed=searched.filter(frame=>frame.search.changed).length;
-      row.innerHTML=`<div><b>${i?"公開中":"旧版"} ${run.version}</b>
-        <strong>${run.win?"心臓撃破":end.floor+"階"}</strong></div>
-        <div class="floorTrack"><i style="width:${100*Math.min(56,end.floor)/56}%"></i></div>
+      row.innerHTML=`<div><b>${run.version===modelVersion(run.hero)?"公開中":"旧版"} ${run.version}</b>
+        <strong>${run.win?"心臓撃破":floor+"階"}</strong></div>
+        <div class="floorTrack"><i style="width:${100*Math.min(56,floor)/56}%"></i></div>
         <small>Act ${end.act} ・ ${run.frames.length}手 ・ 鍵${end.keys.length}本</small>
-        ${modelSearch(now.hero)&&!early?`<small class="matchSearch">${searched.length?`先読み ${searched.length}回 <span>推奨変更 ${changed}回</span>`:"先読みなし"}</small>`:""}
+        ${run.hero==="ironclad"&&run.version===modelVersion(run.hero)?`<small>即敗北を回避 ${run.frames.filter(f=>f.rescue).length}回 ・ 鍵を優先 ${run.frames.filter(f=>f.keyGuard).length}回</small>`:""}
+        ${modelSearch(now.hero)?.city&&!early?`<small class="matchSearch">${searched.length?`先読み ${searched.length}回 <span>推奨変更 ${changed}回</span>`:"先読みなし"}</small>`:""}
         <div class="matchTools"></div>`;
       const visited=new Set();
       function shortcut(index,label){
@@ -141,6 +149,8 @@ export function mountComparison(root,heroes,watch,lock){
       for(const [floor,label] of [[50,"50階のボス"],[51,"51階のボス"],[55,"矛と盾"],[56,"心臓戦"]]){
         shortcut(run.frames.findIndex(f=>f.floor===floor&&f.enemies?.length),label);
       }
+      const rescue=run.frames.findIndex(f=>f.rescue);
+      if(rescue>=0)shortcut(rescue,run.frames[rescue].floor+"階の生存判断");
       if(firstKey>=0)shortcut(firstKey,run.frames[firstKey].floor+"階の鍵判断");
       result.append(row);
     }
@@ -154,6 +164,8 @@ export function mountComparison(root,heroes,watch,lock){
   }
   async function calculate(code,signal){
     const next=[];
+    const model=hero.value==="ironclad"?await loadIron():{};
+    if(signal.aborted)return;
     // Only keep one Pyodide worker running at a time, including on mobile.
     for(const previous of [from.value,false]){
       const label=`${previous?1:2}/2　${modelVersion(hero.value,previous)}`;
@@ -169,7 +181,7 @@ export function mountComparison(root,heroes,watch,lock){
         if(index)opening={run,index};
       }
       let searches=0;
-      const output=await simulate(code,{decide,previous,opening},(frame,n)=>{
+      const output=await simulate(code,{...model,decide,previous,opening},(frame,n)=>{
         if(frame.search?.trials)searches++;
         const progress=searches?`　先読み ${searches}回`:"";
         status.textContent=`${label}　Act ${frame.act}・${frame.floor}階　HP ${frame.hp}/${frame.max}　${n}手${progress}`;
@@ -231,8 +243,9 @@ export function mountComparison(root,heroes,watch,lock){
   };
   stop.onclick=()=>controller?.abort();
   el("matchForm").onsubmit=e=>{e.preventDefault();compare()};
-  const linked=examples("silent").find(item=>location.hash==="#compare/"+item.seed);
-  if(linked)hero.value="silent";
+  const linkedHero=available.find(h=>examples(h).some(item=>location.hash==="#compare/"+item.seed));
+  const linked=linkedHero&&examples(linkedHero).find(item=>location.hash==="#compare/"+item.seed);
+  if(linked)hero.value=linkedHero;
   else if(pair){
     hero.value=pair[0][0].hero;
     seed.value=formatSeed(pair[0][0].seed);
