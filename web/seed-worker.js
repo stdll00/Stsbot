@@ -12,7 +12,7 @@ async function setup(seed,hero,sha256,previous){
   importScripts(indexURL+"pyodide.js");
   const [runtime,engine]=await Promise.all([
     loadPyodide({indexURL,packages:["numpy"]}),
-    fetchBytes("engine.wasm?v=8").then(buf=>WebAssembly.instantiate(buf))
+    fetchBytes("engine.wasm"+self.location.search).then(buf=>WebAssembly.instantiate(buf))
   ]);
   sim=engine.instance.exports;
   py=runtime;
@@ -20,7 +20,7 @@ async function setup(seed,hero,sha256,previous){
   await Promise.all(["trace.py","encoder.json",...model].map(async file=>{
     const weights=index>0&&file===hero+".npz";
     const asset=weights&&previous?hero+"-previous.npz":file;
-    const buf=await fetchBytes(asset+"?v="+(weights&&sha256?sha256:"10"));
+    const buf=await fetchBytes(asset+(weights&&sha256?"?v="+sha256:self.location.search));
     if(weights&&sha256){
       const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",buf));
       if(Array.from(hash,b=>b.toString(16).padStart(2,"0")).join("")!==sha256)

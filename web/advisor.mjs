@@ -49,7 +49,9 @@ const number = (id,title,min,max)=>`<label>${title}<input type="number" inputmod
 const sum = (a,b)=>a+b;
 
 async function fetchFile(path,json=true){
-  const res=await fetch("./"+path);
+  const url=new URL("./"+path,import.meta.url);
+  url.search=new URL(import.meta.url).search||url.search;
+  const res=await fetch(url);
   if(!res.ok) throw Error(path);
   return json ? res.json() : res.arrayBuffer();
 }

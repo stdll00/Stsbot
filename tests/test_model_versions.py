@@ -7,6 +7,26 @@ import pytest
 from scripts.model_versions import check_versions
 
 
+def test_pages_build_connects_modules_and_models_to_the_same_commit(tmp_path):
+    from scripts.build_pages import copy_site_asset
+
+    revision = "a9" * 20
+    for name, dependencies in {
+        "index.html": ["advisor.mjs", "advisor.css", "versions.css"],
+        "advisor.mjs": ["inference.mjs", "stats.mjs", "versions.mjs"],
+        "seed.mjs": ["seed-worker.js", "versions.mjs"],
+    }.items():
+        dst = tmp_path / name
+        copy_site_asset(Path("web") / name, dst, revision)
+        for dependency in dependencies:
+            assert f"./{dependency}?v={revision}" in dst.read_text(encoding="utf8")
+    versions = tmp_path / "versions.json"
+    copy_site_asset(Path("web/versions.json"), versions, revision)
+    manifest = json.loads(versions.read_text(encoding="utf8"))
+    assert manifest.pop("revision") == revision
+    assert manifest == check_versions()
+
+
 def test_browser_versions_match_models_and_history(tmp_path):
     info = check_versions()
     assert set(info["models"]) == {"ironclad", "silent", "defect", "watcher"}

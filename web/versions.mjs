@@ -64,10 +64,17 @@ export function showVersions(){
   dialog.showModal();
   dialog.querySelector(".versionsBody").scrollTop=0;
 }
-export function setupVersions({models,history,previous:prior},heroes){
+export function setupVersions({models,history,previous:prior,revision},heroes){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
   el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes)));
+  if(/^[a-f0-9]{40}$/.test(revision)){
+    const source=node("a","サイトのソース · "+revision.slice(0,7)+" ↗");
+    source.href="https://github.com/stdll00/Stsbot/commit/"+revision;
+    source.target="_blank";
+    source.rel="noopener";
+    el("versionTimeline").after(source);
+  }
   current=models;
   previous=prior;
   latest=history.find(entry=>entry.status==="live");

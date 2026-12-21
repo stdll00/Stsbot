@@ -1,13 +1,15 @@
 name: Stsbot Pages
 
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: stsbot-pages
   cancel-in-progress: false
 
 jobs:
@@ -28,11 +30,16 @@ jobs:
           python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: uv.lock
-      - name: Export the Ironclad model and compare WebAssembly with PyTorch
+      - name: Check model versions and the published benchmarks
+        run: uv run --locked pytest -q tests/test_model_versions.py
+      - name: Build all four browser models and the simulator
         run: |
           rustup target add wasm32-unknown-unknown
           npm install --prefix runs/advisor --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0
           uv run --locked --with onnx==1.17.0 python -m scripts.build_pages
+      - name: Check the exported policies, advisor and full WebAssembly replay
+        run: |
+          uv run --locked python -m scripts.check_students
           uv run --locked python -m scripts.check_advisor
           node scripts/check_pages.mjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
@@ -41,6 +48,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
@@ -50,3 +58,19 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify the published revision
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..18}; do
+            if curl -fsSL --max-time 12 "${SITE%/}/?build=$GITHUB_SHA-$attempt" -o index.html &&
+               grep -Fq "advisor.mjs?v=$GITHUB_SHA" index.html &&
+               curl -fsSL --max-time 12 "${SITE%/}/versions.json?v=$GITHUB_SHA" -o versions.json &&
+               jq -e --arg sha "$GITHUB_SHA" '.revision == $sha' versions.json; then
+              echo "Verified $GITHUB_SHA at $SITE" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages did not serve the expected revision $GITHUB_SHA"
+          exit 1

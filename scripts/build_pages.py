@@ -1,6 +1,8 @@
 """Export Ironclad's grouped policy and model inputs for the advisor and combat demo."""
 
 import json
+import os
+import re
 import shutil
 from pathlib import Path
 
@@ -294,6 +296,25 @@ def blank(base):
     return obs
 
 
+def copy_site_asset(source, target, revision):
+    """Give first-party modules a shared cache key, including all nested imports."""
+    if not revision or source.suffix not in (".html", ".mjs") and source.name != "versions.json":
+        shutil.copyfile(source, target)
+        return
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Invalid build revision")
+    text = source.read_text(encoding="utf8")
+    if source.name == "versions.json":
+        text = json.dumps({**json.loads(text), "revision": revision}, ensure_ascii=False)
+    else:
+        text = re.sub(
+            r"""(\./[\w-]+\.(?:mjs|js|css))(?:\?v=\w+)?(?=["'])""",
+            rf"\1?v={revision}",
+            text,
+        )
+    target.write_text(text, encoding="utf8")
+
+
 def main():
     check_versions()
     torch.set_num_threads(1)
@@ -353,7 +374,7 @@ def main():
         "names.json",
         "trials.json",
     ):
-        shutil.copyfile(Path("web") / name, OUT / name)
+        copy_site_asset(Path("web") / name, OUT / name, os.getenv("GITHUB_SHA"))
     (OUT / ".nojekyll").touch()
     print("Built", OUT, len(vocab.bank), "vectors")
 
