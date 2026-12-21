@@ -69,6 +69,11 @@
 #publishedModels [data-character=defect]{border-left-color:#246db1}
 #publishedModels [data-character=watcher]{border-left-color:#7950af}
 #versionBench{border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin:0 0 24px}
+.benchSets{display:flex;background:#eff4f1;padding:3px;border-radius:9px;gap:2px;margin:0 0 12px}
+.benchSets button{flex:1;border:none;border-radius:7px;padding:7px 0;font-size:12px;font-weight:600;background:transparent;color:var(--ink)}
+.benchSets button[aria-pressed=true]{background:var(--jade);color:white}
+.benchMethod:not([hidden]){display:inline-block;margin-top:6px;font-size:12px;font-weight:600}
+.benchRange{display:block;color:var(--ink);line-height:1.6;font-size:12px;margin-top:4px}
 .benchHeader{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
 #versionBench h3{margin:0 0 8px}
 .benchHeader select{width:auto;padding:6px 28px 6px 9px;font-size:13px}

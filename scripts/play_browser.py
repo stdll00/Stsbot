@@ -100,7 +100,7 @@ def ironclad_policy(game, release, bridge):
     return predict
 
 
-def play(seed, release, directory, load_policy, hero="silent"):
+def play(seed, release, directory, load_policy, hero="silent", *, city_prefix=()):
     game = Runs(1, 2026, [seed], character=hero)
     bridge = NativeSearch(game)
     if hero == "ironclad":
@@ -118,6 +118,18 @@ def play(seed, release, directory, load_policy, hero="silent"):
     moves = []
     searches = changes = key_assists = rescues = 0
     floor = game.schema.col("scalars", "floor")
+    # The student search has no encounter state before floor 33. Both city
+    # heads can therefore continue from the very same held-out boss entrance.
+    if city_prefix:
+        if hero == "ironclad":
+            raise ValueError("Expected a student policy")
+        for action in city_prefix:
+            stage = int(game.observe()["scalars"][0, floor])
+            if stage >= 33 or game.step([action])["terminated"][0]:
+                raise ValueError("Invalid city prefix")
+            moves.append((stage, action))
+        if game.observe()["scalars"][0, floor] != 33:
+            raise ValueError("Expected a floor-33 entrance")
     while True:
         obs = {k: v[0] for k, v in game.observe().items()}
         answer = bridge.predict(policy, obs)

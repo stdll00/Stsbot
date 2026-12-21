@@ -35,7 +35,7 @@ try{
     // A number can run into the next column even when the page itself fits.
     const overflow=await page.evaluate(()=>{
       const nodes=document.querySelectorAll(
-        ".versionsBody, #versionBench, .benchBars, .benchBars button, .benchHeader, .releaseChart, #versionTimeline article:first-child .versionMetrics div"
+        ".versionsBody, #versionBench, .benchBars, .benchBars button, .benchSets, .benchSets button, .benchHeader, .releaseChart, #versionTimeline article:first-child .versionMetrics div"
       );
       return [...nodes].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.innerText);
     });
@@ -54,13 +54,36 @@ try{
         assert.equal(await row.locator("b").innerText(),rows[i][0].toLocaleString("ja-JP")+"回");
         await row.click();
         assert.equal(await row.getAttribute("aria-pressed"),"true");
-        assert.equal(await chart.locator("button[aria-pressed=true]").count(),1);
+        assert.equal(await chart.locator(".benchBars button[aria-pressed=true]").count(),1);
         const detail=await chart.locator(".benchDetail").innerText();
         assert(detail.includes(label)&&detail.includes(version));
         if(i)for(const n of rows[i].slice(1))assert(detail.includes(n.toLocaleString("ja-JP")+"件"));
       }
     }
   }
+  assert.equal(manifest.seedAudit.length,8);
+  assert(await chart.locator(".benchMethod").isHidden());
+  for(const panel of ["fixed","fresh"]){
+    await chart.locator(`button[data-panel="${panel}"]`).click();
+    assert.equal(await chart.locator(".benchSets [aria-pressed=true]").count(),1);
+    assert(await chart.locator(".benchMethod").isVisible());
+    for(const [i,cohort] of manifest.seedAudit.filter(row=>row.panel===panel).entries()){
+      await chart.locator("#benchGroup").selectOption(String(i));
+      assert((await chart.innerText()).includes(cohort.count.toLocaleString("ja-JP")+"シード"));
+      for(const {floor,rows,interval} of cohort.stages){
+        await chart.locator("#benchStage").selectOption(String(floor));
+        for(const [j,[value]] of rows.entries()){
+          assert.equal(await buttons.nth(j).locator("b").innerText(),value.toLocaleString("ja-JP")+"回");
+        }
+        const detail=await chart.locator(".benchDetail").innerText();
+        if(interval)assert(detail.includes("95%")&&interval.every(x=>detail.includes(x.toFixed(2))));
+        else if(panel==="fresh")assert(detail.includes("判断できません"));
+      }
+    }
+  }
+  await chart.locator("button[data-panel=published]").click();
+  assert.equal(await chart.locator("#benchGroup").inputValue(),"4");
+  assert.equal(await chart.locator("#benchStage").inputValue(),"57");
   for(const model of Object.values(manifest.models)){
     await page.locator(`.versionReplay[href="#compare/${model.example}"]`).click();
     // A previously viewed pair can remain visible until the hash change remounts the page.

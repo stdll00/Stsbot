@@ -39,35 +39,63 @@ function checkpoint(hero,label,model){
   card.title="SHA-256  "+model.sha256;
   return card;
 }
-function benchmark(data,heroes,comparisons=[]){
+function benchmark(data,heroes,comparisons=[],audit=[]){
   const root=el("versionBench");
   if(!data)return;
-  const cohorts=[data,...comparisons];
+  const published=[data,...comparisons];
+  const sets={published,fixed:audit.filter(d=>d.panel==="fixed"),fresh:audit.filter(d=>d.panel==="fresh")};
+  let cohorts=published;
   const header=node("div",null,"benchHeader"),picker=node("select"),group=node("select");
+  const tabs=node("div",null,"benchSets");
+  tabs.setAttribute("role","group");
+  tabs.setAttribute("aria-label","評価シード");
+  for(const [panel,label] of [["published","公開時"],["fixed","固定シード"],["fresh","新規抽選"]]){
+    if(!sets[panel].length)continue;
+    const tab=node("button",label);
+    tab.type="button";
+    tab.dataset.panel=panel;
+    tab.onclick=()=>switchPanel(panel);
+    tabs.append(tab);
+  }
   group.setAttribute("aria-label","キャラと比較対象");
   group.id="benchGroup";
-  for(const [i,cohort] of cohorts.entries()){
-    const scope=i?"新旧2版":"歴代"+cohort.versions.length+"版";
-    group.add(new Option(heroes[cohort.hero]+"・"+scope,i));
+  function switchPanel(panel){
+    const previous=cohorts[group.selectedIndex],stage=picker.value;
+    cohorts=sets[panel];
+    for(const tab of tabs.children)tab.setAttribute("aria-pressed",String(tab.dataset.panel===panel));
+    group.replaceChildren();
+    for(const [i,cohort] of cohorts.entries()){
+      const scope=cohort.versions.length===2?"新旧2版":"歴代"+cohort.versions.length+"版";
+      group.add(new Option(heroes[cohort.hero]+"・"+scope,i));
+      if(previous?.hero===cohort.hero&&cohort.versions.length===2)group.selectedIndex=i;
+    }
+    switchGroup(stage);
   }
   picker.id="benchStage";
   picker.setAttribute("aria-label","モデルの比較指標");
   header.append(group,picker);
-  const note=node("p");
+  const note=node("p"),method=node("a","抽選方法と全ランの記録 ↗","benchMethod");
+  method.href="https://github.com/stdll00/Stsbot/tree/master/experiments/generalization-v1.7";
+  method.target="_blank";
+  method.rel="noopener";
   const bars=node("div",null,"benchBars"),detail=node("p",null,"benchDetail");
   detail.setAttribute("role","status");
   let selected;
-  function switchGroup(){
-    const {hero,count,versions,stages}=cohorts[group.selectedIndex];
-    picker.replaceChildren(...stages.map(stage=>new Option(stage.label,stage.floor)));
-    picker.value=hero==="ironclad"?"57":"34";
+  function switchGroup(stage){
+    const {hero,count,versions,stages,panel}=cohorts[group.selectedIndex];
+    picker.replaceChildren(...stages.map(s=>new Option(s.label,s.floor)));
+    picker.value=stage||(hero==="ironclad"?"57":"34");
     selected=versions.length-1;
-    note.textContent=`A20H、ネオー開始。PCで同じ${number.format(count)}シードを比較。棒の長さは指標ごとの最大値が基準です。各行を押すと前の版との差が分かります。`;
+    method.hidden=!panel;
+    const info=panel==="fresh"?"公開後に新しく抽選した評価専用のランです。学習や設定の調整には使っていません。"
+      :panel==="fixed"?"毎回同じ条件で動作を確認する少数のランです。成績は新規抽選と分けて表示します。"
+      :"棒の長さは指標ごとの最大値が基準です。各行を押すと前の版との差が分かります。";
+    note.textContent=`A20H、ネオー開始。PCで同じ${number.format(count)}シードを比較。${info}`;
     draw();
   }
   function draw(){
     const {count,versions,stages}=cohorts[group.selectedIndex];
-    const {label,rows}=stages[picker.selectedIndex];
+    const {label,rows,interval}=stages[picker.selectedIndex];
     const max=Math.max(1,...rows.map(r=>r[0]));
     bars.replaceChildren();
     for(const [i,version] of versions.entries()){
@@ -90,14 +118,20 @@ function benchmark(data,heroes,comparisons=[]){
       detail.textContent=selected
         ?`${versions[selected-1]} → ${versions[selected]}　${label} ${net>0?"+":""}${number.format(net)}回。新たに達成したシードは${number.format(gained)}件、達成できなくなったシードは${number.format(lost)}件です。`
         :`${versions[0]} を比較の基準にしています。${label}は${number.format(count)}件中${number.format(rows[0][0])}件でした。`;
+      if(selected&&cohorts[group.selectedIndex].panel==="fresh"){
+        const signed=value=>(value>0?"+":"")+value.toFixed(2);
+        const range=interval?`達成率の差は${signed(100*net/count)}ポイント。95%区間は${interval.map(signed).join("〜")}ポイントです。`
+          :"結果が変わった例が少なく、差の大きさは判断できません。";
+        detail.append(node("small",range,"benchRange"));
+      }
     }
     update();
   }
-  group.onchange=switchGroup;
+  group.onchange=()=>switchGroup();
   picker.onchange=draw;
-  root.replaceChildren(node("h3","モデル別の到達数"),header,note,bars,detail);
+  root.replaceChildren(node("h3","モデル別の到達数"),tabs,header,note,bars,detail,method);
   root.hidden=false;
-  switchGroup();
+  switchPanel("published");
 }
 function changes(entry,heroes,models){
   const model=models[entry.hero];
@@ -152,10 +186,10 @@ export function showVersions(){
   dialog.showModal();
   dialog.querySelector(".versionsBody").scrollTop=0;
 }
-export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons},heroes){
+export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit},heroes){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
-  benchmark(measurements,heroes,comparisons);
+  benchmark(measurements,heroes,comparisons,seedAudit);
   el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes,models)));
   if(/^[a-f0-9]{40}$/.test(revision)){
     const source=node("a","サイトのソース · "+revision.slice(0,7)+" ↗");

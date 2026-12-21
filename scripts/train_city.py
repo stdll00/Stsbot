@@ -36,6 +36,12 @@ def character(source):
     return "silent" if source in SOURCES else source
 
 
+def fold_of(seed):
+    if not 0 <= seed < EVAL_BIT:
+        raise ValueError("Only training seeds may enter the boss bank")
+    return "fit" if seed % 20 < 14 else "dev" if seed % 20 < 17 else "test"
+
+
 def entrances(source, fold):
     hero = character(source)
     if source not in COHORTS.get(hero, ()) or fold not in ("fit", "dev"):
@@ -47,18 +53,20 @@ def entrances(source, fold):
         for row in map(json.loads, stream):
             if row["source"] == source and row["fold"] == fold:
                 seed = row["seed"]
-                actual = "fit" if seed % 20 < 14 else "dev" if seed % 20 < 17 else "test"
+                actual = fold_of(seed)
                 if hero != "silent":
                     if seed != train_seed(TRAIN_MASTER, 0, row["index"]):
                         raise ValueError("Unexpected training parent")
                     actual = "fit" if seed % 20 < 17 else "dev"
-                if seed & EVAL_BIT or actual != fold:
+                if actual != fold:
                     raise ValueError("Boss fights must stay in the training split of their parent")
                 yield row
 
 
-def bank(source, fold):
-    for row in entrances(source, fold):
+def bank(source, fold, rows=None):
+    for row in entrances(source, fold) if rows is None else rows:
+        if row["fold"] != fold or (rows is not None and fold_of(row["seed"]) != fold):
+            raise ValueError("Invalid parent fold")
         ep = EnvEpisode(config_for(character(source)), row["seed"])
         for move in row["actions"][:-1]:
             if ep.step(move):
@@ -67,14 +75,22 @@ def bank(source, fold):
 
 
 @torch.inference_mode()
-def collect(root, source, fold, device):
+def collect(root, source, fold, device, *, rows=None, seed=None):
     hero = character(source)
-    seed = 71200732 + COHORTS[hero].index(source) + 10 * (fold == "dev")
+    if seed is None:
+        seed = 71200732 + COHORTS[hero].index(source) + 10 * (fold == "dev")
     rng = np.random.default_rng(seed)
-    pool = list(bank(source, fold))
+    pool = list(bank(source, fold, rows))
+    if not pool:
+        raise ValueError("No boss entrances in this fold")
     width, steps = WIDTH, 2100 if fold == "fit" else 360
     if hero != "silent":
         steps = 3000 if fold == "fit" else 640
+    if rows is not None:
+        # Visit every new start before repeating any parent. Keep the original
+        # sampling order and rollout budget for published-model reproduction.
+        steps = max(360, 2 * len(pool))
+        order = list(rng.permutation(len(pool)))
     g = Runs(width, 9831, character=hero, threads=3)
     model = Student.load(MODELS[hero], hero).to(device)
     # The original rollout policy predates the floor 33 head.
@@ -94,7 +110,12 @@ def collect(root, source, fold, device):
     games = won = 0
 
     def restart(i):
-        template, move, parent = pool[rng.integers(len(pool))]
+        if rows is not None:
+            if not order:
+                order.extend(rng.permutation(len(pool)))
+            template, move, parent = pool[order.pop()]
+        else:
+            template, move, parent = pool[rng.integers(len(pool))]
         ids[i] = len(labels)
         labels.append([0, 0, 0, 0, parent])
         prev[i] = 0
@@ -123,11 +144,11 @@ def collect(root, source, fold, device):
         if not maximum.all():
             raise ValueError("Missing boss")
         turn = scalars[:, fields["turn"]]
-        rows = np.flatnonzero((prev != turn) & (scalars[:, fields["decision_kind"]] == combat))
-        if len(rows):
-            states.append(features(obs, rows).astype(np.float16))
-            origins.append(ids[rows])
-            prev[rows] = turn[rows]
+        changed = np.flatnonzero((prev != turn) & (scalars[:, fields["decision_kind"]] == combat))
+        if len(changed):
+            states.append(features(obs, changed).astype(np.float16))
+            origins.append(ids[changed])
+            prev[changed] = turn[changed]
         x = device_batch(encode(obs), device)
         moves = x.actions.gather(1, model(x)[0].argmax(1, keepdim=True))
         out = g.step(moves.flatten().cpu().numpy())
@@ -147,8 +168,11 @@ def collect(root, source, fold, device):
     x = np.concatenate(states)
     states.clear()
     root.mkdir(parents=True, exist_ok=True)
+    name = "fresh" if rows is not None else source
+    target = root / f"{name}-{fold}.npz"
+    temp = target.with_suffix(".tmp.npz")
     np.savez_compressed(
-        root / f"{source}-{fold}.npz",
+        temp,
         x=x[keep],
         y=outcomes[keep, :4],
         games=games,
@@ -156,23 +180,55 @@ def collect(root, source, fold, device):
         parents=outcomes[keep, 4],
         seed=seed,
     )
-    print(source, fold, games, "fights", keep.sum(), "turns", flush=True)
+    temp.replace(target)
+    print(hero, name, fold, games, "fights", keep.sum(), "turns", flush=True)
 
 
-def dataset(root, fold, device, hero):
-    x, y = [], []
+def balanced_weights(groups):
+    """Each group gets equal total weight. Within each group all parents count equally."""
+    weights = []
+    seen = set()
+    for group in groups:
+        parents, indices, counts = np.unique(group, return_inverse=True, return_counts=True)
+        if not len(parents) or not seen.isdisjoint(parents):
+            raise ValueError("Overlapping or empty parent groups")
+        seen.update(parents)
+        weights.append(1.0 / (len(parents) * counts[indices]))
+    weights = np.concatenate(weights)
+    return weights / weights.mean()
+
+
+def dataset(root, fold, device, hero, *, fresh=None):
+    x, y, origins = [], [], []
     counts = {}
-    for source in COHORTS[hero]:
-        with np.load(root / f"{source}-{fold}.npz") as z:
-            parents = np.unique(z["parents"])
-            expected = {r["seed"] for r in entrances(source, fold)}
-            if set(map(int, parents)) != expected:
+    sources = (
+        {}
+        if fold == "test"
+        else {
+            source: (root, {r["seed"] for r in entrances(source, fold)}) for source in COHORTS[hero]
+        }
+    )
+    if fresh is not None:
+        if not fresh[1] or any(fold_of(seed) != fold for seed in fresh[1]):
+            raise ValueError("Invalid fresh fold")
+        sources["fresh"] = fresh
+    if not sources:
+        raise ValueError("Test requires fresh parents")
+    for source, (folder, expected) in sources.items():
+        with np.load(folder / f"{source}-{fold}.npz") as z:
+            ids = z["parents"]
+            parents = np.unique(ids)
+            if ids.ndim != 1 or len(ids) != len(z["y"]) or set(map(int, parents)) != expected:
                 raise ValueError("Mixed folds")
             won, hp, left, initial = z["y"].T
             if np.any(initial <= 0) or np.any((won > 0) & (left > 0)):
                 raise ValueError("Invalid boss outcome")
             labels = np.column_stack([won, hp.clip(0, 80) / 80, 1 - (left / initial).clip(0, 1)])
-            x.append(torch.from_numpy(z["x"]).to(device))
+            states = z["x"]
+            if len(states) != len(ids) or not np.isfinite(states).all():
+                raise ValueError("Invalid boss states")
+            origins.append(ids)
+            x.append(torch.from_numpy(states).to(device))
             y.append(torch.tensor(labels, dtype=torch.float32, device=device))
             counts[source] = {
                 "games": int(z["games"]),
@@ -180,13 +236,20 @@ def dataset(root, fold, device, hero):
                 "parents": len(parents),
                 "states": len(labels),
             }
-    return torch.cat(x), torch.cat(y), counts
+    weights = None
+    if fresh is not None:
+        groups = [np.concatenate(origins[:-1]), origins[-1]] if len(origins) > 1 else origins
+        weights = torch.tensor(balanced_weights(groups), dtype=torch.float32, device=device)
+    return torch.cat(x), torch.cat(y), counts, weights
 
 
-def fit(root, output, device, epochs, hero="silent"):
-    torch.manual_seed(71321010)
-    x, y, train = dataset(root, "fit", device, hero)
-    vx, vy, dev = dataset(root, "dev", device, hero)
+def fit(root, output, device, epochs, hero="silent", *, fresh=None, seed=71321010):
+    torch.manual_seed(seed)
+    if fresh is not None and set(fresh) != {"fit", "dev"}:
+        raise ValueError("Fit and dev are the only training folds")
+    extra = fresh or {}
+    x, y, train, w = dataset(root, "fit", device, hero, fresh=extra.get("fit"))
+    vx, vy, dev, vw = dataset(root, "dev", device, hero, fresh=extra.get("dev"))
     cols = torch.nonzero(x.amax(0) != x.amin(0)).flatten()
     net = TurnValue(cols).to(device)
     x, vx = (a.index_select(1, cols) for a in (x, vx))
@@ -200,7 +263,8 @@ def fit(root, output, device, epochs, hero="silent"):
         net.train()
         for rows in torch.randperm(len(x), device=device).split(1536):
             logits = net.net(x[rows].float())
-            loss = F.binary_cross_entropy_with_logits(logits, y[rows], weight=weight)
+            batch_weight = weight if w is None else weight * w[rows, None]
+            loss = F.binary_cross_entropy_with_logits(logits, y[rows], weight=batch_weight)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -208,7 +272,8 @@ def fit(root, output, device, epochs, hero="silent"):
         with torch.inference_mode():
             net.eval()
             pred = torch.cat([net.net(b.float()).sigmoid() for b in vx.split(4096)])
-            errors = (vy - pred).square().mean(0)
+            squared = (vy - pred).square()
+            errors = (squared if vw is None else squared * vw[:, None]).mean(0)
             score = float((weight * errors).sum())
             history.append({"epoch": epoch, "mse": errors.tolist(), "score": score})
             if score < best:
@@ -219,6 +284,7 @@ def fit(root, output, device, epochs, hero="silent"):
         output.with_suffix(".json"),
         {"fit": train, "dev": dev, "columns": len(cols), "history": history, "best": best},
     )
+    return best
 
 
 def main():

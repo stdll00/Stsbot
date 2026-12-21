@@ -125,3 +125,30 @@ jobs:
           path: runs/characters/${{ matrix.character }}/
           if-no-files-found: error
           retention-days: 14
+
+  seed-audit:
+    name: A20H • fixed and fresh seeds • all four characters
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - *checkout
+      - *uv
+      - name: Check the archived evaluation and replay every recorded game
+        run: |
+          uv run --locked python -m scripts.seed_audit experiments/generalization-v1.7 --verify
+          uv run --locked python -m scripts.check_mixed experiments/generalization-v1.7 --verify
+      - name: Draw a new evaluation panel and compare both releases on matched starts
+        run: |
+          uv run --locked python -m scripts.seed_audit runs/seed-audit --workers 3
+          cat runs/seed-audit/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: seed-audit
+          path: runs/seed-audit/
+          if-no-files-found: warn
+          retention-days: 30
