@@ -158,6 +158,10 @@
  .matchSearch span{display:block;margin:0}
  .top:has(#openVersions:not([hidden])) .profile :is(span,b){display:none}
 }
+@media(max-width:440px){
+ .versionMetrics div{padding-inline:3px;text-align:center}
+ .versionMetrics span{display:block}
+}
 @media(max-width:358px){
  #matchSamples button{font-size:11px}
  #matchSamples small{font-size:10px}
@@ -168,6 +172,4 @@
  #lastRuns>div{font-size:11px}
  #lastRuns code{font-size:10px}
  .releaseMore svg{display:none}
- .versionMetrics div{padding-inline:3px;text-align:center}
- .versionMetrics span{display:block}
 }

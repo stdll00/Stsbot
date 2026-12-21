@@ -8,6 +8,13 @@
 
 `master` に push すると [Stsbot Pages](https://github.com/stdll00/Stsbot/actions/workflows/pages.yml) が4キャラのモデルとサイトを生成する。モデルのハッシュ、掲載した比較結果、ブラウザ用の推論、WebAssembly の通し再生を検証してから、GitHub Pages に配信する。ビルドや検証に失敗したときは直前の公開版が残る。
 
+配信前には生成物を Chrome で開き、幅320〜1,280ピクセルでの数値のはみ出し、歴代グラフの全項目、比較例の再生を検査する。保存例の分岐点を開くだけで推論用の重みを取得していないことも確認する。ローカルでは Chrome と生成済みの `runs/advisor-site` がある状態で次を実行する。
+
+```sh
+npm install --prefix runs/site-test --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+node scripts/check_mobile.mjs
+```
+
 配信後はトップページとモデル一覧のコミットが一致することを自動確認する。更新履歴の末尾から公開中のソースに移動できる。同じコミットを再公開するときは Actions の「Stsbot Pages」から `master` を指定して手動実行できる。`github-pages` 環境は `master` からの配信を許可している。設定画面には従来の `gh-pages` が残っているが、こちらへの追加の push は不要。古い配信ファイルを push すると旧版に戻る可能性がある。
 
 ## 公開中のモデルを更新する

@@ -46,6 +46,14 @@ jobs:
           uv run --locked python -m scripts.check_students
           uv run --locked python -m scripts.check_advisor
           node scripts/check_pages.mjs
+      - name: Check mobile layout, model history and saved comparisons in Chrome
+        run: |
+          npm install --prefix runs/site-test --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+          if ! command -v google-chrome >/dev/null; then
+            node runs/site-test/node_modules/playwright-core/cli.js install chromium --only-shell
+            export STSBOT_HEADLESS_SHELL=1
+          fi
+          node scripts/check_mobile.mjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: runs/advisor-site
