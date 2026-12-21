@@ -7,6 +7,7 @@ let current,previous,latest;
 export const isVersion=v=>typeof v==="string"&&/^v\d+(?:\.\d+){1,3}$/.test(v);
 export const modelVersion=(hero,old=false)=>(old?previous:current)?.[hero]?.version??"";
 export const modelHash=(hero,old=false)=>(old?previous:current)?.[hero]?.sha256??"";
+export const modelSearch=(hero,old=false)=>(old?previous:current)?.[hero]?.search;
 export const exampleSeed=hero=>current?.[hero]?.example??"";
 
 function node(tag,text,style){
@@ -26,7 +27,8 @@ function metadata(entry,heroes){
 function checkpoint(hero,label,model){
   const card=node("div");
   card.dataset.character=hero;
-  card.append(node("b",label),node("code",model.version),node("small",model.family+" ・ "+model.date.replaceAll("-",".")));
+  const family=model.family+(model.search?" + 先読み":"");
+  card.append(node("b",label),node("code",model.version),node("small",family+" ・ "+model.date.replaceAll("-",".")));
   card.title="SHA-256  "+model.sha256;
   return card;
 }

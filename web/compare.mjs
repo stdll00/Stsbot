@@ -1,6 +1,6 @@
 import {simulate,parseSeed,formatSeed} from "./seed.mjs?v=10";
 import {decide} from "./combat.mjs?v=10";
-import {modelVersion,exampleSeed} from "./versions.mjs?v=10";
+import {modelSearch,modelVersion,exampleSeed} from "./versions.mjs?v=10";
 
 // Only the last pair lives in memory. Comparisons never enter the random-run standings.
 let pair;
@@ -37,13 +37,18 @@ export function mountComparison(root,heroes,watch,lock){
   function ready(){
     el("matchVersions").textContent=modelVersion(hero.value,true)+" → "+modelVersion(hero.value);
     example.hidden=!exampleSeed(hero.value);
-    status.textContent="ネオーから2ランを計算します。比較結果は戦績に含めません。";
+    example.textContent=modelSearch(hero.value)?"心臓撃破例を入力":"終盤の例を入力";
+    status.textContent=modelSearch(hero.value)
+      ?"49階までの判断は共通です。「心臓撃破例を入力」から終盤の戦い方を比べられます。比較結果は戦績に含めません。"
+      :"ネオーから2ランを計算します。比較結果は戦績に含めません。";
     result.hidden=true;
   }
   function show(){
     const [old,now]=pair.map(([run])=>run);
     const at=firstDifference(old.frames,now.frames);
-    const where=at<0?"最後まで同じ行動":`最初に手が分かれたのは${old.frames[at].floor===0?"ネオー":old.frames[at].floor+"階"}（${at+1}手目）`;
+    const early=modelSearch(now.hero)&&now.frames.at(-1).floor<50;
+    const same=early?"50階の前に終了。心臓撃破例で終盤を比べられます。":"最後まで同じ行動";
+    const where=at<0?same:`最初に手が分かれたのは${old.frames[at].floor===0?"ネオー":old.frames[at].floor+"階"}（${at+1}手目）`;
     status.textContent=`${heroes[now.hero]}　${formatSeed(now.seed)}　·　${where}`;
     result.replaceChildren();
     for(const [i,[run,bank]] of pair.entries()){
@@ -51,10 +56,13 @@ export function mountComparison(root,heroes,watch,lock){
       const row=document.createElement("div");
       const firstKey=run.frames.findIndex(frame=>frame.keyGuard);
       const boss=run.frames.findIndex(frame=>frame.floor===33&&frame.enemies?.length);
+      const searched=run.frames.filter(frame=>frame.search?.trials);
+      const changed=searched.filter(frame=>frame.search.changed).length;
       row.innerHTML=`<div><b>${i?"公開中":"旧版"} ${run.version}</b>
         <strong>${run.win?"心臓撃破":end.floor+"階"}</strong></div>
         <div class="floorTrack"><i style="width:${100*Math.min(56,end.floor)/56}%"></i></div>
         <small>Act ${end.act} ・ ${run.frames.length}手 ・ 鍵${end.keys.length}本</small>
+        ${modelSearch(now.hero)&&!early?`<small class="matchSearch">${searched.length?`先読み ${searched.length}回 <span>推奨変更 ${changed}回</span>`:"先読みなし"}</small>`:""}
         <div class="matchTools"><button type="button">${at<0?"最初":"分岐点"}から見る →</button></div>`;
       row.querySelector("button").onclick=()=>watch([run,bank,Math.max(at,0)]);
       function shortcut(index,label){
@@ -64,6 +72,9 @@ export function mountComparison(root,heroes,watch,lock){
         jump.textContent=label+" →";
         jump.onclick=()=>watch([run,bank,index]);
         row.querySelector(".matchTools").append(jump);
+      }
+      for(const [floor,label] of [[50,"50階のボス"],[51,"51階のボス"],[55,"矛と盾"],[56,"心臓戦"]]){
+        shortcut(run.frames.findIndex(f=>f.floor===floor&&f.enemies?.length),label);
       }
       shortcut(boss,"33階のボス戦");
       if(firstKey>=0)shortcut(firstKey,run.frames[firstKey].floor+"階の鍵判断");
@@ -76,7 +87,9 @@ export function mountComparison(root,heroes,watch,lock){
   example.onclick=()=>{
     seed.value=exampleSeed(hero.value);
     ready();
-    status.textContent="公開版が終盤まで進んだシードをセットしました。端末によって結果が変わる場合があります。";
+    status.textContent=modelSearch(hero.value)
+      ?"公開版が心臓を倒したシードです。2ランの計算には数十秒以上かかります。端末によって結果が変わる場合があります。"
+      :"公開版が終盤まで進んだシードをセットしました。端末によって結果が変わる場合があります。";
   };
   if(pair){
     hero.value=pair[0][0].hero;
@@ -103,8 +116,11 @@ export function mountComparison(root,heroes,watch,lock){
       for(const previous of [true,false]){
         const label=`${previous?1:2}/2　${modelVersion(hero.value,previous)}`;
         status.textContent=label+" を準備中…";
+        let searches=0;
         const output=await simulate(code,{decide,previous},(frame,n)=>{
-          status.textContent=`${label}　Act ${frame.act}・${frame.floor}階　HP ${frame.hp}/${frame.max}　${n}手`;
+          if(frame.search?.trials)searches++;
+          const progress=searches?`　先読み ${searches}回`:"";
+          status.textContent=`${label}　Act ${frame.act}・${frame.floor}階　HP ${frame.hp}/${frame.max}　${n}手${progress}`;
         },task.signal,null,hero.value);
         if(task.signal.aborted)return;
         next.push(output);

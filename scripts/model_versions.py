@@ -6,8 +6,9 @@ import re
 from datetime import date
 from pathlib import Path
 
+LATE_VALUE = Path("models/a20/silent/planner/late.npz")
 PREVIOUS = {
-    "silent": Path("models/a20/silent/keyed.npz"),
+    "silent": Path("models/a20/silent/city-route.npz"),
     "defect": Path("models/a20/defect/paired.npz"),
     "watcher": Path("models/a20/watcher/paired.npz"),
 }
@@ -36,9 +37,18 @@ def check_versions(path=Path("web/versions.json")):
         raise ValueError("The release list must cover all browser models")
     for hero, source in MODELS.items():
         item = models[hero]
+        search = None
+        if hero == "silent":
+            search = {
+                "sha256": hashlib.sha256(LATE_VALUE.read_bytes()).hexdigest(),
+                "trials": 2,
+                "turns": 1,
+                "threshold": 0.2,
+            }
         if (
             item["family"] != source.stem
             or item["sha256"] != hashlib.sha256(source.read_bytes()).hexdigest()
+            or item.get("search") != search
         ):
             raise ValueError(f"Update web/versions.json for {hero} before publishing")
         if not item["version"] or not any(
@@ -73,6 +83,7 @@ def check_versions(path=Path("web/versions.json")):
         old = info["previous"][hero]
         if (
             old["family"] != source.stem
+            or "search" in old
             or old["sha256"] != hashlib.sha256(source.read_bytes()).hexdigest()
             or old["version"] == models[hero]["version"]
             or not any(

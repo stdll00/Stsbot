@@ -6,7 +6,20 @@ async function fetchBytes(path){
   if(!res.ok)throw Error(path+" "+res.status);
   return new Uint8Array(await res.arrayBuffer());
 }
-async function setup(seed,hero,sha256,previous){
+// Pyodide and the simulator have separate WebAssembly heaps. Send only
+// active branches and re-read memory.buffer after any possible growth.
+function rollout(request){
+  const buf=request.getBuffer("i32");
+  const n=buf.shape[0];
+  try{
+    const ptr=sim.requests(n);
+    new Int32Array(sim.memory.buffer,ptr,n*3).set(buf.data);
+  }finally{buf.release()}
+  const ptr=sim.rollout();
+  if(!ptr)return undefined;
+  return new Uint8Array(sim.memory.buffer,ptr,n*(bytes+4*columns.events.length+1));
+}
+async function setup(seed,hero,sha256,previous,search){
   const index=["ironclad","silent","defect","watcher"].indexOf(hero);
   if(index<0)throw Error("Unknown character");
   importScripts(indexURL+"pyodide.js");
@@ -17,13 +30,15 @@ async function setup(seed,hero,sha256,previous){
   sim=engine.instance.exports;
   py=runtime;
   const model=index?["policy.py",hero+".npz"]:["net.py","encoder.npz"];
+  if(search)model.push("late.npz");
   await Promise.all(["trace.py","encoder.json",...model].map(async file=>{
     const weights=index>0&&file===hero+".npz";
     const asset=weights&&previous?hero+"-previous.npz":file;
-    const buf=await fetchBytes(asset+(weights&&sha256?"?v="+sha256:self.location.search));
-    if(weights&&sha256){
+    const expected=weights?sha256:file==="late.npz"?search.sha256:null;
+    const buf=await fetchBytes(asset+(expected?"?v="+expected:self.location.search));
+    if(expected){
       const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",buf));
-      if(Array.from(hash,b=>b.toString(16).padStart(2,"0")).join("")!==sha256)
+      if(Array.from(hash,b=>b.toString(16).padStart(2,"0")).join("")!==expected)
         throw Error("Model version mismatch");
     }
     py.FS.writeFile(file,buf);
@@ -36,7 +51,9 @@ async function setup(seed,hero,sha256,previous){
   }));
   py.runPython("import sys; sys.path.insert(0,'.'); import trace as encoder_trace");
   py.globals.set("hero",hero);
-  py.runPython("encoder_trace.setup(hero)");
+  py.globals.set("rollout",rollout);
+  py.globals.set("strategy",JSON.stringify(search??null));
+  py.runPython("encoder_trace.setup(hero, encoder_trace.json.loads(strategy), rollout)");
   sim.start(BigInt(seed),index);
 }
 function metrics(key,ptr) {
@@ -46,7 +63,7 @@ function metrics(key,ptr) {
 onmessage=async ({data})=>{
   try{
     if(data.seed){
-      await setup(data.seed,data.hero,data.sha256,data.previous);
+      await setup(data.seed,data.hero,data.sha256,data.previous,data.search);
       // Step the exact recorded prefix in the engine without encoding it again.
       for(const action of data.prefix){
         if(sim.step(action))throw Error("Replay ended before the requested decision");

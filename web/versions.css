@@ -34,6 +34,8 @@
 #matchResult strong{margin-left:auto;font:700 21px/1.4 system-ui}
 #matchResult button{display:flex;margin-top:9px;padding:5px 12px;font-size:13px}
 .matchTools{display:flex;flex-wrap:wrap;gap:0 8px}
+.matchSearch{display:block;margin-top:4px;font-weight:700}
+.matchSearch span{margin-left:6px}
 .floorTrack{background:#dbe4df;border-radius:4px;overflow:hidden;height:7px;margin:7px 0}
 .floorTrack i{display:block;height:100%;background:currentColor;border-radius:inherit}
 .releaseMore{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px}
@@ -115,6 +117,10 @@
  .versionSample{font-size:11px}
 }
 @media(max-width:550px){
+ #matchResult>div>div:first-child{display:grid;gap:2px}
+ #matchResult strong{margin:0}
+ .matchSearch{min-height:3.2em;line-height:1.6}
+ .matchSearch span{display:block;margin:0}
  .top:has(#openVersions:not([hidden])) .profile :is(span,b){display:none}
 }
 @media(max-width:358px){

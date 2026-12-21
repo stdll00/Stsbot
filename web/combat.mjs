@@ -3,6 +3,10 @@ const guideReasons={MAP:"体力と経路を評価",CAMPFIRE:"体力に応じて�
   CARD_REWARD:"デッキに合う報酬を評価",BOSS_RELIC:"ボスレリックを評価"};
 export function recommendation(frame){
   if(frame.keyGuard)return keyReasons[frame.keyGuard.reason]??"鍵を優先";
+  if(frame.search?.guard)return "脱出計画のループを回避";
+  if(frame.search?.trials)return `${frame.heart?"心臓専用・":""}${frame.search.trials}通りの山札で${frame.search.turns}ターン先読み${frame.search.changed?"・推奨を変更":""}`;
+  if(frame.heart)return "心臓戦専用モデル";
+  if(frame.search?.pair===false)return "ボス連戦・通常モデル";
   if(frame.guide!=null)return guideReasons[frame.kind]??"攻略ガイド";
   if(frame.city)return "第2幕ボス専用モデル";
   return "";
@@ -14,9 +18,9 @@ export async function decide(ort, session, bank, frame, tie) {
   if (frame.scores) {
     const values = frame.scores;
     if (values.length !== frame.moves.length || !values.every(Number.isFinite)) throw Error("Invalid student logits");
-    const priority=frame.keyGuard?.action??frame.guide;
+    const priority=frame.keyGuard?.action??frame.search?.action??frame.guide;
     const best=priority==null?values.indexOf(Math.max(...values)):frame.moves.findIndex(m=>m.id===priority);
-    if(best<0)throw Error(frame.keyGuard?"Unavailable key action":"Unavailable guide action");
+    if(best<0)throw Error(frame.keyGuard?"Unavailable key action":frame.search?"Unavailable search action":"Unavailable guide action");
     return {values,best};
   }
   const n = frame.refs.length;

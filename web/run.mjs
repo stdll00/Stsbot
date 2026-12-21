@@ -372,7 +372,7 @@ export function mountRun(root,helpers) {
         if(f.offer)latest=f.floor+"階 "+(f.taken>=0?jp(f.offer[f.taken])+"を取得":"全スキップ");
         el("progressBar").value=f.floor;
         el("progressText").textContent=title(f)+(latest?"　直近のカード報酬　"+latest:"");
-        note.textContent=`新しいランを計算中　Act ${f.act}・${f.floor}階　HP ${f.hp}/${f.max}　${n}手目`;
+        note.textContent=`${f.search?.trials?"戦闘を先読み中":"新しいランを計算中"}　Act ${f.act}・${f.floor}階　HP ${f.hp}/${f.max}　${n}手目`;
       },task.signal,null,hero);
       if(controller!==task)return;
       if(manual){

@@ -1,4 +1,5 @@
 import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
 import * as ort from "../runs/advisor-site/ort.wasm.min.mjs";
 import {evaluate} from "../runs/advisor-site/inference.mjs";
@@ -27,6 +28,10 @@ assert.equal((await decide(null,null,null,guided)).best,1);
 assert.match(recommendation(guided),/経路/);
 assert.equal((await decide(null,null,null,{...guided,keyGuard:{action:99}})).best,0);
 await assert.rejects(decide(null,null,null,{...guided,guide:8}),/Unavailable guide/);
+const searched={moves:guided.moves,scores:guided.scores,search:{action:0,turns:1,trials:2,changed:true}};
+assert.deepEqual(await decide(null,null,null,searched),{values:guided.scores,best:1});
+assert.match(recommendation(searched),/先読み.*変更/);
+await assert.rejects(decide(null,null,null,{...searched,search:{action:9}}),/Unavailable search/);
 ort.env.wasm.numThreads=1;
 const read=path=>readFileSync("runs/advisor-site/"+path);
 const bank=new Float32Array(Uint8Array.from(read("vectors.bin")).buffer);
@@ -85,6 +90,28 @@ assert.match(recovery(run.frames,1188,run),/回復 0/);
 assert.match(recovery(run.frames,14,run),/48 → 54/);
 assert.match(recovery(run.frames,585,run),/107 → 112/);
 const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.wasm"));
+{
+  // Replay the exported policy's branch requests against WASM, byte for byte.
+  const sample=JSON.parse(readFileSync("experiments/browser-v1.4/example.json"));
+  const steps=JSON.parse(readFileSync("runs/expected-search.json"));
+  const {tables,columns}=JSON.parse(read("encoder.json"));
+  const width=tables.reduce((n,[,dt,shape])=>n+Number(dt.at(-1))*shape.reduce((a,b)=>a*b),0);
+  engine.start(BigInt(sample.seed),1);
+  for(const a of sample.prefix)assert.equal(engine.step(a),0);
+  const observe=()=>{const ptr=engine.observe();return new Uint8Array(engine.memory.buffer,ptr,width).slice()};
+  const before=observe();
+  for(const {request,sha256} of steps){
+    const n=request.length,ptr=engine.requests(n);
+    new Int32Array(engine.memory.buffer,ptr,n*3).set(request.flat());
+    const data=engine.rollout();
+    assert(data);
+    const buffer=new Uint8Array(engine.memory.buffer,data,n*(width+4*columns.events.length+1));
+    assert.equal(createHash("sha256").update(buffer).digest("hex"),sha256);
+  }
+  assert.deepEqual(observe(),before);
+  assert.equal(engine.step(sample.chosen),0);
+  console.log(steps.length,"lookahead batches matched the native simulator");
+}
 for(const [hero,max] of [75,66,71,68].entries()){
   engine.start(1n,hero);
   const s=new Int32Array(engine.memory.buffer,engine.observe(),80);

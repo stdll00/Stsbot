@@ -13,9 +13,11 @@ from pathlib import Path
 import numpy as np
 
 from scripts import combat_demo as demo
-from scripts.model_versions import MODELS, PREVIOUS
+from scripts.model_versions import LATE_VALUE, MODELS, PREVIOUS
 from scripts.run_demo import option, run_state
 from stsbot.a20 import heart, itinerary, silent_guide, student
+from stsbot.a20.combat_value import TurnFeatures
+from stsbot.a20.cycles import EscapePlanGuard
 from stsbot.a20.forecast import FightFeatures
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.refinement import EncounterFeatures
@@ -109,13 +111,17 @@ def bundle_students(out):
         f"layout = SimpleNamespace(VERBS={layout.VERBS!r}, free_kill_mask=free_kill_mask)",
         inspect.getsource(student.TacticalFeatures),
         inspect.getsource(FightFeatures),
+        inspect.getsource(TurnFeatures),
+        inspect.getsource(EscapePlanGuard),
         inspect.getsource(EncounterFeatures),
         inspect.getsource(KeyGuard),
         *guide_source(),
         source.replace(conversion, "return globals_, moves, ids, actions"),
+        (BRIDGE / "search.py").read_text(encoding="utf8"),
         (BRIDGE / "policy.py").read_text(encoding="utf8"),
     ]
     (out / "policy.py").write_text("\n".join(header), encoding="utf8")
+    shutil.copyfile(LATE_VALUE, out / "late.npz")
     for hero, previous in PREVIOUS.items():
         shutil.copyfile(MODELS[hero], out / f"{hero}.npz")
         shutil.copyfile(previous, out / f"{hero}-previous.npz")

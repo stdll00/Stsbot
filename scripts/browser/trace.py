@@ -19,7 +19,7 @@ schema = SimpleNamespace(
 game = SimpleNamespace(schema=schema)
 
 
-def setup(hero):
+def setup(hero, search=None, rollout=None):
     global heart, policy, character
     character = hero
     if hero == "ironclad":
@@ -31,7 +31,11 @@ def setup(hero):
     else:
         from policy import load_policy
 
-        policy = load_policy(meta, hero)
+        def advance(request):
+            raw = rollout(request)
+            return None if raw is None else raw.to_py()
+
+        policy = load_policy(meta, hero, search=search, advance=advance)
 
 
 class Bank:

@@ -7,11 +7,17 @@
       "sha256": "eabde4e920ac4462cb60d47e71ac46a0bdc0ad894339435e4593a48d540ffdd5"
     },
     "silent": {
-      "version": "v1.3",
+      "version": "v1.4",
       "family": "city-route",
       "date": "2026-12-21",
       "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
-      "example": "3E3ST8FTDK9QL"
+      "example": "4A7N2A5WYL1JN",
+      "search": {
+        "sha256": "78c98ad7c3b3f2cdff1844abf974ff7b5fa5bdcfa648d558b2f2437e756e3e49",
+        "trials": 2,
+        "turns": 1,
+        "threshold": 0.2
+      }
     },
     "defect": {
       "version": "v1.2",
@@ -30,10 +36,41 @@
   },
   "history": [
     {
+      "version": "v1.4",
+      "model": "city-route + late",
+      "date": "2026-12-21",
+      "status": "live",
+      "hero": "silent",
+      "title": "サイレントで心臓撃破のランを再現",
+      "summary": "50階で苦戦が予想されるボス連戦と、第4幕の戦闘を先読みします。心臓戦では専用モデルに切り替えます。調整時の撃破例「4A7N2A5WYL1JN」を新旧比較で再生できます。別の4万シードでは心臓に2回到達し、撃破は新旧とも0回でした。",
+      "url": "https://github.com/stdll00/Stsbot/tree/master/experiments/browser-v1.4",
+      "sample": "v1.3 → v1.4 · 調整に使わなかった同じ4万シードでPC評価。サイレントのA20H、ネオー開始。心臓撃破は両版0回。",
+      "metrics": [
+        {
+          "label": "51階到達",
+          "before": 30,
+          "after": 37,
+          "unit": "回"
+        },
+        {
+          "label": "第4幕進出",
+          "before": 0,
+          "after": 2,
+          "unit": "回"
+        },
+        {
+          "label": "心臓到達",
+          "before": 0,
+          "after": 2,
+          "unit": "回"
+        }
+      ]
+    },
+    {
       "version": "v1.3",
       "model": "city-route",
       "date": "2026-12-21",
-      "status": "live",
+      "status": "past",
       "hero": "silent",
       "title": "サイレントの第3幕進出が約2.6倍に",
       "summary": "カードの強化、報酬、休憩、進路を見直し、33階では専用の戦闘モデルに切り替えます。第3幕進出は45回から116回、50階到達は5回から14回に増えました。専用モデルを外しても第3幕進出は116回でした。第4幕進出は1回から0回、心臓撃破は両版とも0回です。",
@@ -281,10 +318,10 @@
   ],
   "previous": {
     "silent": {
-      "version": "v1.2",
-      "family": "keyed",
+      "version": "v1.3",
+      "family": "city-route",
       "date": "2026-12-21",
-      "sha256": "353c4ddaad9f735ce2d993bb4280f1d20e14bfd702d8cb7ec0ae514fa679389b"
+      "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62"
     },
     "defect": {
       "version": "v1.1",

@@ -1,4 +1,4 @@
-import {modelHash,modelVersion} from "./versions.mjs?v=10";
+import {modelHash,modelSearch,modelVersion} from "./versions.mjs?v=10";
 
 const alphabet="0123456789ABCDEFGHIJKLMNPQRSTUVWXYZ";
 export function parseSeed(value){
@@ -90,6 +90,8 @@ export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false}
         worker.postMessage({action:m.id});
       }catch(e){fail(e)}
     };
-    worker.postMessage({seed,hero,sha256,previous:old,prefix:frames.map(f=>f.chosen)});
+    const search=modelSearch(hero,old);
+    const pair=frames.find(f=>f.floor===50)?.search?.pair;
+    worker.postMessage({seed,hero,sha256,search:search&&{...search,pair},previous:old,prefix:frames.map(f=>f.chosen)});
   });
 }

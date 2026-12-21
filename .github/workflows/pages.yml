@@ -31,7 +31,9 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - name: Check model versions and the published benchmarks
-        run: uv run --locked pytest -q tests/test_model_versions.py
+        run: |
+          uv run --locked pytest -q tests/test_model_versions.py
+          uv run --locked python -m scripts.check_late
       - name: Build all four browser models and the simulator
         run: |
           rustup target add wasm32-unknown-unknown

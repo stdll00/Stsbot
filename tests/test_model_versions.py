@@ -70,11 +70,22 @@ def test_partial_release_preserves_the_original_benchmark(tmp_path):
     info = check_versions()
     old = next(item for item in info["history"] if item["version"] == "v1.2")
     assert current_targets(old) == {"defect", "watcher"}
-    assert info["previous"]["silent"]["version"] == old["version"]
+    assert info["previous"]["silent"]["version"] == "v1.3"
     old.pop("retired")
     path = tmp_path / "overlap.json"
     path.write_text(json.dumps(info))
     with pytest.raises(ValueError, match="Stale"):
+        check_versions(path)
+
+
+@pytest.mark.parametrize("field", ["trials", "turns", "threshold", "sha256"])
+def test_late_search_is_pinned_to_the_current_silent_release(tmp_path, field):
+    info = check_versions()
+    assert "search" not in info["previous"]["silent"]
+    path = tmp_path / "wrong-search.json"
+    info["models"]["silent"]["search"][field] = 0
+    path.write_text(json.dumps(info))
+    with pytest.raises(ValueError, match="silent"):
         check_versions(path)
 
 
@@ -176,6 +187,53 @@ def test_paired_release_matches_the_same_1000_seeds():
             assert max(floors) < 56
 
 
+def test_silent_search_benchmarks():
+    import gzip
+
+    from sts_env import eval_seed
+
+    info = check_versions()
+    entry = next(item for item in info["history"] if item["version"] == "v1.4")
+    assert entry["hero"] == "silent"
+    folder = Path("experiments/browser-v1.4")
+    seen = set()
+    for name, master, count in (
+        ("selection", 721956331, 20000),
+        ("review", 721956379, 40000),
+        ("holdout", 721956443, 40000),
+    ):
+        with gzip.open(folder / (name + ".csv.gz"), "rt") as f:
+            rows = list(csv.DictReader(f))
+        assert len(rows) == count
+        reached = []
+        for i, r in enumerate(rows):
+            seed = int(r["game_seed"])
+            assert int(r["index"]) == i and seed == int(eval_seed(master, i))
+            assert seed not in seen
+            seen.add(seed)
+            if int(r["prior_floor"]) >= 50:
+                reached.append(i)
+            else:
+                assert r["planned_floor"] == r["prior_floor"] and r["search50"] == "0"
+            for version in ("prior", "planned"):
+                floor = int(r[version + "_floor"])
+                assert int(r[version + "_win"]) == int(floor == 57)
+                if floor >= 53:
+                    assert r[version + "_keys"] == "3"
+        with gzip.open(folder / (name + ".jsonl.gz"), "rt") as f:
+            for i, log in zip(reached, map(json.loads, f), strict=True):
+                assert log["index"] == i and log["prefix"] and log["prior"] and log["planned"]
+                if rows[i]["search50"] == "0" and int(rows[i]["prior_floor"]) <= 51:
+                    assert log["prior"] == log["planned"]
+        if name == "holdout":
+            assert str(count // 10000) + "万" in entry["sample"]
+            for version, field in (("prior", "before"), ("planned", "after")):
+                floors = [int(r[version + "_floor"]) for r in rows]
+                assert [m[field] for m in entry["metrics"]] == [
+                    sum(floor >= stage for floor in floors) for stage in (51, 55, 56)
+                ]
+
+
 def test_exported_models_match_pytorch(tmp_path):
     import torch
 
@@ -184,9 +242,11 @@ def test_exported_models_match_pytorch(tmp_path):
     from stsbot.a20.environment import Runs
     from stsbot.a20.review import V
 
-    schema = Runs(1, 0).schema
+    game = Runs(1, 0)
+    schema = game.schema
     meta = {
         "v": V,
+        "tables": [(k, v.dtype.str, v.shape[1:]) for k, v in game.observe().items()],
         "columns": {k: [c.name for c in v.columns] for k, v in schema.tables.items()},
         "enums": schema.enums,
     }

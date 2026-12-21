@@ -1,18 +1,19 @@
 # Appended to the shared student encoder by seed_pages.bundle_students.
-# Each call has one state, and all choices are legal (no batch padding).
+# The live policy sees one observation. Search evaluates a batch of independent copies.
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 
 if "Encoder" not in globals():
+    from scripts.browser.search import make_search
     from stsbot.a20.keys import KeyGuard
     from stsbot.a20.refinement import EncounterFeatures
     from stsbot.a20.silent_guide import SilentGuide
     from stsbot.a20.student import LAYOUT, OFFSETS, TABLES, Encoder, layout
 
 
-def load_policy(meta, hero, directory=".", *, previous=False):
+def load_policy(meta, hero, directory=".", *, previous=False, search=None, advance=None):
     global vocab_names, VERB, SOURCE, REWARDS, CARDS, RELICS
 
     VERB = np.asarray(layout.VERBS)[LAYOUT["verb"]]
@@ -54,6 +55,11 @@ def load_policy(meta, hero, directory=".", *, previous=False):
             for k in data.files
             if not k.startswith(("critic.", "forecast.")) and ".value." not in k
         }
+    if search:
+        if hero != "silent" or advance is None:
+            raise ValueError("Expected a Silent simulator for lookahead")
+        with np.load(Path(directory) / "late.npz") as value:
+            params.update({"late." + k: value[k] for k in value.files})
     late = params.get("endgame_floor")
     city = "city.emb.weight" in params
     fields = encoder.scalars
@@ -87,49 +93,76 @@ def load_policy(meta, hero, directory=".", *, previous=False):
     def boss_fight(s):
         return city and s[fields.floor] == 33 and s[fields.turn] > 0
 
-    def scores(obs):
-        batch = {k: obs[k][None] for k in encoder_tables}
-        state, moves, ids, _ = encoder(batch)
-        state, moves, ids = state[0], moves[0], ids[0]
+    def batch_scores(batch, head):
+        state, moves, ids, actions = encoder(batch)
+        # Pack legal options before the dense layers. Within a rollout only
+        # the endgame head is used and every row is in the same encounter.
+        rows, cols = np.nonzero(actions >= 0)
+        ids, moves = ids[rows, cols], moves[rows, cols]
+        sizes = np.bincount(rows)
+        starts = sizes.cumsum() - sizes
+
+        def pool(x):
+            if len(sizes) == 1:
+                return x.mean(axis=0, keepdims=True)
+            return np.add.reduceat(x, starts, axis=0) / sizes[:, None].astype(np.float32)
+
         embedded = params["embedding.weight"][ids].reshape(len(ids), -1)
         inputs = np.concatenate((moves, embedded), axis=1)
         choices = linear(silu(linear(inputs, "move.0")), "move.2")
-        combined = np.concatenate((state, choices.mean(axis=0)))
+        combined = np.concatenate((state, pool(choices)), axis=1)
         context = linear(silu(linear(combined, "context.0")), "context.2")
-        hidden = linear(silu(choices + context), "policy.1")
+        hidden = linear(silu(choices + context[rows]), "policy.1")
         logits = linear(silu(hidden), "policy.3").ravel()
         if late is None:
             return logits
 
-        # Single-position equivalent of Refinement.forward. All rows are legal.
-        s = obs["scalars"]
-        head = "endgame." if s[fields.floor] >= late else "refine."
-        if boss_fight(s):
-            head = "city."
         embedding = params[head + "emb.weight"][ids].reshape(len(ids), -1)
         inputs = np.concatenate((moves, embedding, choices / 10), axis=1)
         options = silu(linear(inputs, head + "options.0"))
         options = norm(linear(options, head + "options.2"), head + "options.3")
-        rich = np.concatenate((state, extra(batch)[0]))
+        rich = np.concatenate((state, extra(batch)), axis=1)
         common = silu(norm(linear(rich, head + "common.0"), head + "common.1"))
-        actor = np.concatenate((common, context / 10, options.mean(axis=0)))
+        actor = np.concatenate((common, context / 10, pool(options)), axis=1)
         actor = silu(linear(actor, head + "actor.0"))
         actor = norm(linear(actor, head + "actor.2"), head + "actor.3")
-        delta = np.concatenate((options, options * actor), axis=1)
+        delta = np.concatenate((options, options * actor[rows]), axis=1)
         delta = silu(linear(delta, head + "delta.0"))
         delta = silu(linear(delta, head + "delta.2"))
-        prior = np.maximum(0.70 * (logits - logits.max()), -8)
+        best = np.maximum.reduceat(logits, starts)[rows]
+        prior = np.maximum(0.70 * (logits - best), -8)
         result = prior + linear(delta, head + "delta.4").ravel()
         prefs = params.get(head + "draft.preferences")
-        if prefs is not None and s[encoder.scalars.decision_kind] == reward:
+        if prefs is not None:
             verb = ids[:, 0]
             row = prefs[np.where(verb == take, ids[:, 1] - OFFSETS[1], 0)]
-            size = np.clip((state[13] - 0.75) * 4, -1, 2)
+            size = np.clip((state[rows, 13] - 0.75) * 4, -1, 2)
             bonus = 6 * (row[:, 0] + row[:, 1] * size)
-            result = params[head + "draft.scale"] * result + bonus * (
-                (verb == take) | (verb == skip)
+            result = np.where(
+                batch["scalars"][rows, fields.decision_kind] == reward,
+                params[head + "draft.scale"] * result + bonus * ((verb == take) | (verb == skip)),
+                result,
             )
         return result
+
+    def scores(obs):
+        s = obs["scalars"]
+        head = "endgame." if late is not None and s[fields.floor] >= late else "refine."
+        if boss_fight(s):
+            head = "city."
+        if search and s[fields.floor] == 56:
+            head = "late.heart."
+        return batch_scores({k: obs[k][None] for k in encoder_tables}, head)
+
+    def evaluate(x):
+        x = x[:, params["late.columns"]]
+        x = silu(norm(linear(x, "late.net.0"), "late.net.1"))
+        x = silu(linear(x, "late.net.4"))
+        x = silu(linear(x, "late.net.7"))
+        return 1 / (1 + np.exp(np.clip(-linear(x, "late.net.9"), -80, 80)))
+
+    if search:
+        plan = make_search(meta, schema, search, advance, batch_scores, evaluate)
 
     def guided(obs):
         if guide is None:
@@ -146,6 +179,8 @@ def load_policy(meta, hero, directory=".", *, previous=False):
         if late is not None:
             if boss_fight(obs["scalars"]):
                 result["city"] = True
+            if search and obs["scalars"][fields.floor] == 56:
+                result["heart"] = True
             action = guided(obs)
             if action is not None:
                 result["guide"] = int(action)
@@ -163,6 +198,10 @@ def load_policy(meta, hero, directory=".", *, previous=False):
                     "reason": reason,
                     "action": int(action),
                 }
+            elif search:
+                decision = plan(obs, action)
+                if decision:
+                    result["search"] = decision
         return result
 
     return predict

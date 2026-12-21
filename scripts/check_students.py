@@ -1,5 +1,6 @@
 """Check the published numpy policies against Torch over real A20H decisions."""
 
+import gzip
 import hashlib
 import json
 import runpy
@@ -13,6 +14,87 @@ from stsbot.a20.environment import Runs
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.refinement import RichEncoder
 from stsbot.a20.student import Student
+
+
+def check_search(out, meta, release, load_policy):
+    """Drive the exported search on a frozen boss decision with the native simulator."""
+    params = release["search"]
+    if hashlib.sha256((out / "late.npz").read_bytes()).hexdigest() != params["sha256"]:
+        raise ValueError("Wrong published turn value model")
+    example = json.loads(Path("experiments/browser-v1.4/example.json").read_text(encoding="utf8"))
+    game = Runs(1, 2026, [int(example["seed"])], character="silent")
+    for action in example["prefix"]:
+        assert not game.step([action])["terminated"][0]
+    obs = {k: v[0] for k, v in game.observe().items()}
+    assert obs["scalars"][game.schema.col("scalars", "floor")] == 50
+    env = game.env
+    branches = None
+    steps = []
+
+    def advance(request):
+        nonlocal branches
+        indices, actions, seeds = request.T.astype(np.int64)
+        block = env.alloc_pool_block(len(indices))
+        if branches is None:
+            assert (seeds >= 0).all()
+            roots, failed = env.pool_roots(np.zeros_like(indices), seeds, strict=False)
+            assert not len(failed)
+            branches = env.pool_expand(roots, actions, block)
+        else:
+            assert (seeds == -1).all()
+            env.pool_step(branches[indices], actions, block)
+        assert not block["error_code"].any() and not block["truncated"].any()
+        raw = b"".join(
+            block[k].tobytes() for k in (*game.schema.obs_tables, "events", "terminated")
+        )
+        steps.append({"request": request.tolist(), "sha256": hashlib.sha256(raw).hexdigest()})
+        return raw
+
+    old = load_policy(meta, "silent", out, previous=True)(obs)
+    assert "search" not in old
+    assert np.flatnonzero(obs["mask"])[np.argmax(old["scores"])] == example["prior"]
+    predict = load_policy(meta, "silent", out, search=params, advance=advance)
+    try:
+        result = predict(obs)
+    finally:
+        env.pool_clear()
+    np.testing.assert_array_equal(old["scores"], result["scores"])
+    assert result["search"]["action"] == example["chosen"]
+    assert result["search"]["changed"] and len(steps) > 1
+    print(
+        "Silent lookahead verified", example["prior"], "->", example["chosen"], len(steps), "steps"
+    )
+    example_steps = steps
+    # Also cover the other branch of the entrance decision and the Heart head.
+    with gzip.open("experiments/browser-v1.4/review.jsonl.gz", "rt") as f:
+        trace = next(t for t in map(json.loads, f) if t["index"] == 32756)
+    game = Runs(1, 2026, [14503501355134772913], character="silent")
+    env = game.env
+    predict = load_policy(meta, "silent", out, search=params, advance=advance)
+    floor = game.schema.col("scalars", "floor")
+    verified = set()
+    expected = trace["prefix"] + trace["planned"]
+    for i, action in enumerate(expected):
+        obs = {k: v[0] for k, v in game.observe().items()}
+        stage = int(obs["scalars"][floor])
+        if stage in (50, 51, 55, 56) and stage not in verified:
+            branches = None
+            steps = []
+            try:
+                result = predict(obs)
+            finally:
+                env.pool_clear()
+            if stage < 55:
+                assert result["search"] == {"pair": False}
+            else:
+                assert result["search"]["action"] == action
+                assert bool(result.get("heart")) == (stage == 56)
+                assert steps
+            verified.add(stage)
+        assert bool(game.step([action])["terminated"][0]) == (i == len(expected) - 1)
+    assert verified == {50, 51, 55, 56}
+    assert game.result(0)["heart_killed"] and game.result(0)["hp"] == 17
+    return example_steps
 
 
 @torch.no_grad()
@@ -30,6 +112,7 @@ def check(out, seeds=None):
             model = Student.load(path, hero)
             predict = load_policy(meta, hero, out, previous=previous)
             verify_run(game, model, predict, previous)
+    return check_search(out, meta, releases["models"]["silent"], load_policy)
 
 
 def verify_run(game, model, predict, previous):
@@ -97,4 +180,5 @@ def verify_run(game, model, predict, previous):
 
 if __name__ == "__main__":
     torch.set_num_threads(1)
-    check(Path("runs/advisor-site"))
+    steps = check(Path("runs/advisor-site"))
+    Path("runs/expected-search.json").write_text(json.dumps(steps), encoding="utf8")
