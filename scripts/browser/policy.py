@@ -64,6 +64,9 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
             raise ValueError("Expected a Silent simulator for lookahead")
         with np.load(Path(directory) / "late.npz") as value:
             params.update({"late." + k: value[k] for k in value.files})
+        if search.get("city"):
+            with np.load(Path(directory) / "city.npz") as value:
+                params.update({"boss." + k: value[k] for k in value.files})
         if act3:
             with np.load(Path(directory) / "act3.npz") as value:
                 rules = json.loads(str(value["rules"]))
@@ -109,8 +112,8 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
 
     def batch_scores(batch, head):
         state, moves, ids, actions = encoder(batch)
-        # Pack legal options before the dense layers. Within a rollout only
-        # the endgame head is used and every row is in the same encounter.
+        # Pack legal options before the dense layers. All rollout rows use the
+        # same encounter-specific policy.
         rows, cols = np.nonzero(actions >= 0)
         ids, moves = ids[rows, cols], moves[rows, cols]
         sizes = np.bincount(rows)
@@ -168,8 +171,7 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
             head = "late.heart."
         return batch_scores({k: obs[k][None] for k in encoder_tables}, head)
 
-    def evaluate(x, elite=False):
-        prefix = "act3." if elite else "late."
+    def evaluate(x, prefix="late."):
         x = x[:, params[prefix + "columns"]]
         net = prefix + "net."
         x = silu(norm(linear(x, net + "0"), net + "1"))

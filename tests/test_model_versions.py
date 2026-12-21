@@ -70,8 +70,8 @@ def test_partial_release_preserves_the_original_benchmark(tmp_path):
     info = check_versions()
     old = next(item for item in info["history"] if item["version"] == "v1.2")
     assert current_targets(old) == {"defect", "watcher"}
-    assert info["archive"]["silent"]["version"] == "v1.3"
-    assert info["previous"]["silent"]["version"] == "v1.4"
+    assert [m["version"] for m in info["archive"]["silent"]] == ["v1.4", "v1.3"]
+    assert info["previous"]["silent"]["version"] == "v1.5"
     old.pop("retired")
     path = tmp_path / "overlap.json"
     path.write_text(json.dumps(info))
@@ -82,8 +82,9 @@ def test_partial_release_preserves_the_original_benchmark(tmp_path):
 @pytest.mark.parametrize("field", ["trials", "turns", "threshold", "sha256"])
 def test_late_search_is_pinned_to_the_current_silent_release(tmp_path, field):
     info = check_versions()
-    assert "search" not in info["archive"]["silent"]
-    assert "act3" not in info["previous"]["silent"]["search"]
+    assert "search" not in info["archive"]["silent"][1]
+    assert "act3" not in info["archive"]["silent"][0]["search"]
+    assert "city" not in info["previous"]["silent"]["search"]
     path = tmp_path / "wrong-search.json"
     info["models"]["silent"]["search"][field] = 0
     path.write_text(json.dumps(info))
@@ -101,12 +102,31 @@ def test_act3_search_is_pinned(tmp_path, field):
         check_versions(path)
 
 
+@pytest.mark.parametrize("field", ["trials", "turns", "threshold", "sha256"])
+def test_act2_boss_search_is_pinned(tmp_path, field):
+    info = check_versions()
+    info["models"]["silent"]["search"]["city"][field] = 0
+    path = tmp_path / "wrong-city.json"
+    path.write_text(json.dumps(info))
+    with pytest.raises(ValueError, match="silent"):
+        check_versions(path)
+
+
 def test_archived_model_can_reuse_only_the_same_base_weights(tmp_path):
     info = check_versions()
-    info["archive"]["silent"]["sha256"] = "0" * 64
+    info["archive"]["silent"][0]["sha256"] = "0" * 64
     path = tmp_path / "wrong-archive.json"
     path.write_text(json.dumps(info))
     with pytest.raises(ValueError, match="archived"):
+        check_versions(path)
+
+
+def test_saved_comparison_must_match_the_recording(tmp_path):
+    info = check_versions()
+    info["models"]["silent"]["examples"][0]["sha256"] = "0" * 64
+    path = tmp_path / "wrong-recording.json"
+    path.write_text(json.dumps(info))
+    with pytest.raises(ValueError, match="digest"):
         check_versions(path)
 
 
@@ -336,22 +356,162 @@ def test_act3_encounter_parents_are_disjoint():
     assert metadata["epoch"] == min(metadata["history"], key=lambda e: e["mse"])["epoch"]
 
 
+def test_city_comparison_reproduces_the_homepage():
+    from sts_env import EVAL_BIT, eval_seed
+
+    from scripts.version_stats import (
+        COUNT,
+        MASTER,
+        START,
+        benchmark,
+        city_floor,
+        metrics,
+        read_rows,
+    )
+
+    info = check_versions()
+    threshold = info["models"]["silent"]["search"]["city"]["threshold"]
+    assert threshold == 0.5
+    games = set()
+    for split, start, count in (("selection", 0, 100000), ("holdout", START, COUNT)):
+        prior, candidate = [], []
+        for i, row in enumerate(read_rows(split), start):
+            assert int(row["index"]) == i
+            seed = int(row["game_seed"])
+            assert seed & EVAL_BIT and seed == eval_seed(MASTER, i) and seed not in games
+            games.add(seed)
+            a, b = int(row["prior_floor"]), int(row["city_floor"])
+            if a < 33:
+                assert not row["boss"] and not row["estimate"] and a == b
+            else:
+                assert row["boss"] in {"Automaton", "Champ", "Collector"} and b >= 33
+                assert 0 <= float(row["estimate"]) <= 1
+            for name, floor in (("prior", a), ("city", b)):
+                assert 0 <= floor <= 57
+                assert (int(row[name + "_hp50"]) > 0) == (floor >= 50)
+            prior.append(a)
+            candidate.append(city_floor(row, threshold))
+        assert len(prior) == count
+        if split == "selection":
+            stages = (33, 34, 45, 50, 51, 55, 56, 57)
+            assert [sum(f >= n for f in prior) for n in stages] == [
+                31665,
+                5041,
+                1400,
+                704,
+                78,
+                13,
+                10,
+                0,
+            ]
+            assert [sum(f >= n for f in candidate) for n in stages] == [
+                31665,
+                6122,
+                1663,
+                824,
+                106,
+                17,
+                10,
+                1,
+            ]
+
+    # Only the later, disjoint starts contribute to the chart.
+    data = benchmark(threshold)
+    assert info["benchmark"] == data
+    entry = next(item for item in info["history"] if item["version"] == "v1.6")
+    assert entry["hero"] == data["hero"] and entry["metrics"] == metrics(data)
+    assert data["count"] == 20000 and "2万" in entry["sample"]
+    assert data["versions"] == [f"v1.{i}" for i in range(7)]
+    assert [m["before"] for m in entry["metrics"]] == [1042, 289, 146]
+    assert [m["after"] for m in entry["metrics"]] == [1271, 340, 165]
+    by_floor = {stage["floor"]: stage["rows"] for stage in data["stages"]}
+    assert by_floor[34][-1] == [1271, 434, 205]
+    assert [r[0] for r in by_floor[56][-2:]] == [2, 3]
+    assert [r[0] for r in by_floor[57][-2:]] == [0, 0]
+    for stage in data["stages"]:
+        n = stage["floor"]
+        assert stage["rows"][-1] == [
+            sum(f >= n for f in candidate),
+            sum(a < n <= b for a, b in zip(prior, candidate, strict=True)),
+            sum(b < n <= a for a, b in zip(prior, candidate, strict=True)),
+        ]
+        last = stage["rows"][0][0]
+        for total, gained, lost in stage["rows"]:
+            assert total == last + gained - lost
+            last = total
+
+
+def test_floor_33_preview_matches_both_native_runs():
+    import gzip
+
+    from scripts.version_stats import ROOT, read_rows
+
+    info = check_versions()
+    release = info["models"]["silent"]
+    example = release["examples"][0]
+    with gzip.open(ROOT / f"match-{example['seed']}.json.gz") as f:
+        old, new = json.load(f)
+    assert old["version"] == example["from"] and new["version"] == release["version"]
+    assert old["seed"] == new["seed"]
+    row = next(r for r in read_rows("selection") if r["game_seed"] == str(new["seed"]))
+    assert float(row["estimate"]) < release["search"]["city"]["threshold"]
+    assert [row["prior_floor"], row["city_floor"]] == ["33", "57"]
+    with gzip.open(ROOT / "selection.jsonl.gz", "rt") as f:
+        log = next(t for t in map(json.loads, f) if t["index"] == int(row["index"]))
+    for run, name in ((old, "prior"), (new, "city")):
+        assert [f["chosen"] for f in run["frames"]] == log["prefix"] + log[name]
+    assert not old["win"] and new["win"] and new["hp"] == 25
+
+
+def test_city_training_uses_separate_parent_runs():
+    import gzip
+    from collections import Counter
+
+    from sts_env import EVAL_BIT
+
+    from scripts.train_city import SOURCE, entrances
+
+    with gzip.open(SOURCE, "rt") as f:
+        cases = list(map(json.loads, f))
+    assert len({c["seed"] for c in cases}) == len(cases) == 3054
+    assert all(c["actions"] and not c["seed"] & EVAL_BIT for c in cases)
+    assert Counter(c["fold"] for c in cases) == {"fit": 2201, "dev": 435, "test": 418}
+    assert Counter(c["boss"] for c in cases) == {"Champ": 999, "Automaton": 1035, "Collector": 1020}
+    metadata = json.loads(SOURCE.with_name("city-fit.json").read_text(encoding="utf8"))
+    for fold in ("fit", "dev"):
+        for source in ("act2", "focus"):
+            parents = {r["seed"] for r in entrances(source, fold)}
+            assert len(parents) == metadata[fold][source]["parents"]
+    with pytest.raises(ValueError, match="cohort"):
+        list(entrances("act2", "test"))
+    assert sum(r["games"] for r in metadata["fit"].values()) == 31251
+    assert sum(r["states"] for r in metadata["fit"].values()) == 256457
+    best = min(metadata["history"], key=lambda e: e["score"])
+    assert best["score"] == metadata["best"] and best["epoch"] == 2
+
+
+def test_browser_seed_parser():
+    import argparse
+
+    from scripts.play_browser import parse_seed
+
+    assert parse_seed(" 573b8gb4kx5vd ") == 17581108320874744813
+    assert parse_seed("O1") == parse_seed("01") == 1
+    assert parse_seed("0") == 0
+    for invalid in ("", "Z" * 13, "0" * 14, "1-1", "１２３"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            parse_seed(invalid)
+
+
 def test_exported_models_match_pytorch(tmp_path):
     import torch
 
     from scripts.check_students import check
+    from scripts.play_browser import metadata
     from scripts.seed_pages import bundle_students
     from stsbot.a20.environment import Runs
-    from stsbot.a20.review import V
 
-    game = Runs(1, 0)
-    schema = game.schema
-    meta = {
-        "v": V,
-        "tables": [(k, v.dtype.str, v.shape[1:]) for k, v in game.observe().items()],
-        "columns": {k: [c.name for c in v.columns] for k, v in schema.tables.items()},
-        "enums": schema.enums,
-    }
+    meta = metadata(Runs(1, 0))
     (tmp_path / "encoder.json").write_text(json.dumps(meta))
     bundle_students(tmp_path)
     previous = torch.get_num_threads()

@@ -14,7 +14,14 @@ from textwrap import indent
 import numpy as np
 
 from scripts import combat_demo as demo
-from scripts.model_versions import ACT3_VALUE, LATE_VALUE, MODELS, PREVIOUS
+from scripts.model_versions import (
+    ACT3_VALUE,
+    CITY_VALUE,
+    LATE_VALUE,
+    MODELS,
+    PREVIOUS,
+    check_versions,
+)
 from scripts.run_demo import option, run_state
 from stsbot.a20 import approach, build, heart, itinerary, silent_guide, student
 from stsbot.a20.combat_value import TurnFeatures
@@ -151,6 +158,7 @@ def bundle_students(out):
     (out / "policy.py").write_text("\n".join(header), encoding="utf8")
     shutil.copyfile(LATE_VALUE, out / "late.npz")
     shutil.copyfile(ACT3_VALUE, out / "act3.npz")
+    shutil.copyfile(CITY_VALUE, out / "city.npz")
     for hero, previous in PREVIOUS.items():
         shutil.copyfile(MODELS[hero], out / f"{hero}.npz")
         shutil.copyfile(previous, out / f"{hero}-previous.npz")
@@ -158,6 +166,7 @@ def bundle_students(out):
 
 def bundle_encoder(root, out):
     bundle_students(out)
+    bundle_comparisons(out)
     model = root / "models/pi3c10"
     cfg = json.loads((model / "agent.json").read_text(encoding="utf8"))
     # Only input features go through numpy. All the transformer layers run in ONNX.
@@ -190,6 +199,15 @@ def bundle_encoder(root, out):
     (out / "encoder.json").write_text(json.dumps(meta), encoding="utf8")
     shutil.copyfile(root / "python/sts_bridge/net.py", out / "net.py")
     bundle_trace(out)
+
+
+def bundle_comparisons(out):
+    """Ship the recorded comparison pairs separately for on-demand playback."""
+    model = check_versions()["models"]["silent"]
+    directory = Path("experiments") / ("browser-" + model["version"])
+    for item in model["examples"]:
+        filename = f"match-{item['seed']}.json.gz"
+        shutil.copyfile(directory / filename, out / filename)
 
 
 def bundle_trace(out):

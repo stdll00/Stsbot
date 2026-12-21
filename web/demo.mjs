@@ -1,5 +1,5 @@
 import {heroes} from "./stats.mjs?v=10";
-import {decide} from "./combat.mjs?v=10";
+import {decide as scoreFrame} from "./combat.mjs?v=10";
 import {mountRun} from "./run.mjs?v=10";
 import {portrait,forecast,icon,illustratedCard} from "./art.mjs?v=5";
 
@@ -99,7 +99,12 @@ export function mountDemo(root,options) {
 function mountPlayer(root,options,full) {
   root.dataset.hero="ironclad";
   root.classList.toggle("run-view",full);
-  const {ort,session,battles,tie,jp,fetchFile}=options;
+  const {battles,tie,jp,fetchFile,loadIron}=options;
+  // Student frames contain the scores from their own worker. Load ONNX only for Ironclad.
+  async function decide(ort,session,bank,frame,tie){
+    if(!frame.scores&&!session)({ort,session}=await loadIron());
+    return scoreFrame(ort,session,bank,frame,tie);
+  }
   const el = id => document.getElementById(id);
   root.innerHTML = `
     ${full?`<div id="variations" hidden></div><dialog id="forkDialog" aria-label="介入シミュレーション"></dialog>`:""}
@@ -291,7 +296,9 @@ function mountPlayer(root,options,full) {
     const f=frames[index];
     try {
       const started=performance.now();
-      const {values,best}=await decide(ort,session,bank,f,tie);
+      const {ort,session}=await loadIron();
+      if(ticket!==generation)return;
+      const {values,best}=await scoreFrame(ort,session,bank,f,tie);
       if(ticket!==generation)return;
       const manual=!index && el("opener").value!=="";
       current=manual?f.moves.find(m=>m.id===+el("opener").value):f.moves[best];

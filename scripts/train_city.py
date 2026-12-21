@@ -1,0 +1,225 @@
+"""Rebuild Silent's floor 33 evaluator from the published boss entrances."""
+
+import argparse
+import gzip
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from sts_env import EVAL_BIT, vocab_names
+from sts_env._native import EnvEpisode
+from torch.nn import functional as F
+
+from scripts.model_versions import MODELS
+from stsbot.a20.combat_value import TurnFeatures, TurnValue
+from stsbot.a20.environment import Runs, config_for
+from stsbot.a20.long_train import device_batch, dump
+from stsbot.a20.student import Student
+
+SOURCE = Path("experiments/browser-v1.6/encounters.jsonl.gz")
+SOURCES = ("act2", "focus")
+WIDTH = 384
+BOSSES = ["BronzeAutomaton", "Champ", "TheCollector"]
+MONSTERS = [vocab_names()["monster"].index(name) + 1 for name in BOSSES]
+
+
+def boss_hp(obs, schema):
+    data = obs["monsters"]
+    bosses = np.isin(data[:, :, schema.col("monsters", "monster_id")], MONSTERS)
+    return (data[:, :, schema.col("monsters", "hp")].clip(0) * bosses).sum(1)
+
+
+def entrances(source, fold):
+    if source not in SOURCES or fold not in ("fit", "dev"):
+        raise ValueError("Unexpected training cohort")
+    with gzip.open(SOURCE, "rt") as stream:
+        for row in map(json.loads, stream):
+            if row["source"] == source and row["fold"] == fold:
+                seed = row["seed"]
+                actual = "fit" if seed % 20 < 14 else "dev" if seed % 20 < 17 else "test"
+                if seed & EVAL_BIT or actual != fold:
+                    raise ValueError("Boss fights must stay in the training split of their parent")
+                yield row
+
+
+def bank(source, fold):
+    for row in entrances(source, fold):
+        ep = EnvEpisode(config_for("silent"), row["seed"])
+        for move in row["actions"][:-1]:
+            if ep.step(move):
+                raise ValueError("Incomplete boss entrance")
+        yield ep, row["actions"][-1], row["seed"]
+
+
+@torch.inference_mode()
+def collect(root, source, fold, device):
+    seed = 71200732 + SOURCES.index(source) + 10 * (fold == "dev")
+    rng = np.random.default_rng(seed)
+    pool = list(bank(source, fold))
+    width, steps = WIDTH, 2100 if fold == "fit" else 360
+    g = Runs(width, 9831, character="silent", threads=3)
+    model = Student.load(MODELS["silent"], "silent").to(device)
+    # The original rollout policy predates the floor 33 head.
+    model.city = model.endgame = None
+    encode = model.encoder(g.schema)
+    sc = g.schema
+    fields = {name: sc.col("scalars", name) for name in ("turn", "floor", "decision_kind", "hp")}
+    combat = sc.code("decision_kind", "COMBAT_TURN")
+    clear = sc.col("events", "combat_won")
+    features = TurnFeatures(sc)
+    ids = np.zeros(width, dtype=int)
+    prev = np.zeros(width, dtype=int)
+    maximum = np.zeros(width, dtype=int)
+    labels = []
+    states = []
+    origins = []
+    games = won = 0
+
+    def restart(i):
+        template, move, parent = pool[rng.integers(len(pool))]
+        ids[i] = len(labels)
+        labels.append([0, 0, 0, 0, parent])
+        prev[i] = 0
+        ep = template.copy()
+        if rng.random() >= 0.06:
+            ep.determinize(int(rng.integers(1, EVAL_BIT)))
+        if ep.step(move):
+            raise ValueError("Unexpected terminal boss entrance")
+        g.env.load_episode(i, ep)
+        current = g.observe()
+        for key, value in ep.observation().items():
+            current[key][i] = value[0]
+
+    for i in range(width):
+        restart(i)
+    for t in range(steps):
+        obs = g.observe()
+        scalars = obs["scalars"]
+        if (scalars[:, fields["floor"]] != 33).any() or (
+            g.env.episode_seeds() & np.uint64(EVAL_BIT)
+        ).any():
+            raise ValueError("Only Act 2 training fights are allowed")
+        hp = boss_hp(obs, sc)
+        fresh = prev == 0
+        maximum[fresh] = hp[fresh]
+        if not maximum.all():
+            raise ValueError("Missing boss")
+        turn = scalars[:, fields["turn"]]
+        rows = np.flatnonzero((prev != turn) & (scalars[:, fields["decision_kind"]] == combat))
+        if len(rows):
+            states.append(features(obs, rows).astype(np.float16))
+            origins.append(ids[rows])
+            prev[rows] = turn[rows]
+        x = device_batch(encode(obs), device)
+        moves = x.actions.gather(1, model(x)[0].argmax(1, keepdim=True))
+        out = g.step(moves.flatten().cpu().numpy())
+        win = out["events"][:, clear] > 0
+        done = win | (out["terminated"] > 0)
+        games += int(done.sum())
+        won += int(win.sum())
+        for i in np.flatnonzero(done):
+            # On a loss the engine has already reset. Read the final pre-action boss HP.
+            remaining = 0 if win[i] else hp[i]
+            life = int(out["scalars"][i, fields["hp"]]) if win[i] else 0
+            labels[ids[i]][:4] = [int(win[i]), life, remaining, maximum[i]]
+            restart(i)
+    ids = np.concatenate(origins)
+    outcomes = np.asarray(labels, dtype=np.int64)[ids]
+    keep = outcomes[:, 3] > 0
+    x = np.concatenate(states)
+    states.clear()
+    root.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        root / f"{source}-{fold}.npz",
+        x=x[keep],
+        y=outcomes[keep, :4],
+        games=games,
+        won=won,
+        parents=outcomes[keep, 4],
+        seed=seed,
+    )
+    print(source, fold, games, "fights", keep.sum(), "turns", flush=True)
+
+
+def dataset(root, fold, device):
+    x, y = [], []
+    counts = {}
+    for source in SOURCES:
+        with np.load(root / f"{source}-{fold}.npz") as z:
+            parents = np.unique(z["parents"])
+            expected = {r["seed"] for r in entrances(source, fold)}
+            if set(map(int, parents)) != expected:
+                raise ValueError("Mixed folds")
+            won, hp, left, initial = z["y"].T
+            if np.any(initial <= 0) or np.any((won > 0) & (left > 0)):
+                raise ValueError("Invalid boss outcome")
+            labels = np.column_stack([won, hp.clip(0, 80) / 80, 1 - (left / initial).clip(0, 1)])
+            x.append(torch.from_numpy(z["x"]).to(device))
+            y.append(torch.tensor(labels, dtype=torch.float32, device=device))
+            counts[source] = {
+                "games": int(z["games"]),
+                "wins": int(z["won"]),
+                "parents": len(parents),
+                "states": len(labels),
+            }
+    return torch.cat(x), torch.cat(y), counts
+
+
+def fit(root, output, device, epochs):
+    torch.manual_seed(71321010)
+    x, y, train = dataset(root, "fit", device)
+    vx, vy, dev = dataset(root, "dev", device)
+    cols = torch.nonzero(x.amax(0) != x.amin(0)).flatten()
+    net = TurnValue(cols).to(device)
+    x, vx = (a.index_select(1, cols) for a in (x, vx))
+    opt = torch.optim.AdamW(net.parameters(), lr=0.0015, fused=device == "cuda")
+    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs, eta_min=0.00015)
+    weight = torch.tensor([1.0, 1.1, 0.65], device=device)
+    history = []
+    best = float("inf")
+    print(train, dev, len(cols), flush=True)
+    for epoch in range(1, epochs + 1):
+        net.train()
+        for rows in torch.randperm(len(x), device=device).split(1536):
+            logits = net.net(x[rows].float())
+            loss = F.binary_cross_entropy_with_logits(logits, y[rows], weight=weight)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+        schedule.step()
+        with torch.inference_mode():
+            net.eval()
+            pred = torch.cat([net.net(b.float()).sigmoid() for b in vx.split(4096)])
+            errors = (vy - pred).square().mean(0)
+            score = float((weight * errors).sum())
+            history.append({"epoch": epoch, "mse": errors.tolist(), "score": score})
+            if score < best:
+                best = score
+                net.save(output)
+            print(epoch, round(score, 6), round(best, 6))
+    dump(
+        output.with_suffix(".json"),
+        {"fit": train, "dev": dev, "columns": len(cols), "history": history, "best": best},
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=Path("runs/train-city"))
+    parser.add_argument(
+        "--device", choices=("cpu", "cuda"), default="cuda" if torch.cuda.is_available() else "cpu"
+    )
+    parser.add_argument("--reuse", action="store_true", help="Reuse generated turn observations")
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    args.output.mkdir(parents=True, exist_ok=True)
+    if not args.reuse:
+        for source in SOURCES:
+            for fold in ("fit", "dev"):
+                collect(args.output, source, fold, args.device)
+    fit(args.output, args.output / "city.npz", args.device, 18)
+
+
+if __name__ == "__main__":
+    main()

@@ -16,11 +16,19 @@ ROOT = Path("experiments/browser-v1.5")
 
 def verify():
     with gzip.open(ROOT / "holdout.csv.gz", "rt") as f:
-        rows = list(csv.DictReader(f))
+        rows = {int(row["index"]): row for row in csv.DictReader(f)}
     with gzip.open(ROOT / "holdout.jsonl.gz", "rt") as f:
         traces = list(map(json.loads, f))
-    expected = [i for i, r in enumerate(rows) if int(r["prior_floor"]) >= 34]
+    expected = [i for i, r in rows.items() if int(r["prior_floor"]) >= 34]
     assert [trace["index"] for trace in traces] == expected
+    replay_traces(rows, traces, 34, ("prior", "deck", "planned"))
+    print(len(traces), "matched Act III prefixes and all three continuations verified")
+
+
+def replay_traces(
+    rows, traces, start, variants, *, entry_tables=(), check_entry=None, protect_keys=True
+):
+    """Check shared prefixes and complete tails, optionally evaluating the first observation."""
     schema = Runs(1, 0, character="silent").schema
     guard = KeyGuard(schema)
     floor, hp = (schema.col("scalars", k) for k in ("floor", "hp"))
@@ -30,13 +38,14 @@ def verify():
     for offset in range(0, len(traces), 16):
         batch = traces[offset : offset + 16]
         games = [rows[t["index"]] for t in batch]
-        for variant in ("prior", "deck", "planned"):
+        for variant in variants:
             logs = [t["prefix"] + t[variant] for t in batch]
             bounds = np.cumsum([0, *map(len, logs)])
             moves = np.concatenate(logs).astype(np.int32)
-            obs = schema.alloc_rows(
-                len(moves), tables=["scalars", "mask", "paths", "potions", "options"]
-            )
+            tables = ["scalars", "mask", "paths", "potions", "options"]
+            if variant == variants[0]:
+                tables.extend(k for k in entry_tables if k not in tables)
+            obs = schema.alloc_rows(len(moves), tables=tables)
             result = replay_games(
                 config_for("silent"),
                 [int(g["game_seed"]) for g in games],
@@ -50,7 +59,10 @@ def verify():
             assert result["terminated"].all()
             np.testing.assert_array_equal(result["t"], np.diff(bounds))
             assert obs["mask"][np.arange(len(moves)), moves].all()
-            for j in np.flatnonzero(guard.candidates(obs)):
+            if check_entry and variant == variants[0]:
+                entries = bounds[:-1] + [len(t["prefix"]) for t in batch]
+                check_entry(obs, entries, games)
+            for j in np.flatnonzero(guard.candidates(obs)) if protect_keys else ():
                 change = guard.restrict({k: v[j] for k, v in obs.items()}, moves[j])
                 if change is not None:
                     k = np.searchsorted(bounds, j, side="right") - 1
@@ -58,7 +70,7 @@ def verify():
             for i, (trace, row) in enumerate(zip(batch, games, strict=True)):
                 states = obs["scalars"][bounds[i] : bounds[i + 1]]
                 entry = len(trace["prefix"])
-                assert states[:entry, floor].max() < 34 and states[entry, floor] == 34
+                assert (states[:entry, floor] < start).all() and states[entry, floor] == start
                 first_boss = np.flatnonzero(states[:, floor] == 50)
                 health = int(states[first_boss[0], hp]) if len(first_boss) else 0
                 assert health == int(row[variant + "_hp50"])
@@ -66,7 +78,6 @@ def verify():
                 win = int(result["outcome"][i] == victory)
                 assert int(states[:, floor].max()) + win == int(row[variant + "_floor"])
     assert not failures, failures[:30]
-    print(len(traces), "matched Act III prefixes and all three continuations verified")
 
 
 if __name__ == "__main__":

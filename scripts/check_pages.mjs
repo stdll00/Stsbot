@@ -9,10 +9,11 @@ import {recovery} from "../runs/advisor-site/route.mjs";
 import {buildJournal,outcome} from "../runs/advisor-site/journal.mjs";
 import {eventName,eventChoice} from "../runs/advisor-site/events.mjs";
 import {bankFor} from "../runs/advisor-site/fork.mjs";
-import {firstDifference} from "../runs/advisor-site/compare.mjs";
+import {firstDifference,sharedDecisions,unpackExample} from "../runs/advisor-site/compare.mjs";
 const versions=JSON.parse(readFileSync("runs/advisor-site/versions.json"));
-assert.equal(parseSeed(versions.models.silent.example),"9976855668059727242");
-assert.equal(parseSeed(versions.models.silent.heartExample),"14503501355134772913");
+assert.equal(parseSeed(versions.models.silent.example),"17581108320874744813");
+assert.deepEqual(versions.models.silent.examples.map(e=>parseSeed(e.seed)),
+  ["17581108320874744813","9976855668059727242","14503501355134772913"]);
 for(const hero of Object.keys(versions.previous)){
   const model=versions.models[hero];
   assert.notEqual(model.version,versions.previous[hero].version);
@@ -35,6 +36,7 @@ assert.deepEqual(await decide(null,null,null,searched),{values:guided.scores,bes
 assert.match(recommendation(searched),/先読み.*変更/);
 const elite={...searched,search:{...searched.search,turns:2,encounter:{floor:40,active:true}}};
 assert.match(recommendation(elite),/エリート戦.*2ターン先読み/);
+assert.match(recommendation({...elite,city:true}),/第2幕ボス戦.*2ターン先読み/);
 const protectedRun={...elite,keyGuard:{action:99,reason:"smoke"}};
 assert.equal((await decide(null,null,null,protectedRun)).best,0);
 assert.match(recommendation(protectedRun),/緑の鍵/);
@@ -99,9 +101,50 @@ assert.match(recovery(run.frames,14,run),/48 → 54/);
 assert.match(recovery(run.frames,585,run),/107 → 112/);
 const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.wasm"));
 {
-  // Replay the exported policy's branch requests against WASM, byte for byte.
-  const sample=JSON.parse(readFileSync("experiments/browser-v1.4/example.json"));
-  const steps=JSON.parse(readFileSync("runs/expected-search.json"));
+  // Replay both sides of every quick comparison. No recorded action may override
+  // the recommendation or diverge from a legal A20H engine transition.
+  const {columns}=JSON.parse(read("encoder.json"));
+  const {examples,version}=versions.models.silent;
+  let count=0;
+  for(const [n,example] of examples.entries()){
+    const bytes=read("match-"+example.seed+".json.gz");
+    const [[old],[current]]=await unpackExample(bytes,example,"silent",version);
+    await assert.rejects(unpackExample(bytes,example,"silent","v0.0"),/version mismatch/);
+    const at=firstDifference(old.frames,current.frames);
+    const index=sharedDecisions(old,version,true);
+    assert(index>0&&index<=at);
+    assert.equal(current.frames[index].floor,33);
+    assert.deepEqual(old.frames.slice(0,index),current.frames.slice(0,index));
+    assert.equal(sharedDecisions({...old,frames:old.frames.slice(0,index-1)},version,true),index-1);
+    assert.equal(sharedDecisions(old,version,false),0);
+    assert.equal(sharedDecisions({...old,hero:"defect"},version,true),0);
+    assert.equal(sharedDecisions(old,"v1.7",true),0);
+    assert.equal(at,[491,534,1352][n]);
+    assert.equal(current.frames[at].floor,[33,40,55][n]);
+    assert.equal(current.hp,[25,0,17][n]);
+    for(const replay of [old,current]){
+      engine.start(BigInt(replay.seed),1);
+      for(const [i,frame] of replay.frames.entries()){
+        const state=new Int32Array(engine.memory.buffer,engine.observe(),columns.scalars.length);
+        for(const k of ["floor","hp","act","gold"])
+          assert.equal(state[columns.scalars.indexOf(k)],frame[k]);
+        if(frame.enemies)assert.equal(state[columns.scalars.indexOf("turn")],frame.turn);
+        assert(!frame.manual);
+        const {best}=await decide(null,null,null,frame);
+        assert.equal(frame.moves[best].id,frame.chosen);
+        assert.equal(engine.step(frame.chosen),Number(i===replay.frames.length-1));
+        count++;
+      }
+      const stats=new Int32Array(engine.memory.buffer,engine.stats(),columns.ep_stats.length);
+      for(const [key,value] of Object.entries({hp:replay.hp,heart_killed:+replay.win,illegal_actions:0,ascension:20}))
+        assert.equal(stats[columns.ep_stats.indexOf(key)],value);
+    }
+  }
+  console.log(count,"recorded comparison decisions matched the WASM simulator");
+}
+// Replay both bosses' exported branch requests against WASM, byte for byte.
+for(const sample of JSON.parse(readFileSync("runs/expected-search.json"))){
+  const {steps}=sample;
   const {tables,columns}=JSON.parse(read("encoder.json"));
   const width=tables.reduce((n,[,dt,shape])=>n+Number(dt.at(-1))*shape.reduce((a,b)=>a*b),0);
   engine.start(BigInt(sample.seed),1);

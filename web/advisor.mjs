@@ -35,7 +35,7 @@ const bosses = {1:{55:"スライムボス",35:"ヘクサゴースト",63:"ガー
 const starter = {hp:68,max_hp:75,gold:99,energy_master:3,deck:{"Strike_R":5,Defend_R:4,Bash:1,AscendersBane:1},relics:["Burning Blood"],boss:55,floor:1,room_kind:1};
 const fresh = ()=>structuredClone(starter);
 const memory = "stsbot.run.v1";
-let run=fresh(), kind, vocab, names, trials, ort, session, bank, loadTask, version=0;
+let run=fresh(), kind, vocab, names, trials, ort, session, loadTask, bankTask, version=0;
 let bonuses=["REMOVE_CARD","HUNDRED_GOLD","TRANSFORM_TWO_CARDS","BOSS_RELIC"], cost="TEN_PERCENT_HP_LOSS", openingBoss=55, short=false;
 let rewards=["Shrug It Off","Headbutt","Inflame"], relicChoices=["Coffee Dripper","Snecko Eye","Runic Pyramid"];
 const total = deck => Object.values(deck).reduce((a,b)=>a+b,0);
@@ -60,9 +60,16 @@ function notice(message=""){
   $("error").textContent=message;
 }
 async function load(){
-  [ort,bank] = await Promise.all([import("./ort.wasm.min.mjs"),fetchFile("vectors.bin",false).then(b=>new Float32Array(b))]);
+  ort=await import("./ort.wasm.min.mjs");
   ort.env.wasm.numThreads=1;
   session=await ort.InferenceSession.create(await fetchFile("ironclad-v2.onnx",false),{executionProviders:["wasm"]});
+  return {ort,session,tie:vocab.tie};
+}
+function loadIron(){
+  return loadTask??=load().catch(error=>{loadTask=null;throw error});
+}
+function loadBank(){
+  return bankTask??=fetchFile("vectors.bin",false).then(b=>new Float32Array(b)).catch(error=>{bankTask=null;throw error});
 }
 
 function choices(){
@@ -275,7 +282,7 @@ function tip(id,s){
   if(kind==="card") return "このカードを取るとデッキは"+(total(s.deck)+1)+"枚です。採用する場合は下のボタンで今のデッキに追加できます。";
   return jp(id)+"は今のデッキに"+s.deck[id]+"枚あります。そのうち1枚を"+(kind==="upgrade"?"強化":"削除")+"する候補です。";
 }
-function result(input,{values,best}){
+function result(input,{values,best},bank){
   const ids=[...input.choices];
   if(values.length>ids.length) ids.push("SKIP");
   const id=ids[best];
@@ -341,23 +348,19 @@ async function render(){
   if(demo){
     $("answer").replaceChildren();
     if(kind==="home"){
-      disposeDemo=mountHome($("theater"),async()=>{
-        try{await (loadTask??=load())}catch(err){loadTask=null;throw err}
-        return {ort,session,tie:vocab.tie};
-      });
+      disposeDemo=mountHome($("theater"),loadIron);
       if(location.hash==="#versions") showVersions();
-      if(location.hash==="#compare")requestAnimationFrame(()=>$("modelMatch")?.scrollIntoView({block:"center"}));
+      if(/^#compare(?:\/|$)/.test(location.hash))requestAnimationFrame(()=>$("modelMatch")?.scrollIntoView({block:"center"}));
       return;
     }
     $("status").textContent="モデルを準備中";
-    $("theater").innerHTML='<div class="panel pending">'+svg("bot")+'ランを準備中です。初回はモデルと再生データを読み込みます。</div>';
+    $("theater").innerHTML='<div class="panel pending">'+svg("bot")+'ランを準備中です。</div>';
     try{
-      const [,battles,catalog]=await Promise.all([loadTask??=load(),fetchFile("battles/index.json"),fetchFile("run-cards.json?v=8")]);
-      if(ticket===version) disposeDemo=mountDemo($("theater"),{ort,session,battles,catalog,tie:vocab.tie,jp,fetchFile,gifts,costs});
+      const [battles,catalog]=await Promise.all([fetchFile("battles/index.json"),fetchFile("run-cards.json?v=8")]);
+      if(ticket===version) disposeDemo=mountDemo($("theater"),{loadIron,battles,catalog,tie:vocab.tie,jp,fetchFile,gifts,costs});
     }catch(e){
       if(ticket!==version)return;
       console.error(e);
-      loadTask=null;
       $("status").textContent="読み込み失敗";
       $("theater").innerHTML='<div class="panel">モデルと戦闘データを取得できませんでした。 <button id="retry">再試行</button></div>';
       $("retry").onclick=render;
@@ -378,11 +381,11 @@ async function render(){
   $("status").textContent=session?"推論中…":"モデルを読み込み中";
   $("answer").innerHTML='<div class="panel pending">'+svg("bot")+(session?"推論中…":"初回は約50 MBを読み込みます。入力はこのまま変更できます。")+'</div>';
   try{
-    await (loadTask??=load());
+    const [,bank]=await Promise.all([loadIron(),loadBank()]);
     if(ticket!==version)return;
     const answer=await evaluate(ort,session,vocab,bank,input);
     if(ticket!==version)return;
-    result(input,answer);
+    result(input,answer,bank);
     $("status").textContent="端末内で推論済み";
   }catch(e){
     console.error(e);

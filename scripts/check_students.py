@@ -10,6 +10,7 @@ import numpy as np
 import torch
 
 from scripts.model_versions import check_versions
+from scripts.play_browser import NativeSearch
 from stsbot.a20.environment import Runs
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.refinement import RichEncoder
@@ -19,47 +20,23 @@ from stsbot.a20.student import Student
 def check_search(out, meta, release, load_policy):
     """Drive the exported search on a frozen boss decision with the native simulator."""
     params = release["search"]
-    if hashlib.sha256((out / "late.npz").read_bytes()).hexdigest() != params["sha256"]:
-        raise ValueError("Wrong published turn value model")
-    if hashlib.sha256((out / "act3.npz").read_bytes()).hexdigest() != params["act3"]["sha256"]:
-        raise ValueError("Wrong published Act III model")
+    for name, config in (("late", params), ("act3", params["act3"]), ("city", params["city"])):
+        if hashlib.sha256((out / (name + ".npz")).read_bytes()).hexdigest() != config["sha256"]:
+            raise ValueError(f"Wrong published {name} model")
     example = json.loads(Path("experiments/browser-v1.4/example.json").read_text(encoding="utf8"))
     game = Runs(1, 2026, [int(example["seed"])], character="silent")
     for action in example["prefix"]:
         assert not game.step([action])["terminated"][0]
     obs = {k: v[0] for k, v in game.observe().items()}
     assert obs["scalars"][game.schema.col("scalars", "floor")] == 50
-    env = game.env
-    branches = None
-    steps = []
-
-    def advance(request):
-        nonlocal branches
-        indices, actions, seeds = request.T.astype(np.int64)
-        block = env.alloc_pool_block(len(indices))
-        if branches is None:
-            assert (seeds >= 0).all()
-            roots, failed = env.pool_roots(np.zeros_like(indices), seeds, strict=False)
-            assert not len(failed)
-            branches = env.pool_expand(roots, actions, block)
-        else:
-            assert (seeds == -1).all()
-            env.pool_step(branches[indices], actions, block)
-        assert not block["error_code"].any() and not block["truncated"].any()
-        raw = b"".join(
-            block[k].tobytes() for k in (*game.schema.obs_tables, "events", "terminated")
-        )
-        steps.append({"request": request.tolist(), "sha256": hashlib.sha256(raw).hexdigest()})
-        return raw
+    bridge = NativeSearch(game, record=True)
 
     old = load_policy(meta, "silent", out, previous=True)(obs)
     assert "search" not in old
     assert np.flatnonzero(obs["mask"])[np.argmax(old["scores"])] == example["prior"]
-    predict = load_policy(meta, "silent", out, search=params, advance=advance)
-    try:
-        result = predict(obs)
-    finally:
-        env.pool_clear()
+    predict = load_policy(meta, "silent", out, search=params, advance=bridge.advance)
+    result = bridge.predict(predict, obs)
+    steps = bridge.steps
     np.testing.assert_array_equal(old["scores"], result["scores"])
     assert result["search"]["action"] == example["chosen"]
     assert result["search"]["changed"] and len(steps) > 1
@@ -71,22 +48,21 @@ def check_search(out, meta, release, load_policy):
     with gzip.open("experiments/browser-v1.4/review.jsonl.gz", "rt") as f:
         trace = next(t for t in map(json.loads, f) if t["index"] == 32756)
     game = Runs(1, 2026, [14503501355134772913], character="silent")
-    env = game.env
-    predict = load_policy(meta, "silent", out, search=params, advance=advance)
+    bridge = NativeSearch(game, record=True)
+    predict = load_policy(meta, "silent", out, search=params, advance=bridge.advance)
     floor = game.schema.col("scalars", "floor")
     verified = set()
     expected = trace["prefix"] + trace["planned"]
     for i, action in enumerate(expected):
         obs = {k: v[0] for k, v in game.observe().items()}
         stage = int(obs["scalars"][floor])
-        if stage in (50, 51, 55, 56) and stage not in verified:
-            branches = None
-            steps = []
-            try:
-                result = predict(obs)
-            finally:
-                env.pool_clear()
-            if stage < 55:
+        if stage in (33, 50, 51, 55, 56) and stage not in verified:
+            result = bridge.predict(predict, obs)
+            steps = bridge.steps
+            if stage == 33:
+                assert result["search"] == {"encounter": {"floor": 33, "active": False}}
+                assert not steps
+            elif stage < 55:
                 assert result["search"] == {"pair": False}
             else:
                 assert result["search"]["action"] == action
@@ -94,7 +70,7 @@ def check_search(out, meta, release, load_policy):
                 assert steps
             verified.add(stage)
         assert bool(game.step([action])["terminated"][0]) == (i == len(expected) - 1)
-    assert verified == {50, 51, 55, 56}
+    assert verified == {33, 50, 51, 55, 56}
     assert game.result(0)["heart_killed"] and game.result(0)["hp"] == 17
 
     # Exercise the exported deck features and two-turn planner on actual divergences.
@@ -105,15 +81,15 @@ def check_search(out, meta, release, load_policy):
     }
     with gzip.open("experiments/browser-v1.5/holdout.jsonl.gz", "rt") as f:
         cases = {t["index"]: t for t in map(json.loads, f) if t["index"] in examples}
-    late_only = {k: v for k, v in params.items() if k != "act3"}
+    late_only = {k: v for k, v in params.items() if k not in ("act3", "city")}
     for index, (seed, kind) in examples.items():
         trace = cases[index]
         offset = next(i for i, (a, b) in enumerate(zip(trace["prior"], trace["planned"])) if a != b)
         game = Runs(1, 2026, [seed], character="silent")
-        env = game.env
-        current = load_policy(meta, "silent", out, search=params, advance=advance)
+        bridge = NativeSearch(game, record=True)
+        current = load_policy(meta, "silent", out, search=params, advance=bridge.advance)
         previous = load_policy(
-            meta, "silent", out, previous=True, search=late_only, advance=advance
+            meta, "silent", out, previous=True, search=late_only, advance=bridge.advance
         )
         for action in trace["prefix"] + trace["prior"][:offset]:
             assert not game.step([action])["terminated"][0]
@@ -121,13 +97,9 @@ def check_search(out, meta, release, load_policy):
         assert obs["scalars"][game.schema.col("scalars", "decision_kind")] == game.schema.code(
             "decision_kind", kind
         )
-        branches = None
-        steps = []
-        try:
-            old = previous(obs)
-            new = current(obs)
-        finally:
-            env.pool_clear()
+        old = bridge.predict(previous, obs)
+        new = bridge.predict(current, obs)
+        steps = bridge.steps
         assert "search" not in old and "deckGuide" not in old
         assert (
             old.get("guide", np.flatnonzero(obs["mask"])[np.argmax(old["scores"])])
@@ -141,7 +113,38 @@ def check_search(out, meta, release, load_policy):
         else:
             assert new["deckGuide"] and new["guide"] == trace["planned"][offset]
     print("Act III reward, rest and elite decisions verified")
-    return example_steps
+    with gzip.open("experiments/browser-v1.6/selection.jsonl.gz", "rt") as f:
+        trace = next(t for t in map(json.loads, f) if t["index"] == 19851)
+    game = Runs(1, 2026, [17581108320874744813], character="silent")
+    bridge = NativeSearch(game, record=True)
+    for action in trace["prefix"]:
+        assert not game.step([action])["terminated"][0]
+    obs = {k: v[0] for k, v in game.observe().items()}
+    assert obs["scalars"][floor] == 33
+    previous = {k: v for k, v in params.items() if k != "city"}
+    baseline = load_policy(
+        meta, "silent", out, previous=True, search=previous, advance=bridge.advance
+    )
+    current = load_policy(meta, "silent", out, search=params, advance=bridge.advance)
+    old = bridge.predict(baseline, obs)
+    new = bridge.predict(current, obs)
+    steps = bridge.steps
+    assert old["city"] and new["city"] and "search" not in old
+    assert np.flatnonzero(obs["mask"])[np.argmax(old["scores"])] == trace["prior"][0] == 71
+    decision = new["search"]
+    assert decision["encounter"] == {"floor": 33, "active": True}
+    assert decision["changed"] and decision["turns"] == decision["trials"] == 2
+    assert decision["action"] == trace["city"][0] == 43 and len(steps) > 1
+    print("Act II boss search verified", len(steps), "steps")
+    return [
+        {
+            "seed": str(example["seed"]),
+            "prefix": example["prefix"],
+            "chosen": example["chosen"],
+            "steps": example_steps,
+        },
+        {"seed": "17581108320874744813", "prefix": trace["prefix"], "chosen": 43, "steps": steps},
+    ]
 
 
 @torch.no_grad()

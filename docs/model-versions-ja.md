@@ -2,6 +2,8 @@
 
 [モデルの更新履歴](https://stdll00.github.io/Stsbot/#versions)では、ブラウザで動作するモデルとPCでの検証結果を分けている。公開中の重み、表示する版、日付、計測結果は [web/versions.json](../web/versions.json) で管理する。
 
+サイレントの歴代グラフでは、v1.0〜v1.6 を同じ2万シードで比較できる。プルダウンで到達地点を選び、各版の行を押すと、直前の版から新たに達成した件数と達成できなくなった件数が分かる。下の更新履歴には各公開時の評価を残しているため、シード群や件数はグラフと異なる場合がある。
+
 ## 自動公開
 
 `master` に push すると [Stsbot Pages](https://github.com/stdll00/Stsbot/actions/workflows/pages.yml) が4キャラのモデルとサイトを生成する。モデルのハッシュ、掲載した比較結果、ブラウザ用の推論、WebAssembly の通し再生を検証してから、GitHub Pages に配信する。ビルドや検証に失敗したときは直前の公開版が残る。
@@ -10,7 +12,7 @@
 
 ## 公開中のモデルを更新する
 
-1. [scripts/model_versions.py](../scripts/model_versions.py) の `MODELS` で公開版、`PREVIOUS` で比較用の旧版を指定する。アイアンクラッドは grouped を ONNX に書き出す。サイレントの v1.3〜v1.5 は共通の city-route を使う。v1.4 以降は終盤用の late.npz、v1.5 は第3幕用の act3.npz も読み込む。ディフェクトとウォッチャーは keyed と paired を配布する。ブラウザは選択したキャラの npz のみを必要に応じて読み込み、SHA-256 を検証する。
+1. [scripts/model_versions.py](../scripts/model_versions.py) の `MODELS` で公開版、`PREVIOUS` で比較用の旧版を指定する。アイアンクラッドは grouped を ONNX に書き出す。サイレントの v1.3〜v1.6 は共通の city-route を使う。v1.4 から終盤用の late.npz、v1.5 から第3幕用の act3.npz、v1.6 から第2幕ボス用の city.npz を追加した。ディフェクトとウォッチャーは keyed と paired を配布する。ブラウザは選択したキャラの npz のみを必要に応じて読み込み、SHA-256 を検証する。
 2. 更新するキャラの旧版を JSON の `previous` へ移し、`models` に版、公開日、ファイル名の拡張子を除いた `family`、元の npz の SHA-256 を記入する。Windows では `Get-FileHash -Algorithm SHA256` で求められる。英字は小文字で記入する。`example` は新モデルが終盤まで進んだことをブラウザで確認した表示用シード。
 3. `history` の先頭に公開日・キャラ・版を合わせた `live` の項目を追加する。複数キャラは `hero` に配列で記載し、全員に共通する変更だけを `all` とする。一部だけを更新したら旧版の `retired` 配列に更新したキャラを加える。全員の更新が済んだら `retired` を外し、旧版の状態を `past` にする。戦績画面では最新の `live` の成績を比較する。グラフには同じ単位の指標を使う。
 4. `python -m scripts.model_versions` と `python -m pytest -q tests/test_model_versions.py` で一致を確かめる。更新した重みと設定、比較結果をまとめて `master` へ push し、配信後に `#versions` とランデモを開いて確認する。
@@ -27,7 +29,11 @@
 
 [v1.5 の比較記録](../experiments/browser-v1.5/README.md)では、同じ4万シードのうち34階に届いた全件を `python -m scripts.check_act3` で再生する。先読み後の最終手が鍵を放棄しないことも検査する。エリート戦の途中で手動介入した場合、戦闘開始時の判定を同じ階の間だけ引き継ぐ。
 
-比較用の `previous.silent` は v1.4、`archive.silent` は v1.3。「第3幕の例を入力」で v1.4、「心臓撃破例を入力」で v1.3 を選び直す。旧版の重みは1ファイルで共用するため、版ごとの重みが異なるときは比較用ファイルの出力と読み込みも変更する。
+[v1.6 の比較記録](../experiments/browser-v1.6/README.md)には、33階のボス戦を先読みする条件と歴代グラフの元データを掲載した。`python -m scripts.check_city` で予測値と保存した行動を検証する。グラフは [scripts/version_stats.py](../scripts/version_stats.py) で集計し、`versions.json` の `benchmark` と一致することをテストする。
+
+比較用の `previous.silent` は v1.5、`archive.silent` は v1.4 と v1.3。端末で比較するときは、共通の重みと戦術を使う32階までの行動を再利用し、33階の最初の判断で状態と合法手を照合する。今後、共通区間を変更するときは `web/compare.mjs` の `sharedDecisions` とテストも更新する。
+
+[33階で分岐する例](https://stdll00.github.io/Stsbot/#compare/573B8GB4KX5VD)など、3組の保存済みランを `models.silent.examples` で指定する。各ファイルは旧版と公開版の順で2ランを格納した JSON を gzip 圧縮し、展開後の SHA-256 を記入する。ブラウザは選んだ記録だけを取得する。保存記録の再生には端末での再計算が不要で、介入時はその版のモデルを読み込む。PC上で同じ2版を計算するには `uv run --locked python -m scripts.play_browser 573B8GB4KX5VD --compare v1.5` を使う。
 
 ## PC での検証結果だけを追加する
 

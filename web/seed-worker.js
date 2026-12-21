@@ -2,9 +2,16 @@
 const indexURL="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
 let sim,py,bytes,columns,outcomes;
 async function fetchBytes(path){
-  const res=await fetch(path);
-  if(!res.ok)throw Error(path+" "+res.status);
-  return new Uint8Array(await res.arrayBuffer());
+  for(let attempt=0;;attempt++){
+    try{
+      const res=await fetch(path);
+      if(!res.ok)throw Object.assign(Error(path+" "+res.status),{status:res.status});
+      return new Uint8Array(await res.arrayBuffer());
+    }catch(error){
+      if(attempt||error.status<500)throw error;
+      await new Promise(resolve=>setTimeout(resolve,400));
+    }
+  }
 }
 // Pyodide and the simulator have separate WebAssembly heaps. Send only
 // active branches and re-read memory.buffer after any possible growth.
@@ -30,12 +37,12 @@ async function setup(seed,hero,sha256,previous,search){
   sim=engine.instance.exports;
   py=runtime;
   const model=index?["policy.py",hero+".npz"]:["net.py","encoder.npz"];
-  if(search)model.push("late.npz");
-  if(search?.act3)model.push("act3.npz");
+  const planners={"late.npz":search,"act3.npz":search?.act3,"city.npz":search?.city};
+  for(const [file,plan] of Object.entries(planners))if(plan)model.push(file);
   await Promise.all(["trace.py","encoder.json",...model].map(async file=>{
     const weights=index>0&&file===hero+".npz";
     const asset=weights&&previous?hero+"-previous.npz":file;
-    const expected=weights?sha256:file==="late.npz"?search.sha256:file==="act3.npz"?search.act3.sha256:null;
+    const expected=weights?sha256:planners[file]?.sha256;
     const buf=await fetchBytes(asset+(expected?"?v="+expected:self.location.search));
     if(expected){
       const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",buf));

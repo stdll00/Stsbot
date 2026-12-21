@@ -15,15 +15,17 @@ export function formatSeed(value){
   return code;
 }
 
-export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false},onProgress,signal,fork,hero=fork?.run.hero??"ironclad"){
+export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false,opening},onProgress,signal,fork,hero=fork?.run.hero??"ironclad"){
   return new Promise((resolve,reject)=>{
     const old=fork?fork.run.previous??false:previous;
     const version=modelVersion(hero,old),sha256=modelHash(hero,old);
     if(old&&(!version||!sha256))throw Error("Missing previous model");
-    const frames=fork?fork.run.frames.slice(0,fork.index):[];
-    const inventory=fork?fork.run.inventory.slice(0,(frames.at(-1)?.inventory??-1)+1):[];
+    const source=fork??opening;
+    if(source&&(source.run.hero!==hero||source.run.seed!==seed))throw Error("Replay seed or character mismatch");
+    const frames=source?source.run.frames.slice(0,source.index):[];
+    const inventory=source?source.run.inventory.slice(0,(frames.at(-1)?.inventory??-1)+1):[];
     const maps={};
-    for(const f of frames)if(f.kind==="MAP"&&fork.run.maps[f.act])maps[f.act]=fork.run.maps[f.act];
+    for(const f of frames)if(f.kind==="MAP"&&source.run.maps[f.act])maps[f.act]=source.run.maps[f.act];
     const worker=new Worker(new URL("./seed-worker.js?v=10",import.meta.url));
     let bank=new Float32Array(256*512),size=0,lastInventory=JSON.stringify(inventory.at(-1));
     let lastOffer=frames.findLast(f=>f.offer)?.floor??-1;
@@ -57,13 +59,13 @@ export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false}
         const {best,values}=await decide(ort,session,bank.subarray(0,size),f,tie);
         if(signal.aborted)return;
         let action;
-        if(fork&&frames.length===fork.index){
-          const expected=fork.run.frames[fork.index];
+        if(source&&frames.length===source.index){
+          const expected=source.run.frames[source.index];
           if(["kind","act","floor","hp","gold","turn"].some(k=>f[k]!==expected[k])||
              f.moves.map(m=>m.id).join()!==expected.moves.map(m=>m.id).join()){
             throw Error("Replay state mismatch");
           }
-          action=fork.action;
+          action=fork?.action;
         }else if(fork||onDecision){
           action=await (fork?.choose??onDecision)(f,values,best,frames.length,{frames,inventory,maps});
           if(signal.aborted)return;

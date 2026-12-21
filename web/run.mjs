@@ -313,12 +313,28 @@ export function mountRun(root,helpers) {
   }
   async function load(){
     const id=++version;
+    const preview=takePreview();
+    if(preview){install(...preview);return}
+    clearTimeout(timer);
+    playing=false;
+    busy=true;
     controls();
+    root.inert=true;
     try{
-      original=await Promise.all([fetchFile("run.json?v=6"),fetchFile("run.bin",false)]);
+      if(!original){
+        el("seedNote").textContent="初期ランとアイアンクラッドのモデルを読み込み中…";
+        const [run,bytes]=await Promise.all([fetchFile("run.json?v=6"),fetchFile("run.bin",false),helpers.loadIron()]);
+        original=[run,bytes];
+      }
       if(id!==version)return;
-      install(...(takePreview()??original));
-    }catch(e){if(id===version)fail(e)}
+      el("seedNote").textContent="";
+      install(...original);
+    }catch(e){
+      if(id!==version)return;
+      if(!frames){fail(e);return}
+      el("seedNote").textContent="初期ランの読み込みに失敗しました。もう一度お試しください。";
+      show(position,false);
+    }finally{root.inert=false}
   }
   for(const id of ["showTrail","showHP"])el(id).addEventListener("click",()=>{playing=false;schedule()});
   el("showLog").onclick=()=>{
@@ -330,7 +346,7 @@ export function mountRun(root,helpers) {
     try{await navigator.clipboard.writeText(el("seedCode").value);el("seedNote").textContent="コピーしました。"}
     catch{el("seedCode").select()}
   };
-  el("defaultSeed").onclick=()=>{el("seedNote").textContent="";install(...original)};
+  el("defaultSeed").onclick=load;
   function setSeedDisabled(disabled){
     for(const id of ["runHero","liveSeed","seedCode","analyzeSeed","randomSeed","defaultSeed"])el(id).disabled=disabled;
   }
@@ -419,5 +435,5 @@ export function mountRun(root,helpers) {
     }
   };
   load();
-  return ()=>{fork.dispose();live.finish();version++;controller?.abort();controller=null;cancel();clearTimeout(timer)};
+  return ()=>{root.inert=false;fork.dispose();live.finish();version++;controller?.abort();controller=null;cancel();clearTimeout(timer)};
 }

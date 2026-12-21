@@ -1,15 +1,43 @@
 import {simulate,parseSeed,formatSeed} from "./seed.mjs?v=10";
 import {decide} from "./combat.mjs?v=10";
-import {modelSearch,modelVersion,exampleSeed,heartExample} from "./versions.mjs?v=10";
+import {modelHash,modelSearch,modelVersion,comparisonVersions,exampleSeed,examples} from "./versions.mjs?v=10";
 
 // Only the last pair lives in memory. Comparisons never enter the random-run standings.
-let pair;
+let pair,recording;
 const el=id=>document.getElementById(id);
 
 export function firstDifference(a,b){
   const count=Math.min(a.length,b.length);
   for(let i=0;i<count;i++)if(a[i].chosen!==b[i].chosen)return i;
   return -1;
+}
+
+// These releases use the same base policy and have no differing rules before 33.
+export function sharedDecisions(run,version,matchingWeights){
+  if(!matchingWeights||run.hero!=="silent"||version!=="v1.6"||
+      !["v1.3","v1.4","v1.5"].includes(run.version))return 0;
+  const index=run.frames.findIndex(f=>f.floor>=33);
+  return index===-1?run.frames.length:index;
+}
+
+export async function unpackExample(bytes,example,hero,version=modelVersion(hero)){
+  // A server may already have decoded the gzip file.
+  if(bytes[0]===0x1f&&bytes[1]===0x8b){
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+  if(Array.from(hash,b=>b.toString(16).padStart(2,"0")).join("")!==example.sha256)
+    throw Error("Recorded comparison hash mismatch");
+  const runs=JSON.parse(new TextDecoder().decode(bytes));
+  if(runs.length!==2)throw Error("Expected two recorded runs");
+  return runs.map((run,i)=>{
+    const previous=i===0?example.from:false;
+    if(run.hero!==hero||formatSeed(run.seed)!==example.seed||run.previous!==previous||
+        run.version!==(previous||version)||!run.frames.length)
+      throw Error("Recorded comparison version mismatch");
+    return [run,new Float32Array()];
+  });
 }
 
 export function mountComparison(root,heroes,watch,lock){
@@ -21,46 +49,65 @@ export function mountComparison(root,heroes,watch,lock){
       <h2>同じシードで新旧モデルを比較</h2>
       <span id="matchVersions"></span>
     </div>
+    <div id="matchLibrary" hidden>
+      <p>保存済みの比較をすぐ見る</p>
+      <div id="matchSamples"></div>
+    </div>
     <form id="matchForm">
       <select id="matchHero" aria-label="比較するキャラクター"></select>
       <select id="matchFrom" aria-label="比較する旧バージョン" hidden></select>
       <input id="matchSeed" aria-label="比較するシード" maxlength="13" placeholder="空欄ならランダム" autocomplete="off" spellcheck="false">
       <button id="matchExample" type="button">終盤の例を入力</button>
-      <button id="matchHeart" type="button" hidden>心臓撃破例を入力</button>
-      <button id="matchStart">比較する</button>
+      <button id="matchStart">端末で比較する</button>
       <button id="matchStop" type="button" hidden>中止</button>
     </form>
     <p id="matchStatus" role="status"></p>
     <div id="matchResult" hidden></div>`;
   const hero=el("matchHero"),seed=el("matchSeed"),start=el("matchStart"),stop=el("matchStop");
   const status=el("matchStatus"),result=el("matchResult"),example=el("matchExample");
-  const from=el("matchFrom"),heart=el("matchHeart");
-  const previousVersion=()=>from.value==="archive"?"archive":true;
+  const from=el("matchFrom"),library=el("matchLibrary"),samples=el("matchSamples");
   for(const h of available)hero.add(new Option(heroes[h],h));
   let controller;
   function comparisonOptions(){
-    from.replaceChildren(new Option(modelVersion(hero.value,true),"previous"));
-    const archive=modelVersion(hero.value,"archive");
-    from.hidden=!archive;
-    if(archive)from.add(new Option(archive,"archive"));
+    const options=comparisonVersions(hero.value);
+    from.replaceChildren(...options.map(version=>new Option(version,version)));
+    from.hidden=options.length<2;
+    const saved=examples(hero.value);
+    library.hidden=!saved.length;
+    samples.replaceChildren();
+    for(const item of saved){
+      const button=document.createElement("button");
+      button.type="button";
+      button.dataset.seed=item.seed;
+      button.onclick=()=>compare(item);
+      const version=document.createElement("small");
+      version.textContent=item.from+" → "+modelVersion(hero.value);
+      button.append(version,item.label);
+      samples.append(button);
+    }
   }
   function ready(){
-    el("matchVersions").textContent=modelVersion(hero.value,previousVersion())+" → "+modelVersion(hero.value);
-    example.hidden=!exampleSeed(hero.value);
-    heart.hidden=!heartExample(hero.value);
-    example.textContent=modelSearch(hero.value)?.act3?"第3幕の例を入力":"終盤の例を入力";
-    status.textContent=modelSearch(hero.value)?.act3
-      ?"33階までの判断は共通です。「第3幕の例を入力」でエリート戦の分岐を比べられます。比較結果は戦績に含めません。"
+    el("matchVersions").textContent=from.value+" → "+modelVersion(hero.value);
+    example.hidden=!library.hidden||!exampleSeed(hero.value);
+    for(const b of samples.children)b.setAttribute("aria-pressed","false");
+    status.textContent=modelSearch(hero.value)?.city
+      ?"32階までの共通部分は一度だけ計算します。終盤まで進むと1分以上かかる場合があります。比較結果は戦績に含めません。"
       :"ネオーから2ランを計算します。比較結果は戦績に含めません。";
     result.hidden=true;
   }
   function show(){
     const [old,now]=pair.map(([run])=>run);
     const at=firstDifference(old.frames,now.frames);
-    const early=modelSearch(now.hero)?.act3&&now.frames.at(-1).floor<34;
-    const same=early?"第3幕の前に終了。「第3幕の例を入力」で違いを比べられます。":"最後まで同じ行動";
+    const early=modelSearch(now.hero)?.city&&now.frames.at(-1).floor<33;
+    const same=early?"32階までの共通区間で終了。保存済みの比較で違いを確認できます。":"最後まで同じ行動";
     const where=at<0?same:`最初に手が分かれたのは${old.frames[at].floor===0?"ネオー":old.frames[at].floor+"階"}（${at+1}手目）`;
-    status.textContent=`${heroes[now.hero]}　${formatSeed(now.seed)}　·　${where}`;
+    status.textContent=`${recording?"保存済み":"端末で計算"}　${heroes[now.hero]}　${formatSeed(now.seed)}　·　${where}`;
+    if(recording){
+      const detail=document.createElement("span");
+      detail.textContent=recording.detail;
+      status.append(detail);
+      for(const b of samples.children)b.setAttribute("aria-pressed",String(b.dataset.seed===recording.seed));
+    }
     result.replaceChildren();
     for(const [i,[run,bank]] of pair.entries()){
       const end=run.frames.at(-1);
@@ -74,95 +121,126 @@ export function mountComparison(root,heroes,watch,lock){
         <div class="floorTrack"><i style="width:${100*Math.min(56,end.floor)/56}%"></i></div>
         <small>Act ${end.act} ・ ${run.frames.length}手 ・ 鍵${end.keys.length}本</small>
         ${modelSearch(now.hero)&&!early?`<small class="matchSearch">${searched.length?`先読み ${searched.length}回 <span>推奨変更 ${changed}回</span>`:"先読みなし"}</small>`:""}
-        <div class="matchTools"><button type="button">${at<0?"最初":"分岐点"}から見る →</button></div>`;
-      row.querySelector("button").onclick=()=>watch([run,bank,Math.max(at,0)]);
+        <div class="matchTools"></div>`;
+      const visited=new Set();
       function shortcut(index,label){
-        if(index<0)return;
+        if(index<0||visited.has(index))return;
+        visited.add(index);
         const jump=document.createElement("button");
         jump.type="button";
         jump.textContent=label+" →";
         jump.onclick=()=>watch([run,bank,index]);
         row.querySelector(".matchTools").append(jump);
       }
-      const elite=run.frames.findIndex(f=>f.search?.encounter&&f.search.trials);
+      shortcut(Math.max(at,0),at<0?"最初から見る":"分岐点から見る");
+      shortcut(boss,"33階のボス戦");
+      const elite=run.frames.findIndex(f=>!f.city&&f.search?.encounter&&f.search.trials);
       const offer=run.frames.findIndex(f=>f.deckGuide);
       if(offer>=0)shortcut(offer,run.frames[offer].floor+"階の"+(run.frames[offer].kind==="CAMPFIRE"?"休憩":"報酬"));
       if(elite>=0)shortcut(elite,run.frames[elite].floor+"階のエリート戦");
       for(const [floor,label] of [[50,"50階のボス"],[51,"51階のボス"],[55,"矛と盾"],[56,"心臓戦"]]){
         shortcut(run.frames.findIndex(f=>f.floor===floor&&f.enemies?.length),label);
       }
-      shortcut(boss,"33階のボス戦");
       if(firstKey>=0)shortcut(firstKey,run.frames[firstKey].floor+"階の鍵判断");
       result.append(row);
     }
     result.hidden=false;
   }
-  seed.oninput=ready;
-  hero.onchange=()=>{comparisonOptions();ready()};
-  from.onchange=ready;
-  example.onclick=()=>{
-    seed.value=exampleSeed(hero.value);
-    from.value="previous";
-    ready();
-    status.textContent=modelSearch(hero.value)?.act3
-      ?"40階で戦い方が分かれ、公開版は心臓戦まで進んだ例です。計算には1分以上かかる場合があります。"
-      :"公開版が終盤まで進んだシードをセットしました。端末によって結果が変わる場合があります。";
-  };
-  heart.onclick=()=>{
-    seed.value=heartExample(hero.value);
-    from.value="archive";
-    ready();
-    status.textContent="先読み導入前の旧版と、心臓を倒した公開版を比べます。端末によって結果が変わる場合があります。";
-  };
-  if(pair){
-    hero.value=pair[0][0].hero;
-    seed.value=formatSeed(pair[0][0].seed);
-  }else if(available.includes("silent"))hero.value="silent";
-  comparisonOptions();
-  if(pair?.[0][0].previous==="archive")from.value="archive";
-  ready();
-  if(pair)show();
-  stop.onclick=()=>controller?.abort();
-  el("matchForm").onsubmit=async e=>{
-    e.preventDefault();
+  function setBusy(on){
+    hero.disabled=from.disabled=seed.disabled=example.disabled=start.hidden=library.inert=on;
+    stop.hidden=!on;
+    if(on)result.hidden=true;
+    lock(on);
+  }
+  async function calculate(code,signal){
+    const next=[];
+    // Only keep one Pyodide worker running at a time, including on mobile.
+    for(const previous of [from.value,false]){
+      const label=`${previous?1:2}/2　${modelVersion(hero.value,previous)}`;
+      status.textContent=label+" を準備中…";
+      let opening;
+      if(!previous){
+        const [run,bank]=next[0],version=modelVersion(hero.value);
+        const index=sharedDecisions(run,version,modelHash(hero.value)===modelHash(hero.value,from.value));
+        if(index===run.frames.length){
+          next.push([{...run,previous:false,version},bank]);
+          break;
+        }
+        if(index)opening={run,index};
+      }
+      let searches=0;
+      const output=await simulate(code,{decide,previous,opening},(frame,n)=>{
+        if(frame.search?.trials)searches++;
+        const progress=searches?`　先読み ${searches}回`:"";
+        status.textContent=`${label}　Act ${frame.act}・${frame.floor}階　HP ${frame.hp}/${frame.max}　${n}手${progress}`;
+      },signal,null,hero.value);
+      if(signal.aborted)return;
+      next.push(output);
+    }
+    return next;
+  }
+  async function compare(item){
     if(controller)return;
+    if(item){
+      from.value=item.from;
+      seed.value=item.seed;
+    }
+    ready();
     let code;
     try{
       code=seed.value.trim()?parseSeed(seed.value):String(crypto.getRandomValues(new BigUint64Array(1))[0]);
     }catch(error){status.textContent=error.message;return}
     seed.value=formatSeed(code);
     const task=controller=new AbortController();
-    hero.disabled=from.disabled=seed.disabled=example.disabled=heart.disabled=start.hidden=result.hidden=true;
-    stop.hidden=false;
-    lock(true);
+    setBusy(true);
     try{
-      const next=[];
-      // Only keep one Pyodide worker running at a time, including on mobile.
-      for(const previous of [previousVersion(),false]){
-        const label=`${previous?1:2}/2　${modelVersion(hero.value,previous)}`;
-        status.textContent=label+" を準備中…";
-        let searches=0;
-        const output=await simulate(code,{decide,previous},(frame,n)=>{
-          if(frame.search?.trials)searches++;
-          const progress=searches?`　先読み ${searches}回`:"";
-          status.textContent=`${label}　Act ${frame.act}・${frame.floor}階　HP ${frame.hp}/${frame.max}　${n}手${progress}`;
-        },task.signal,null,hero.value);
-        if(task.signal.aborted)return;
-        next.push(output);
-      }
+      let next;
+      if(item){
+        status.textContent="保存済みの2ランを読み込み中…";
+        const res=await fetch(`match-${item.seed}.json.gz?v=${item.sha256}`,{signal:task.signal});
+        if(!res.ok)throw Error("Missing recorded comparison");
+        next=await unpackExample(new Uint8Array(await res.arrayBuffer()),item,hero.value);
+      }else next=await calculate(code,task.signal);
+      if(task.signal.aborted)return;
       pair=next;
+      recording=item;
       show();
+      if(item)history.replaceState(null,"","#compare/"+item.seed);
+      else resetLink();
     }catch(error){
       if(task.signal.aborted)status.textContent="比較を中止しました。";
-      else{console.error(error);status.textContent="比較に失敗しました。通信環境を確認して再試行してください。"}
-    }finally{
-      if(controller===task){
-        controller=null;
-        hero.disabled=from.disabled=seed.disabled=example.disabled=heart.disabled=start.hidden=false;
-        stop.hidden=true;
-        lock(false);
+      else{
+        console.error(error);
+        status.textContent=item?"記録を読み込めませんでした。同じシードで「端末で比較する」を試せます。":"比較に失敗しました。通信環境を確認して再試行してください。";
       }
+    }finally{
+      if(controller===task){controller=null;setBusy(false)}
     }
+  }
+  function resetLink(){
+    if(location.hash.startsWith("#compare/"))history.replaceState(null,"","#compare");
+  }
+  function reset(){resetLink();ready()}
+  seed.oninput=reset;
+  hero.onchange=()=>{comparisonOptions();reset()};
+  from.onchange=reset;
+  example.onclick=()=>{
+    seed.value=exampleSeed(hero.value);
+    reset();
+    status.textContent="公開版が終盤まで進んだシードをセットしました。端末によって結果が変わる場合があります。";
   };
+  stop.onclick=()=>controller?.abort();
+  el("matchForm").onsubmit=e=>{e.preventDefault();compare()};
+  const linked=examples("silent").find(item=>location.hash==="#compare/"+item.seed);
+  if(linked)hero.value="silent";
+  else if(pair){
+    hero.value=pair[0][0].hero;
+    seed.value=formatSeed(pair[0][0].seed);
+  }else if(available.includes("silent"))hero.value="silent";
+  comparisonOptions();
+  if(pair&&!linked)from.value=pair[0][0].version;
+  ready();
+  if(linked)compare(linked);
+  else if(pair)show();
   return ()=>{controller?.abort();controller=null};
 }
