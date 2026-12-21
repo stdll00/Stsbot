@@ -1,6 +1,7 @@
 """Strict comparison of a recorded win with live play across CPU kernels."""
 
 import numpy as np
+import torch
 
 from stsbot.a20 import heart
 from stsbot.a20.environment import Runs
@@ -26,8 +27,14 @@ def assert_identical_play(actual, record):
             np.testing.assert_array_equal(cards[i], cards[j])
             np.testing.assert_array_equal(obs["cards_b"][0, i], obs["cards_b"][0, j])
             x = heart.encoder(obs)
+            # Identical inputs can differ by a few float32 ULPs in different
+            # rows of a batched matrix multiply. Check the inputs exactly.
+            for features in (x.moves, x.ids):
+                torch.testing.assert_close(
+                    features[x.actions == a], features[x.actions == b], rtol=0, atol=0
+                )
             logits = heart.model(x)[0].detach()
-            assert logits[x.actions == a].item() == logits[x.actions == b].item()
+            torch.testing.assert_close(logits[x.actions == a], logits[x.actions == b])
         left = games[0].step([a])
         right = games[1].step([b])
         for key in games[0].schema.obs_tables:
