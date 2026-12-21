@@ -11,6 +11,7 @@ import torch
 from scripts.model_versions import check_versions
 from stsbot.a20.environment import Runs
 from stsbot.a20.keys import KeyGuard
+from stsbot.a20.refinement import RichEncoder
 from stsbot.a20.student import Student
 
 
@@ -33,12 +34,14 @@ def check(out, seeds=None):
 
 def verify_run(game, model, predict, previous):
     encode = model.encoder(game.schema)
+    # The browser keeps all logits and lets the user override the guide.
+    raw = RichEncoder(game.schema, model.character, model.tactical) if model.guide else encode
     guard = KeyGuard(game.schema)
-    corrections = 0
+    corrections = guided = boss = 0
     for step in range(3000):
         obs = game.observe()
         row = {k: v[0] for k, v in obs.items()}
-        choices = encode(obs)
+        choices = raw(obs)
         expected = model(choices)[0].numpy()[0]
         prediction = predict(row)
         actual = prediction["scores"]
@@ -49,7 +52,21 @@ def verify_run(game, model, predict, previous):
             for features in (choices.moves, choices.ids):
                 torch.testing.assert_close(features[0, a], features[0, b], rtol=0, atol=0)
         action = int(choices.actions[0, a])
-        change = None if previous else guard.restrict(row, action)
+        if model.guide:
+            offered = encode(obs)
+            if "guide" in prediction:
+                assert offered.actions.tolist() == [[prediction["guide"]]]
+                action = prediction["guide"]
+                guided += 1
+            else:
+                torch.testing.assert_close(offered.actions, choices.actions)
+        else:
+            assert "guide" not in prediction
+        city = model.city is not None and round(float(choices.state[0, 1]) * 57) == 33
+        active = city and float(choices.state[0, 6]) > 0
+        assert bool(prediction.get("city")) == active
+        boss += int(active)
+        change = guard.restrict(row, action) if model.endgame is not None else None
         if change:
             reason, mask = change
             allowed = encode(dict(obs, mask=mask[None]))
@@ -69,6 +86,10 @@ def verify_run(game, model, predict, previous):
                 "floor",
                 corrections,
                 "key assists",
+                guided,
+                "guide choices",
+                boss,
+                "Act 2 boss decisions",
             )
             return
     raise AssertionError("No terminal result")

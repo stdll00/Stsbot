@@ -6,10 +6,16 @@ import re
 from datetime import date
 from pathlib import Path
 
-PREVIOUS = {h: Path("models/a20") / h / "paired.npz" for h in ("silent", "defect", "watcher")}
+PREVIOUS = {
+    "silent": Path("models/a20/silent/keyed.npz"),
+    "defect": Path("models/a20/defect/paired.npz"),
+    "watcher": Path("models/a20/watcher/paired.npz"),
+}
 MODELS = {
     "ironclad": Path("models/a20/grouped.npz"),
-    **{h: source.with_name("keyed.npz") for h, source in PREVIOUS.items()},
+    "silent": Path("models/a20/silent/city-route.npz"),
+    "defect": Path("models/a20/defect/keyed.npz"),
+    "watcher": Path("models/a20/watcher/keyed.npz"),
 }
 
 
@@ -17,6 +23,10 @@ def targets(entry):
     if entry["hero"] == "all":
         return set(MODELS)
     return set(entry["hero"]) if isinstance(entry["hero"], list) else {entry["hero"]}
+
+
+def current_targets(entry):
+    return targets(entry) - set(entry.get("retired", [])) if entry["status"] == "live" else set()
 
 
 def check_versions(path=Path("web/versions.json")):
@@ -32,8 +42,7 @@ def check_versions(path=Path("web/versions.json")):
         ):
             raise ValueError(f"Update web/versions.json for {hero} before publishing")
         if not item["version"] or not any(
-            entry["status"] == "live"
-            and hero in targets(entry)
+            hero in current_targets(entry)
             and entry["version"] == item["version"]
             and entry["date"] == item["date"]
             for entry in history
@@ -49,9 +58,13 @@ def check_versions(path=Path("web/versions.json")):
             "past",
         }:
             raise ValueError("Unknown model or release status")
-        if entry["status"] == "live" and any(
+        if "retired" in entry and (
+            entry["status"] != "live" or not set(entry["retired"]) < targets(entry)
+        ):
+            raise ValueError("Invalid partial release")
+        if any(
             models[h]["version"] != entry["version"] or models[h]["date"] != entry["date"]
-            for h in targets(entry)
+            for h in current_targets(entry)
         ):
             raise ValueError("Stale browser release")
         if entry.get("metrics") and not entry.get("sample"):
@@ -63,7 +76,7 @@ def check_versions(path=Path("web/versions.json")):
             or old["sha256"] != hashlib.sha256(source.read_bytes()).hexdigest()
             or old["version"] == models[hero]["version"]
             or not any(
-                row["status"] == "past"
+                (row["status"] == "past" or hero in row.get("retired", []))
                 and hero in targets(row)
                 and row["version"] == old["version"]
                 and row["date"] == old["date"]

@@ -17,7 +17,7 @@ function node(tag,text,style){
 }
 function metadata(entry,heroes){
   const row=node("div",null,"versionMeta");
-  const status=node("span",statuses[entry.status],"versionState");
+  const status=node("span",entry.retired?.length?"一部公開中":statuses[entry.status],"versionState");
   status.dataset.status=entry.status;
   const label=Array.isArray(entry.hero)?entry.hero.length+"キャラ":heroes[entry.hero]??"全キャラ";
   row.append(status,node("b",label),node("code",entry.version));
@@ -38,6 +38,10 @@ function changes(entry,heroes){
   head.append(date);
   row.dataset.status=entry.status;
   row.append(head,node("h4",entry.title),node("p",entry.summary));
+  if(entry.retired?.length){
+    const live=Object.keys(heroes).filter(h=>(entry.hero==="all"||entry.hero.includes(h))&&!entry.retired.includes(h));
+    row.append(node("small",live.map(h=>heroes[h]).join("・")+"で現在も使用中","versionSample"));
+  }
   if(entry.metrics?.length){
     const box=node("div",null,"versionMetrics");
     for(const {label,before,after,unit} of entry.metrics){

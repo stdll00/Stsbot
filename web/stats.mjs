@@ -76,7 +76,7 @@ export function mountHome(root,loadIron){
     <section class="panel recentRuns"><h2>最近の結果</h2><div id="lastRuns"></div></section>
     <p id="storageNote"></p>
     <p>勝利条件はA20での心臓撃破です。キャラ・モデルのバージョン・シードの組み合わせごとに1回集計します。バージョン表示を始める前の記録は同じモデルの v1.0 に含めます。初期デモの再生・手動介入・中止は対象外です。別の画面に移動すると実行中の計算を中止します。</p>
-    <p>アイアンクラッドは grouped、他の3キャラは各キャラ専用の keyed を使用します。モデルによって学習量や強さが異なります。</p>
+    <p>アイアンクラッドは grouped、サイレントは city-route、ディフェクトとウォッチャーは各キャラ専用の keyed を使用します。モデルによって学習量や強さが異なります。</p>
   </div>`;
   releaseNote(el("releaseNote"),heroes);
   const disposeComparison=mountComparison(el("modelMatch"),heroes,result=>{

@@ -50,19 +50,23 @@ export function mountComparison(root,heroes,watch,lock){
       const end=run.frames.at(-1);
       const row=document.createElement("div");
       const firstKey=run.frames.findIndex(frame=>frame.keyGuard);
+      const boss=run.frames.findIndex(frame=>frame.floor===33&&frame.enemies?.length);
       row.innerHTML=`<div><b>${i?"公開中":"旧版"} ${run.version}</b>
         <strong>${run.win?"心臓撃破":end.floor+"階"}</strong></div>
         <div class="floorTrack"><i style="width:${100*Math.min(56,end.floor)/56}%"></i></div>
         <small>Act ${end.act} ・ ${run.frames.length}手 ・ 鍵${end.keys.length}本</small>
         <div class="matchTools"><button type="button">${at<0?"最初":"分岐点"}から見る →</button></div>`;
       row.querySelector("button").onclick=()=>watch([run,bank,Math.max(at,0)]);
-      if(firstKey>=0){
+      function shortcut(index,label){
+        if(index<0)return;
         const jump=document.createElement("button");
         jump.type="button";
-        jump.textContent=run.frames[firstKey].floor+"階の鍵判断 →";
-        jump.onclick=()=>watch([run,bank,firstKey]);
+        jump.textContent=label+" →";
+        jump.onclick=()=>watch([run,bank,index]);
         row.querySelector(".matchTools").append(jump);
       }
+      shortcut(boss,"33階のボス戦");
+      if(firstKey>=0)shortcut(firstKey,run.frames[firstKey].floor+"階の鍵判断");
       result.append(row);
     }
     result.hidden=false;
@@ -77,7 +81,7 @@ export function mountComparison(root,heroes,watch,lock){
   if(pair){
     hero.value=pair[0][0].hero;
     seed.value=formatSeed(pair[0][0].seed);
-  }else if(available.includes("watcher"))hero.value="watcher";
+  }else if(available.includes("silent"))hero.value="silent";
   ready();
   if(pair)show();
   stop.onclick=()=>controller?.abort();

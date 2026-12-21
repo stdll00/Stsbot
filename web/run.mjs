@@ -1,4 +1,5 @@
 import {mountLive} from "./live.mjs?v=10";
+import {recommendation} from "./combat.mjs?v=10";
 import {heroOptions,heroes,recordRun,takePreview} from "./stats.mjs?v=10";
 import {modelVersion} from "./versions.mjs?v=10";
 import {mountFork} from "./fork.mjs?v=10";
@@ -253,8 +254,7 @@ export function mountRun(root,helpers) {
       ranking(f,move,values,best,name);
       stats(f,i);
       renderHistory(i);
-      const keyReason={route:"緑の鍵への道を確保",smoke:"緑の鍵のため戦闘を継続",ruby:"赤い鍵を優先",sapphire:"青い鍵を優先"};
-      const reason=f.manual?"あなたの介入":keyReason[f.keyGuard?.reason]??"AIの選択";
+      const reason=f.manual?"あなたの介入":recommendation(f)||"AIの選択";
       el("nextMove").innerHTML=`<span>${reason}</span><strong>${name(move,f)}</strong>`;
       if(f.enemies){
         const prev=frames[i-1];

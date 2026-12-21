@@ -1,4 +1,5 @@
 import {heroes} from "./stats.mjs?v=10";
+import {recommendation} from "./combat.mjs?v=10";
 import {routeView} from "./route.mjs?v=7";
 
 function clickable(node,label,fn){
@@ -128,7 +129,7 @@ export function mountLive(root,helpers,{name,title,rooms,pause}){
     el("liveStatus").textContent=label;
     el("timing").textContent="ライブ";
     ranking(f,null,values,best,name);
-    next.innerHTML=`<span>★ AI推奨</span><strong>${name(move,f)}</strong>`;
+    next.innerHTML=`<span>★ ${recommendation(f)||"AI推奨"}</span><strong>${name(move,f)}</strong>`;
     arena.onclick=arena.onkeydown=null;
     if(f.enemies){
       const last=prev?.enemies?{label:name(chosen(prev),prev),edge:prev.effect}:null;

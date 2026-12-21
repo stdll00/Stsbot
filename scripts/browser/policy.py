@@ -8,15 +8,18 @@ import numpy as np
 if "Encoder" not in globals():
     from stsbot.a20.keys import KeyGuard
     from stsbot.a20.refinement import EncounterFeatures
+    from stsbot.a20.silent_guide import SilentGuide
     from stsbot.a20.student import LAYOUT, OFFSETS, TABLES, Encoder, layout
 
 
 def load_policy(meta, hero, directory=".", *, previous=False):
-    global vocab_names, VERB, SOURCE, REWARDS
+    global vocab_names, VERB, SOURCE, REWARDS, CARDS, RELICS
 
     VERB = np.asarray(layout.VERBS)[LAYOUT["verb"]]
     SOURCE = LAYOUT["src_row"]
     REWARDS = meta["v"]["reward_type"]
+    CARDS = meta["v"]["card"]
+    RELICS = meta["v"]["relic"]
 
     def vocab_names():
         return {name: values[1:] for name, values in meta["v"].items()}
@@ -39,7 +42,10 @@ def load_policy(meta, hero, directory=".", *, previous=False):
     schema = Schema()
     filename = hero + ("-previous.npz" if previous else ".npz")
     with np.load(Path(directory) / filename) as data:
-        if str(data["character"]) != hero or "guide_options" in data:
+        if str(data["character"]) != hero or any(
+            k.startswith(("approach.", "shop_ranker", "finale.", "gauntlet.", "combat."))
+            for k in data.files
+        ):
             raise ValueError("Unexpected policy")
         encoder = Encoder(schema, hero, tactical=bool(data.get("tactical", False)))
         # Avoid decompressing the critic and the roll-out model in the browser.
@@ -49,6 +55,13 @@ def load_policy(meta, hero, directory=".", *, previous=False):
             if not k.startswith(("critic.", "forecast.")) and ".value." not in k
         }
     late = params.get("endgame_floor")
+    city = "city.emb.weight" in params
+    fields = encoder.scalars
+    guide = None
+    if "guide_options" in params:
+        if hero != "silent" or late is None:
+            raise ValueError("Unexpected Silent guide")
+        guide = SilentGuide.load(params).selector(schema, fields)
     if (late is None) != ("refine_states" not in params):
         raise ValueError("Expected both refinement heads or neither")
     if late is not None:
@@ -71,6 +84,9 @@ def load_policy(meta, hero, directory=".", *, previous=False):
     def silu(x):
         return x / (1 + np.exp(np.minimum(-x, 80)))
 
+    def boss_fight(s):
+        return city and s[fields.floor] == 33 and s[fields.turn] > 0
+
     def scores(obs):
         batch = {k: obs[k][None] for k in encoder_tables}
         state, moves, ids, _ = encoder(batch)
@@ -87,7 +103,9 @@ def load_policy(meta, hero, directory=".", *, previous=False):
 
         # Single-position equivalent of Refinement.forward. All rows are legal.
         s = obs["scalars"]
-        head = "endgame." if s[encoder.scalars.floor] >= late else "refine."
+        head = "endgame." if s[fields.floor] >= late else "refine."
+        if boss_fight(s):
+            head = "city."
         embedding = params[head + "emb.weight"][ids].reshape(len(ids), -1)
         inputs = np.concatenate((moves, embedding, choices / 10), axis=1)
         options = silu(linear(inputs, head + "options.0"))
@@ -113,19 +131,37 @@ def load_policy(meta, hero, directory=".", *, previous=False):
             )
         return result
 
+    def guided(obs):
+        if guide is None:
+            return None
+        kinds, last, pick = guide
+        s = obs["scalars"]
+        if s[fields.decision_kind] in kinds and s[fields.floor] <= last:
+            return pick({k: obs[k][None] for k in encoder_tables}, 0)
+        return None
+
     def predict(obs):
         values = scores(obs)
         result = {"scores": values.tolist()}
         if late is not None:
-            action = np.flatnonzero(obs["mask"])[values.argmax()]
+            if boss_fight(obs["scalars"]):
+                result["city"] = True
+            action = guided(obs)
+            if action is not None:
+                result["guide"] = int(action)
+            else:
+                action = np.flatnonzero(obs["mask"])[values.argmax()]
             change = guard.restrict(obs, action)
             if change:
                 reason, mask = change
-                allowed = scores(dict(obs, mask=mask))
+                view = dict(obs, mask=mask)
+                action = guided(view)
+                if action is None:
+                    action = np.flatnonzero(mask)[scores(view).argmax()]
                 # Preserve the full ranking and all legal options for manual play.
                 result["keyGuard"] = {
                     "reason": reason,
-                    "action": int(np.flatnonzero(mask)[allowed.argmax()]),
+                    "action": int(action),
                 }
         return result
 

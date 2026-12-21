@@ -239,9 +239,10 @@ function mountPlayer(root,options,full) {
   function ranking(f,selected,values,best,describe) {
       const ranked=f.moves.map((m,i)=>({m,i,value:values[i]})).sort((a,b)=>b.value-a.value);
       const min=ranked.at(-1).value, span=ranked[0].value-min;
-      if(f.keyGuard)ranked.unshift(...ranked.splice(ranked.findIndex(r=>r.i===best),1));
+      const priority=f.keyGuard?"鍵を優先":f.guide!=null?"攻略ガイド":"";
+      if(priority)ranked.unshift(...ranked.splice(ranked.findIndex(r=>r.i===best),1));
       el("ranking").innerHTML=ranked.map(({m,i,value})=>{
-        const suffix=i===best&&f.keyGuard?" 鍵を優先":m.verb==="PLAY"?" #"+(m.source+1):"";
+        const suffix=i===best&&priority?" "+priority:m.verb==="PLAY"?" #"+(m.source+1):"";
         const width=span?8+92*(value-min)/span:100;
         const tag=full?"button":"div";
         return `<${tag} class="${m===selected?"picked":""}" ${full?`data-action="${m.id}" ${m===selected?"disabled":""}`:""}><span>${i===best?"★ ":""}${describe(m,f)}<small>${suffix}</small></span><b>${value.toFixed(2)}</b><i style="width:${width}%"></i></${tag}>`;

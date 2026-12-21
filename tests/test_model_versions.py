@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.model_versions import check_versions
+from scripts.model_versions import check_versions, current_targets
 
 
 def test_pages_build_connects_modules_and_models_to_the_same_commit(tmp_path):
@@ -64,6 +64,73 @@ def test_mismatched_comparison_model(tmp_path):
     path.write_text(json.dumps(info))
     with pytest.raises(ValueError, match="previous browser release for defect"):
         check_versions(path)
+
+
+def test_partial_release_preserves_the_original_benchmark(tmp_path):
+    info = check_versions()
+    old = next(item for item in info["history"] if item["version"] == "v1.2")
+    assert current_targets(old) == {"defect", "watcher"}
+    assert info["previous"]["silent"]["version"] == old["version"]
+    old.pop("retired")
+    path = tmp_path / "overlap.json"
+    path.write_text(json.dumps(info))
+    with pytest.raises(ValueError, match="Stale"):
+        check_versions(path)
+
+
+def test_city_route_results_use_the_separate_2000_seed_evaluation():
+    from sts_env import eval_seed
+
+    entry = next(item for item in check_versions()["history"] if item["version"] == "v1.3")
+    assert entry["hero"] == "silent"
+    seen = set()
+    for split, seed, advances in (
+        ("selection", 918472103, [36, 86, 108]),
+        ("holdout", 869351267, [45, 116, 116]),
+    ):
+        path = Path("experiments/browser-v1.3") / f"{split}.csv"
+        with path.open(encoding="utf8") as f:
+            rows = list(csv.DictReader(f))
+        games = [int(r["game_seed"]) for r in rows]
+        assert games == [int(eval_seed(seed, i)) for i in range(2000)]
+        assert len(set(games)) == 2000 and not seen.intersection(games)
+        seen.update(games)
+        for family, expected in zip(("keyed", "route", "city"), advances, strict=True):
+            assert sum(int(r[family + "_act"]) >= 3 for r in rows) == expected
+            assert all(r[family + "_heart_killed"] == "0" for r in rows)
+        for row in rows:
+            a, b = int(row["route_floor"]), int(row["city_floor"])
+            assert a == b or min(a, b) >= 33
+        if split == "holdout":
+            for family, key in (("keyed", "before"), ("city", "after")):
+                reached = sum(int(r[family + "_floor"]) >= 33 for r in rows)
+                passed = sum(int(r[family + "_act"]) >= 3 for r in rows)
+                values = (reached / len(rows), passed / reached, passed / len(rows))
+                assert [m[key] for m in entry["metrics"]] == [round(x * 100, 2) for x in values]
+
+
+def test_city_policy_only_changes_combat_on_floor_33(tmp_path):
+    import torch
+
+    from stsbot.a20.environment import Runs
+    from stsbot.a20.student import Student
+
+    model = Student.load(Path("models/a20/silent/city-route.npz"), "silent")
+    games = Runs(6, 12, character="silent")
+    x = model.encoder(games.schema)(games.observe())
+    x.state[:, 1] = torch.tensor([32, 33, 33, 34, 50, 56]) / 57
+    x.state[:, 6] = torch.tensor([1, 0, 1, 1, 1, 1]) / 6
+    model.save(tmp_path / "copy.npz")
+    saved = Student.load(tmp_path / "copy.npz", "silent")
+    with torch.inference_mode():
+        before = model(x)
+        model.city = None
+        control = model(x)
+        for a, b, copy in zip(before, control, saved(x), strict=True):
+            keep = [0, 1, 3, 4, 5]
+            torch.testing.assert_close(a[keep], b[keep], rtol=0, atol=0)
+            torch.testing.assert_close(a, copy)
+        assert before[1][2] != control[1][2]
 
 
 def test_keyed_comparison_matches_published_results():
@@ -129,6 +196,6 @@ def test_exported_models_match_pytorch(tmp_path):
     try:
         torch.set_num_threads(1)
         # Include a late-game route with key assistance as well as short runs.
-        check(tmp_path, {"defect": 14258142112050326651})
+        check(tmp_path, {"defect": 14258142112050326651, "silent": 16260378068595104715})
     finally:
         torch.set_num_threads(previous)

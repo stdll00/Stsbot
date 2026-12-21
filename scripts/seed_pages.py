@@ -15,7 +15,7 @@ import numpy as np
 from scripts import combat_demo as demo
 from scripts.model_versions import MODELS, PREVIOUS
 from scripts.run_demo import option, run_state
-from stsbot.a20 import heart, student
+from stsbot.a20 import heart, itinerary, silent_guide, student
 from stsbot.a20.forecast import FightFeatures
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.refinement import EncounterFeatures
@@ -61,6 +61,29 @@ def build_engine(out):
     )
 
 
+def guide_source():
+    """Keep the PC and browser route, card and campfire decisions in sync."""
+    return [
+        "import json",
+        "from dataclasses import asdict, dataclass",
+        f"COLUMNS = {itinerary.COLUMNS!r}",
+        inspect.getsource(itinerary.MapChoices),
+        inspect.getsource(itinerary.features),
+        inspect.getsource(itinerary.choose),
+        "route_move = choose",
+        *(
+            f"{name} = {getattr(silent_guide, name)!r}"
+            for name in ("EARLY", "POISON", "DISCARD", "UPGRADES")
+        ),
+        inspect.getsource(silent_guide.stage),
+        inspect.getsource(silent_guide.confident),
+        inspect.getsource(silent_guide.draft_features),
+        inspect.getsource(silent_guide.Options),
+        inspect.getsource(silent_guide.SilentGuide),
+        inspect.getsource(silent_guide.reward_value),
+    ]
+
+
 def bundle_students(out):
     """Reuse the training encoder, with its single torch conversion left as numpy."""
     layout = student.layout
@@ -88,6 +111,7 @@ def bundle_students(out):
         inspect.getsource(FightFeatures),
         inspect.getsource(EncounterFeatures),
         inspect.getsource(KeyGuard),
+        *guide_source(),
         source.replace(conversion, "return globals_, moves, ids, actions"),
         (BRIDGE / "policy.py").read_text(encoding="utf8"),
     ]

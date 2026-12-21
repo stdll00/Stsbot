@@ -295,6 +295,8 @@ class Student(nn.Module):
         self.refine = None
         self.endgame = None
         self.endgame_floor = None
+        self.city = None
+        self.guide = None
         self.dims = (states, moves)
         self.embedding = nn.Embedding(sum(VOCABS), 8)
         self.move = nn.Sequential(
@@ -308,7 +310,10 @@ class Student(nn.Module):
         if self.refine is not None:
             from .refinement import RichEncoder
 
-            return RichEncoder(schema, self.character, self.tactical)
+            encode = RichEncoder(schema, self.character, self.tactical)
+            if self.guide is not None:
+                encode = self.guide.bind(encode, schema)
+            return encode
         return Encoder(schema, self.character, self.tactical)
 
     def forward(self, x):
@@ -321,8 +326,16 @@ class Student(nn.Module):
         if self.refine is not None:
             scores, value = self.refine(x, logits, choices, context, legal)
             if self.endgame is not None:
-                # The encoder stores the public floor as a fraction of 57.
-                late = (x.state[:, 1] * 57).round() >= self.endgame_floor
+                # Encoder's second numeric feature is the public floor divided by 57.
+                floors = (x.state[:, 1] * 57).round()
+                if self.city is not None:
+                    # Only the Act 2 fight. Leave its rewards and map decisions alone.
+                    second_boss = (floors == 33) & (x.state[:, 6] > 0)
+                    if second_boss.any():
+                        other, estimate = self.city(x, logits, choices, context, legal)
+                        scores = torch.where(second_boss[:, None], other, scores)
+                        value = torch.where(second_boss, estimate, value)
+                late = floors >= self.endgame_floor
                 if late.any():
                     other, estimate = self.endgame(x, logits, choices, context, legal)
                     scores = torch.where(late[:, None], other, scores)
@@ -332,11 +345,23 @@ class Student(nn.Module):
 
     def save(self, path):
         path.parent.mkdir(parents=True, exist_ok=True)
+        if self.city is not None and (
+            self.character != "silent"
+            or self.refine is None
+            or self.endgame is None
+            or self.endgame_floor is None
+            or self.endgame_floor <= 33
+        ):
+            raise ValueError("Act 2 combat requires a Silent actor before the late policy")
         meta = {} if self.forecast is None else {"forecast_scale": self.forecast.scale}
         if self.refine is not None:
             meta["refine_states"] = self.refine.states
         if self.endgame is not None:
             meta["endgame_floor"] = self.endgame_floor
+        if self.guide is not None:
+            if self.character != "silent" or self.refine is None:
+                raise ValueError("The Silent guide requires a refined Silent policy")
+            meta.update(self.guide.metadata())
         with path.open("wb") as f:
             np.savez_compressed(
                 f,
@@ -374,6 +399,18 @@ class Student(nn.Module):
                     model.endgame = Refinement(model.refine.states, model.dims[1])
                     if "endgame.draft.preferences" in data:
                         model.endgame.draft = Draft()
+            if "city.emb.weight" in data:
+                if character != "silent" or model.endgame is None or model.endgame_floor <= 33:
+                    raise ValueError("Unexpected Act 2 policy")
+                model.city = Refinement(model.refine.states, model.dims[1])
+                if "city.draft.preferences" in data:
+                    model.city.draft = Draft()
+            if "guide_cards" in data:
+                from .silent_guide import SilentGuide
+
+                if character != "silent" or model.refine is None:
+                    raise ValueError("Unexpected Silent guide")
+                model.guide = SilentGuide.load(data)
             model.load_state_dict(
                 {
                     k: torch.from_numpy(data[k])
@@ -386,6 +423,9 @@ class Student(nn.Module):
                         "forecast_scale",
                         "refine_states",
                         "endgame_floor",
+                        "guide_cards",
+                        "guide_relics",
+                        "guide_options",
                     )
                 }
             )

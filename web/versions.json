@@ -7,11 +7,11 @@
       "sha256": "eabde4e920ac4462cb60d47e71ac46a0bdc0ad894339435e4593a48d540ffdd5"
     },
     "silent": {
-      "version": "v1.2",
-      "family": "keyed",
+      "version": "v1.3",
+      "family": "city-route",
       "date": "2026-12-21",
-      "sha256": "353c4ddaad9f735ce2d993bb4280f1d20e14bfd702d8cb7ec0ae514fa679389b",
-      "example": "54JREH2Z3QKG0"
+      "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
+      "example": "3E3ST8FTDK9QL"
     },
     "defect": {
       "version": "v1.2",
@@ -29,6 +29,37 @@
     }
   },
   "history": [
+    {
+      "version": "v1.3",
+      "model": "city-route",
+      "date": "2026-12-21",
+      "status": "live",
+      "hero": "silent",
+      "title": "サイレントの第3幕進出が約2.6倍に",
+      "summary": "カードの強化、報酬、休憩、進路を見直し、33階では専用の戦闘モデルに切り替えます。第3幕進出は45回から116回、50階到達は5回から14回に増えました。専用モデルを外しても第3幕進出は116回でした。第4幕進出は1回から0回、心臓撃破は両版とも0回です。",
+      "url": "https://github.com/stdll00/Stsbot/tree/master/experiments/browser-v1.3",
+      "sample": "v1.2 → v1.3 · サイレントで同じ2,000シードをPC評価（A20H・ネオー開始、鍵補助あり）。ボス突破率のみ33階到達時の割合。",
+      "metrics": [
+        {
+          "label": "33階到達率",
+          "before": 23.85,
+          "after": 32.9,
+          "unit": "%"
+        },
+        {
+          "label": "ボス突破率",
+          "before": 9.43,
+          "after": 17.63,
+          "unit": "%"
+        },
+        {
+          "label": "第3幕進出率",
+          "before": 2.25,
+          "after": 5.8,
+          "unit": "%"
+        }
+      ]
+    },
     {
       "version": "v1.2",
       "model": "keyed",
@@ -62,6 +93,9 @@
           "after": 31.31,
           "unit": "階"
         }
+      ],
+      "retired": [
+        "silent"
       ]
     },
     {
@@ -247,10 +281,10 @@
   ],
   "previous": {
     "silent": {
-      "version": "v1.1",
-      "family": "paired",
+      "version": "v1.2",
+      "family": "keyed",
       "date": "2026-12-21",
-      "sha256": "cdb0360aacc048fceef278d1c5cb1f8228e7d9591ff50fc0d33df03b315ecb23"
+      "sha256": "353c4ddaad9f735ce2d993bb4280f1d20e14bfd702d8cb7ec0ae514fa679389b"
     },
     "defect": {
       "version": "v1.1",

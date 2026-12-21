@@ -1,11 +1,22 @@
+const keyReasons={route:"緑の鍵への道を確保",smoke:"緑の鍵のため戦闘を継続",ruby:"赤い鍵を優先",sapphire:"青い鍵を優先"};
+const guideReasons={MAP:"体力と経路を評価",CAMPFIRE:"体力に応じて休憩・強化",DECK_SELECT:"強化するカードを評価",
+  CARD_REWARD:"デッキに合う報酬を評価",BOSS_RELIC:"ボスレリックを評価"};
+export function recommendation(frame){
+  if(frame.keyGuard)return keyReasons[frame.keyGuard.reason]??"鍵を優先";
+  if(frame.guide!=null)return guideReasons[frame.kind]??"攻略ガイド";
+  if(frame.city)return "第2幕ボス専用モデル";
+  return "";
+}
+
 // Only expose observations to the model. Edges are consulted after inference.
 export async function decide(ort, session, bank, frame, tie) {
   // Student policies are evaluated alongside the observation in the worker.
   if (frame.scores) {
     const values = frame.scores;
     if (values.length !== frame.moves.length || !values.every(Number.isFinite)) throw Error("Invalid student logits");
-    const best=frame.keyGuard?frame.moves.findIndex(m=>m.id===frame.keyGuard.action):values.indexOf(Math.max(...values));
-    if(best<0)throw Error("Unavailable key action");
+    const priority=frame.keyGuard?.action??frame.guide;
+    const best=priority==null?values.indexOf(Math.max(...values)):frame.moves.findIndex(m=>m.id===priority);
+    if(best<0)throw Error(frame.keyGuard?"Unavailable key action":"Unavailable guide action");
     return {values,best};
   }
   const n = frame.refs.length;
