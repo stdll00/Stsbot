@@ -19,6 +19,23 @@
 .releaseChart strong{color:var(--jade);font-size:15px}
 .releaseChart i{display:block;height:4px;border-radius:3px;background:#afc6ba;margin-top:3px}
 .releaseChart i+i{background:var(--jade)}
+.matchHeader,#matchForm,#matchResult>div>div:first-child{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.matchHeader{justify-content:space-between;margin-bottom:12px}
+.matchHeader h2{margin:0}
+#matchVersions{font-weight:700;color:var(--jade);font-size:13px}
+#matchForm select{width:auto;flex:1}
+#matchSeed{flex:2;min-width:150px;font-variant-numeric:tabular-nums}
+#matchStart{color:white;background:var(--jade);padding-inline:26px}
+#matchStart:hover{background:#174838}
+#matchStatus{margin:9px 0 0}
+#matchResult{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#matchResult>div{color:#526960;background:#f4f6f4;border-radius:11px;padding:12px 16px}
+#matchResult>div+div{color:var(--jade);background:var(--mint)}
+#matchResult strong{margin-left:auto;font:700 21px/1.4 system-ui}
+#matchResult button{display:flex;margin-top:9px;padding:5px 12px;font-size:13px}
+.matchTools{display:flex;flex-wrap:wrap;gap:0 8px}
+.floorTrack{background:#dbe4df;border-radius:4px;overflow:hidden;height:7px;margin:7px 0}
+.floorTrack i{display:block;height:100%;background:currentColor;border-radius:inherit}
 .releaseMore{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px}
 .releaseMore svg{width:16px}
 .versionMeta{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:13px;white-space:nowrap}
@@ -55,6 +72,17 @@
 .versionMetrics span{font-size:13px;color:#536d63}
 .versionMetrics strong{font-size:18px;margin-right:3px}
 @media(max-width:760px){
+ #modelMatch{padding:14px}
+ .matchHeader h2{font-size:15px}
+ #matchForm{display:grid;gap:6px;grid-template-columns:1fr 1.15fr}
+ #matchForm :is(select,input,button){width:100%;min-width:0;font-size:12px;padding:9px 7px}
+ #matchForm #matchExample{grid-column:1}
+ #matchForm #matchStart,#matchForm #matchStop{grid-column:2}
+ #matchResult{gap:6px}
+ #matchResult>div{padding:9px;font-size:12px}
+ #matchResult strong{font-size:16px}
+ #matchResult button{font-size:11px;padding:6px;width:100%}
+ #matchResult small{font-size:11px}
  #openVersions{font-size:12px}
  #openVersions svg,#help svg{width:16px}
  .top button{gap:4px}

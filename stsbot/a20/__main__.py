@@ -73,6 +73,7 @@ def main():
         "--strategy",
         choices=(
             "auto",
+            "keys",
             "none",
             "basic",
             "rules",

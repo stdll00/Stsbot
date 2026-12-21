@@ -9,6 +9,7 @@ from sts_env import eval_seed
 
 from .characters import DEFAULT
 from .environment import CONFIG, Runs
+from .keys import KeyGuard
 from .search import two_card_wins
 from .specialist import build as specialist
 from .student import Student
@@ -36,7 +37,8 @@ class SmallPolicy:
         self.games = games
         self.model = model
         self.encode = model.encoder(games.schema)
-        self.assist = strategy != "none"
+        self.assist = strategy not in ("none", "keys")
+        self.keys = KeyGuard(games.schema) if strategy == "keys" else None
         self.endgame = None
         if strategy == "adaptive":
             self.rules, self.search = specialist(games)
@@ -80,7 +82,13 @@ class SmallPolicy:
                 plans = self.search.plan(active & ~certain)
                 planned = plans >= 0
                 actions[planned] = plans[planned]
+        if self.keys is not None:
+            self.keys.correct(obs, active, actions, self._choose_again)
         return actions, actions != choices.engine_actions(logits.argmax(1))
+
+    def _choose_again(self, view):
+        x = self.encode(view)
+        return x.engine_actions(self.model(x)[0].argmax(1))
 
     def _adaptive(self, obs, actions, logits, choices, active, openers):
         from .route import adjust
@@ -127,6 +135,8 @@ def play_indices(model, seed, indices, assist, strategy):
         strategy = "rules" if model.tactical else "basic"
         if model.forecast is not None:
             strategy = "adaptive"
+        if model.endgame is not None:
+            strategy = "keys"
     player = SmallPolicy(games, model, strategy if assist else "none")
     remaining = np.ones(episodes, dtype=bool)
     corrections = np.zeros(episodes, dtype=int)

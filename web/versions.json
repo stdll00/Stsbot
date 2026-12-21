@@ -7,30 +7,68 @@
       "sha256": "eabde4e920ac4462cb60d47e71ac46a0bdc0ad894339435e4593a48d540ffdd5"
     },
     "silent": {
-      "version": "v1.1",
-      "family": "paired",
+      "version": "v1.2",
+      "family": "keyed",
       "date": "2026-12-21",
-      "sha256": "cdb0360aacc048fceef278d1c5cb1f8228e7d9591ff50fc0d33df03b315ecb23"
+      "sha256": "353c4ddaad9f735ce2d993bb4280f1d20e14bfd702d8cb7ec0ae514fa679389b",
+      "example": "54JREH2Z3QKG0"
     },
     "defect": {
-      "version": "v1.1",
-      "family": "paired",
+      "version": "v1.2",
+      "family": "keyed",
       "date": "2026-12-21",
-      "sha256": "c2af9d30a3c14af6b821cb8481580e9eb8d2289b91d0162b6217e60e9a4ac7bf"
+      "sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078",
+      "example": "47NPZJEZEPP3L"
     },
     "watcher": {
-      "version": "v1.1",
-      "family": "paired",
+      "version": "v1.2",
+      "family": "keyed",
       "date": "2026-12-21",
-      "sha256": "9c05f2a92efc80936e9e31b7a004fc2be058509b694e8b4c7efc87f27d086a1e"
+      "sha256": "388017d6653935e456dbd551c4be93b8a6cd5391290f171b23fc98915a63ddad",
+      "example": "348F6LS5BADD6"
     }
   },
   "history": [
     {
+      "version": "v1.2",
+      "model": "keyed",
+      "date": "2026-12-21",
+      "status": "live",
+      "hero": [
+        "silent",
+        "defect",
+        "watcher"
+      ],
+      "title": "3キャラで第3幕への進出が増加",
+      "summary": "手札・敵・デッキ・レリックを見て行動を選び、34階から終盤用モデルに切り替えます。第3幕で鍵を取り逃がしそうなときは進路や報酬を再評価。3キャラ合計で第3幕進出は40回から933回に増え、ウォッチャーは心臓に5回到達しました。心臓撃破は新旧とも0回です。",
+      "url": "https://github.com/stdll00/Stsbot/tree/master/experiments/browser-v1.2",
+      "sample": "平均到達階 · v1.1 → v1.2 · 各キャラ同じ2,000シードでPC評価（A20H・ネオー開始、新版は鍵補助あり）",
+      "metrics": [
+        {
+          "label": "サイレント",
+          "before": 16.53,
+          "after": 23.88,
+          "unit": "階"
+        },
+        {
+          "label": "ディフェクト",
+          "before": 20.86,
+          "after": 28.33,
+          "unit": "階"
+        },
+        {
+          "label": "ウォッチャー",
+          "before": 14.72,
+          "after": 31.31,
+          "unit": "階"
+        }
+      ]
+    },
+    {
       "version": "v1.1",
       "model": "paired",
       "date": "2026-12-21",
-      "status": "live",
+      "status": "past",
       "hero": [
         "silent",
         "defect",
@@ -206,5 +244,25 @@
       ],
       "url": "https://github.com/stdll00/Stsbot/blob/8087e71/experiments/individual/README.md"
     }
-  ]
+  ],
+  "previous": {
+    "silent": {
+      "version": "v1.1",
+      "family": "paired",
+      "date": "2026-12-21",
+      "sha256": "cdb0360aacc048fceef278d1c5cb1f8228e7d9591ff50fc0d33df03b315ecb23"
+    },
+    "defect": {
+      "version": "v1.1",
+      "family": "paired",
+      "date": "2026-12-21",
+      "sha256": "c2af9d30a3c14af6b821cb8481580e9eb8d2289b91d0162b6217e60e9a4ac7bf"
+    },
+    "watcher": {
+      "version": "v1.1",
+      "family": "paired",
+      "date": "2026-12-21",
+      "sha256": "9c05f2a92efc80936e9e31b7a004fc2be058509b694e8b4c7efc87f27d086a1e"
+    }
+  }
 }

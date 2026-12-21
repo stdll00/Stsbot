@@ -1,4 +1,4 @@
-import {heroes} from "./stats.mjs?v=9";
+import {heroes} from "./stats.mjs?v=10";
 import {routeView} from "./route.mjs?v=7";
 
 function clickable(node,label,fn){

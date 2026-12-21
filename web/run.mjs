@@ -1,11 +1,11 @@
-import {mountLive} from "./live.mjs?v=9";
-import {heroOptions,heroes,recordRun,takePreview} from "./stats.mjs?v=9";
-import {modelVersion} from "./versions.mjs?v=9";
-import {mountFork} from "./fork.mjs?v=9";
+import {mountLive} from "./live.mjs?v=10";
+import {heroOptions,heroes,recordRun,takePreview} from "./stats.mjs?v=10";
+import {modelVersion} from "./versions.mjs?v=10";
+import {mountFork} from "./fork.mjs?v=10";
 import {mountJournal,outcome} from "./journal.mjs?v=7";
 import {eventName,eventChoice} from "./events.mjs?v=6";
 import {routeView,recovery} from "./route.mjs?v=7";
-import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=9";
+import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=10";
 const rooms = {MONSTER:"通常戦",ELITE:"エリート",EMERALD:"強化エリート",SHOP:"商人",EVENT:"？マス",TREASURE:"宝箱",BOSS:"ボス",REST:"休憩所"};
 const screens = {MATCH_GAME:"神経衰弱",CHEST:"宝箱",NEOW:"ネオーのボーナス",MAP:"ルート選択",EVENT:"イベント",COMBAT_REWARD:"報酬",CARD_REWARD:"カード報酬",BOSS_RELIC:"ボスレリック",SHOP:"商人",CAMPFIRE:"休憩所",DECK_SELECT:"カード選択"};
 
@@ -212,7 +212,7 @@ export function mountRun(root,helpers) {
     el("floorJump").value=starts.get(f.floor);
     el("scrub").value=i;
     const inv=data.inventory[f.inventory];
-    el("runStats").innerHTML=`<b>${heroes[root.dataset.hero]} ${modelVersion(root.dataset.hero)}　Act ${f.act}　${f.floor}階</b>　${f.gold} G　${pileButton("deck",count(inv.deck))}　<span>${i+1} / ${frames.length} 手</span>`;
+    el("runStats").innerHTML=`<b>${heroes[root.dataset.hero]} ${data.version??modelVersion(root.dataset.hero)}　Act ${f.act}　${f.floor}階</b>　${f.gold} G　${pileButton("deck",count(inv.deck))}　<span>${i+1} / ${frames.length} 手</span>`;
     equipment(inv);
     el("loadout").querySelector("summary").textContent=`現在のデッキ ${count(inv.deck)}枚・レリック ${inv.relics.length}個`;
     highlight(i);
@@ -253,7 +253,9 @@ export function mountRun(root,helpers) {
       ranking(f,move,values,best,name);
       stats(f,i);
       renderHistory(i);
-      el("nextMove").innerHTML=`<span>${f.manual?"あなたの介入":"AIの選択"}</span><strong>${name(move,f)}</strong>`;
+      const keyReason={route:"緑の鍵への道を確保",smoke:"緑の鍵のため戦闘を継続",ruby:"赤い鍵を優先",sapphire:"青い鍵を優先"};
+      const reason=f.manual?"あなたの介入":keyReason[f.keyGuard?.reason]??"AIの選択";
+      el("nextMove").innerHTML=`<span>${reason}</span><strong>${name(move,f)}</strong>`;
       if(f.enemies){
         const prev=frames[i-1];
         const last=prev?.enemies?{label:name(selected(prev),prev),edge:prev.effect}:null;
@@ -285,6 +287,7 @@ export function mountRun(root,helpers) {
   function install(run,bytes,at){
       data=run;
       root.dataset.hero=el("runHero").value=data.hero??"ironclad";
+      if(data.previous)el("seedNote").textContent=`旧版 ${data.version} の比較ランを再生中。介入後も旧版を使います。新たに実行すると公開中のモデルに切り替わります。`;
       frames=data.frames;
       if(bytes)fork.reset(run,bytes instanceof Float32Array?bytes:new Float32Array(bytes));
       el("seedCode").value=formatSeed(data.seed);

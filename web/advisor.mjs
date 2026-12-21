@@ -1,7 +1,7 @@
 import {evaluate} from "./inference.mjs";
-import {mountHome,heroes} from "./stats.mjs?v=9";
-import {mountDemo} from "./demo.mjs?v=9";
-import {setupVersions,modelVersion,showVersions} from "./versions.mjs?v=9";
+import {mountHome,heroes} from "./stats.mjs?v=10";
+import {mountDemo} from "./demo.mjs?v=10";
+import {setupVersions,modelVersion,showVersions} from "./versions.mjs?v=10";
 
 const $ = id => document.getElementById(id);
 const svg = id => `<svg aria-hidden="true"><use href="./icons.svg#${id}"/></svg>`;
@@ -344,6 +344,7 @@ async function render(){
         return {ort,session,tie:vocab.tie};
       });
       if(location.hash==="#versions") showVersions();
+      if(location.hash==="#compare")requestAnimationFrame(()=>$("modelMatch")?.scrollIntoView({block:"center"}));
       return;
     }
     $("status").textContent="モデルを準備中";
@@ -427,7 +428,7 @@ $("file").onchange=async e=>{
   }catch{notice("このファイルは読み込めません。アイアンクラッドの非Mod・Act 1〜3のセーブを確認してください。未対応カードや複数回の強化がある場合は手入力してください。")}
 };
 try{
-  const versions=fetchFile("versions.json?v=9").then(data=>setupVersions(data,heroes)).catch(()=>{});
+  const versions=fetchFile("versions.json?v=10").then(data=>setupVersions(data,heroes)).catch(()=>{});
   [vocab,names,trials]=await Promise.all([fetchFile("vocab.json"),fetchFile("names.json?v=8"),fetchFile("trials.json"),versions]);
   try{const saved=JSON.parse(localStorage.getItem(memory));if(saved){validate(saved);run=saved}}catch{}
   window.onhashchange=()=>{notice();render();window.scrollTo(0,0)};

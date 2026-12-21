@@ -4,7 +4,9 @@ export async function decide(ort, session, bank, frame, tie) {
   if (frame.scores) {
     const values = frame.scores;
     if (values.length !== frame.moves.length || !values.every(Number.isFinite)) throw Error("Invalid student logits");
-    return {values, best: values.indexOf(Math.max(...values))};
+    const best=frame.keyGuard?frame.moves.findIndex(m=>m.id===frame.keyGuard.action):values.indexOf(Math.max(...values));
+    if(best<0)throw Error("Unavailable key action");
+    return {values,best};
   }
   const n = frame.refs.length;
   const tokens = new Float32Array(n * 256);

@@ -6,11 +6,17 @@ from types import SimpleNamespace
 import numpy as np
 
 if "Encoder" not in globals():
-    from stsbot.a20.student import TABLES, Encoder
+    from stsbot.a20.keys import KeyGuard
+    from stsbot.a20.refinement import EncounterFeatures
+    from stsbot.a20.student import LAYOUT, OFFSETS, TABLES, Encoder, layout
 
 
-def load_policy(meta, hero, directory="."):
-    global vocab_names
+def load_policy(meta, hero, directory=".", *, previous=False):
+    global vocab_names, VERB, SOURCE, REWARDS
+
+    VERB = np.asarray(layout.VERBS)[LAYOUT["verb"]]
+    SOURCE = LAYOUT["src_row"]
+    REWARDS = meta["v"]["reward_type"]
 
     def vocab_names():
         return {name: values[1:] for name, values in meta["v"].items()}
@@ -21,32 +27,106 @@ def load_policy(meta, hero, directory="."):
         def code(self, table, name):
             return self.enums[table].index(name)
 
+        def col(self, table, name):
+            return meta["columns"][table].index(name)
+
         def __getitem__(self, table):
             fields = meta["columns"][table]
             return SimpleNamespace(
                 columns=[SimpleNamespace(name=k, offset=i) for i, k in enumerate(fields)]
             )
 
-    with np.load(Path(directory) / (hero + ".npz")) as data:
-        if str(data["character"]) != hero or "refine_states" in data:
+    schema = Schema()
+    filename = hero + ("-previous.npz" if previous else ".npz")
+    with np.load(Path(directory) / filename) as data:
+        if str(data["character"]) != hero or "guide_options" in data:
             raise ValueError("Unexpected policy")
-        encoder = Encoder(Schema(), hero, tactical=bool(data.get("tactical", False)))
-        params = dict(data)
+        encoder = Encoder(schema, hero, tactical=bool(data.get("tactical", False)))
+        # Avoid decompressing the critic and the roll-out model in the browser.
+        params = {
+            k: data[k]
+            for k in data.files
+            if not k.startswith(("critic.", "forecast.")) and ".value." not in k
+        }
+    late = params.get("endgame_floor")
+    if (late is None) != ("refine_states" not in params):
+        raise ValueError("Expected both refinement heads or neither")
+    if late is not None:
+        encoder_tables = (*TABLES, "relics")
+        extra = EncounterFeatures(schema)
+        guard = KeyGuard(schema)
+        reward = schema.code("decision_kind", "CARD_REWARD")
+        take, skip = map(layout.VERBS.index, ("SELECT_CARD", "SKIP"))
+    else:
+        encoder_tables = TABLES
 
     def linear(x, key):
-        return x @ params[key + ".weight"].T + params[key + ".bias"]
+        return x @ params[key + ".weight"].T + params.get(key + ".bias", 0)
+
+    def norm(x, key):
+        centered = x - x.mean(axis=-1, keepdims=True)
+        std = np.sqrt((centered**2).mean(axis=-1, keepdims=True) + 1e-5)
+        return centered / std * params[key + ".weight"] + params[key + ".bias"]
 
     def silu(x):
-        return x / (1 + np.exp(-x))
+        return x / (1 + np.exp(np.minimum(-x, 80)))
 
     def scores(obs):
-        state, moves, ids, _ = encoder({k: obs[k][None] for k in TABLES})
-        embedded = params["embedding.weight"][ids[0]].reshape(len(ids[0]), -1)
-        inputs = np.concatenate((moves[0], embedded), axis=1)
+        batch = {k: obs[k][None] for k in encoder_tables}
+        state, moves, ids, _ = encoder(batch)
+        state, moves, ids = state[0], moves[0], ids[0]
+        embedded = params["embedding.weight"][ids].reshape(len(ids), -1)
+        inputs = np.concatenate((moves, embedded), axis=1)
         choices = linear(silu(linear(inputs, "move.0")), "move.2")
-        combined = np.concatenate((state[0], choices.mean(axis=0)))
+        combined = np.concatenate((state, choices.mean(axis=0)))
         context = linear(silu(linear(combined, "context.0")), "context.2")
         hidden = linear(silu(choices + context), "policy.1")
-        return linear(silu(hidden), "policy.3").ravel().tolist()
+        logits = linear(silu(hidden), "policy.3").ravel()
+        if late is None:
+            return logits
 
-    return scores
+        # Single-position equivalent of Refinement.forward. All rows are legal.
+        s = obs["scalars"]
+        head = "endgame." if s[encoder.scalars.floor] >= late else "refine."
+        embedding = params[head + "emb.weight"][ids].reshape(len(ids), -1)
+        inputs = np.concatenate((moves, embedding, choices / 10), axis=1)
+        options = silu(linear(inputs, head + "options.0"))
+        options = norm(linear(options, head + "options.2"), head + "options.3")
+        rich = np.concatenate((state, extra(batch)[0]))
+        common = silu(norm(linear(rich, head + "common.0"), head + "common.1"))
+        actor = np.concatenate((common, context / 10, options.mean(axis=0)))
+        actor = silu(linear(actor, head + "actor.0"))
+        actor = norm(linear(actor, head + "actor.2"), head + "actor.3")
+        delta = np.concatenate((options, options * actor), axis=1)
+        delta = silu(linear(delta, head + "delta.0"))
+        delta = silu(linear(delta, head + "delta.2"))
+        prior = np.maximum(0.70 * (logits - logits.max()), -8)
+        result = prior + linear(delta, head + "delta.4").ravel()
+        prefs = params.get(head + "draft.preferences")
+        if prefs is not None and s[encoder.scalars.decision_kind] == reward:
+            verb = ids[:, 0]
+            row = prefs[np.where(verb == take, ids[:, 1] - OFFSETS[1], 0)]
+            size = np.clip((state[13] - 0.75) * 4, -1, 2)
+            bonus = 6 * (row[:, 0] + row[:, 1] * size)
+            result = params[head + "draft.scale"] * result + bonus * (
+                (verb == take) | (verb == skip)
+            )
+        return result
+
+    def predict(obs):
+        values = scores(obs)
+        result = {"scores": values.tolist()}
+        if late is not None:
+            action = np.flatnonzero(obs["mask"])[values.argmax()]
+            change = guard.restrict(obs, action)
+            if change:
+                reason, mask = change
+                allowed = scores(dict(obs, mask=mask))
+                # Preserve the full ranking and all legal options for manual play.
+                result["keyGuard"] = {
+                    "reason": reason,
+                    "action": int(np.flatnonzero(mask)[allowed.argmax()]),
+                }
+        return result
+
+    return predict

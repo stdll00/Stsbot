@@ -100,3 +100,54 @@ class KeyGuard:
         if change is None:
             return action
         return policy(dict(obs, mask=change[1]), screen)
+
+    def candidates(self, obs):
+        """Only screens where a legal action could still forfeit a key."""
+        raw = obs["scalars"]
+        s = self.s
+        kind, floor = raw[:, s["decision_kind"]], raw[:, s["floor"]]
+        green = raw[:, s["emerald_key"]] == 0
+        return (raw[:, s["act"]] == 3) & (
+            (green & (kind == self.choices["MAP"]))
+            | (
+                green
+                & (kind == self.choices["COMBAT_TURN"])
+                & (obs["paths"][:, 0, self.symbol] == self.emerald)
+                & (obs["potions"][:, :, self.potion_id] == self.smoke).any(1)
+            )
+            | ((kind == self.choices["CAMPFIRE"]) & (floor >= 49) & (raw[:, s["ruby_key"]] == 0))
+            | (
+                (kind == self.choices["COMBAT_REWARD"])
+                & (floor >= 43)
+                & (raw[:, s["sapphire_key"]] == 0)
+            )
+        )
+
+    def training_view(self, obs):
+        """Mask unsafe choices before PPO samples or records a log probability."""
+        mask = None
+        for i in np.flatnonzero(self.candidates(obs)):
+            row = {k: v[i] for k, v in obs.items()}
+            for action in np.flatnonzero(row["mask"]):
+                if self.restrict(row, action) is not None:
+                    if mask is None:
+                        mask = obs["mask"].copy()
+                    mask[i, action] = 0
+        if mask is None:
+            return obs
+        if not mask.any(1).all():
+            raise ValueError("Key constraints removed all legal choices")
+        return dict(obs, mask=mask)
+
+    def correct(self, obs, active, moves, infer):
+        """Re-score only the affected slots, exactly as in single-game play."""
+        retry, masks = [], []
+        for i in np.flatnonzero(active & self.candidates(obs)):
+            change = self.restrict({k: v[i] for k, v in obs.items()}, moves[i])
+            if change:
+                retry.append(i)
+                masks.append(change[1])
+        if retry:
+            subset = {k: v[retry] for k, v in obs.items()}
+            subset["mask"] = np.stack(masks)
+            moves[retry] = infer(subset)

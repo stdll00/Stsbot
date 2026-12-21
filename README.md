@@ -1,6 +1,6 @@
 # Stsbot
 
-[AIの戦績](https://stdll00.github.io/Stsbot/) ・ [モデルの更新履歴](https://stdll00.github.io/Stsbot/#versions) ・ [ブラウザ版 v1.1 の比較結果](experiments/browser-v1.1/README.md)
+[AIの戦績](https://stdll00.github.io/Stsbot/) ・ [モデルの更新履歴](https://stdll00.github.io/Stsbot/#versions) ・ [新旧モデルを比較](https://stdll00.github.io/Stsbot/#compare) ・ [ブラウザ版 v1.2 の比較結果](experiments/browser-v1.2/README.md)
 
 [ネオーを比較](https://stdll00.github.io/Stsbot/) ・ [カード報酬](https://stdll00.github.io/Stsbot/#card) ・ [ボスレリック](https://stdll00.github.io/Stsbot/#boss) ・ [強化](https://stdll00.github.io/Stsbot/#upgrade) ・ [削除](https://stdll00.github.io/Stsbot/#remove) ・ [ランデモ](https://stdll00.github.io/Stsbot/#demo)
 

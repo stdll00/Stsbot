@@ -345,6 +345,7 @@ def main():
         "route.mjs",
         "route.css",
         "combat.mjs",
+        "compare.mjs",
         "arena.svg",
         "inference.mjs",
         "icons.svg",

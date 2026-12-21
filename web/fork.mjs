@@ -1,4 +1,4 @@
-import {simulate} from "./seed.mjs?v=9";
+import {simulate} from "./seed.mjs?v=10";
 import {outcome} from "./journal.mjs?v=7";
 
 const selected=f=>f.moves.find(m=>m.id===f.chosen);

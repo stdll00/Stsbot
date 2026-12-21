@@ -8,6 +8,20 @@ import {recovery} from "../runs/advisor-site/route.mjs";
 import {buildJournal,outcome} from "../runs/advisor-site/journal.mjs";
 import {eventName,eventChoice} from "../runs/advisor-site/events.mjs";
 import {bankFor} from "../runs/advisor-site/fork.mjs";
+import {firstDifference} from "../runs/advisor-site/compare.mjs";
+const versions=JSON.parse(readFileSync("runs/advisor-site/versions.json"));
+for(const hero of Object.keys(versions.previous)){
+  const model=versions.models[hero];
+  assert.notEqual(model.version,versions.previous[hero].version);
+  assert.equal(formatSeed(parseSeed(model.example)),model.example);
+}
+const a=[{chosen:9},{chosen:3}];
+assert.equal(firstDifference(a,[...a]),-1);
+assert.equal(firstDifference(a,[{chosen:9},{chosen:8}]),1);
+assert.equal(firstDifference(a,[{chosen:0}]),0);
+const guarded={moves:[{id:42},{id:17}],scores:[8,2],keyGuard:{action:17,reason:"route"}};
+assert.deepEqual(await decide(null,null,null,guarded),{values:[8,2],best:1});
+await assert.rejects(decide(null,null,null,{...guarded,keyGuard:{action:88}}),/Unavailable key/);
 ort.env.wasm.numThreads=1;
 const read=path=>readFileSync("runs/advisor-site/"+path);
 const bank=new Float32Array(Uint8Array.from(read("vectors.bin")).buffer);

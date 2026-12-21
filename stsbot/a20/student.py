@@ -293,6 +293,8 @@ class Student(nn.Module):
         super().__init__()
         self.forecast = None
         self.refine = None
+        self.endgame = None
+        self.endgame_floor = None
         self.dims = (states, moves)
         self.embedding = nn.Embedding(sum(VOCABS), 8)
         self.move = nn.Sequential(
@@ -317,7 +319,15 @@ class Student(nn.Module):
         context = self.context(torch.cat([x.state[:, : self.dims[0]], pooled], dim=1))
         logits = self.policy(choices + context[:, None, :]).squeeze(-1)
         if self.refine is not None:
-            return self.refine(x, logits, choices, context, legal)
+            scores, value = self.refine(x, logits, choices, context, legal)
+            if self.endgame is not None:
+                # The encoder stores the public floor as a fraction of 57.
+                late = (x.state[:, 1] * 57).round() >= self.endgame_floor
+                if late.any():
+                    other, estimate = self.endgame(x, logits, choices, context, legal)
+                    scores = torch.where(late[:, None], other, scores)
+                    value = torch.where(late, estimate, value)
+            return scores, value
         return logits.masked_fill(~legal, -1e9), self.critic(context).squeeze(-1)
 
     def save(self, path):
@@ -325,6 +335,8 @@ class Student(nn.Module):
         meta = {} if self.forecast is None else {"forecast_scale": self.forecast.scale}
         if self.refine is not None:
             meta["refine_states"] = self.refine.states
+        if self.endgame is not None:
+            meta["endgame_floor"] = self.endgame_floor
         with path.open("wb") as f:
             np.savez_compressed(
                 f,
@@ -352,14 +364,29 @@ class Student(nn.Module):
                     raise ValueError("Invalid forecast scale")
                 model.forecast = Forecast(data["forecast.net.0.weight"].shape[1], scale)
             if "refine_states" in data:
-                from .refinement import Refinement
+                from .refinement import Draft, Refinement
 
                 model.refine = Refinement(int(data["refine_states"]), model.dims[1])
+                if "refine.draft.preferences" in data:
+                    model.refine.draft = Draft()
+                if "endgame_floor" in data:
+                    model.endgame_floor = int(data["endgame_floor"])
+                    model.endgame = Refinement(model.refine.states, model.dims[1])
+                    if "endgame.draft.preferences" in data:
+                        model.endgame.draft = Draft()
             model.load_state_dict(
                 {
                     k: torch.from_numpy(data[k])
                     for k in data.files
-                    if k not in ("dims", "character", "tactical", "forecast_scale", "refine_states")
+                    if k
+                    not in (
+                        "dims",
+                        "character",
+                        "tactical",
+                        "forecast_scale",
+                        "refine_states",
+                        "endgame_floor",
+                    )
                 }
             )
         return model.eval()

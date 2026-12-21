@@ -2,11 +2,12 @@
 const statuses={live:"公開中",research:"検証中",past:"旧版"};
 const el=id=>document.getElementById(id);
 const number=new Intl.NumberFormat("ja-JP",{maximumFractionDigits:4});
-let current,latest;
+let current,previous,latest;
 
 export const isVersion=v=>typeof v==="string"&&/^v\d+(?:\.\d+){1,3}$/.test(v);
-export const modelVersion=hero=>current?.[hero]?.version??"";
-export const modelHash=hero=>current?.[hero]?.sha256??"";
+export const modelVersion=(hero,old=false)=>(old?previous:current)?.[hero]?.version??"";
+export const modelHash=(hero,old=false)=>(old?previous:current)?.[hero]?.sha256??"";
+export const exampleSeed=hero=>current?.[hero]?.example??"";
 
 function node(tag,text,style){
   const item=document.createElement(tag);
@@ -63,11 +64,12 @@ export function showVersions(){
   dialog.showModal();
   dialog.querySelector(".versionsBody").scrollTop=0;
 }
-export function setupVersions({models,history},heroes){
+export function setupVersions({models,history,previous:prior},heroes){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
   el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes)));
   current=models;
+  previous=prior;
   latest=history.find(entry=>entry.status==="live");
   el("openVersions").hidden=false;
   el("openVersions").onclick=showVersions;
