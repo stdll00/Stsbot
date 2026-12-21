@@ -6,7 +6,7 @@ async function fetchBytes(path){
   if(!res.ok)throw Error(path+" "+res.status);
   return new Uint8Array(await res.arrayBuffer());
 }
-async function setup(seed,hero){
+async function setup(seed,hero,sha256){
   const index=["ironclad","silent","defect","watcher"].indexOf(hero);
   if(index<0)throw Error("Unknown character");
   importScripts(indexURL+"pyodide.js");
@@ -18,7 +18,13 @@ async function setup(seed,hero){
   py=runtime;
   const model=index?["policy.py",hero+".npz"]:["net.py","encoder.npz"];
   await Promise.all(["trace.py","encoder.json",...model].map(async file=>{
-    const buf=await fetchBytes(file+"?v=8");
+    const weights=index>0&&file===hero+".npz";
+    const buf=await fetchBytes(file+"?v="+(weights&&sha256?sha256:"9"));
+    if(weights&&sha256){
+      const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",buf));
+      if(Array.from(hash,b=>b.toString(16).padStart(2,"0")).join("")!==sha256)
+        throw Error("Model version mismatch");
+    }
     py.FS.writeFile(file,buf);
     if(file==="encoder.json"){
       const config=JSON.parse(new TextDecoder().decode(buf));
@@ -39,7 +45,7 @@ function metrics(key,ptr) {
 onmessage=async ({data})=>{
   try{
     if(data.seed){
-      await setup(data.seed,data.hero);
+      await setup(data.seed,data.hero,data.sha256);
       // Step the exact recorded prefix in the engine without encoding it again.
       for(const action of data.prefix){
         if(sim.step(action))throw Error("Replay ended before the requested decision");

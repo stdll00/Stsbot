@@ -1,10 +1,11 @@
-import {mountLive} from "./live.mjs?v=8";
-import {heroOptions,heroes,recordRun,takePreview} from "./stats.mjs?v=8";
-import {mountFork} from "./fork.mjs?v=8";
+import {mountLive} from "./live.mjs?v=9";
+import {heroOptions,heroes,recordRun,takePreview} from "./stats.mjs?v=9";
+import {modelVersion} from "./versions.mjs?v=9";
+import {mountFork} from "./fork.mjs?v=9";
 import {mountJournal,outcome} from "./journal.mjs?v=7";
 import {eventName,eventChoice} from "./events.mjs?v=6";
 import {routeView,recovery} from "./route.mjs?v=7";
-import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=8";
+import {parseSeed,formatSeed,simulate} from "./seed.mjs?v=9";
 const rooms = {MONSTER:"通常戦",ELITE:"エリート",EMERALD:"強化エリート",SHOP:"商人",EVENT:"？マス",TREASURE:"宝箱",BOSS:"ボス",REST:"休憩所"};
 const screens = {MATCH_GAME:"神経衰弱",CHEST:"宝箱",NEOW:"ネオーのボーナス",MAP:"ルート選択",EVENT:"イベント",COMBAT_REWARD:"報酬",CARD_REWARD:"カード報酬",BOSS_RELIC:"ボスレリック",SHOP:"商人",CAMPFIRE:"休憩所",DECK_SELECT:"カード選択"};
 
@@ -29,6 +30,10 @@ export function mountRun(root,helpers) {
     <button type="button" id="defaultSeed" disabled>初期ラン</button><button type="button" id="stopSeed" hidden>中止</button>
     <small id="seedNote" role="status"></small>
     <div id="progressRun" hidden><progress id="progressBar" max="56"></progress><span id="progressText"></span></div></form>`);
+  for(const option of el("runHero").options){
+    const tag=modelVersion(option.value);
+    if(tag)option.label=option.text+" "+tag;
+  }
   el("route").innerHTML=`<div id="runStats">ネオーからのランを読み込み中…</div>
     <input type="range" min="0" value="0" id="scrub" aria-label="ランの再生位置" disabled>
     <label><input id="onlyOffers" type="checkbox" disabled>報酬だけ</label>`;
@@ -207,7 +212,7 @@ export function mountRun(root,helpers) {
     el("floorJump").value=starts.get(f.floor);
     el("scrub").value=i;
     const inv=data.inventory[f.inventory];
-    el("runStats").innerHTML=`<b>${heroes[root.dataset.hero]}　Act ${f.act}　${f.floor}階</b>　${f.gold} G　${pileButton("deck",count(inv.deck))}　<span>${i+1} / ${frames.length} 手</span>`;
+    el("runStats").innerHTML=`<b>${heroes[root.dataset.hero]} ${modelVersion(root.dataset.hero)}　Act ${f.act}　${f.floor}階</b>　${f.gold} G　${pileButton("deck",count(inv.deck))}　<span>${i+1} / ${frames.length} 手</span>`;
     equipment(inv);
     el("loadout").querySelector("summary").textContent=`現在のデッキ ${count(inv.deck)}枚・レリック ${inv.relics.length}個`;
     highlight(i);

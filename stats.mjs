@@ -1,9 +1,12 @@
-import {simulate,formatSeed} from "./seed.mjs?v=8";
+import {simulate,formatSeed} from "./seed.mjs?v=9";
 import {decide} from "./combat.mjs?v=8";
+import {modelVersion,describeModel,isVersion,releaseNote} from "./versions.mjs?v=9";
 
 export const heroes={ironclad:"アイアンクラッド",silent:"サイレント",defect:"ディフェクト",watcher:"ウォッチャー"};
 export const heroOptions=Object.entries(heroes).map(([key,name])=>`<option value="${key}">${name}</option>`).join("");
 const prefix="stsbot.a20h.v1.";
+// Original browser runs had no version field; these four checkpoints became v1.0.
+const initialVersion="v1.0";
 const temporary=new Map();
 let latest,preview;
 export function takePreview(){
@@ -14,13 +17,15 @@ export function takePreview(){
 
 export function recordRun(run){
   if(run.manual||run.frames.some(f=>f.manual))return false;
-  const {hero,seed,win}=run,key=prefix+hero+"."+seed;
-  const row={hero,seed,win,floor:run.frames.at(-1).floor,at:Date.now()};
+  const {hero,seed,win}=run,version=modelVersion(hero);
+  const original=prefix+hero+"."+seed;
+  const key=original+"."+(version||"unknown");
+  const row={hero,seed,win,version,floor:run.frames.at(-1).floor,at:Date.now()};
+  if(temporary.has(key))return false;
   try{
-    if(localStorage.getItem(key))return false;
+    if(localStorage.getItem(key)||(version===initialVersion&&localStorage.getItem(original)))return false;
     localStorage.setItem(key,JSON.stringify(row));
   }catch{
-    if(temporary.has(key))return false;
     temporary.set(key,row);
   }
   return true;
@@ -32,7 +37,10 @@ function records(){
       if(!key.startsWith(prefix))continue;
       try{
         const row=JSON.parse(localStorage.getItem(key));
-        if(Object.hasOwn(heroes,row.hero)&&/^\d{1,20}$/.test(row.seed)&&Number.isInteger(row.floor))rows.set(key,row);
+        if(!Object.hasOwn(heroes,row.hero)||!/^\d{1,20}$/.test(row.seed)||!Number.isInteger(row.floor))continue;
+        if(!Object.hasOwn(row,"version"))row.version=initialVersion;
+        if(!isVersion(row.version))row.version="";
+        rows.set(key,row);
       }catch{}
     }
   }catch{}
@@ -48,7 +56,7 @@ export function mountHome(root,loadIron){
     <section class="scoreBoard">
       <div class="totals" id="overall"></div>
       <div class="runner">
-        <h2>AIに挑戦させる</h2>
+        <h2>AIに挑戦させる <span id="selectedModel"></span></h2>
         <div class="batch">
           <select aria-label="キャラクター" id="hero">${heroOptions}<option value="all">4キャラ順番に</option></select>
           <select aria-label="ラン数" id="attempts"><option value="1">1ラン</option><option value="5">5ラン</option><option value="10">10ラン</option><option value="0">連続</option></select>
@@ -60,21 +68,29 @@ export function mountHome(root,loadIron){
       </div>
     </section>
     <section><h2>キャラ別の成績</h2><div id="standings"></div></section>
+    <button hidden id="releaseNote" aria-haspopup="dialog" aria-controls="versions">
+      <span class="releaseMore">更新履歴 <svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></span>
+    </button>
     <section class="panel recentRuns"><h2>最近の結果</h2><div id="lastRuns"></div></section>
     <p id="storageNote"></p>
-    <p>勝利条件はA20での心臓撃破です。AIだけで終了したランをキャラとシードの組み合わせごとに1回集計します。初期デモの再生・手動介入・中止は対象外です。別の画面に移動すると実行中の計算を中止します。</p>
-    <p>アイアンクラッドは grouped、他の3キャラは各キャラ専用の student を使用します。モデルによって学習量や強さが異なります。</p>
+    <p>勝利条件はA20での心臓撃破です。キャラ・モデルのバージョン・シードの組み合わせごとに1回集計します。バージョン表示を始める前の記録は同じモデルの v1.0 に含めます。初期デモの再生・手動介入・中止は対象外です。別の画面に移動すると実行中の計算を中止します。</p>
+    <p>アイアンクラッドは grouped、他の3キャラは各キャラ専用の paired を使用します。モデルによって学習量や強さが異なります。</p>
   </div>`;
+  releaseNote(el("releaseNote"),heroes);
+  el("scope").hidden=!modelVersion("ironclad");
+  el("recordScope").onchange=refresh;
   function refresh(){
-    const rows=records();
+    const active=!el("scope").hidden&&el("recordScope").value==="current";
+    const rows=records().filter(r=>!active||r.version===modelVersion(r.hero));
+    describeModel(el("selectedModel"),el("hero").value);
     el("overall").innerHTML=`<b>A20H　総合勝率</b><strong>${rate(rows)}</strong><div>${rows.length} ラン　${wins(rows)} 勝　${rows.length-wins(rows)} 敗</div>`;
     el("standings").innerHTML=Object.entries(heroes).map(([key,label])=>{
       const subset=rows.filter(r=>r.hero===key);
       const best=subset.length?subset.reduce((n,r)=>Math.max(n,r.floor),0)+"階":"—";
-      return `<button data-hero="${key}" aria-pressed="${key===el("hero").value}"><b>${label}</b><strong>${rate(subset)}</strong>
+      return `<button data-hero="${key}" aria-pressed="${key===el("hero").value}"><b>${label} <span class="modelTag">${modelVersion(key)}</span></b><strong>${rate(subset)}</strong>
         <span>${wins(subset)} 勝 / ${subset.length} ラン</span><small>最高到達　${best}</small></button>`;
     }).join("");
-    el("lastRuns").innerHTML=rows.slice(0,8).map(r=>`<div><b>${heroes[r.hero]}</b><span class="${r.win?"won":""}">${r.win?"心臓撃破":"敗北"}</span><span>${r.floor}階</span><code>${formatSeed(r.seed)}</code></div>`).join("")||"<p>まだ記録はありません。最初のランが終わると、ここに結果が残ります。</p>";
+    el("lastRuns").innerHTML=rows.slice(0,8).map(r=>`<div><b>${heroes[r.hero]} <span class="modelTag">${r.version||"版不明"}</span></b><span class="${r.win?"won":""}">${r.win?"心臓撃破":"敗北"}</span><span>${r.floor}階</span><code>${formatSeed(r.seed)}</code></div>`).join("")||"<p>まだ記録はありません。最初のランが終わると、ここに結果が残ります。</p>";
     el("storageNote").textContent=temporary.size?"ブラウザに保存できなかった結果は、ページを閉じると消えます。":"成績はこのブラウザに保存されます。";
     el("watchLast").hidden=!latest||!!task;
   }
@@ -136,5 +152,5 @@ export function mountHome(root,loadIron){
   function sync(e){if(!e.key||e.key.startsWith(prefix))refresh()}
   window.addEventListener("storage",sync);
   lock(false);
-  return ()=>{window.removeEventListener("storage",sync);task?.abort();task=null;root.replaceChildren()};
+  return ()=>{window.removeEventListener("storage",sync);el("scope").hidden=true;el("recordScope").onchange=null;task?.abort();task=null;root.replaceChildren()};
 }

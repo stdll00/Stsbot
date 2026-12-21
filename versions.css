@@ -1,0 +1,102 @@
+/* Model versions and local records */
+#openVersions{margin-left:auto;border:0;font-size:14px;padding:6px;background:transparent}
+#openVersions:hover{background:var(--mint)}
+#openVersions:not([hidden])+#help{margin-left:0}
+#scope{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--muted);margin:0 12px 0 auto}
+#recordScope{width:auto;padding:5px 30px 5px 10px;color:var(--ink);font-size:13px}
+.runner h2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#selectedModel{color:var(--jade);font:600 12px/1.5 system-ui;background:var(--mint);border-radius:6px;padding:3px 9px}
+#selectedModel:empty,.modelTag:empty{display:none}
+.modelTag{display:inline-block;font:600 11px/1.5 system-ui;letter-spacing:.02em;padding:1px 5px;border-radius:5px;background:#eef2ed;color:#49645a;vertical-align:middle}
+#standings .modelTag{color:var(--hue);background:color-mix(in srgb,var(--hue) 9%,white)}
+#releaseNote{display:grid;grid-template-columns:auto 1fr auto;align-items:center;border:1px solid #d3e3db;background:#ecf4ef;border-radius:13px;gap:8px 4%;padding:16px 20px;text-align:left}
+#releaseNote:hover{background:#e1f0e8;border-color:#a1c9b6}
+.releaseTitle{color:var(--ink);font-size:15px;display:grid;gap:5px}
+.releaseSample{grid-column:1/-1;font-weight:400;color:var(--muted);font-size:12px;white-space:normal}
+.releaseChart{display:grid;grid-template-columns:repeat(3,1fr);gap:8%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.releaseChart small{display:block;color:var(--ink);font-size:12px}
+.releaseChart span span{font-weight:400;color:#526960}
+.releaseChart strong{color:var(--jade);font-size:15px}
+.releaseChart i{display:block;height:4px;border-radius:3px;background:#afc6ba;margin-top:3px}
+.releaseChart i+i{background:var(--jade)}
+.releaseMore{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px}
+.releaseMore svg{width:16px}
+.versionMeta{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:13px;white-space:nowrap}
+.versionMeta code,#publishedModels code{font:700 13px/1.5 system-ui;color:var(--jade)}
+.versionState{display:inline-block;border-radius:5px;padding:2px 8px;font-size:12px;font-weight:700;background:#edf1ef;color:#50645d;white-space:nowrap}
+.versionState[data-status=research]{background:#ffedc7;color:#814807}
+.versionState[data-status=live]{background:#d8f5e4;color:#096946}
+
+/* Keep the dismiss control visible while reading the update history. */
+#versions{width:min(94%,690px);padding:0;overflow:hidden;max-height:90vh;max-height:90dvh}
+#versions[open]{display:flex;flex-direction:column}
+#versions form{display:flex;justify-content:space-between;align-items:center;padding:15px 18px 15px 26px;border-bottom:1px solid var(--line)}
+#versions form button{width:36px;height:36px;flex:none}
+.versionsBody{overflow-y:auto;overscroll-behavior:contain;padding:20px 26px 26px}
+.versionsBody>p{margin:4px 0 18px}
+#publishedModels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 22px}
+#publishedModels>div{display:grid;align-items:center;grid-template-columns:1fr auto;gap:2px 6px;border:1px solid var(--line);border-left:3px solid #b95139;padding:10px 14px;border-radius:9px}
+#publishedModels small{grid-column:1/-1}
+#publishedModels [data-character=silent]{border-left-color:#238465}
+#publishedModels [data-character=defect]{border-left-color:#246db1}
+#publishedModels [data-character=watcher]{border-left-color:#7950af}
+#versionTimeline article{position:relative;margin-left:6px;border-left:2px solid #e1e9e5;padding:0 0 25px 22px}
+#versionTimeline article:last-child{border-color:transparent;padding-bottom:0}
+#versionTimeline article:before{position:absolute;content:"";top:5px;left:-6px;width:10px;height:10px;border-radius:50%;background:var(--jade);box-shadow:0 0 0 4px #e5f2ec}
+#versionTimeline article[data-status=research]:before{background:#c3862c;box-shadow:0 0 0 4px #fff3da}
+#versionTimeline time{margin-left:auto;font-size:12px;color:var(--muted)}
+#versionTimeline h4{font-size:16px;margin:7px 0 4px}
+#versionTimeline p{margin:0;color:#4b645c}
+#versionTimeline a{display:inline-block;margin-top:5px;font-size:13px;font-weight:600}
+.versionMetrics{display:flex;flex-wrap:wrap;gap:10px 0;background:#f4f7f4;padding:12px 0;margin:11px 0 6px;border-radius:10px}
+.versionMetrics div{flex:1 1 110px;min-width:0;padding:0 14px;white-space:nowrap}
+.versionMetrics div+div{border-left:1px solid #d9e3dd}
+.versionMetrics small:first-child,.versionSample{display:block}
+.versionMetrics span{font-size:13px;color:#536d63}
+.versionMetrics strong{font-size:18px;margin-right:3px}
+@media(max-width:760px){
+ #openVersions{font-size:12px}
+ #openVersions svg,#help svg{width:16px}
+ .top button{gap:4px}
+ #scope{margin-right:0;font-size:11px;gap:5px}
+ #recordScope{font-size:12px;padding:5px 23px 5px 7px;background-position:calc(100% - 5px) center}
+ .headline:has(#scope:not([hidden])) #status{flex-basis:100%}
+ #standings b{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+ .modelTag{font-size:10px;padding:1px 4px}
+ #lastRuns>div{grid-template-columns:1.8fr 1fr .7fr auto}
+ #lastRuns b{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+ #lastRuns code{font-size:11px}
+ #releaseNote{grid-template-columns:1fr auto;gap:8px;padding:12px}
+ .releaseTitle{font-size:13px}
+ .releaseChart{grid-row:2;grid-column:1/-1;gap:4%;font-size:11px}
+ .releaseChart strong{font-size:12px}
+ .releaseSample{font-size:11px}
+ .releaseMore,.versionMeta{font-size:12px;gap:6px}
+ #versions form{padding:10px 10px 10px 16px}
+ .versionsBody{padding:16px}
+ #publishedModels>div{padding:7px 9px;grid-template-columns:1fr}
+ #publishedModels b,#publishedModels code{font-size:12px}
+ #publishedModels small{font-size:10px}
+ #versionTimeline article{padding:0 0 22px 15px}
+ #versionTimeline .versionMeta{flex-wrap:wrap}
+ #versionTimeline h4{font-size:15px}
+ #versionTimeline time{font-size:11px}
+ .versionMetrics div{flex-basis:33%;padding:0 6px}
+ .versionMetrics small,.versionMetrics span{font-size:11px}
+ .versionMetrics strong{font-size:14px;margin-right:1px}
+ .versionSample{font-size:11px}
+}
+@media(max-width:550px){
+ .top:has(#openVersions:not([hidden])) .profile :is(span,b){display:none}
+}
+@media(max-width:358px){
+ .releaseChart{gap:2%;font-size:10px}
+ .releaseChart strong,.releaseChart small{font-size:11px}
+ #help svg{display:none}
+ #hero{flex-basis:100%}
+ #lastRuns>div{font-size:11px}
+ #lastRuns code{font-size:10px}
+ .releaseMore svg{display:none}
+ .versionMetrics div{padding-inline:3px;text-align:center}
+ .versionMetrics span{display:block}
+}

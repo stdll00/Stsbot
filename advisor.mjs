@@ -1,6 +1,7 @@
 import {evaluate} from "./inference.mjs";
-import {mountHome} from "./stats.mjs?v=8";
-import {mountDemo} from "./demo.mjs?v=8";
+import {mountHome,heroes} from "./stats.mjs?v=9";
+import {mountDemo} from "./demo.mjs?v=9";
+import {setupVersions,modelVersion,showVersions} from "./versions.mjs?v=9";
 
 const $ = id => document.getElementById(id);
 const svg = id => `<svg aria-hidden="true"><use href="./icons.svg#${id}"/></svg>`;
@@ -331,7 +332,8 @@ async function render(){
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+kind));
   $("title").textContent=titles[kind];
   const demo=kind==="demo"||kind==="home";
-  document.querySelector(".profile").innerHTML=(demo?"4キャラ対応":"アイアンクラッド")+" <b>A20H</b>";
+  const versionLabel=demo?"":modelVersion("ironclad");
+  document.querySelector(".profile").innerHTML=`<span>${demo?"4キャラ対応":"アイアンクラッド"}</span> ${versionLabel} <b>A20H</b>`;
   document.querySelector(".columns").hidden=$("records").hidden=demo;
   $("theater").hidden=!demo;
   if(demo){
@@ -341,6 +343,7 @@ async function render(){
         try{await (loadTask??=load())}catch(err){loadTask=null;throw err}
         return {ort,session,tie:vocab.tie};
       });
+      if(location.hash==="#versions") showVersions();
       return;
     }
     $("status").textContent="モデルを準備中";
@@ -424,7 +427,8 @@ $("file").onchange=async e=>{
   }catch{notice("このファイルは読み込めません。アイアンクラッドの非Mod・Act 1〜3のセーブを確認してください。未対応カードや複数回の強化がある場合は手入力してください。")}
 };
 try{
-  [vocab,names,trials]=await Promise.all(["vocab.json","names.json","trials.json"].map(p=>fetchFile(p==="names.json"?p+"?v=8":p)));
+  const versions=fetchFile("versions.json?v=9").then(data=>setupVersions(data,heroes)).catch(()=>{});
+  [vocab,names,trials]=await Promise.all([fetchFile("vocab.json"),fetchFile("names.json?v=8"),fetchFile("trials.json"),versions]);
   try{const saved=JSON.parse(localStorage.getItem(memory));if(saved){validate(saved);run=saved}}catch{}
   window.onhashchange=()=>{notice();render();window.scrollTo(0,0)};
   render();
