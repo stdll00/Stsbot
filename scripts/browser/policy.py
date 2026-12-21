@@ -18,16 +18,19 @@ def load_policy(meta, hero, directory="."):
     class Schema:
         enums = meta["enums"]
 
+        def code(self, table, name):
+            return self.enums[table].index(name)
+
         def __getitem__(self, table):
             fields = meta["columns"][table]
             return SimpleNamespace(
                 columns=[SimpleNamespace(name=k, offset=i) for i, k in enumerate(fields)]
             )
 
-    encoder = Encoder(Schema(), hero)
     with np.load(Path(directory) / (hero + ".npz")) as data:
-        if str(data["character"]) != hero or data.get("tactical", False):
+        if str(data["character"]) != hero or "refine_states" in data:
             raise ValueError("Unexpected policy")
+        encoder = Encoder(Schema(), hero, tactical=bool(data.get("tactical", False)))
         params = dict(data)
 
     def linear(x, key):

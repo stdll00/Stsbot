@@ -1,6 +1,6 @@
-import {heroes} from "./stats.mjs?v=8";
+import {heroes} from "./stats.mjs?v=9";
 import {decide} from "./combat.mjs?v=8";
-import {mountRun} from "./run.mjs?v=8";
+import {mountRun} from "./run.mjs?v=9";
 import {portrait,forecast,icon,illustratedCard} from "./art.mjs?v=5";
 
 const enemyNames = {

@@ -1,0 +1,210 @@
+{
+  "models": {
+    "ironclad": {
+      "version": "v1.0",
+      "family": "grouped",
+      "date": "2026-12-18",
+      "sha256": "eabde4e920ac4462cb60d47e71ac46a0bdc0ad894339435e4593a48d540ffdd5"
+    },
+    "silent": {
+      "version": "v1.1",
+      "family": "paired",
+      "date": "2026-12-21",
+      "sha256": "cdb0360aacc048fceef278d1c5cb1f8228e7d9591ff50fc0d33df03b315ecb23"
+    },
+    "defect": {
+      "version": "v1.1",
+      "family": "paired",
+      "date": "2026-12-21",
+      "sha256": "c2af9d30a3c14af6b821cb8481580e9eb8d2289b91d0162b6217e60e9a4ac7bf"
+    },
+    "watcher": {
+      "version": "v1.1",
+      "family": "paired",
+      "date": "2026-12-21",
+      "sha256": "9c05f2a92efc80936e9e31b7a004fc2be058509b694e8b4c7efc87f27d086a1e"
+    }
+  },
+  "history": [
+    {
+      "version": "v1.1",
+      "model": "paired",
+      "date": "2026-12-21",
+      "status": "live",
+      "hero": [
+        "silent",
+        "defect",
+        "watcher"
+      ],
+      "title": "3キャラの平均到達階が上昇",
+      "summary": "サイレントは毒と捨て札、ディフェクトはオーブ、ウォッチャーはスタンスを判断に活用。3キャラとも第2幕に進む回数が増えました。心臓撃破は新旧ともに0回です。",
+      "sample": "平均到達階 · v1.0 → v1.1 · 各キャラ同じ1,000シードでPC評価（A20H・ネオー開始、補助なし）",
+      "metrics": [
+        {
+          "label": "サイレント",
+          "before": 9.71,
+          "after": 16.46,
+          "unit": "階"
+        },
+        {
+          "label": "ディフェクト",
+          "before": 10.41,
+          "after": 20.74,
+          "unit": "階"
+        },
+        {
+          "label": "ウォッチャー",
+          "before": 8.58,
+          "after": 14.79,
+          "unit": "階"
+        }
+      ],
+      "url": "https://github.com/stdll00/Stsbot/tree/master/experiments/browser-v1.1"
+    },
+    {
+      "version": "v2.3",
+      "model": "spire-depth",
+      "date": "2026-12-21",
+      "status": "research",
+      "hero": "silent",
+      "title": "心臓戦で先読みの深さを選ぶ実験",
+      "summary": "開幕の状況から2ターン先と4ターン先を選択。確認用96局面では26勝から27勝になりましたが、過去の通しランでは勝利を5件失い、新たに得たのは1勝でした。既定の戦術は維持します。",
+      "sample": "v2.1 と比較 · 心臓撃破数 · 過去24万ランと別の2万ランを個別に集計",
+      "metrics": [
+        {
+          "label": "過去24万ラン",
+          "before": 7,
+          "after": 3,
+          "unit": "勝"
+        },
+        {
+          "label": "別の2万ラン",
+          "before": 0,
+          "after": 1,
+          "unit": "勝"
+        }
+      ]
+    },
+    {
+      "version": "v2.2",
+      "model": "build",
+      "date": "2026-12-21",
+      "status": "research",
+      "hero": "silent",
+      "title": "第3幕でデッキに合わせてカードを選択",
+      "summary": "毒・ナイフ・捨て札とレリックの組み合わせを学習。ボスに届く回数が増えました。心臓撃破は両方とも同じ2回です。",
+      "sample": "候補選定に使わなかった10万ラン · v2.1 と比較",
+      "metrics": [
+        {
+          "label": "50階到達",
+          "before": 667,
+          "after": 701,
+          "unit": "回"
+        },
+        {
+          "label": "51階到達",
+          "before": 120,
+          "after": 133,
+          "unit": "回"
+        },
+        {
+          "label": "心臓撃破",
+          "before": 2,
+          "after": 2,
+          "unit": "回"
+        }
+      ]
+    },
+    {
+      "version": "v2.1",
+      "model": "spire",
+      "date": "2026-12-21",
+      "status": "research",
+      "hero": "silent",
+      "title": "ボス連戦で評価モデルを切り替え",
+      "summary": "51階の初手で勝率を低く見積もる方を採用。過去の比較では1勝増えました。条件を決めた後の新規2万ランでは両方とも0勝です。",
+      "sample": "過去の24万ラン · v2.0 と比較",
+      "metrics": [
+        {
+          "label": "第4幕進出",
+          "before": 41,
+          "after": 44,
+          "unit": "回"
+        },
+        {
+          "label": "心臓到達",
+          "before": 20,
+          "after": 24,
+          "unit": "回"
+        },
+        {
+          "label": "心臓撃破",
+          "before": 6,
+          "after": 7,
+          "unit": "回"
+        }
+      ]
+    },
+    {
+      "version": "v2.0",
+      "model": "planner",
+      "date": "2026-12-21",
+      "status": "research",
+      "hero": "silent",
+      "title": "終盤の先読みと心臓戦の再学習",
+      "summary": "ボス戦で各候補を4通りの山札で2ターン先まで試し、心臓戦の敗戦局面から追加学習しました。",
+      "sample": "過去の24万ラン · 鍵補助のみの従来モデルと比較",
+      "metrics": [
+        {
+          "label": "第4幕進出",
+          "before": 19,
+          "after": 41,
+          "unit": "回"
+        },
+        {
+          "label": "心臓到達",
+          "before": 12,
+          "after": 20,
+          "unit": "回"
+        },
+        {
+          "label": "心臓撃破",
+          "before": 0,
+          "after": 6,
+          "unit": "回"
+        }
+      ]
+    },
+    {
+      "version": "v1.0",
+      "date": "2026-12-19",
+      "status": "past",
+      "hero": [
+        "silent",
+        "defect",
+        "watcher"
+      ],
+      "title": "4キャラのモデルでランと戦績に対応",
+      "summary": "サイレント、ディフェクト、ウォッチャーに専用の student を追加。ランの途中で別の手を選び、AIの判断と比較できます。",
+      "url": "https://github.com/stdll00/Stsbot/commit/8087e71"
+    },
+    {
+      "version": "v1.0",
+      "date": "2026-12-18",
+      "status": "live",
+      "hero": "ironclad",
+      "title": "アイアンクラッドの攻略相談を公開",
+      "summary": "戦闘・報酬・その他の選択を分けて学習した grouped を搭載。教師と同じ手を選んだ局面の数を比べました。",
+      "sample": "教師との選択一致 · 評価用4,040局面",
+      "metrics": [
+        {
+          "label": "一致した局面",
+          "before": 3450,
+          "after": 4039,
+          "unit": "件"
+        }
+      ],
+      "url": "https://github.com/stdll00/Stsbot/blob/8087e71/experiments/individual/README.md"
+    }
+  ]
+}

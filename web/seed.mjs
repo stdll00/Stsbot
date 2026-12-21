@@ -1,3 +1,5 @@
+import {modelHash} from "./versions.mjs?v=9";
+
 const alphabet="0123456789ABCDEFGHIJKLMNPQRSTUVWXYZ";
 export function parseSeed(value){
   const code=value.trim().toUpperCase().replaceAll("O","0");
@@ -19,7 +21,7 @@ export function simulate(seed,{decide,ort,session,tie,onDecision},onProgress,sig
     const inventory=fork?fork.run.inventory.slice(0,(frames.at(-1)?.inventory??-1)+1):[];
     const maps={};
     for(const f of frames)if(f.kind==="MAP"&&fork.run.maps[f.act])maps[f.act]=fork.run.maps[f.act];
-    const worker=new Worker(new URL("./seed-worker.js?v=8",import.meta.url));
+    const worker=new Worker(new URL("./seed-worker.js?v=9",import.meta.url));
     let bank=new Float32Array(256*512),size=0,previous=JSON.stringify(inventory.at(-1));
     let lastOffer=frames.findLast(f=>f.offer)?.floor??-1;
     const close=()=>{signal.removeEventListener("abort",abort);worker.terminate()};
@@ -85,6 +87,6 @@ export function simulate(seed,{decide,ort,session,tie,onDecision},onProgress,sig
         worker.postMessage({action:m.id});
       }catch(e){fail(e)}
     };
-    worker.postMessage({seed,hero,prefix:frames.map(f=>f.chosen)});
+    worker.postMessage({seed,hero,sha256:modelHash(hero),prefix:frames.map(f=>f.chosen)});
   });
 }

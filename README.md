@@ -1,5 +1,7 @@
 # Stsbot
 
+[AIの戦績](https://stdll00.github.io/Stsbot/) ・ [モデルの更新履歴](https://stdll00.github.io/Stsbot/#versions) ・ [ブラウザ版 v1.1 の比較結果](experiments/browser-v1.1/README.md)
+
 [ネオーを比較](https://stdll00.github.io/Stsbot/) ・ [カード報酬](https://stdll00.github.io/Stsbot/#card) ・ [ボスレリック](https://stdll00.github.io/Stsbot/#boss) ・ [強化](https://stdll00.github.io/Stsbot/#upgrade) ・ [削除](https://stdll00.github.io/Stsbot/#remove) ・ [ランデモ](https://stdll00.github.io/Stsbot/#demo)
 
 初代 Slay the Spire の 4 キャラで学習・評価・対戦の再生ができる Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
@@ -120,7 +122,7 @@ uv run --locked python -m stsbot.a20 heart --character silent --strategy none
 
 初期ランのシードは `45GQMYXH920N6`。[プレイ記録](experiments/five_hour/ironclad-previous.jsonl.gz)の評価シード 2026、インデックス 12000 に対応する。[ビルド時](scripts/run_demo.py)に Apotheosis で全 1,362 手の盤面を再現し、再生時に 8 層の Transformer と `grouped.npz` の各場面用の重みで行動を採点する。実際の選択と推論が一致することを確認して次の盤面に進む。
 
-英数字のシードを入力して「このシードで実行」を押すと、[Apotheosis のシミュレーター](https://github.com/StS-Apotheosis/Apotheosis)を WebAssembly で動かし、端末内でアイアンクラッド A20H のランを生成してから再生する。相談用デッキは使わない。入力の処理用に Pyodide 0.27.7 と NumPy を jsDelivr から読み込む。処理時間は端末によって異なる。別のランへの切り替えや画面を離れると計算結果は消える。実機と条件やバージョンが違えば進行も変わり得る。
+英数字のシードを入力して「このシードで実行」を押すと、[Apotheosis のシミュレーター](https://github.com/StS-Apotheosis/Apotheosis)を WebAssembly で動かし、端末内で選んだキャラの A20H ランを生成してから再生する。相談用デッキは使わない。入力の処理用に Pyodide 0.27.7 と NumPy を jsDelivr から読み込む。処理時間は端末によって異なる。別のランへの切り替えや画面を離れると計算結果は消える。実機と条件やバージョンが違えば進行も変わり得る。
 
 「戦闘を比較」では同じランの 1・5・11・16・33・56 階の戦闘を個別に再生できる。[戦闘データ](scripts/combat_demo.py)には初手ごとに 3 通りの展開を用意した。初手を変更した場合、以降はモデルが次の手を選ぶ。変更は通し再生には影響しない。
 

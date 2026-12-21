@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from scripts import combat_demo as demo
+from scripts.model_versions import MODELS
 from scripts.run_demo import option, run_state
 from stsbot.a20 import heart, student
 from stsbot.a20.teacher import REVISION
@@ -80,12 +81,13 @@ def bundle_students(out):
     header += [
         inspect.getsource(layout.free_kill_mask),
         f"layout = SimpleNamespace(VERBS={layout.VERBS!r}, free_kill_mask=free_kill_mask)",
+        inspect.getsource(student.TacticalFeatures),
         source.replace(conversion, "return globals_, moves, ids, actions"),
         (BRIDGE / "policy.py").read_text(encoding="utf8"),
     ]
     (out / "policy.py").write_text("\n".join(header), encoding="utf8")
     for hero in ("silent", "defect", "watcher"):
-        shutil.copyfile(Path("models/a20") / hero / "student.npz", out / f"{hero}.npz")
+        shutil.copyfile(MODELS[hero], out / f"{hero}.npz")
 
 
 def bundle_encoder(root, out):

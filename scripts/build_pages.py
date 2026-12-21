@@ -10,6 +10,7 @@ from sts_env import eval_seed, vocab_names
 from torch.nn import functional as F
 
 from scripts.combat_demo import export_battles
+from scripts.model_versions import MODELS, check_versions
 from scripts.run_demo import export_run
 from scripts.seed_pages import build_engine, bundle_encoder
 from stsbot.a20 import heart
@@ -18,7 +19,7 @@ from stsbot.a20.teacher import prepare
 from stsbot.a20.transfer import TIE
 
 ROOT = Path("runs/a20/teacher")
-MODEL = Path("models/a20/grouped.npz")
+MODEL = MODELS["ironclad"]
 OUT = Path("runs/advisor-site")
 ORT = Path("runs/advisor/node_modules/onnxruntime-web/dist")
 V = vocab_names()
@@ -294,6 +295,7 @@ def blank(base):
 
 
 def main():
+    check_versions()
     torch.set_num_threads(1)
     prepare(ROOT)
     heart._init(ROOT, MODEL, "ironclad")
@@ -321,6 +323,9 @@ def main():
         shutil.copyfile(ROOT / file, OUT / ("Apotheosis-" + file))
     for name in (
         "index.html",
+        "versions.css",
+        "versions.mjs",
+        "versions.json",
         "advisor.mjs",
         "advisor.css",
         "demo.css",

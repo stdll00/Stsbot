@@ -9,13 +9,17 @@
 <link rel="stylesheet" href="./demo.css?v=8">
 <link rel="stylesheet" href="./route.css?v=8">
 <link rel="stylesheet" href="./viewer.css?v=8">
+<link rel="stylesheet" href="./versions.css?v=9">
 <link rel="icon" href="data:,">
-<script type="module" src="./advisor.mjs?v=8"></script>
+<script type="module" src="./advisor.mjs?v=9"></script>
 </head>
 <body>
 <header><div class="wrap top">
   <a class="brand" href="#home"><svg><use href="./icons.svg#logo"/></svg>Stsbot</a>
   <span class="profile">4キャラ対応 <b>A20H</b></span>
+  <button id="openVersions" aria-haspopup="dialog" aria-controls="versions" hidden>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a9 9 0 1 1 1.6 7M12 7v5l4 2"/></svg>モデル履歴
+  </button>
   <button id="help"><svg><use href="./icons.svg#book"/></svg>使い方</button>
   <a href="https://github.com/stdll00/Stsbot" class="github">GitHub ↗</a>
 </div></header>
@@ -24,7 +28,10 @@
     <a href="#home">戦績</a><a href="#demo">ランデモ</a>
     <a href="#neow">ネオー</a><a href="#card">カード報酬</a><a href="#boss">ボスレリック</a><a href="#upgrade">強化</a><a href="#remove">削除</a>
   </nav>
-  <div class="headline"><h1 id="title">ネオーのボーナス、どれを選ぶ？</h1><span id="status" role="status">準備中…</span></div>
+  <div class="headline"><h1 id="title">ネオーのボーナス、どれを選ぶ？</h1>
+    <label id="scope" hidden>集計<select id="recordScope"><option value="all">全バージョン</option><option value="current">公開中のみ</option></select></label>
+    <span id="status" role="status">準備中…</span>
+  </div>
   <div id="error" hidden role="alert"></div>
   <div class="columns">
     <section id="editor"></section>
@@ -33,7 +40,17 @@
   <section id="records"></section>
   <section id="theater" hidden></section>
 </main>
-<footer class="wrap">Stsbot　/　A20H · grouped / student <span><a href="./Apotheosis-LICENSE">Apotheosis</a>　<a href="./ONNX-LICENSE.txt">ONNX Runtime</a></span></footer>
+<footer class="wrap">Stsbot　/　A20H · grouped / paired <span><a href="./Apotheosis-LICENSE">Apotheosis</a>　<a href="./ONNX-LICENSE.txt">ONNX Runtime</a></span></footer>
+<dialog id="versions" aria-labelledby="versionTitle">
+  <form method="dialog"><h2 id="versionTitle">モデルの更新履歴</h2><button aria-label="閉じる" autofocus>×</button></form>
+  <div class="versionsBody">
+    <h3>このサイトで使用中</h3>
+    <div id="publishedModels"></div>
+    <h3>開発の歩み</h3>
+    <p>「検証中」のモデルは、このサイトの対戦や攻略相談には使われていません。</p>
+    <div id="versionTimeline"></div>
+  </div>
+</dialog>
 <dialog id="guide">
   <form method="dialog"><button aria-label="閉じる">×</button></form>
   <h2>プレイ中の使い方</h2>
