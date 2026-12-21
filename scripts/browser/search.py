@@ -22,7 +22,14 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate):
         ("terminated", "u1", []),
     ]
     layout = [(name, np.dtype(dt), tuple(shape), int(np.prod(shape))) for name, dt, shape in tables]
-    trials, turns = config["trials"], config["turns"]
+    act3 = config.get("act3")
+    elite_kind = schema.code("room_symbol", "ELITE")
+    # Only the three trained encounters. Event fights can also occur on Act III floors.
+    elite_ids = {
+        meta["v"]["monster"].index(name) for name in ("GiantHead", "Nemesis", "Reptomancer")
+    }
+    enemy = schema.col("monsters", "monster_id")
+    encounter = config.get("encounter")
     # A manual fork inside the double boss must reuse the decision made at entry.
     pair = config.get("pair")
 
@@ -49,9 +56,22 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate):
         return moves
 
     def plan(obs, prior):
-        nonlocal pair
+        nonlocal pair, encounter
         state = obs["scalars"]
-        floor = state[s["floor"]]
+        floor = int(state[s["floor"]])
+        if (
+            act3
+            and 35 <= floor < 49
+            and state[s["decision_kind"]] == combat
+            and state[s["room_kind"]] == elite_kind
+            and not elite_ids.isdisjoint(obs["monsters"][:, enemy])
+        ):
+            if not encounter or encounter["floor"] != floor:
+                entry = features({k: v[None] for k, v in obs.items()}, np.array([0]))
+                active = bool(evaluate(entry, elite=True)[0, 0] < act3["threshold"])
+                encounter = {"floor": floor, "active": active}
+            result = search(obs, prior, floor, state, elite=True) if encounter["active"] else None
+            return {"encounter": encounter, **(result or {})}
         if floor == 50 and pair is None:
             entry = features({k: v[None] for k, v in obs.items()}, np.array([0]))
             pair = bool(evaluate(entry)[0, 0] < config["threshold"])
@@ -65,9 +85,11 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate):
             return None
         return search(obs, prior, floor, state)
 
-    def search(obs, prior, floor, state):
+    def search(obs, prior, floor, state, elite=False):
         if state[s["decision_kind"]] != combat:
             return None
+        budget = act3 if elite else config
+        trials, turns = budget["trials"], budget["turns"]
         mask = guard({k: v[None] for k, v in obs.items()})["mask"][0]
         actions = np.flatnonzero(mask)
         guarded = not mask[prior]
@@ -84,6 +106,13 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate):
         scores = np.zeros(len(ids), dtype=np.float32)
         hp = np.full(len(ids), state[s["hp"]], dtype=np.float32)
         heart = floor == 56
+
+        def utility(win, hp, third):
+            if elite:
+                # The third target here is the fraction of the main enemy's HP removed.
+                return 1.3 * win + 1.45 * hp + 0.5 * third
+            return win + 0.8 * hp * (not heart) + 1.2 * third
+
         request = np.empty((len(ids), 3), dtype=np.int32)
         request[:, 2] = np.tile(seeds, len(actions))
         for depth in range(80):
@@ -102,11 +131,11 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate):
             if win.any():
                 h = hp[win].clip(0, 80) / 80
                 both = h if floor in (50, 55) else 1
-                scores[ids[win]] += 1 + 0.8 * h * (not heart) + 1.2 * both
+                scores[ids[win]] += utility(1, h, both)
             cut = np.flatnonzero(~done & stop)
             if len(cut):
-                p, h, both = evaluate(features(out, cut)).T
-                scores[ids[cut]] += p + 0.8 * h * (not heart) + 1.2 * both
+                p, h, both = evaluate(features(out, cut), elite=elite).T
+                scores[ids[cut]] += utility(p, h, both)
             live = ~done & ~stop
             if not live.any():
                 break

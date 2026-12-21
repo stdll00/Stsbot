@@ -10,7 +10,7 @@
 
 ## 公開中のモデルを更新する
 
-1. [scripts/model_versions.py](../scripts/model_versions.py) の `MODELS` で公開版、`PREVIOUS` で比較用の旧版を指定する。アイアンクラッドは grouped を ONNX に書き出す。サイレントの v1.3 と v1.4 は共通の city-route を使い、v1.4 だけが先読みと心臓戦用の late.npz を追加で読み込む。ディフェクトとウォッチャーは keyed と paired を配布する。ブラウザは選択したキャラの npz のみを必要に応じて読み込み、SHA-256 を検証する。
+1. [scripts/model_versions.py](../scripts/model_versions.py) の `MODELS` で公開版、`PREVIOUS` で比較用の旧版を指定する。アイアンクラッドは grouped を ONNX に書き出す。サイレントの v1.3〜v1.5 は共通の city-route を使う。v1.4 以降は終盤用の late.npz、v1.5 は第3幕用の act3.npz も読み込む。ディフェクトとウォッチャーは keyed と paired を配布する。ブラウザは選択したキャラの npz のみを必要に応じて読み込み、SHA-256 を検証する。
 2. 更新するキャラの旧版を JSON の `previous` へ移し、`models` に版、公開日、ファイル名の拡張子を除いた `family`、元の npz の SHA-256 を記入する。Windows では `Get-FileHash -Algorithm SHA256` で求められる。英字は小文字で記入する。`example` は新モデルが終盤まで進んだことをブラウザで確認した表示用シード。
 3. `history` の先頭に公開日・キャラ・版を合わせた `live` の項目を追加する。複数キャラは `hero` に配列で記載し、全員に共通する変更だけを `all` とする。一部だけを更新したら旧版の `retired` 配列に更新したキャラを加える。全員の更新が済んだら `retired` を外し、旧版の状態を `past` にする。戦績画面では最新の `live` の成績を比較する。グラフには同じ単位の指標を使う。
 4. `python -m scripts.model_versions` と `python -m pytest -q tests/test_model_versions.py` で一致を確かめる。更新した重みと設定、比較結果をまとめて `master` へ push し、配信後に `#versions` とランデモを開いて確認する。
@@ -24,6 +24,10 @@
 [v1.4 の比較記録](../experiments/browser-v1.4/README.md)では、連戦の開始時に先読みを使うか決め、心臓戦では専用の重みを使う。公開する構成は `models.silent.search` の SHA-256、山札の数、ターン数、しきい値で特定する。手動介入後も同じ連戦では最初の判断を引き継ぐ。
 
 自動公開では `python -m scripts.check_late` が50階に届いた全件の記録を再生する。さらに `python -m scripts.check_students` がブラウザ用の先読み処理で選んだ手と、PC で試した仮の戦闘の入力・出力を確認する。続く `node scripts/check_pages.mjs` が同じ分岐を WebAssembly で再現し、観測・イベント・終了状態の一致と元の局面が変化していないことを検証する。
+
+[v1.5 の比較記録](../experiments/browser-v1.5/README.md)では、同じ4万シードのうち34階に届いた全件を `python -m scripts.check_act3` で再生する。先読み後の最終手が鍵を放棄しないことも検査する。エリート戦の途中で手動介入した場合、戦闘開始時の判定を同じ階の間だけ引き継ぐ。
+
+比較用の `previous.silent` は v1.4、`archive.silent` は v1.3。「第3幕の例を入力」で v1.4、「心臓撃破例を入力」で v1.3 を選び直す。旧版の重みは1ファイルで共用するため、版ごとの重みが異なるときは比較用ファイルの出力と読み込みも変更する。
 
 ## PC での検証結果だけを追加する
 

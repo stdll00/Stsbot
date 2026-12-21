@@ -277,7 +277,12 @@ class SilentGuide:
 
     def bind(self, encode, schema):
         s = encode.scalars
-        kinds, last, choose = self.selector(schema, s)
+        offers = None
+        if (self.options.focus or {}).get("approach"):
+            from .approach import Offers
+
+            offers = Offers(schema, s)
+        kinds, last, choose = self.selector(schema, s, offers)
 
         def guarded(obs):
             states = obs["scalars"]

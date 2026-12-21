@@ -31,10 +31,11 @@ async function setup(seed,hero,sha256,previous,search){
   py=runtime;
   const model=index?["policy.py",hero+".npz"]:["net.py","encoder.npz"];
   if(search)model.push("late.npz");
+  if(search?.act3)model.push("act3.npz");
   await Promise.all(["trace.py","encoder.json",...model].map(async file=>{
     const weights=index>0&&file===hero+".npz";
     const asset=weights&&previous?hero+"-previous.npz":file;
-    const expected=weights?sha256:file==="late.npz"?search.sha256:null;
+    const expected=weights?sha256:file==="late.npz"?search.sha256:file==="act3.npz"?search.act3.sha256:null;
     const buf=await fetchBytes(asset+(expected?"?v="+expected:self.location.search));
     if(expected){
       const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",buf));

@@ -1,5 +1,7 @@
 # Appended to the shared student encoder by seed_pages.bundle_students.
 # The live policy sees one observation. Search evaluates a batch of independent copies.
+import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -7,6 +9,7 @@ import numpy as np
 
 if "Encoder" not in globals():
     from scripts.browser.search import make_search
+    from stsbot.a20.approach import Offers as make_offers
     from stsbot.a20.keys import KeyGuard
     from stsbot.a20.refinement import EncounterFeatures
     from stsbot.a20.silent_guide import SilentGuide
@@ -55,11 +58,16 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
             for k in data.files
             if not k.startswith(("critic.", "forecast.")) and ".value." not in k
         }
+    act3 = (search or {}).get("act3")
     if search:
         if hero != "silent" or advance is None:
             raise ValueError("Expected a Silent simulator for lookahead")
         with np.load(Path(directory) / "late.npz") as value:
             params.update({"late." + k: value[k] for k in value.files})
+        if act3:
+            with np.load(Path(directory) / "act3.npz") as value:
+                rules = json.loads(str(value["rules"]))
+                params.update({"act3." + k: value[k] for k in value.files if k != "rules"})
     late = params.get("endgame_floor")
     city = "city.emb.weight" in params
     fields = encoder.scalars
@@ -67,7 +75,13 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
     if "guide_options" in params:
         if hero != "silent" or late is None:
             raise ValueError("Unexpected Silent guide")
-        guide = SilentGuide.load(params).selector(schema, fields)
+        controller = SilentGuide.load(params)
+        offers = None
+        if act3:
+            opts = controller.options
+            controller.options = replace(opts, focus={**opts.focus, "approach": rules})
+            offers = make_offers(schema, fields)
+        guide = controller.selector(schema, fields, offers)
     if (late is None) != ("refine_states" not in params):
         raise ValueError("Expected both refinement heads or neither")
     if late is not None:
@@ -154,12 +168,14 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
             head = "late.heart."
         return batch_scores({k: obs[k][None] for k in encoder_tables}, head)
 
-    def evaluate(x):
-        x = x[:, params["late.columns"]]
-        x = silu(norm(linear(x, "late.net.0"), "late.net.1"))
-        x = silu(linear(x, "late.net.4"))
-        x = silu(linear(x, "late.net.7"))
-        return 1 / (1 + np.exp(np.clip(-linear(x, "late.net.9"), -80, 80)))
+    def evaluate(x, elite=False):
+        prefix = "act3." if elite else "late."
+        x = x[:, params[prefix + "columns"]]
+        net = prefix + "net."
+        x = silu(norm(linear(x, net + "0"), net + "1"))
+        x = silu(linear(x, net + "4"))
+        x = silu(linear(x, net + "7"))
+        return 1 / (1 + np.exp(np.clip(-linear(x, net + "9"), -80, 80)))
 
     if search:
         plan = make_search(meta, schema, search, advance, batch_scores, evaluate)
@@ -184,8 +200,28 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
             action = guided(obs)
             if action is not None:
                 result["guide"] = int(action)
+                state = obs["scalars"]
+                if (
+                    act3
+                    and state[fields.floor] >= 34
+                    and state[fields.decision_kind] in offers.kinds
+                ):
+                    offered = offers.move(
+                        {k: obs[k][None] for k in encoder_tables},
+                        0,
+                        np.flatnonzero(obs["mask"]),
+                        rules,
+                    )
+                    if offered is not None:
+                        result["deckGuide"] = True
             else:
                 action = np.flatnonzero(obs["mask"])[values.argmax()]
+            if search:
+                decision = plan(obs, action)
+                if decision:
+                    result["search"] = decision
+                    action = decision.get("action", action)
+            # An elite search must not escape the last chance to get the green key.
             change = guard.restrict(obs, action)
             if change:
                 reason, mask = change
@@ -198,10 +234,6 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
                     "reason": reason,
                     "action": int(action),
                 }
-            elif search:
-                decision = plan(obs, action)
-                if decision:
-                    result["search"] = decision
         return result
 
     return predict

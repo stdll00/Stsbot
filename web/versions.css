@@ -24,6 +24,7 @@
 .matchHeader h2{margin:0}
 #matchVersions{font-weight:700;color:var(--jade);font-size:13px}
 #matchForm select{width:auto;flex:1}
+#matchForm #matchFrom{flex:0 1 96px}
 #matchSeed{flex:2;min-width:150px;font-variant-numeric:tabular-nums}
 #matchStart{color:white;background:var(--jade);padding-inline:26px}
 #matchStart:hover{background:#174838}
@@ -80,6 +81,8 @@
  #matchForm :is(select,input,button){width:100%;min-width:0;font-size:12px;padding:9px 7px}
  #matchForm #matchExample{grid-column:1}
  #matchForm #matchStart,#matchForm #matchStop{grid-column:2}
+ #matchForm:has(#matchFrom:not([hidden])) #matchSeed{grid-column:1/-1}
+ #matchForm:has(#matchHeart:not([hidden])) :is(#matchStart,#matchStop){grid-column:1/-1}
  #matchResult{gap:6px}
  #matchResult>div{padding:9px;font-size:12px}
  #matchResult strong{font-size:16px}

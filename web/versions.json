@@ -7,17 +7,24 @@
       "sha256": "eabde4e920ac4462cb60d47e71ac46a0bdc0ad894339435e4593a48d540ffdd5"
     },
     "silent": {
-      "version": "v1.4",
+      "version": "v1.5",
       "family": "city-route",
       "date": "2026-12-21",
       "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
-      "example": "4A7N2A5WYL1JN",
+      "example": "2YBPQ8SMKV7YC",
       "search": {
         "sha256": "78c98ad7c3b3f2cdff1844abf974ff7b5fa5bdcfa648d558b2f2437e756e3e49",
         "trials": 2,
         "turns": 1,
-        "threshold": 0.2
-      }
+        "threshold": 0.2,
+        "act3": {
+          "sha256": "d0377409b4b5efa7faddead3e867156abae8744b2eeb5836218d9aeebad66514",
+          "trials": 2,
+          "turns": 2,
+          "threshold": 0.75
+        }
+      },
+      "heartExample": "4A7N2A5WYL1JN"
     },
     "defect": {
       "version": "v1.2",
@@ -36,10 +43,41 @@
   },
   "history": [
     {
+      "version": "v1.5",
+      "model": "city-route + act3 + late",
+      "date": "2026-12-21",
+      "status": "live",
+      "hero": "silent",
+      "title": "第3幕でデッキを整え、エリート戦を先読み",
+      "summary": "第3幕でカードとレリックの組み合わせを見て報酬を選び、体力が低いときは休憩を検討します。苦戦が予想されるエリート戦は2ターン先まで読みます。比較例「2YBPQ8SMKV7YC」では40階で判断が分かれました。",
+      "url": "https://github.com/stdll00/Stsbot/tree/master/experiments/browser-v1.5",
+      "sample": "v1.4 → v1.5 · サイレント A20H、ネオーから同じ4万シードをPCで比較。心臓到達は2回から3回、撃破は両版0回。",
+      "metrics": [
+        {
+          "label": "45階到達",
+          "before": 538,
+          "after": 585,
+          "unit": "回"
+        },
+        {
+          "label": "50階到達",
+          "before": 270,
+          "after": 311,
+          "unit": "回"
+        },
+        {
+          "label": "51階到達",
+          "before": 38,
+          "after": 44,
+          "unit": "回"
+        }
+      ]
+    },
+    {
       "version": "v1.4",
       "model": "city-route + late",
       "date": "2026-12-21",
-      "status": "live",
+      "status": "past",
       "hero": "silent",
       "title": "サイレントで心臓撃破のランを再現",
       "summary": "50階で苦戦が予想されるボス連戦と、第4幕の戦闘を先読みします。心臓戦では専用モデルに切り替えます。調整時の撃破例「4A7N2A5WYL1JN」を新旧比較で再生できます。別の4万シードでは心臓に2回到達し、撃破は新旧とも0回でした。",
@@ -318,10 +356,17 @@
   ],
   "previous": {
     "silent": {
-      "version": "v1.3",
+      "version": "v1.4",
       "family": "city-route",
       "date": "2026-12-21",
-      "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62"
+      "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
+      "example": "4A7N2A5WYL1JN",
+      "search": {
+        "sha256": "78c98ad7c3b3f2cdff1844abf974ff7b5fa5bdcfa648d558b2f2437e756e3e49",
+        "trials": 2,
+        "turns": 1,
+        "threshold": 0.2
+      }
     },
     "defect": {
       "version": "v1.1",
@@ -334,6 +379,14 @@
       "family": "paired",
       "date": "2026-12-21",
       "sha256": "9c05f2a92efc80936e9e31b7a004fc2be058509b694e8b4c7efc87f27d086a1e"
+    }
+  },
+  "archive": {
+    "silent": {
+      "version": "v1.3",
+      "family": "city-route",
+      "date": "2026-12-21",
+      "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62"
     }
   }
 }

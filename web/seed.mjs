@@ -17,7 +17,7 @@ export function formatSeed(value){
 
 export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false},onProgress,signal,fork,hero=fork?.run.hero??"ironclad"){
   return new Promise((resolve,reject)=>{
-    const old=fork?!!fork.run.previous:previous;
+    const old=fork?fork.run.previous??false:previous;
     const version=modelVersion(hero,old),sha256=modelHash(hero,old);
     if(old&&(!version||!sha256))throw Error("Missing previous model");
     const frames=fork?fork.run.frames.slice(0,fork.index):[];
@@ -92,6 +92,7 @@ export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false}
     };
     const search=modelSearch(hero,old);
     const pair=frames.find(f=>f.floor===50)?.search?.pair;
-    worker.postMessage({seed,hero,sha256,search:search&&{...search,pair},previous:old,prefix:frames.map(f=>f.chosen)});
+    const encounter=frames.findLast(f=>f.search?.encounter)?.search.encounter;
+    worker.postMessage({seed,hero,sha256,search:search&&{...search,pair,encounter},previous:!!old,prefix:frames.map(f=>f.chosen)});
   });
 }

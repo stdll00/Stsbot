@@ -34,6 +34,7 @@ jobs:
         run: |
           uv run --locked pytest -q tests/test_model_versions.py
           uv run --locked python -m scripts.check_late
+          uv run --locked python -m scripts.check_act3
       - name: Build all four browser models and the simulator
         run: |
           rustup target add wasm32-unknown-unknown

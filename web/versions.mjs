@@ -2,13 +2,15 @@
 const statuses={live:"公開中",research:"検証中",past:"旧版"};
 const el=id=>document.getElementById(id);
 const number=new Intl.NumberFormat("ja-JP",{maximumFractionDigits:4});
-let current,previous,latest;
+let current,previous,archive,latest;
 
 export const isVersion=v=>typeof v==="string"&&/^v\d+(?:\.\d+){1,3}$/.test(v);
-export const modelVersion=(hero,old=false)=>(old?previous:current)?.[hero]?.version??"";
-export const modelHash=(hero,old=false)=>(old?previous:current)?.[hero]?.sha256??"";
-export const modelSearch=(hero,old=false)=>(old?previous:current)?.[hero]?.search;
+const release=(hero,old)=>(old==="archive"?archive:old?previous:current)?.[hero];
+export const modelVersion=(hero,old=false)=>release(hero,old)?.version??"";
+export const modelHash=(hero,old=false)=>release(hero,old)?.sha256??"";
+export const modelSearch=(hero,old=false)=>release(hero,old)?.search;
 export const exampleSeed=hero=>current?.[hero]?.example??"";
+export const heartExample=hero=>current?.[hero]?.heartExample??"";
 
 function node(tag,text,style){
   const item=document.createElement(tag);
@@ -27,7 +29,7 @@ function metadata(entry,heroes){
 function checkpoint(hero,label,model){
   const card=node("div");
   card.dataset.character=hero;
-  const family=model.family+(model.search?" + 先読み":"");
+  const family=model.family+(model.search?.act3?" + 第3幕・終盤の先読み":model.search?" + 先読み":"");
   card.append(node("b",label),node("code",model.version),node("small",family+" ・ "+model.date.replaceAll("-",".")));
   card.title="SHA-256  "+model.sha256;
   return card;
@@ -70,7 +72,7 @@ export function showVersions(){
   dialog.showModal();
   dialog.querySelector(".versionsBody").scrollTop=0;
 }
-export function setupVersions({models,history,previous:prior,revision},heroes){
+export function setupVersions({models,history,previous:prior,archive:older,revision},heroes){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
   el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes)));
@@ -83,6 +85,7 @@ export function setupVersions({models,history,previous:prior,revision},heroes){
   }
   current=models;
   previous=prior;
+  archive=older;
   latest=history.find(entry=>entry.status==="live");
   el("openVersions").hidden=false;
   el("openVersions").onclick=showVersions;

@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 LATE_VALUE = Path("models/a20/silent/planner/late.npz")
+ACT3_VALUE = Path("models/a20/silent/planner/act3.npz")
 PREVIOUS = {
     "silent": Path("models/a20/silent/city-route.npz"),
     "defect": Path("models/a20/defect/paired.npz"),
@@ -30,6 +31,23 @@ def current_targets(entry):
     return targets(entry) - set(entry.get("retired", [])) if entry["status"] == "live" else set()
 
 
+def silent_search(*, act3):
+    config = {
+        "sha256": hashlib.sha256(LATE_VALUE.read_bytes()).hexdigest(),
+        "trials": 2,
+        "turns": 1,
+        "threshold": 0.2,
+    }
+    if act3:
+        config["act3"] = {
+            "sha256": hashlib.sha256(ACT3_VALUE.read_bytes()).hexdigest(),
+            "trials": 2,
+            "turns": 2,
+            "threshold": 0.75,
+        }
+    return config
+
+
 def check_versions(path=Path("web/versions.json")):
     info = json.loads(path.read_text(encoding="utf8"))
     models, history = info["models"], info["history"]
@@ -37,14 +55,7 @@ def check_versions(path=Path("web/versions.json")):
         raise ValueError("The release list must cover all browser models")
     for hero, source in MODELS.items():
         item = models[hero]
-        search = None
-        if hero == "silent":
-            search = {
-                "sha256": hashlib.sha256(LATE_VALUE.read_bytes()).hexdigest(),
-                "trials": 2,
-                "turns": 1,
-                "threshold": 0.2,
-            }
+        search = silent_search(act3=True) if hero == "silent" else None
         if (
             item["family"] != source.stem
             or item["sha256"] != hashlib.sha256(source.read_bytes()).hexdigest()
@@ -81,9 +92,10 @@ def check_versions(path=Path("web/versions.json")):
             raise ValueError("Measurements need an evaluation cohort")
     for hero, source in PREVIOUS.items():
         old = info["previous"][hero]
+        search = silent_search(act3=False) if hero == "silent" else None
         if (
             old["family"] != source.stem
-            or "search" in old
+            or old.get("search") != search
             or old["sha256"] != hashlib.sha256(source.read_bytes()).hexdigest()
             or old["version"] == models[hero]["version"]
             or not any(
@@ -95,6 +107,24 @@ def check_versions(path=Path("web/versions.json")):
             )
         ):
             raise ValueError(f"Invalid previous browser release for {hero}")
+    # The older comparison reuses the previous Silent file without either planner.
+    archived = info.get("archive", {}).get("silent", {})
+    old = info["previous"]["silent"]
+    if (
+        set(info.get("archive", {})) != {"silent"}
+        or archived.get("family") != old["family"]
+        or archived.get("sha256") != old["sha256"]
+        or "search" in archived
+        or archived.get("version") == old["version"]
+        or not any(
+            entry["status"] == "past"
+            and "silent" in targets(entry)
+            and entry["version"] == archived.get("version")
+            and entry["date"] == archived.get("date")
+            for entry in history
+        )
+    ):
+        raise ValueError("Invalid archived browser release for silent")
     return info
 
 

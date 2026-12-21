@@ -21,6 +21,8 @@ def check_search(out, meta, release, load_policy):
     params = release["search"]
     if hashlib.sha256((out / "late.npz").read_bytes()).hexdigest() != params["sha256"]:
         raise ValueError("Wrong published turn value model")
+    if hashlib.sha256((out / "act3.npz").read_bytes()).hexdigest() != params["act3"]["sha256"]:
+        raise ValueError("Wrong published Act III model")
     example = json.loads(Path("experiments/browser-v1.4/example.json").read_text(encoding="utf8"))
     game = Runs(1, 2026, [int(example["seed"])], character="silent")
     for action in example["prefix"]:
@@ -94,6 +96,51 @@ def check_search(out, meta, release, load_policy):
         assert bool(game.step([action])["terminated"][0]) == (i == len(expected) - 1)
     assert verified == {50, 51, 55, 56}
     assert game.result(0)["heart_killed"] and game.result(0)["hp"] == 17
+
+    # Exercise the exported deck features and two-turn planner on actual divergences.
+    examples = {
+        59: (10391307412750514603, "CARD_REWARD"),
+        184: (12617799695993381502, "CAMPFIRE"),
+        37268: (9976855668059727242, "COMBAT_TURN"),
+    }
+    with gzip.open("experiments/browser-v1.5/holdout.jsonl.gz", "rt") as f:
+        cases = {t["index"]: t for t in map(json.loads, f) if t["index"] in examples}
+    late_only = {k: v for k, v in params.items() if k != "act3"}
+    for index, (seed, kind) in examples.items():
+        trace = cases[index]
+        offset = next(i for i, (a, b) in enumerate(zip(trace["prior"], trace["planned"])) if a != b)
+        game = Runs(1, 2026, [seed], character="silent")
+        env = game.env
+        current = load_policy(meta, "silent", out, search=params, advance=advance)
+        previous = load_policy(
+            meta, "silent", out, previous=True, search=late_only, advance=advance
+        )
+        for action in trace["prefix"] + trace["prior"][:offset]:
+            assert not game.step([action])["terminated"][0]
+        obs = {k: v[0] for k, v in game.observe().items()}
+        assert obs["scalars"][game.schema.col("scalars", "decision_kind")] == game.schema.code(
+            "decision_kind", kind
+        )
+        branches = None
+        steps = []
+        try:
+            old = previous(obs)
+            new = current(obs)
+        finally:
+            env.pool_clear()
+        assert "search" not in old and "deckGuide" not in old
+        assert (
+            old.get("guide", np.flatnonzero(obs["mask"])[np.argmax(old["scores"])])
+            == trace["prior"][offset]
+        )
+        if kind == "COMBAT_TURN":
+            decision = new["search"]
+            assert decision["encounter"] == {"floor": 40, "active": True}
+            assert decision["changed"] and decision["turns"] == decision["trials"] == 2
+            assert decision["action"] == trace["planned"][offset] and len(steps) > 1
+        else:
+            assert new["deckGuide"] and new["guide"] == trace["planned"][offset]
+    print("Act III reward, rest and elite decisions verified")
     return example_steps
 
 

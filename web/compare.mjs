@@ -1,6 +1,6 @@
 import {simulate,parseSeed,formatSeed} from "./seed.mjs?v=10";
 import {decide} from "./combat.mjs?v=10";
-import {modelSearch,modelVersion,exampleSeed} from "./versions.mjs?v=10";
+import {modelSearch,modelVersion,exampleSeed,heartExample} from "./versions.mjs?v=10";
 
 // Only the last pair lives in memory. Comparisons never enter the random-run standings.
 let pair;
@@ -23,8 +23,10 @@ export function mountComparison(root,heroes,watch,lock){
     </div>
     <form id="matchForm">
       <select id="matchHero" aria-label="比較するキャラクター"></select>
+      <select id="matchFrom" aria-label="比較する旧バージョン" hidden></select>
       <input id="matchSeed" aria-label="比較するシード" maxlength="13" placeholder="空欄ならランダム" autocomplete="off" spellcheck="false">
       <button id="matchExample" type="button">終盤の例を入力</button>
+      <button id="matchHeart" type="button" hidden>心臓撃破例を入力</button>
       <button id="matchStart">比較する</button>
       <button id="matchStop" type="button" hidden>中止</button>
     </form>
@@ -32,22 +34,31 @@ export function mountComparison(root,heroes,watch,lock){
     <div id="matchResult" hidden></div>`;
   const hero=el("matchHero"),seed=el("matchSeed"),start=el("matchStart"),stop=el("matchStop");
   const status=el("matchStatus"),result=el("matchResult"),example=el("matchExample");
+  const from=el("matchFrom"),heart=el("matchHeart");
+  const previousVersion=()=>from.value==="archive"?"archive":true;
   for(const h of available)hero.add(new Option(heroes[h],h));
   let controller;
+  function comparisonOptions(){
+    from.replaceChildren(new Option(modelVersion(hero.value,true),"previous"));
+    const archive=modelVersion(hero.value,"archive");
+    from.hidden=!archive;
+    if(archive)from.add(new Option(archive,"archive"));
+  }
   function ready(){
-    el("matchVersions").textContent=modelVersion(hero.value,true)+" → "+modelVersion(hero.value);
+    el("matchVersions").textContent=modelVersion(hero.value,previousVersion())+" → "+modelVersion(hero.value);
     example.hidden=!exampleSeed(hero.value);
-    example.textContent=modelSearch(hero.value)?"心臓撃破例を入力":"終盤の例を入力";
-    status.textContent=modelSearch(hero.value)
-      ?"49階までの判断は共通です。「心臓撃破例を入力」から終盤の戦い方を比べられます。比較結果は戦績に含めません。"
+    heart.hidden=!heartExample(hero.value);
+    example.textContent=modelSearch(hero.value)?.act3?"第3幕の例を入力":"終盤の例を入力";
+    status.textContent=modelSearch(hero.value)?.act3
+      ?"33階までの判断は共通です。「第3幕の例を入力」でエリート戦の分岐を比べられます。比較結果は戦績に含めません。"
       :"ネオーから2ランを計算します。比較結果は戦績に含めません。";
     result.hidden=true;
   }
   function show(){
     const [old,now]=pair.map(([run])=>run);
     const at=firstDifference(old.frames,now.frames);
-    const early=modelSearch(now.hero)&&now.frames.at(-1).floor<50;
-    const same=early?"50階の前に終了。心臓撃破例で終盤を比べられます。":"最後まで同じ行動";
+    const early=modelSearch(now.hero)?.act3&&now.frames.at(-1).floor<34;
+    const same=early?"第3幕の前に終了。「第3幕の例を入力」で違いを比べられます。":"最後まで同じ行動";
     const where=at<0?same:`最初に手が分かれたのは${old.frames[at].floor===0?"ネオー":old.frames[at].floor+"階"}（${at+1}手目）`;
     status.textContent=`${heroes[now.hero]}　${formatSeed(now.seed)}　·　${where}`;
     result.replaceChildren();
@@ -73,6 +84,10 @@ export function mountComparison(root,heroes,watch,lock){
         jump.onclick=()=>watch([run,bank,index]);
         row.querySelector(".matchTools").append(jump);
       }
+      const elite=run.frames.findIndex(f=>f.search?.encounter&&f.search.trials);
+      const offer=run.frames.findIndex(f=>f.deckGuide);
+      if(offer>=0)shortcut(offer,run.frames[offer].floor+"階の"+(run.frames[offer].kind==="CAMPFIRE"?"休憩":"報酬"));
+      if(elite>=0)shortcut(elite,run.frames[elite].floor+"階のエリート戦");
       for(const [floor,label] of [[50,"50階のボス"],[51,"51階のボス"],[55,"矛と盾"],[56,"心臓戦"]]){
         shortcut(run.frames.findIndex(f=>f.floor===floor&&f.enemies?.length),label);
       }
@@ -83,18 +98,28 @@ export function mountComparison(root,heroes,watch,lock){
     result.hidden=false;
   }
   seed.oninput=ready;
-  hero.onchange=ready;
+  hero.onchange=()=>{comparisonOptions();ready()};
+  from.onchange=ready;
   example.onclick=()=>{
     seed.value=exampleSeed(hero.value);
+    from.value="previous";
     ready();
-    status.textContent=modelSearch(hero.value)
-      ?"公開版が心臓を倒したシードです。2ランの計算には数十秒以上かかります。端末によって結果が変わる場合があります。"
+    status.textContent=modelSearch(hero.value)?.act3
+      ?"40階で戦い方が分かれ、公開版は心臓戦まで進んだ例です。計算には1分以上かかる場合があります。"
       :"公開版が終盤まで進んだシードをセットしました。端末によって結果が変わる場合があります。";
+  };
+  heart.onclick=()=>{
+    seed.value=heartExample(hero.value);
+    from.value="archive";
+    ready();
+    status.textContent="先読み導入前の旧版と、心臓を倒した公開版を比べます。端末によって結果が変わる場合があります。";
   };
   if(pair){
     hero.value=pair[0][0].hero;
     seed.value=formatSeed(pair[0][0].seed);
   }else if(available.includes("silent"))hero.value="silent";
+  comparisonOptions();
+  if(pair?.[0][0].previous==="archive")from.value="archive";
   ready();
   if(pair)show();
   stop.onclick=()=>controller?.abort();
@@ -107,13 +132,13 @@ export function mountComparison(root,heroes,watch,lock){
     }catch(error){status.textContent=error.message;return}
     seed.value=formatSeed(code);
     const task=controller=new AbortController();
-    hero.disabled=seed.disabled=example.disabled=start.hidden=result.hidden=true;
+    hero.disabled=from.disabled=seed.disabled=example.disabled=heart.disabled=start.hidden=result.hidden=true;
     stop.hidden=false;
     lock(true);
     try{
       const next=[];
       // Only keep one Pyodide worker running at a time, including on mobile.
-      for(const previous of [true,false]){
+      for(const previous of [previousVersion(),false]){
         const label=`${previous?1:2}/2　${modelVersion(hero.value,previous)}`;
         status.textContent=label+" を準備中…";
         let searches=0;
@@ -133,7 +158,7 @@ export function mountComparison(root,heroes,watch,lock){
     }finally{
       if(controller===task){
         controller=null;
-        hero.disabled=seed.disabled=example.disabled=start.hidden=false;
+        hero.disabled=from.disabled=seed.disabled=example.disabled=heart.disabled=start.hidden=false;
         stop.hidden=true;
         lock(false);
       }

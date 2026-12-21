@@ -11,6 +11,8 @@ import {eventName,eventChoice} from "../runs/advisor-site/events.mjs";
 import {bankFor} from "../runs/advisor-site/fork.mjs";
 import {firstDifference} from "../runs/advisor-site/compare.mjs";
 const versions=JSON.parse(readFileSync("runs/advisor-site/versions.json"));
+assert.equal(parseSeed(versions.models.silent.example),"9976855668059727242");
+assert.equal(parseSeed(versions.models.silent.heartExample),"14503501355134772913");
 for(const hero of Object.keys(versions.previous)){
   const model=versions.models[hero];
   assert.notEqual(model.version,versions.previous[hero].version);
@@ -31,6 +33,12 @@ await assert.rejects(decide(null,null,null,{...guided,guide:8}),/Unavailable gui
 const searched={moves:guided.moves,scores:guided.scores,search:{action:0,turns:1,trials:2,changed:true}};
 assert.deepEqual(await decide(null,null,null,searched),{values:guided.scores,best:1});
 assert.match(recommendation(searched),/先読み.*変更/);
+const elite={...searched,search:{...searched.search,turns:2,encounter:{floor:40,active:true}}};
+assert.match(recommendation(elite),/エリート戦.*2ターン先読み/);
+const protectedRun={...elite,keyGuard:{action:99,reason:"smoke"}};
+assert.equal((await decide(null,null,null,protectedRun)).best,0);
+assert.match(recommendation(protectedRun),/緑の鍵/);
+assert.match(recommendation({kind:"CAMPFIRE",deckGuide:true}),/回復/);
 await assert.rejects(decide(null,null,null,{...searched,search:{action:9}}),/Unavailable search/);
 ort.env.wasm.numThreads=1;
 const read=path=>readFileSync("runs/advisor-site/"+path);

@@ -70,7 +70,8 @@ def test_partial_release_preserves_the_original_benchmark(tmp_path):
     info = check_versions()
     old = next(item for item in info["history"] if item["version"] == "v1.2")
     assert current_targets(old) == {"defect", "watcher"}
-    assert info["previous"]["silent"]["version"] == "v1.3"
+    assert info["archive"]["silent"]["version"] == "v1.3"
+    assert info["previous"]["silent"]["version"] == "v1.4"
     old.pop("retired")
     path = tmp_path / "overlap.json"
     path.write_text(json.dumps(info))
@@ -81,11 +82,31 @@ def test_partial_release_preserves_the_original_benchmark(tmp_path):
 @pytest.mark.parametrize("field", ["trials", "turns", "threshold", "sha256"])
 def test_late_search_is_pinned_to_the_current_silent_release(tmp_path, field):
     info = check_versions()
-    assert "search" not in info["previous"]["silent"]
+    assert "search" not in info["archive"]["silent"]
+    assert "act3" not in info["previous"]["silent"]["search"]
     path = tmp_path / "wrong-search.json"
     info["models"]["silent"]["search"][field] = 0
     path.write_text(json.dumps(info))
     with pytest.raises(ValueError, match="silent"):
+        check_versions(path)
+
+
+@pytest.mark.parametrize("field", ["trials", "turns", "threshold", "sha256"])
+def test_act3_search_is_pinned(tmp_path, field):
+    info = check_versions()
+    info["models"]["silent"]["search"]["act3"][field] = 0
+    path = tmp_path / "wrong-act3.json"
+    path.write_text(json.dumps(info))
+    with pytest.raises(ValueError, match="silent"):
+        check_versions(path)
+
+
+def test_archived_model_can_reuse_only_the_same_base_weights(tmp_path):
+    info = check_versions()
+    info["archive"]["silent"]["sha256"] = "0" * 64
+    path = tmp_path / "wrong-archive.json"
+    path.write_text(json.dumps(info))
+    with pytest.raises(ValueError, match="archived"):
         check_versions(path)
 
 
@@ -232,6 +253,87 @@ def test_silent_search_benchmarks():
                 assert [m[field] for m in entry["metrics"]] == [
                     sum(floor >= stage for floor in floors) for stage in (51, 55, 56)
                 ]
+
+
+def test_act3_comparison_reproduces_the_homepage():
+    import gzip
+
+    from sts_env import eval_seed
+
+    info = check_versions()
+    entry = next(item for item in info["history"] if item["version"] == "v1.5")
+    folder = Path("experiments/browser-v1.5")
+    with gzip.open(folder / "holdout.csv.gz", "rt") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 40000 and "4万" in entry["sample"]
+    games = set()
+    reached = []
+    for i, row in enumerate(rows):
+        assert int(row["index"]) == i
+        seed = int(row["game_seed"])
+        assert seed == int(eval_seed(509374441, i)) and seed not in games
+        games.add(seed)
+        if int(row["prior_floor"]) < 34:
+            assert row["prior_floor"] == row["planned_floor"] == row["deck_floor"]
+        else:
+            reached.append(i)
+        for variant in ("prior", "deck", "planned"):
+            floor = int(row[variant + "_floor"])
+            assert (int(row[variant + "_hp50"]) > 0) == (floor >= 50)
+    assert len(reached) == 2038
+    for variant, expected in (
+        ("prior", [538, 270, 38, 5, 2, 0]),
+        ("deck", [559, 281, 43, 5, 2, 0]),
+        ("planned", [585, 311, 44, 6, 3, 0]),
+    ):
+        floors = [int(r[variant + "_floor"]) for r in rows]
+        assert [sum(f >= n for f in floors) for n in (45, 50, 51, 55, 56, 57)] == expected
+        if variant != "deck":
+            key = "before" if variant == "prior" else "after"
+            assert [m[key] for m in entry["metrics"]] == expected[:3]
+    assert [m["label"] for m in entry["metrics"]] == ["45階到達", "50階到達", "51階到達"]
+    threshold = info["models"]["silent"]["search"]["act3"]["threshold"]
+    calls = fights = 0
+    with gzip.open(folder / "holdout.jsonl.gz", "rt") as f:
+        for i, log in zip(reached, map(json.loads, f), strict=True):
+            assert log["index"] == i and log["prefix"]
+            for floor, enemy, estimate, enabled in log["encounters"]:
+                assert 35 <= floor < 49 and enemy in (26, 41, 43)
+                assert 0 <= estimate <= 1 and enabled == int(estimate < threshold)
+                calls += enabled
+                fights += 1
+    assert (calls, fights) == (1315, 1632)
+
+
+def test_act3_encounter_parents_are_disjoint():
+    import gzip
+    from collections import Counter
+
+    from sts_env import EVAL_BIT
+
+    folder = Path("experiments/browser-v1.5")
+    with gzip.open(folder / "encounters.jsonl.gz", "rt") as f:
+        cases = list(map(json.loads, f))
+    metadata = json.loads((folder / "train.json").read_text(encoding="utf8"))
+    threshold = check_versions()["models"]["silent"]["search"]["act3"]["threshold"]
+    assert Counter(r["fold"] for r in cases) == {"fit": 1167, "dev": 242, "test": 254}
+    seen = set()
+    for fold, n, repeats in (("fit", 873, 24), ("dev", 195, 12), ("test", 190, 0)):
+        part = [r for r in cases if r["fold"] == fold]
+        seeds = {r["seed"] for r in part}
+        assert len(seeds) == n and not seeds.intersection(seen)
+        assert not any(s & EVAL_BIT for s in seeds)
+        seen.update(seeds)
+        if repeats:
+            assert metadata[fold]["parents"] == n
+            assert metadata[fold]["games"] == len(part) * repeats
+        if fold == "test":
+            planned = [r["planned" if r["estimate"] < threshold else "prior"] for r in part]
+            assert sum(r["estimate"] < threshold for r in part) == 114
+            assert sum(r["prior"]["win"] for r in part) == 179
+            assert sum(r["win"] for r in planned) == 189
+            assert sum(r["hp"] for r in planned) == 6432
+    assert metadata["epoch"] == min(metadata["history"], key=lambda e: e["mse"])["epoch"]
 
 
 def test_exported_models_match_pytorch(tmp_path):
