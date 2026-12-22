@@ -28,12 +28,16 @@ def draw_master():
     return (1 << 61) | secrets.randbits(61)
 
 
-def freeze(directory):
+def freeze(directory, *, archived=False):
     from scripts.seed_pages import bundle_students
     from stsbot.a20.teacher import MODEL_HASHES, REVISION
 
     info = check_versions()
-    bundle_students(directory)
+    if archived:
+        # Use the recorded implementation to reproduce the v1.7 audit byte for byte.
+        bundle_students(directory, search_source=Path("experiments/generalization-v1.7/search.py"))
+    else:
+        bundle_students(directory)
     return {
         **{side: info[side] for side in SIDES},
         "policy": hashlib.sha256(
@@ -87,10 +91,11 @@ def tasks(plan):
     return jobs
 
 
-def init_worker(directory, releases, teacher):
+def init_worker(directory, releases, teacher, candidate=None):
     import torch
 
-    global bundle, load_policy, policies, teacher_root, loaded
+    global bundle, load_policy, policies, teacher_root, loaded, alternative
+    alternative = candidate
     torch.set_num_threads(1)
     bundle, policies, teacher_root = directory, releases, teacher
     load_policy = runpy.run_path(str(directory / "policy.py"))["load_policy"]
@@ -101,7 +106,7 @@ def run_pair(job):
     from scripts.play_browser import play
 
     global loaded
-    panel, hero, index, seed = job
+    _, hero, _, seed = job
     if hero == "ironclad" and not loaded:
         from stsbot.a20 import heart
 
@@ -109,6 +114,14 @@ def run_pair(job):
         loaded = True
     old, new = (policies[side][hero] for side in SIDES)
     current, moves = play(seed, new, bundle, load_policy, hero)
+    if alternative is not None and hero != "ironclad":
+        # Both students are identical up to the first floor-33 action. The
+        # candidate bundle differs only in the frozen boss evaluator.
+        candidate = current, moves
+        if current["floor"] >= 33:
+            prefix = [action for floor, action in moves if floor < 33]
+            candidate = play(seed, new, alternative, load_policy, hero, city_prefix=prefix)
+        return matched_row(job, (current, moves), candidate)
     # For these exact releases the first possible difference is the protection
     # override (Ironclad), or the floor-33 boss policy (all other characters).
     unchanged = (
@@ -121,6 +134,13 @@ def run_pair(job):
         previous, before = current, moves
     else:
         previous, before = play(seed, old, bundle, load_policy, hero)
+    return matched_row(job, (previous, before), (current, moves))
+
+
+def matched_row(job, old, new):
+    panel, hero, index, seed = job
+    previous, before = old
+    current, moves = new
     return {
         "panel": panel,
         "hero": hero,
@@ -141,15 +161,20 @@ def read_rows(path):
         yield from map(json.loads, stream)
 
 
-def results(plan, rows):
-    groups = {(p, h): [] for p in PANELS for h in MODELS}
-    for job, row in zip(tasks(plan), rows, strict=True):
+def grouped_floors(jobs, rows):
+    groups = {}
+    for job, row in zip(jobs, rows, strict=True):
         if row_key(row) != job:
             raise ValueError(f"Wrong or incomplete comparison for {job}")
         a, b = row["floors"]
         if not 0 <= a <= 57 or not 0 <= b <= 57 or row["hearts"] != [int(a == 57), int(b == 57)]:
             raise ValueError("Invalid A20H ending")
-        groups[job[:2]].append((a, b))
+        groups.setdefault(job[:2], []).append((a, b))
+    return groups
+
+
+def results(plan, rows):
+    groups = grouped_floors(tasks(plan), rows)
     return [
         dict(
             summarize(h, [plan["releases"][s][h]["version"] for s in SIDES], np.array(values)),
@@ -159,7 +184,7 @@ def results(plan, rows):
     ]
 
 
-def replay(rows):
+def replay(rows, *, shared_until=None):
     """Check legal moves, complete episodes, final floors and Heart wins without inference."""
     from sts_env import replay_games
 
@@ -197,7 +222,12 @@ def replay(rows):
             ):
                 raise ValueError(f"Invalid recording for {row_key(row)}")
             won = result["outcome"][0] == schema.code("outcome", "VICTORY")
-            floor = int(obs["scalars"][:, schema.col("scalars", "floor")].max()) + int(won)
+            floors = obs["scalars"][:, schema.col("scalars", "floor")]
+            if side == 0 and current is not None and shared_until is not None:
+                start = np.flatnonzero(floors >= shared_until[hero])
+                if not len(start) or previous[: start[0]] != current[: start[0]]:
+                    raise ValueError(f"Unexpected early policy change for {row_key(row)}")
+            floor = int(floors.max()) + int(won)
             if floor != row["floors"][side] or (floor == 57) != bool(row["hearts"][side]):
                 raise ValueError(f"Wrong outcome for {row_key(row)}")
 
@@ -234,6 +264,45 @@ def report(data):
     return "\n".join(lines) + "\n"
 
 
+def run_jobs(args, jobs, directory, releases, candidate=None):
+    from stsbot.a20.teacher import prepare
+
+    prepare(args.teacher, "ironclad")
+    checkpoint = args.out / "pairs.jsonl"
+    offset = 0
+    with checkpoint.open("a+b" if args.resume else "x+b") as stream:
+        stream.seek(0)
+        while line := stream.readline():
+            if not line.endswith(b"\n"):
+                stream.truncate(stream.tell() - len(line))
+                break
+            if row_key(json.loads(line)) != jobs[offset]:
+                raise ValueError("Unexpected checkpoint row")
+            offset += 1
+        with ProcessPoolExecutor(
+            max_workers=args.workers,
+            initializer=init_worker,
+            initargs=(directory, releases, args.teacher, candidate),
+        ) as pool:
+            for i, row in enumerate(pool.map(run_pair, jobs[offset:]), offset + 1):
+                stream.write((json.dumps(row, separators=(",", ":")) + "\n").encode())
+                stream.flush()
+                if i % 50 == 0 or i == len(jobs):
+                    print(f"{i}/{len(jobs)} pairs", flush=True)
+    output = args.out / "rows.jsonl.gz"
+    temp = args.out / "rows.tmp"
+    with (
+        checkpoint.open("rb") as src,
+        temp.open("wb") as dest,
+        gzip.GzipFile(filename="", mode="wb", fileobj=dest, mtime=0) as gz,
+    ):
+        shutil.copyfileobj(src, gz)
+    grouped_floors(jobs, read_rows(temp))
+    replay(read_rows(temp))
+    temp.replace(output)
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
@@ -250,8 +319,6 @@ def main():
         "--verify", action="store_true", help="Replay an archived draw without inference"
     )
     args = parser.parse_args()
-    from stsbot.a20.teacher import prepare
-
     args.out.mkdir(exist_ok=True, parents=True)
     path = args.out / "plan.json"
     with TemporaryDirectory() as tmp:
@@ -260,7 +327,9 @@ def main():
         if args.resume or args.verify:
             plan = json.loads(path.read_text(encoding="utf8"))
             if plan["releases"] != releases:
-                raise ValueError("Policy changed since the draw")
+                releases = freeze(directory, archived=True)
+                if plan["releases"] != releases:
+                    raise ValueError("Policy changed since the draw")
             if args.verify:
                 data = charts(args.out)
                 replay(read_rows(args.out / "rows.jsonl.gz"))
@@ -273,39 +342,8 @@ def main():
                 stream.write("\n")
         jobs = tasks(plan)
         print("Masters", *plan["masters"], "pairs", len(jobs), flush=True)
-        prepare(args.teacher, "ironclad")
-        checkpoint = args.out / "pairs.jsonl"
-        offset = 0
-        with checkpoint.open("a+b" if args.resume else "x+b") as stream:
-            stream.seek(0)
-            while line := stream.readline():
-                if not line.endswith(b"\n"):
-                    stream.truncate(stream.tell() - len(line))
-                    break
-                if row_key(json.loads(line)) != jobs[offset]:
-                    raise ValueError("Unexpected checkpoint row")
-                offset += 1
-            with ProcessPoolExecutor(
-                max_workers=args.workers,
-                initializer=init_worker,
-                initargs=(directory, releases, args.teacher),
-            ) as pool:
-                for i, row in enumerate(pool.map(run_pair, jobs[offset:]), offset + 1):
-                    stream.write((json.dumps(row, separators=(",", ":")) + "\n").encode())
-                    stream.flush()
-                    if i % 50 == 0 or i == len(jobs):
-                        print(f"{i}/{len(jobs)} pairs", flush=True)
-        output = args.out / "rows.jsonl.gz"
-        temp = args.out / "rows.tmp"
-        with (
-            checkpoint.open("rb") as src,
-            temp.open("wb") as dest,
-            gzip.GzipFile(filename="", mode="wb", fileobj=dest, mtime=0) as gz,
-        ):
-            shutil.copyfileobj(src, gz)
-        summary = report(results(plan, read_rows(temp)))
-        replay(read_rows(temp))
-        temp.replace(output)
+        output = run_jobs(args, jobs, directory, releases)
+        summary = report(results(plan, read_rows(output)))
         print(summary)
         (args.out / "report.md").write_text(summary, encoding="utf8")
 

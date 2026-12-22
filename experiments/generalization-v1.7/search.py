@@ -1,0 +1,175 @@
+"""Batched, public-information lookahead for a live combat decision."""
+
+import numpy as np
+
+if "TurnFeatures" not in globals():
+    from stsbot.a20.combat_value import TurnFeatures
+    from stsbot.a20.cycles import EscapePlanGuard
+
+
+def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="silent"):
+    features = TurnFeatures(schema)
+    guard = EscapePlanGuard(schema)
+    s = features.s
+    combat = schema.code("decision_kind", "COMBAT_TURN")
+    events = [
+        schema.col("events", name)
+        for name in ("hp_healed", "hp_lost", "dmg_dealt", "combat_won", "potions_used")
+    ]
+    tables = [
+        *meta["tables"],
+        ("events", "<i4", [len(meta["columns"]["events"])]),
+        ("terminated", "u1", []),
+    ]
+    layout = [(name, np.dtype(dt), tuple(shape), int(np.prod(shape))) for name, dt, shape in tables]
+    city = config.get("city")
+    act3 = config.get("act3")
+    elite_kind = schema.code("room_symbol", "ELITE")
+    # Only the three trained encounters. Event fights can also occur on Act III floors.
+    elite_ids = {
+        meta["v"]["monster"].index(name) for name in ("GiantHead", "Nemesis", "Reptomancer")
+    }
+    enemy = schema.col("monsters", "monster_id")
+    encounter = config.get("encounter")
+    # A manual fork inside the double boss must reuse the decision made at entry.
+    pair = config.get("pair")
+
+    def unpack(raw, n):
+        out = {}
+        pos = 0
+        for name, dtype, shape, size in layout:
+            out[name] = np.frombuffer(raw, dtype, n * size, pos).reshape((n, *shape))
+            pos += out[name].nbytes
+        return out
+
+    def follow(out, live, head):
+        indices = np.flatnonzero(live)
+        legal = out["mask"][indices]
+        moves = legal.argmax(1)
+        choose = legal.sum(1) > 1
+        if choose.any():
+            batch = {k: v[indices[choose]] for k, v in out.items()}
+            logits = batch_scores(batch, head)
+            # Only legal choices have scores. Scatter into a rectangular batch.
+            scores = np.full(batch["mask"].shape, -np.inf, dtype=np.float32)
+            scores[batch["mask"] != 0] = logits
+            moves[choose] = scores.argmax(1)
+        return moves
+
+    def plan(obs, prior):
+        nonlocal pair, encounter
+        state = obs["scalars"]
+        floor = int(state[s["floor"]])
+        boss = city and floor == 33 and state[s["turn"]] > 0
+        elite = (
+            act3
+            and 35 <= floor < 49
+            and state[s["decision_kind"]] == combat
+            and state[s["room_kind"]] == elite_kind
+            and not elite_ids.isdisjoint(obs["monsters"][:, enemy])
+        )
+        if boss or elite:
+            if not encounter or encounter["floor"] != floor:
+                rule = city if boss else act3
+                entry = features({k: v[None] for k, v in obs.items()}, np.array([0]))
+                score = float(evaluate(entry, "boss." if boss else "act3.")[0, 0])
+                active = rule.get("minimum", 0) <= score < rule["threshold"]
+                encounter = {"floor": floor, "active": active}
+            result = search(obs, prior, floor, state) if encounter["active"] else None
+            return {"encounter": encounter, **(result or {})}
+        if hero != "silent":
+            return None
+        if floor == 50 and pair is None:
+            entry = features({k: v[None] for k, v in obs.items()}, np.array([0]))
+            pair = bool(evaluate(entry)[0, 0] < config["threshold"])
+        if floor in (50, 51):
+            if pair is None:
+                raise ValueError("Missing double boss entry")
+            if not pair:
+                return {"pair": False}
+            return search(obs, prior, floor, state) or {"pair": True}
+        if floor not in (55, 56):
+            return None
+        return search(obs, prior, floor, state)
+
+    def search(obs, prior, floor, state):
+        if state[s["decision_kind"]] != combat:
+            return None
+        boss, elite = floor == 33, 35 <= floor < 49
+        budget = city if boss else act3 if elite else config
+        value = "boss." if boss else "act3." if elite else "late."
+        if boss:
+            head = "city." if hero == "silent" else "refine."
+        else:
+            head = "late.heart." if floor == 56 else "endgame."
+        trials, turns = budget["trials"], budget["turns"]
+        mask = obs["mask"]
+        if hero == "silent":
+            mask = guard({k: v[None] for k, v in obs.items()})["mask"][0]
+        actions = np.flatnonzero(mask)
+        guarded = not mask[prior]
+        if guarded:
+            prior = actions[0]
+        if len(actions) <= 1:
+            return {"action": int(prior), "guard": True} if guarded else None
+
+        # Each move gets the same artificial worlds, independent of the run seed.
+        turn = int(state[s["turn"]])
+        seeds = 9707533 + 7919 * turn + 104729 * np.arange(trials)
+        moves = np.repeat(actions, trials)
+        ids = np.arange(len(moves))
+        scores = np.zeros(len(ids), dtype=np.float32)
+        hp = np.full(len(ids), state[s["hp"]], dtype=np.float32)
+        heart = floor == 56
+
+        def utility(win, hp, third):
+            if boss:
+                return 1.8 * win + 0.35 * hp + 0.42 * third
+            if elite:
+                # The third target here is the fraction of the main enemy's HP removed.
+                return 1.3 * win + 1.45 * hp + 0.5 * third
+            return win + 0.8 * hp * (not heart) + 1.2 * third
+
+        request = np.empty((len(ids), 3), dtype=np.int32)
+        request[:, 2] = np.tile(seeds, len(actions))
+        for depth in range(80):
+            request = request[: len(ids)]
+            request[:, 0], request[:, 1] = ids, moves
+            raw = advance(request)
+            if raw is None:
+                return {"action": int(prior), "guard": True} if guarded else None
+            out = unpack(raw, len(ids))
+            heal, loss, dmg, clear, used = out["events"][:, events].T
+            hp += heal - loss
+            scores[ids] += (heal - loss) * 0.003 + dmg * 0.00032 - 0.025 * used * (not heart)
+            win = clear > 0
+            done = win | (out["terminated"] > 0)
+            stop = (out["scalars"][:, s["turn"]] >= turn + turns) | (depth == 79)
+            if win.any():
+                h = hp[win].clip(0, 80) / 80
+                both = h if floor in (50, 55) else 1
+                scores[ids[win]] += utility(1, h, both)
+            cut = np.flatnonzero(~done & stop)
+            if len(cut):
+                p, h, both = evaluate(features(out, cut), value).T
+                scores[ids[cut]] += utility(p, h, both)
+            live = ~done & ~stop
+            if not live.any():
+                break
+            moves = follow(out, live, head)
+            ids, hp = ids[live], hp[live]
+            request[:, 2] = -1
+        expected = scores.reshape(-1, trials).mean(1) + 0.018 * (actions == prior)
+        # A float32 rollout can differ by a few ulps between WASM and desktop BLAS.
+        chosen = int(actions[np.argmax(expected >= expected.max() - 1e-6)])
+        result = {
+            "action": chosen,
+            "trials": trials,
+            "turns": turns,
+            "changed": chosen != int(prior),
+        }
+        if floor in (50, 51):
+            result["pair"] = True
+        return result
+
+    return plan

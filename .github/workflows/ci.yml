@@ -141,6 +141,8 @@ jobs:
         run: |
           uv run --locked python -m scripts.seed_audit experiments/generalization-v1.7 --verify
           uv run --locked python -m scripts.check_mixed experiments/generalization-v1.7 --verify
+          uv run --locked python -m scripts.confirm_mixed experiments/generalization-v1.7 experiments/generalization-v1.7/repeats --verify
+          uv run --locked python -m scripts.check_endgame
       - name: Draw a new evaluation panel and compare both releases on matched starts
         run: |
           uv run --locked python -m scripts.seed_audit runs/seed-audit --workers 3

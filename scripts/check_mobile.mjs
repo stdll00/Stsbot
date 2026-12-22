@@ -99,6 +99,50 @@ try{
     await page.goto(site+"/#versions");
     await chart.waitFor();
   }
+  await page.locator("#winLink").click();
+  await page.locator("#wins .winList").waitFor();
+  for(const width of [320,360,820]){
+    await page.setViewportSize({width,height:850});
+    assert(await page.locator("#wins").evaluate(e=>e.scrollWidth<=e.clientWidth));
+  }
+  await page.setViewportSize({width:360,height:850});
+  for(const [hero,entry] of Object.entries(manifest.victories)){
+    const card=page.locator(`#wins [data-hero="${hero}"]`);
+    await card.waitFor();
+    assert.equal(await card.locator(".winPath i").count(),entry.heart.length);
+    assert.equal(await card.locator("strong").innerText(),String(entry.hp));
+    await card.click();
+    await page.locator(`#matchSamples [data-seed="${entry.seed}"][aria-pressed=true]`).waitFor();
+    const win=page.locator("#matchResult>div").last();
+    assert((await win.innerText()).includes("心臓撃破"));
+    if(manifest.trial[hero]){
+      assert.equal(await page.locator("#matchFrom").inputValue(),manifest.models[hero].version);
+      assert((await win.innerText()).includes("検証版 "+entry.version));
+    }
+    await win.getByText("撃破の手").click();
+    await page.waitForSelector("#intervene:enabled");
+    assert((await page.locator("#runStats").innerText()).includes(entry.version));
+    await page.goto(site+"/#wins");
+  }
+  await page.locator("#wins p a").click();
+  await page.locator('#matchSamples [data-seed="5AVAEENDXTX7F"][aria-pressed=true]').waitFor();
+  const results=page.locator("#matchResult>div");
+  assert((await results.first().innerText()).includes("心臓撃破"));
+  assert(!(await results.last().innerText()).includes("心臓撃破"));
+  await page.goto(site+"/#versions");
+  await chart.waitFor();
+  await chart.locator("button[data-panel=trial]").click();
+  assert.equal(await chart.locator("#benchStage").inputValue(),"57");
+  for(const [i,cohort] of manifest.endgameAudit.entries()){
+    await chart.locator("#benchGroup").selectOption(String(i));
+    for(const stage of cohort.stages){
+      await chart.locator("#benchStage").selectOption(String(stage.floor));
+      assert.deepEqual(await buttons.locator("b").allInnerTexts(),stage.rows.map(r=>r[0]+"回"));
+      assert((await chart.locator(".benchDetail").innerText()).includes("シードは"+stage.rows[1][1]+"件"));
+    }
+  }
+  await chart.locator("button[data-panel=fresh]").click();
+  assert.equal(await chart.locator("#benchStage").inputValue(),"57");
   assert.deepEqual(heavy,[]);
   assert.deepEqual(errors,[]);
   console.log("Mobile layout, version history and lightweight comparison playback passed");

@@ -350,6 +350,7 @@ async function render(){
     if(kind==="home"){
       disposeDemo=mountHome($("theater"),loadIron);
       if(location.hash==="#versions") showVersions();
+      if(location.hash==="#wins")requestAnimationFrame(()=>$("wins")?.scrollIntoView({block:"start"}));
       if(/^#compare(?:\/|$)/.test(location.hash))requestAnimationFrame(()=>$("modelMatch")?.scrollIntoView({block:"center"}));
       return;
     }

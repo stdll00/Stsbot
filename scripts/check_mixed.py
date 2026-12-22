@@ -15,7 +15,7 @@ import numpy as np
 from scripts.mixed_city import COHORTS, load_parents
 from scripts.model_versions import check_versions
 from scripts.play_browser import play
-from scripts.seed_audit import read_rows, replay
+from scripts.seed_audit import matched_row, read_rows, replay
 from scripts.seed_pages import bundle_students
 from scripts.version_stats import summarize
 
@@ -31,16 +31,7 @@ def compare(row):
         play(row["seed"], release, directory, load_policy, character, city_prefix=row["actions"])
         for directory in bundles
     ]
-    a, b = [[action for _, action in moves] for _, moves in games]
-    return {
-        "hero": character,
-        "panel": "test",
-        "seed": str(row["seed"]),
-        "index": row["index"],
-        "floors": [game["floor"] for game, _ in games],
-        "hearts": [game["heart_killed"] for game, _ in games],
-        "actions": [a, b if b != a else None],
-    }
+    return matched_row(("test", character, row["index"], row["seed"]), *games)
 
 
 def summarize_matches(hero, parents, rows):
@@ -60,8 +51,7 @@ def summarize_matches(hero, parents, rows):
     return summarize(hero, ["published", "candidate"], np.array([r["floors"] for r in rows]))
 
 
-def evaluate(root, hero, workers, *, verify=False):
-    model = check_versions()["models"][hero]
+def frozen_candidate(root, hero, model):
     choice = json.loads((root / "selection.json").read_text(encoding="utf8"))
     baseline = json.loads((root / "test.json").read_text(encoding="utf8"))
     _, parents = load_parents(root, hero)
@@ -76,9 +66,16 @@ def evaluate(root, hero, workers, *, verify=False):
         or baseline["test"]["fresh"]["parents"] != len(parents["test"])
     ):
         raise ValueError("Expected the two frozen models")
+    return choice, parents["test"]
+
+
+def evaluate(root, hero, workers, *, verify=False):
+    model = check_versions()["models"][hero]
+    choice, tests = frozen_candidate(root, hero, model)
+    candidate = root / choice["candidate"]
     if verify:
         rows = list(read_rows(root / "games.jsonl.gz"))
-        return summarize_matches(hero, parents["test"], rows)
+        return summarize_matches(hero, tests, rows)
     with TemporaryDirectory() as tmp:
         dirs = [Path(tmp) / name for name in ("published", "candidate")]
         dirs[0].mkdir()
@@ -88,8 +85,8 @@ def evaluate(root, hero, workers, *, verify=False):
         with ProcessPoolExecutor(
             max_workers=workers, initializer=init_worker, initargs=(dirs, hero, model)
         ) as pool:
-            rows = list(pool.map(compare, parents["test"]))
-    data = summarize_matches(hero, parents["test"], rows)
+            rows = list(pool.map(compare, tests))
+    data = summarize_matches(hero, tests, rows)
     with gzip.open(root / "games.jsonl.gz", "wt") as stream:
         for row in rows:
             stream.write(json.dumps(row, separators=(",", ":")) + "\n")

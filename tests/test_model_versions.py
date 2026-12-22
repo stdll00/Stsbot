@@ -7,6 +7,14 @@ import pytest
 from scripts.model_versions import check_versions, current_targets
 
 
+def published_metrics(info):
+    return next(
+        row["metrics"]
+        for row in info["history"]
+        if row["version"] == "v1.7" and row["status"] == "live"
+    )
+
+
 def test_pages_build_connects_modules_and_models_to_the_same_commit(tmp_path):
     from scripts.build_pages import copy_site_asset
 
@@ -551,7 +559,7 @@ def test_latest_silent_gate_on_two_additional_cohorts():
 
     info = check_versions()
     rule = info["models"]["silent"]["search"]["city"]
-    metric = next(m for m in info["history"][0]["metrics"] if m["hero"] == "silent")
+    metric = next(m for m in published_metrics(info) if m["hero"] == "silent")
     folder = Path("experiments/browser-v1.7")
     stages = (34, 45, 50, 51, 55, 56, 57)
     totals = [0, 0]
@@ -600,7 +608,7 @@ def test_character_boss_training_and_evaluation_splits(hero):
 
     info = check_versions()
     rule = info["models"][hero]["search"]["city"]
-    metric = next(m for m in info["history"][0]["metrics"] if m["hero"] == hero)
+    metric = next(m for m in published_metrics(info) if m["hero"] == hero)
     folder = Path("experiments/browser-v1.7")
     training = json.loads((folder / f"{hero}-fit.json").read_text(encoding="utf8"))
     assert training["best"] == min(e["score"] for e in training["history"])
@@ -641,7 +649,7 @@ def test_ironclad_protection_replays_the_changed_runs():
     from stsbot.a20.environment import Runs
 
     info = check_versions()
-    metric = next(m for m in info["history"][0]["metrics"] if m["hero"] == "ironclad")
+    metric = next(m for m in published_metrics(info) if m["hero"] == "ironclad")
     folder = Path("experiments/browser-v1.7")
     with gzip.open(folder / "ironclad.jsonl.gz", "rt") as f:
         tails = {r["index"]: r for r in map(json.loads, f)}
@@ -684,7 +692,7 @@ def test_all_character_comparison_charts_match_the_release():
 
     info = check_versions()
     assert info["comparisons"] == comparisons()
-    metrics = info["history"][0]["metrics"]
+    metrics = published_metrics(info)
     assert [m["hero"] for m in metrics] == list(info["models"])
     for chart, metric in zip(info["comparisons"], metrics, strict=True):
         hero = chart["hero"]

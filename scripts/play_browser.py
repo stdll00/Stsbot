@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from scripts.model_versions import MODELS, check_versions
+from scripts.model_versions import MODELS, check_versions, trial_release
 from scripts.seed_pages import bundle_students
 from stsbot.a20.environment import Runs
 from stsbot.a20.review import V
@@ -166,6 +166,8 @@ def main():
     parser.add_argument("--teacher", type=Path, default=Path("runs/a20/teacher"))
     current = manifest["models"][hero]
     releases = [current, manifest["previous"][hero], *manifest["archive"].get(hero, [])]
+    if trial := trial_release(manifest, hero):
+        releases.append(trial)
     versions = {r["version"]: r for r in releases}
     parser.add_argument("seed", type=parse_seed, help="Seed as displayed on the browser site")
     parser.add_argument("--version", choices=versions, default=current["version"])

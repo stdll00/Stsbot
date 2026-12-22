@@ -76,3 +76,21 @@ uv run --locked python -m scripts.check_mixed experiments/generalization-v1.7 --
 ```
 
 各キャラのフォルダに抽選記録 `mix.json`、33階までの操作 `fresh.jsonl.gz`、2種類の学習履歴 `init-*.json`、選択記録 `selection.json` と候補の重み、最終誤差 `test.json`、操作記録 `games.jsonl.gz` を収録した。学習を再現するには各キャラの `mix.json` と `fresh.jsonl.gz` だけを新しい出力先のキャラ別フォルダへコピーし、1行目に `--resume` を付ける。学習機器や数値演算の違いによって重みや一部の手が変わることがある。
+
+### 選択後に抽選した3組での再評価
+
+選択した第2幕の重みを固定し、別の3組でネオーから再評価した。[組ごとの記録](repeats/report.md)には計2,352件の比較を収録した。各組の各キャラは同じシードから始める。アイアンクラッドは各16件で v1.0 と v1.7、残りは各256件で v1.7 と上記の学習候補を比較した。[終盤の v1.8 検証版](../browser-v1.8/README.md)とは変更点が異なる。
+
+| キャラ | 開始数 | 第3幕進出 | 50階 | 心臓撃破 |
+|---|---:|---:|---:|---:|
+| アイアンクラッド | 48 | 48 → 48 | 48 → 48 | 45 → 45 |
+| サイレント | 768 | 40 → 53 | 4 → 5 | 0 → 0 |
+| ディフェクト | 768 | 124 → 117 | 19 → 20 | 1 → 1 |
+| ウォッチャー | 768 | 275 → 278 | 79 → 85 | 0 → 0 |
+
+ディフェクトは同じシードで両版が勝った。キャラごとに結果が異なり、各組の差も大きいので標準モデルを維持した。公開時の先読み実装は `search.py` に保存した。再生時には配布コードのハッシュを確認する。
+
+```sh
+uv run --locked python -m scripts.confirm_mixed experiments/generalization-v1.7 experiments/generalization-v1.7/repeats --verify
+uv run --locked python -m scripts.confirm_mixed experiments/generalization-v1.7 runs/confirm-new --workers 3
+```

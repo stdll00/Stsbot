@@ -21,6 +21,7 @@ from scripts.model_versions import (
     LATE_VALUE,
     MODELS,
     check_versions,
+    comparison_examples,
 )
 from scripts.run_demo import option, run_state
 from stsbot.a20 import approach, build, heart, itinerary, silent_guide, student
@@ -121,7 +122,7 @@ def guide_source():
     ]
 
 
-def bundle_students(out):
+def bundle_students(out, *, search_source=BRIDGE / "search.py"):
     """Reuse the training encoder, with its single torch conversion left as numpy."""
     layout = student.layout
     source = inspect.getsource(student.Encoder)
@@ -152,7 +153,7 @@ def bundle_students(out):
         inspect.getsource(KeyGuard),
         *guide_source(),
         source.replace(conversion, "return globals_, moves, ids, actions"),
-        (BRIDGE / "search.py").read_text(encoding="utf8"),
+        search_source.read_text(encoding="utf8"),
         (BRIDGE / "protect.py").read_text(encoding="utf8"),
         (BRIDGE / "policy.py").read_text(encoding="utf8"),
     ]
@@ -204,8 +205,9 @@ def bundle_encoder(root, out):
 
 def bundle_comparisons(out):
     """Ship the recorded comparison pairs separately for on-demand playback."""
-    for model in check_versions()["models"].values():
-        for item in model["examples"]:
+    info = check_versions()
+    for hero, model in info["models"].items():
+        for item in comparison_examples(info, hero):
             directory = Path("experiments") / ("browser-" + item.get("to", model["version"]))
             filename = f"match-{item['seed']}.json.gz"
             shutil.copyfile(directory / filename, out / filename)

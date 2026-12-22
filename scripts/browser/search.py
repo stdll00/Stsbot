@@ -77,6 +77,9 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
                 encounter = {"floor": floor, "active": active}
             result = search(obs, prior, floor, state) if encounter["active"] else None
             return {"encounter": encounter, **(result or {})}
+        final = config.get("final")
+        if final and final["first"] <= floor <= 56:
+            return search(obs, prior, floor, state)
         if hero != "silent":
             return None
         if floor == 50 and pair is None:
@@ -97,11 +100,13 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             return None
         boss, elite = floor == 33, 35 <= floor < 49
         budget = city if boss else act3 if elite else config
+        if config.get("final") and config["final"]["first"] <= floor <= 56:
+            budget = config["final"]
         value = "boss." if boss else "act3." if elite else "late."
         if boss:
             head = "city." if hero == "silent" else "refine."
         else:
-            head = "late.heart." if floor == 56 else "endgame."
+            head = "late.heart." if floor == 56 and hero == "silent" else "endgame."
         trials, turns = budget["trials"], budget["turns"]
         mask = obs["mask"]
         if hero == "silent":
@@ -141,16 +146,24 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             out = unpack(raw, len(ids))
             heal, loss, dmg, clear, used = out["events"][:, events].T
             hp += heal - loss
-            scores[ids] += (heal - loss) * 0.003 + dmg * 0.00032 - 0.025 * used * (not heart)
+            # These two endgame actors have no Silent value head. Reward
+            # damage while conserving HP, and save potions for the Heart.
+            if hero != "silent" and floor >= 55:
+                scores[ids] += (heal - loss) * 0.017 + dmg * 0.0035 - 0.045 * used * (not heart)
+            else:
+                scores[ids] += (heal - loss) * 0.003 + dmg * 0.00032 - 0.025 * used * (not heart)
             win = clear > 0
             done = win | (out["terminated"] > 0)
             stop = (out["scalars"][:, s["turn"]] >= turn + turns) | (depth == 79)
-            if win.any():
+            if hero != "silent" and floor >= 55:
+                scores[ids[win]] += 4.0
+                scores[ids[~done & stop]] += 1.5
+            elif win.any():
                 h = hp[win].clip(0, 80) / 80
                 both = h if floor in (50, 55) else 1
                 scores[ids[win]] += utility(1, h, both)
             cut = np.flatnonzero(~done & stop)
-            if len(cut):
+            if len(cut) and (hero == "silent" or floor < 55):
                 p, h, both = evaluate(features(out, cut), value).T
                 scores[ids[cut]] += utility(p, h, both)
             live = ~done & ~stop

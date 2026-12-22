@@ -1,7 +1,7 @@
 import {mountLive} from "./live.mjs?v=10";
 import {recommendation} from "./combat.mjs?v=10";
 import {heroOptions,heroes,recordRun,takePreview} from "./stats.mjs?v=10";
-import {modelVersion} from "./versions.mjs?v=10";
+import {modelVersion,versionStatus} from "./versions.mjs?v=10";
 import {mountFork} from "./fork.mjs?v=10";
 import {mountJournal,outcome} from "./journal.mjs?v=7";
 import {eventName,eventChoice} from "./events.mjs?v=6";
@@ -287,7 +287,7 @@ export function mountRun(root,helpers) {
   function install(run,bytes,at){
       data=run;
       root.dataset.hero=el("runHero").value=data.hero??"ironclad";
-      if(data.previous)el("seedNote").textContent=`旧版 ${data.version} の比較ランを再生中。介入後も旧版を使います。新たに実行すると公開中のモデルに切り替わります。`;
+      if(data.previous)el("seedNote").textContent=`${versionStatus(data.hero,data.version)} ${data.version} の比較ランを再生中。介入後もこの版を使います。新たに実行すると標準のモデルに切り替わります。`;
       frames=data.frames;
       if(bytes)fork.reset(run,bytes instanceof Float32Array?bytes:new Float32Array(bytes));
       el("seedCode").value=formatSeed(data.seed);

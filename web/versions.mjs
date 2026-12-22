@@ -1,21 +1,59 @@
-// The site runs only the checkpoints under models. History also includes offline experiments.
+// Standard runs use models. A trial can only be launched in the comparison view.
 const statuses={live:"公開中",research:"検証中",past:"旧版"};
 const el=id=>document.getElementById(id);
 const number=new Intl.NumberFormat("ja-JP",{maximumFractionDigits:4});
-let current,previous,archive,latest;
+let current,previous,archive,latest,trials,wins;
 
 export const isVersion=v=>typeof v==="string"&&/^v\d+(?:\.\d+){1,3}$/.test(v);
 function release(hero,old){
-  if(!old)return current?.[hero];
+  if(!old||old===current?.[hero]?.version)return current?.[hero];
+  if(old===trials?.[hero]?.version)return trials[hero];
   if(old===true||old===previous?.[hero]?.version)return previous?.[hero];
   return archive?.[hero]?.find(model=>model.version===old);
 }
+export const trialVersion=hero=>trials?.[hero]?.version;
 export const comparisonVersions=hero=>[previous?.[hero],...archive?.[hero]??[]].filter(Boolean).map(r=>r.version);
 export const modelVersion=(hero,old=false)=>release(hero,old)?.version??"";
 export const modelHash=(hero,old=false)=>release(hero,old)?.sha256??"";
 export const modelSearch=(hero,old=false)=>release(hero,old)?.search;
 export const exampleSeed=hero=>current?.[hero]?.example??"";
-export const examples=hero=>current?.[hero]?.examples??[];
+export const examples=hero=>[...current?.[hero]?.examples??[],...trials?.[hero]?.examples??[]];
+export const versionStatus=(hero,v)=>v===trialVersion(hero)?"検証版":v===modelVersion(hero)?"公開中":"旧版";
+
+export function showWins(root,heroes){
+  if(!wins)return;
+  const list=node("div",null,"winList");
+  for(const [hero,entry] of Object.entries(wins)){
+    const card=node("a");
+    card.href="#compare/"+entry.seed;
+    card.dataset.hero=hero;
+    card.setAttribute("aria-label",heroes[hero]+" "+entry.version+" の心臓撃破を比較");
+    const version=node("small",entry.version+" "+versionStatus(hero,entry.version));
+    const hp=node("strong",String(entry.hp));
+    const score=node("span","残りHP ");
+    score.append(hp);
+    const path=node("div",null,"winPath");
+    path.setAttribute("aria-hidden","true");
+    for(const value of entry.heart){
+      const bar=node("i");
+      bar.style.height=100*value/entry.heart[0]+"%";
+      path.append(bar);
+    }
+    path.title="各ターン開始時の心臓のHP　"+entry.heart.join(" → ");
+    const stats=node("small",null,"winStats");
+    stats.append(node("span",number.format(entry.decisions)+"手"),node("span","心臓戦 "+entry.heart.length+"ターン"));
+    card.append(node("b",heroes[hero]),version,path,score,stats,node("span","比較を開く →","winMore"));
+    list.append(card);
+  }
+  root.replaceChildren(node("h2","心臓を倒したラン"),node("p","A20Hでネオーから完走した例です。棒は各ターン最初の行動時点での心臓のHPです。"),list,
+    node("p","v1.8 は終盤の先読みを増やした検証版です。選んだ勝例は端末の戦績には入りません。"));
+  const audit=node("p","追加のランダム4,096シードで、ウォッチャーは両版とも1勝。勝ったのは別々のシードでした。");
+  const loss=node("a","公開版だけが勝った例 →");
+  loss.href="#compare/5AVAEENDXTX7F";
+  audit.append(loss);
+  root.append(audit);
+  root.hidden=false;
+}
 
 function node(tag,text,style){
   const item=document.createElement(tag);
@@ -39,17 +77,17 @@ function checkpoint(hero,label,model){
   card.title="SHA-256  "+model.sha256;
   return card;
 }
-function benchmark(data,heroes,comparisons=[],audit=[]){
+function benchmark(data,heroes,comparisons=[],audit=[],trial=[]){
   const root=el("versionBench");
   if(!data)return;
   const published=[data,...comparisons];
-  const sets={published,fixed:audit.filter(d=>d.panel==="fixed"),fresh:audit.filter(d=>d.panel==="fresh")};
+  const sets={published,trial,fixed:audit.filter(d=>d.panel==="fixed"),fresh:audit.filter(d=>d.panel==="fresh")};
   let cohorts=published;
   const header=node("div",null,"benchHeader"),picker=node("select"),group=node("select");
   const tabs=node("div",null,"benchSets");
   tabs.setAttribute("role","group");
   tabs.setAttribute("aria-label","評価シード");
-  for(const [panel,label] of [["published","公開時"],["fixed","固定シード"],["fresh","新規抽選"]]){
+  for(const [panel,label] of [["published","公開時"],["fixed","固定シード"],["fresh","新規抽選"],["trial","v1.8"]]){
     if(!sets[panel].length)continue;
     const tab=node("button",label);
     tab.type="button";
@@ -69,13 +107,12 @@ function benchmark(data,heroes,comparisons=[],audit=[]){
       group.add(new Option(heroes[cohort.hero]+"・"+scope,i));
       if(previous?.hero===cohort.hero&&cohort.versions.length===2)group.selectedIndex=i;
     }
-    switchGroup(stage);
+    switchGroup(panel==="trial"?"57":stage);
   }
   picker.id="benchStage";
   picker.setAttribute("aria-label","モデルの比較指標");
   header.append(group,picker);
   const note=node("p"),method=node("a","抽選方法と全ランの記録 ↗","benchMethod");
-  method.href="https://github.com/stdll00/Stsbot/tree/master/experiments/generalization-v1.7";
   method.target="_blank";
   method.rel="noopener";
   const bars=node("div",null,"benchBars"),detail=node("p",null,"benchDetail");
@@ -84,10 +121,12 @@ function benchmark(data,heroes,comparisons=[],audit=[]){
   function switchGroup(stage){
     const {hero,count,versions,stages,panel}=cohorts[group.selectedIndex];
     picker.replaceChildren(...stages.map(s=>new Option(s.label,s.floor)));
-    picker.value=stage||(hero==="ironclad"?"57":"34");
+    picker.value=stage||(panel==="trial"||hero==="ironclad"?"57":"34");
     selected=versions.length-1;
     method.hidden=!panel;
-    const info=panel==="fresh"?"公開後に新しく抽選した評価専用のランです。学習や設定の調整には使っていません。"
+    method.href="https://github.com/stdll00/Stsbot/tree/master/experiments/"+(panel==="trial"?"browser-v1.8":"generalization-v1.7");
+    const info=panel==="trial"?"検証版のために新たに2組抽選しました。サイレントは過去の記録で検証したため集計対象外です。"
+      :panel==="fresh"?"公開後に新しく抽選した評価専用のランです。学習や設定の調整には使っていません。"
       :panel==="fixed"?"毎回同じ条件で動作を確認する少数のランです。成績は新規抽選と分けて表示します。"
       :"棒の長さは指標ごとの最大値が基準です。各行を押すと前の版との差が分かります。";
     note.textContent=`A20H、ネオー開始。PCで同じ${number.format(count)}シードを比較。${info}`;
@@ -118,7 +157,7 @@ function benchmark(data,heroes,comparisons=[],audit=[]){
       detail.textContent=selected
         ?`${versions[selected-1]} → ${versions[selected]}　${label} ${net>0?"+":""}${number.format(net)}回。新たに達成したシードは${number.format(gained)}件、達成できなくなったシードは${number.format(lost)}件です。`
         :`${versions[0]} を比較の基準にしています。${label}は${number.format(count)}件中${number.format(rows[0][0])}件でした。`;
-      if(selected&&cohorts[group.selectedIndex].panel==="fresh"){
+      if(selected&&["fresh","trial"].includes(cohorts[group.selectedIndex].panel)){
         const signed=value=>(value>0?"+":"")+value.toFixed(2);
         const range=interval?`達成率の差は${signed(100*net/count)}ポイント。95%区間は${interval.map(signed).join("〜")}ポイントです。`
           :"結果が変わった例が少なく、差の大きさは判断できません。";
@@ -186,10 +225,10 @@ export function showVersions(){
   dialog.showModal();
   dialog.querySelector(".versionsBody").scrollTop=0;
 }
-export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit},heroes){
+export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit,endgameAudit,trial={},victories},heroes){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
-  benchmark(measurements,heroes,comparisons,seedAudit);
+  benchmark(measurements,heroes,comparisons,seedAudit,endgameAudit);
   el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes,models)));
   if(/^[a-f0-9]{40}$/.test(revision)){
     const source=node("a","サイトのソース · "+revision.slice(0,7)+" ↗");
@@ -199,9 +238,17 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
     el("versionTimeline").after(source);
   }
   current=models;
+  wins=victories;
+  trials={};
+  for(const [hero,spec] of Object.entries(trial)){
+    const model=models[hero];
+    trials[hero]={...model,version:spec.version,examples:spec.examples,search:{...model.search,final:spec.final}};
+  }
   previous=prior;
   archive=older;
   latest=history.find(entry=>entry.status==="live");
+  el("winLink").hidden=!wins;
+  el("winLink").onclick=()=>el("versions").close();
   el("openVersions").hidden=false;
   el("openVersions").onclick=showVersions;
   el("versions").onclose=()=>{

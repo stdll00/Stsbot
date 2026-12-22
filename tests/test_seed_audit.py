@@ -17,7 +17,7 @@ ARCHIVE = Path("experiments/generalization-v1.7")
 
 def test_browser_numbers_are_recomputed_from_every_match(tmp_path):
     plan = json.loads((ARCHIVE / "plan.json").read_text(encoding="utf8"))
-    assert plan["releases"] == seed_audit.freeze(tmp_path)
+    assert plan["releases"] == seed_audit.freeze(tmp_path, archived=True)
     data = seed_audit.charts(ARCHIVE)
     assert check_versions()["seedAudit"] == data
     assert sum(d["count"] for d in data) == 3336

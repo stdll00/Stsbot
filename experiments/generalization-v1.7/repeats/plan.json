@@ -1,0 +1,222 @@
+{
+  "releases": {
+    "previous": {
+      "ironclad": {
+        "version": "v1.0",
+        "family": "grouped",
+        "date": "2026-12-18",
+        "sha256": "eabde4e920ac4462cb60d47e71ac46a0bdc0ad894339435e4593a48d540ffdd5"
+      },
+      "silent": {
+        "version": "v1.6",
+        "family": "city-route",
+        "date": "2026-12-22",
+        "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
+        "search": {
+          "sha256": "78c98ad7c3b3f2cdff1844abf974ff7b5fa5bdcfa648d558b2f2437e756e3e49",
+          "trials": 2,
+          "turns": 1,
+          "threshold": 0.2,
+          "act3": {
+            "sha256": "d0377409b4b5efa7faddead3e867156abae8744b2eeb5836218d9aeebad66514",
+            "trials": 2,
+            "turns": 2,
+            "threshold": 0.75
+          },
+          "city": {
+            "sha256": "3e24c67f2ac7ca2403af71eafbd18a8d06332fddab6a09a3607228fafc6039e3",
+            "trials": 2,
+            "turns": 2,
+            "threshold": 0.5
+          }
+        }
+      },
+      "defect": {
+        "version": "v1.2",
+        "family": "keyed",
+        "date": "2026-12-21",
+        "sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078"
+      },
+      "watcher": {
+        "version": "v1.2",
+        "family": "keyed",
+        "date": "2026-12-21",
+        "sha256": "388017d6653935e456dbd551c4be93b8a6cd5391290f171b23fc98915a63ddad"
+      }
+    },
+    "models": {
+      "ironclad": {
+        "version": "v1.7",
+        "family": "grouped",
+        "date": "2026-12-22",
+        "sha256": "eabde4e920ac4462cb60d47e71ac46a0bdc0ad894339435e4593a48d540ffdd5",
+        "example": "2XX0QY4V67BCV",
+        "search": {
+          "protection": true
+        },
+        "examples": [
+          {
+            "seed": "2XX0QY4V67BCV",
+            "from": "v1.0",
+            "label": "緑の鍵から心臓撃破",
+            "detail": "40階の強化エリート戦で煙玉を温存。3本の鍵を集め、残りHP104で心臓を撃破。",
+            "sha256": "b3910255aef4cb1ac2f851df09aabb61567ed2483ab94797a32787e7818225d3"
+          }
+        ]
+      },
+      "silent": {
+        "version": "v1.7",
+        "family": "city-route",
+        "date": "2026-12-22",
+        "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
+        "example": "2QJ6MVIUYU3UC",
+        "search": {
+          "sha256": "78c98ad7c3b3f2cdff1844abf974ff7b5fa5bdcfa648d558b2f2437e756e3e49",
+          "trials": 2,
+          "turns": 1,
+          "threshold": 0.2,
+          "act3": {
+            "sha256": "d0377409b4b5efa7faddead3e867156abae8744b2eeb5836218d9aeebad66514",
+            "trials": 2,
+            "turns": 2,
+            "threshold": 0.75
+          },
+          "city": {
+            "sha256": "3e24c67f2ac7ca2403af71eafbd18a8d06332fddab6a09a3607228fafc6039e3",
+            "trials": 2,
+            "turns": 2,
+            "threshold": 0.9,
+            "minimum": 0.005
+          }
+        },
+        "examples": [
+          {
+            "seed": "2QJ6MVIUYU3UC",
+            "from": "v1.6",
+            "label": "チャンプ戦から55階へ",
+            "detail": "33階の初手がアドレナリンから金切り声＋に変わり、第4幕の矛と盾に到達。",
+            "sha256": "6d0348809db4eafa5a015f4fddfecd8a276af545fb5ca71acf05bd99e5a06567"
+          },
+          {
+            "seed": "573B8GB4KX5VD",
+            "from": "v1.5",
+            "label": "33階から心臓撃破",
+            "detail": "オートマトン戦で再生ポーションから商売道具に変更。残りHP25で心臓を撃破。",
+            "sha256": "339a2b9ca94a455ec1895940df4ac047bfa2417890013f8f8a7903f580ae9d39",
+            "to": "v1.6"
+          },
+          {
+            "seed": "2YBPQ8SMKV7YC",
+            "from": "v1.4",
+            "label": "40階のエリート戦",
+            "detail": "レプトマンサー戦でエナジーポーションから短剣への致死毒+に変更。51階から心臓戦へ。",
+            "sha256": "7f915c39215ed7b737e521a5e48fc9737c824d5bfaafc3d45ba031276bac8788",
+            "to": "v1.6"
+          },
+          {
+            "seed": "4A7N2A5WYL1JN",
+            "from": "v1.3",
+            "label": "55階から心臓撃破",
+            "detail": "矛と盾の戦闘でフットワーク+からバレットタイム+に変更。残りHP17で心臓を撃破。",
+            "sha256": "db7d7d848e8f3416abd15ee59b894b8177271922793e3a1611b6218fd9d8196e",
+            "to": "v1.6"
+          }
+        ]
+      },
+      "defect": {
+        "version": "v1.7",
+        "family": "keyed",
+        "date": "2026-12-22",
+        "sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078",
+        "example": "3H74TA5CJIS4R",
+        "search": {
+          "city": {
+            "sha256": "a360c67e94f29621928d887bedddef862e931dba1d23db107f02cb4b934cf9a5",
+            "turns": 1,
+            "trials": 2,
+            "threshold": 0.5
+          }
+        },
+        "examples": [
+          {
+            "seed": "3H74TA5CJIS4R",
+            "from": "v1.2",
+            "label": "ザップから50階へ",
+            "detail": "オートマトン戦の6ターン目、メルターからザップに変更。第2幕を突破し、50階に到達。",
+            "sha256": "a7bf28f67ecc5a8131fbfdced73df9396168883f661df3276b60c805ddfedb3e"
+          }
+        ]
+      },
+      "watcher": {
+        "version": "v1.7",
+        "family": "keyed",
+        "date": "2026-12-22",
+        "sha256": "388017d6653935e456dbd551c4be93b8a6cd5391290f171b23fc98915a63ddad",
+        "example": "438SSLK1XD50X",
+        "search": {
+          "city": {
+            "sha256": "e35b78e99f8cff2b1a5f57897ca7e2ac6fe95530531ff5bb88e13304a18a6687",
+            "turns": 1,
+            "trials": 2,
+            "threshold": 0.9
+          }
+        },
+        "examples": [
+          {
+            "seed": "438SSLK1XD50X",
+            "from": "v1.2",
+            "label": "複製ポーションで51階へ",
+            "detail": "オートマトン戦の初手で複製ポーションを使用。第3幕のボス連戦まで到達。",
+            "sha256": "8652cafe4808d244ee801fb40370efcf0496934c48dfaf4afd1cf3c72cf9e472"
+          }
+        ]
+      }
+    },
+    "policy": "6052cce9de261d80a70b64f59858b84858048dfe3bf839121ea648d491fde6f4",
+    "teacher": {
+      "revision": "df4348f0e94eaafabfbe32b413aed5c700b8daee",
+      "pi3c10": {
+        "agent.json": "226ba17115712bf5419be34117cd9790858f21f42f86ebe576f33b794f029cfd",
+        "agent.npz": "c2013b6a9f78f9ae303b4f5d781064c20a7915caa0cbe88c8f6d22eff7f91a65"
+      }
+    }
+  },
+  "candidates": {
+    "silent": {
+      "dev": {
+        "init-71321010.npz": 0.10073550790548325,
+        "init-2821367033.npz": 0.10044783353805542
+      },
+      "candidate": "init-2821367033.npz",
+      "sha256": "3fe54d0be7995d5c8fa4b08f3f23f23ac8e058dff992914cd47c2a34a7c141b3"
+    },
+    "defect": {
+      "dev": {
+        "init-71321010.npz": 0.13150373101234436,
+        "init-121169787.npz": 0.13194909691810608
+      },
+      "candidate": "init-71321010.npz",
+      "sha256": "f96eda3956e1bf80759bd6281c0f28050916fa99dc40b797028d221f424d1257"
+    },
+    "watcher": {
+      "dev": {
+        "init-71321010.npz": 0.1961279660463333,
+        "init-1631702872.npz": 0.19421684741973877
+      },
+      "candidate": "init-1631702872.npz",
+      "sha256": "fa40f5abbecbcb963fb18ce29686168d1db4204ae9543931b063b15e1e72f183"
+    }
+  },
+  "starts": 256,
+  "iron": 16,
+  "masters": [
+    4345179438756324990,
+    2330869078379134969,
+    2833532199181151086
+  ],
+  "primary": {
+    "ironclad": 57,
+    "students": 34
+  },
+  "description": "Three independent fresh evaluation panels. Never used for fitting or tuning. All stages retained."
+}

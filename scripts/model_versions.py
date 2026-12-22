@@ -79,6 +79,34 @@ def current_search(hero):
     }
 
 
+def trial_release(info, hero):
+    spec = info.get("trial", {}).get(hero)
+    if not spec:
+        return None
+    current = info["models"][hero]
+    return {
+        **current,
+        "version": spec["version"],
+        "search": {**current["search"], "final": spec["final"]},
+    }
+
+
+def heart_path(run):
+    """First observed Heart HP per player turn in an A20H recording."""
+    turns = {}
+    for frame in run["frames"]:
+        for enemy in frame.get("enemies", ()) or ():
+            if frame["floor"] == 56 and enemy["name"] == "CorruptHeart":
+                turns.setdefault(frame["turn"], enemy["hp"])
+    return list(turns.values())
+
+
+def comparison_examples(info, hero):
+    return info["models"][hero]["examples"] + info.get("trial", {}).get(hero, {}).get(
+        "examples", []
+    )
+
+
 def check_versions(path=Path("web/versions.json")):
     info = json.loads(path.read_text(encoding="utf8"))
     models, history = info["models"], info["history"]
@@ -173,6 +201,9 @@ def check_versions(path=Path("web/versions.json")):
         }:
             raise ValueError(f"Invalid archived browser release for {hero}")
     seeds = set()
+    victories = info.get("victories", {})
+    if victories.keys() != MODELS.keys() or info.get("trial", {}).keys() != CITY_VALUES.keys():
+        raise ValueError("Incomplete endgame comparison")
     for hero, live in models.items():
         old = info["previous"][hero]
         examples = live.get("examples", [])
@@ -185,13 +216,26 @@ def check_versions(path=Path("web/versions.json")):
             or [e["from"] for e in examples] != versions
         ):
             raise ValueError(f"Invalid {hero} comparison examples")
-        for example in examples:
+        spec = info.get("trial", {}).get(hero)
+        if spec and not spec.get("examples"):
+            raise ValueError("Missing trial comparison")
+        victory = victories[hero]
+        matched = False
+        for example in comparison_examples(info, hero):
             seed = example["seed"]
             if not re.fullmatch(r"[0-9A-NP-Z]{1,13}", seed) or seed in seeds:
                 raise ValueError("Invalid comparison seed")
             seeds.add(seed)
             version = example.get("to", live["version"])
-            if version != (
+            if example["from"] == live["version"]:
+                if (
+                    not spec
+                    or version != spec["version"]
+                    or not example["label"]
+                    or not example["detail"]
+                ):
+                    raise ValueError("Invalid trial comparison")
+            elif version != (
                 live["version"] if example["from"] == old["version"] else old["version"]
             ):
                 raise ValueError("Invalid comparison target")
@@ -199,6 +243,34 @@ def check_versions(path=Path("web/versions.json")):
             data = gzip.decompress((folder / f"match-{seed}.json.gz").read_bytes())
             if hashlib.sha256(data).hexdigest() != example["sha256"]:
                 raise ValueError("Invalid recorded comparison digest")
+            if victory["seed"] == seed:
+                _, run = json.loads(data)
+                if (
+                    not run["win"]
+                    or run["hero"] != hero
+                    or run["version"] != version
+                    or victory
+                    != {
+                        "seed": seed,
+                        "version": version,
+                        "hp": run["hp"],
+                        "decisions": len(run["frames"]),
+                        "heart": heart_path(run),
+                    }
+                    or not victory["heart"]
+                ):
+                    raise ValueError("Incorrect Heart victory")
+                matched = True
+        if not matched:
+            raise ValueError("Missing Heart victory")
+    for hero, spec in info.get("trial", {}).items():
+        if (
+            hero not in CITY_VALUES
+            or spec.get("version") != "v1.8"
+            or spec.get("final")
+            != {"first": 56 if hero == "silent" else 55, "trials": 4, "turns": 2}
+        ):
+            raise ValueError("Unexpected experimental endgame settings")
     return info
 
 

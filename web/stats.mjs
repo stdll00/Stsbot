@@ -1,6 +1,6 @@
 import {simulate,formatSeed,finalFloor} from "./seed.mjs?v=10";
 import {decide} from "./combat.mjs?v=10";
-import {modelVersion,describeModel,isVersion,releaseNote} from "./versions.mjs?v=10";
+import {modelVersion,describeModel,isVersion,releaseNote,showWins} from "./versions.mjs?v=10";
 import {mountComparison} from "./compare.mjs?v=10";
 
 export const heroes={ironclad:"アイアンクラッド",silent:"サイレント",defect:"ディフェクト",watcher:"ウォッチャー"};
@@ -73,6 +73,7 @@ export function mountHome(root,loadIron){
     <button hidden id="releaseNote" aria-haspopup="dialog" aria-controls="versions">
       <span class="releaseMore">更新履歴 <svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></span>
     </button>
+    <section id="wins" class="panel" hidden></section>
     <section id="modelMatch" class="panel" hidden></section>
     <section class="panel recentRuns"><h2>最近の結果</h2><div id="lastRuns"></div></section>
     <p id="storageNote"></p>
@@ -80,10 +81,12 @@ export function mountHome(root,loadIron){
     <p>アイアンクラッドは鍵の取り逃しと即敗北を確認します。他の3キャラは第2幕ボス戦で各キャラ専用のモデルを使い、サイレントは第3〜4幕でも先読みします。モデルによって学習量や強さが異なります。</p>
   </div>`;
   releaseNote(el("releaseNote"),heroes);
+  showWins(el("wins"),heroes);
   const disposeComparison=mountComparison(el("modelMatch"),heroes,result=>{
     preview=result;
     location.hash="demo";
   },on=>{
+    el("wins").inert=on;
     root.querySelector(".scoreBoard").inert=on;
     el("standings").inert=on;
     el("status").textContent=on?"端末内で比較中":"このブラウザの記録";
@@ -112,6 +115,7 @@ export function mountHome(root,loadIron){
     el("hero").disabled=el("attempts").disabled=el("battleStart").hidden=on;
     el("battleStop").hidden=el("battleProgress").hidden=!on;
     el("standings").inert=on;
+    el("wins").inert=on;
     el("modelMatch").inert=on;
     el("status").textContent=on?"端末内で対戦中":"このブラウザの記録";
     refresh();
