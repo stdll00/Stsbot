@@ -18,6 +18,7 @@ from scripts.model_versions import (
     ACT3_VALUE,
     ALTERNATE,
     CITY_VALUES,
+    DOUBLE_VALUES,
     LATE_VALUE,
     MODELS,
     check_versions,
@@ -122,7 +123,7 @@ def guide_source():
     ]
 
 
-def bundle_students(out, *, search_source=BRIDGE / "search.py"):
+def bundle_students(out, *, search_source=BRIDGE / "search.py", policy_source=BRIDGE / "policy.py"):
     """Reuse the training encoder, with its single torch conversion left as numpy."""
     layout = student.layout
     source = inspect.getsource(student.Encoder)
@@ -155,11 +156,13 @@ def bundle_students(out, *, search_source=BRIDGE / "search.py"):
         source.replace(conversion, "return globals_, moves, ids, actions"),
         search_source.read_text(encoding="utf8"),
         (BRIDGE / "protect.py").read_text(encoding="utf8"),
-        (BRIDGE / "policy.py").read_text(encoding="utf8"),
+        policy_source.read_text(encoding="utf8"),
     ]
     (out / "policy.py").write_text("\n".join(header), encoding="utf8")
     shutil.copyfile(LATE_VALUE, out / "late.npz")
     shutil.copyfile(ACT3_VALUE, out / "act3.npz")
+    for hero, source in DOUBLE_VALUES.items():
+        shutil.copyfile(source, out / f"{hero}-double.npz")
     for hero, previous in ALTERNATE.items():
         shutil.copyfile(CITY_VALUES[hero], out / f"{hero}-city.npz")
         shutil.copyfile(MODELS[hero], out / f"{hero}.npz")

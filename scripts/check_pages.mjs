@@ -115,10 +115,14 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
   };
   let count=0;
   const extra={silent:[[848,56,7]],defect:[[809,55,33]],watcher:[[629,55,17],[654,55,0],[681,55,13]]};
-  for(const [hero,{examples,version}] of [...Object.entries(versions.models),...Object.entries(versions.trial)]){
-    const trial=version==="v1.8";
+  const double={defect:[[689,50,0]],watcher:[[519,50,0],[598,50,0]]};
+  const combined={defect:[[740,55,0]],watcher:[[670,55,20],[640,55,0]]};
+  const recordings={"v1.7":expected,"v1.8":extra,"v1.9":double,"v1.9.1":combined};
+  for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial].flatMap(Object.entries)){
+    const trial=version!=="v1.7";
+    const cases=recordings[version][hero];
     const index=["ironclad","silent","defect","watcher"].indexOf(hero);
-    assert.equal(examples.length,(trial?extra:expected)[hero].length);
+    assert.equal(examples.length,cases.length);
     for(const [n,example] of examples.entries()){
       const bytes=read("match-"+example.seed+".json.gz");
       const [[old],[current]]=await unpackExample(bytes,example,hero,version);
@@ -132,13 +136,13 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
         assert.deepEqual([old.endFloor,current.endFloor],[52,57]);
       }else{
         assert(shared>0&&shared<=at);
-        assert.equal(current.frames[shared].floor,trial?versions.trial[hero].final.first:33);
+        assert.equal(current.frames[shared].floor,version==="v1.9"?50:trial?versions.trial[hero].final.first:33);
         assert.deepEqual(old.frames.slice(0,shared),current.frames.slice(0,shared));
         assert.equal(sharedDecisions({...old,frames:old.frames.slice(0,shared-1)},version,true),shared-1);
       }
       assert.equal(sharedDecisions(old,version,false),0);
       if(!trial)assert.equal(sharedDecisions(old,"v1.8",true),0);
-      assert.deepEqual([at,current.frames[at].floor,current.hp],(trial?extra:expected)[hero][n]);
+      assert.deepEqual([at,current.frames[at].floor,current.hp],cases[n]);
       for(const replay of [old,current]){
         engine.start(BigInt(replay.seed),index);
         for(const [i,frame] of replay.frames.entries()){

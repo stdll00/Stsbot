@@ -28,7 +28,7 @@ def init_worker(dirs, hero, model):
 
 def compare(row):
     games = [
-        play(row["seed"], release, directory, load_policy, character, city_prefix=row["actions"])
+        play(row["seed"], release, directory, load_policy, character, prefix=row["actions"])
         for directory in bundles
     ]
     return matched_row(("test", character, row["index"], row["seed"]), *games)

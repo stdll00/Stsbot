@@ -9,7 +9,13 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from scripts.model_versions import MODELS, check_versions, trial_release
+from scripts.model_versions import (
+    MODELS,
+    check_versions,
+    combined_release,
+    double_release,
+    trial_release,
+)
 from scripts.seed_pages import bundle_students
 from stsbot.a20.environment import Runs
 from stsbot.a20.review import V
@@ -100,7 +106,7 @@ def ironclad_policy(game, release, bridge):
     return predict
 
 
-def play(seed, release, directory, load_policy, hero="silent", *, city_prefix=()):
+def play(seed, release, directory, load_policy, hero="silent", *, prefix=(), start_floor=33):
     game = Runs(1, 2026, [seed], character=hero)
     bridge = NativeSearch(game)
     if hero == "ironclad":
@@ -118,18 +124,17 @@ def play(seed, release, directory, load_policy, hero="silent", *, city_prefix=()
     moves = []
     searches = changes = key_assists = rescues = 0
     floor = game.schema.col("scalars", "floor")
-    # The student search has no encounter state before floor 33. Both city
-    # heads can therefore continue from the very same held-out boss entrance.
-    if city_prefix:
-        if hero == "ironclad":
-            raise ValueError("Expected a student policy")
-        for action in city_prefix:
+    # These encounters have no persistent search state carried from earlier rooms.
+    if prefix:
+        if hero == "ironclad" or start_floor not in (33, 50, 55):
+            raise ValueError("Expected a supported student encounter")
+        for action in prefix:
             stage = int(game.observe()["scalars"][0, floor])
-            if stage >= 33 or game.step([action])["terminated"][0]:
-                raise ValueError("Invalid city prefix")
+            if stage >= start_floor or game.step([action])["terminated"][0]:
+                raise ValueError("Invalid encounter prefix")
             moves.append((stage, action))
-        if game.observe()["scalars"][0, floor] != 33:
-            raise ValueError("Expected a floor-33 entrance")
+        if game.observe()["scalars"][0, floor] != start_floor:
+            raise ValueError(f"Expected a floor-{start_floor} entrance")
     while True:
         obs = {k: v[0] for k, v in game.observe().items()}
         answer = bridge.predict(policy, obs)
@@ -168,6 +173,10 @@ def main():
     releases = [current, manifest["previous"][hero], *manifest["archive"].get(hero, [])]
     if trial := trial_release(manifest, hero):
         releases.append(trial)
+    if double := double_release(manifest, hero):
+        releases.append(double)
+    if combined := combined_release(manifest, hero):
+        releases.append(combined)
     versions = {r["version"]: r for r in releases}
     parser.add_argument("seed", type=parse_seed, help="Seed as displayed on the browser site")
     parser.add_argument("--version", choices=versions, default=current["version"])

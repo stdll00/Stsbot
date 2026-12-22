@@ -1,6 +1,6 @@
 import {evaluate} from "./inference.mjs";
 import {mountHome,heroes} from "./stats.mjs?v=10";
-import {mountDemo} from "./demo.mjs?v=10";
+import {mountDemo,combatLabel} from "./demo.mjs?v=10";
 import {setupVersions,modelVersion,showVersions} from "./versions.mjs?v=10";
 
 const $ = id => document.getElementById(id);
@@ -348,8 +348,8 @@ async function render(){
   if(demo){
     $("answer").replaceChildren();
     if(kind==="home"){
-      disposeDemo=mountHome($("theater"),loadIron);
-      if(location.hash==="#versions") showVersions();
+      disposeDemo=mountHome($("theater"),loadIron,(move,frame)=>combatLabel(move,frame,jp));
+      if(location.hash==="#versions"||location.hash==="#double") showVersions();
       if(location.hash==="#wins")requestAnimationFrame(()=>$("wins")?.scrollIntoView({block:"start"}));
       if(/^#compare(?:\/|$)/.test(location.hash))requestAnimationFrame(()=>$("modelMatch")?.scrollIntoView({block:"center"}));
       return;

@@ -13,6 +13,9 @@ CITY_VALUES = {
     hero: Path("models/a20") / hero / "planner/city.npz" for hero in ("silent", "defect", "watcher")
 }
 CITY_VALUE = CITY_VALUES["silent"]
+DOUBLE_VALUES = {
+    hero: Path("models/a20") / hero / "planner/double.npz" for hero in ("defect", "watcher")
+}
 # Alternate student files. Silent reuses its main weights for every retained edition.
 ALTERNATE = {
     "silent": Path("models/a20/silent/city-route.npz"),
@@ -91,6 +94,28 @@ def trial_release(info, hero):
     }
 
 
+def double_release(info, hero):
+    spec = info.get("doubleBoss", {}).get(hero)
+    if not spec:
+        return None
+    current = info["models"][hero]
+    return {
+        **current,
+        "version": spec["version"],
+        "search": {**current["search"], "double": spec["config"]},
+    }
+
+
+def combined_release(info, hero):
+    spec = info.get("combinedTrial", {}).get(hero)
+    if not spec:
+        return None
+    pair = double_release(info, hero)
+    pair["version"] = spec["version"]
+    pair["search"]["final"] = info["trial"][hero]["final"]
+    return pair
+
+
 def heart_path(run):
     """First observed Heart HP per player turn in an A20H recording."""
     turns = {}
@@ -102,9 +127,11 @@ def heart_path(run):
 
 
 def comparison_examples(info, hero):
-    return info["models"][hero]["examples"] + info.get("trial", {}).get(hero, {}).get(
-        "examples", []
-    )
+    return [
+        example
+        for key in ("models", "trial", "doubleBoss", "combinedTrial")
+        for example in info.get(key, {}).get(hero, {}).get("examples", [])
+    ]
 
 
 def check_versions(path=Path("web/versions.json")):
@@ -202,7 +229,12 @@ def check_versions(path=Path("web/versions.json")):
             raise ValueError(f"Invalid archived browser release for {hero}")
     seeds = set()
     victories = info.get("victories", {})
-    if victories.keys() != MODELS.keys() or info.get("trial", {}).keys() != CITY_VALUES.keys():
+    if (
+        victories.keys() != MODELS.keys()
+        or info.get("trial", {}).keys() != CITY_VALUES.keys()
+        or info.get("doubleBoss", {}).keys() != DOUBLE_VALUES.keys()
+        or info.get("combinedTrial", {}).keys() != DOUBLE_VALUES.keys()
+    ):
         raise ValueError("Incomplete endgame comparison")
     for hero, live in models.items():
         old = info["previous"][hero]
@@ -216,9 +248,21 @@ def check_versions(path=Path("web/versions.json")):
             or [e["from"] for e in examples] != versions
         ):
             raise ValueError(f"Invalid {hero} comparison examples")
-        spec = info.get("trial", {}).get(hero)
-        if spec and not spec.get("examples"):
-            raise ValueError("Missing trial comparison")
+        for key in ("trial", "doubleBoss", "combinedTrial"):
+            if hero not in info[key]:
+                continue
+            spec = info[key][hero]
+            baseline = (
+                info["doubleBoss"][hero]["version"] if key == "combinedTrial" else live["version"]
+            )
+            if not spec.get("examples") or any(
+                example["from"] != baseline
+                or example.get("to") != spec["version"]
+                or not example.get("label")
+                or not example.get("detail")
+                for example in spec["examples"]
+            ):
+                raise ValueError("Invalid trial comparison")
         victory = victories[hero]
         matched = False
         for example in comparison_examples(info, hero):
@@ -227,15 +271,7 @@ def check_versions(path=Path("web/versions.json")):
                 raise ValueError("Invalid comparison seed")
             seeds.add(seed)
             version = example.get("to", live["version"])
-            if example["from"] == live["version"]:
-                if (
-                    not spec
-                    or version != spec["version"]
-                    or not example["label"]
-                    or not example["detail"]
-                ):
-                    raise ValueError("Invalid trial comparison")
-            elif version != (
+            if example in examples and version != (
                 live["version"] if example["from"] == old["version"] else old["version"]
             ):
                 raise ValueError("Invalid comparison target")
@@ -271,6 +307,17 @@ def check_versions(path=Path("web/versions.json")):
             != {"first": 56 if hero == "silent" else 55, "trials": 4, "turns": 2}
         ):
             raise ValueError("Unexpected experimental endgame settings")
+    for hero, spec in info.get("doubleBoss", {}).items():
+        cfg = spec["config"]
+        if (
+            hero not in DOUBLE_VALUES
+            or spec["version"] != "v1.9"
+            or info["combinedTrial"][hero]["version"] != "v1.9.1"
+            or cfg["trials"] != 2
+            or cfg["turns"] not in (1, 2)
+            or cfg["sha256"] != hashlib.sha256(DOUBLE_VALUES[hero].read_bytes()).hexdigest()
+        ):
+            raise ValueError(f"Invalid double boss model for {hero}")
     return info
 
 

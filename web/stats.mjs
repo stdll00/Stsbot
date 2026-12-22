@@ -52,7 +52,7 @@ const wins=rows=>rows.filter(r=>r.win).length;
 const rate=rows=>rows.length?(100*wins(rows)/rows.length).toFixed(1)+"%":"—";
 const el=id=>document.getElementById(id);
 
-export function mountHome(root,loadIron){
+export function mountHome(root,loadIron,combatLabel){
   let task;
   root.innerHTML=`<div class="league">
     <section class="scoreBoard">
@@ -90,7 +90,7 @@ export function mountHome(root,loadIron){
     root.querySelector(".scoreBoard").inert=on;
     el("standings").inert=on;
     el("status").textContent=on?"端末内で比較中":"このブラウザの記録";
-  },loadIron);
+  },loadIron,combatLabel);
   el("scope").hidden=!modelVersion("ironclad");
   el("recordScope").onchange=refresh;
   function refresh(){

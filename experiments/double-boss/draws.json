@@ -1,0 +1,28 @@
+{
+  "masters": {
+    "draw1": 4466268621856425765,
+    "draw2": 2610729871652568196,
+    "draw3": 4132123975869529893
+  },
+  "count": 2048,
+  "baseline": "v1.7",
+  "primary": 55,
+  "secondary": [
+    51,
+    56,
+    57
+  ],
+  "heroes": [
+    "defect",
+    "watcher"
+  ],
+  "selection": "Two worlds, one or two turns on the 50/51 pair. Select on historical panels for most floor-55 arrivals, then Heart arrivals and fewer turns. Publish as trial if held-out progress is mixed.",
+  "controls": {
+    "ironclad": 16,
+    "silent": 2048
+  },
+  "previous_draws": {
+    "future1": 3850710954997157123,
+    "future2": 3249898546281068547
+  }
+}

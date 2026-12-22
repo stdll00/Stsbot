@@ -25,7 +25,24 @@ RESERVED = {853971203: 1000000, 351622773: 3072, 351622701: 1024, 351622927: 204
 
 
 def draw_master():
-    return (1 << 61) | secrets.randbits(61)
+    """Exclude already published and local evaluation panels from new draws."""
+    root = Path("experiments")
+    registered = set(RESERVED)
+    for path in (
+        root / "generalization-v1.7/plan.json",
+        root / "generalization-v1.7/repeats/plan.json",
+        root / "browser-v1.8/plan.json",
+        root / "double-boss/draws.json",
+        root / "double-boss/confirm.json",
+    ):
+        data = json.loads(path.read_text(encoding="utf8"))
+        masters = data["masters"]
+        registered.update(masters.values() if isinstance(masters, dict) else masters)
+        registered.update(data.get("previous_draws", {}).values())
+    while True:
+        master = (1 << 61) | secrets.randbits(61)
+        if master not in registered:
+            return master
 
 
 def freeze(directory, *, archived=False):
@@ -35,7 +52,10 @@ def freeze(directory, *, archived=False):
     info = check_versions()
     if archived:
         # Use the recorded implementation to reproduce the v1.7 audit byte for byte.
-        bundle_students(directory, search_source=Path("experiments/generalization-v1.7/search.py"))
+        archive = Path("experiments/generalization-v1.7")
+        bundle_students(
+            directory, search_source=archive / "search.py", policy_source=archive / "policy.py"
+        )
     else:
         bundle_students(directory)
     return {
@@ -120,7 +140,7 @@ def run_pair(job):
         candidate = current, moves
         if current["floor"] >= 33:
             prefix = [action for floor, action in moves if floor < 33]
-            candidate = play(seed, new, alternative, load_policy, hero, city_prefix=prefix)
+            candidate = play(seed, new, alternative, load_policy, hero, prefix=prefix)
         return matched_row(job, (current, moves), candidate)
     # For these exact releases the first possible difference is the protection
     # override (Ironclad), or the floor-33 boss policy (all other characters).

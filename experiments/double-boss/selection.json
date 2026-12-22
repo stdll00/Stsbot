@@ -1,0 +1,56 @@
+{
+  "scores": {
+    "defect": [
+      {
+        "turns": 1,
+        "counts": [
+          14,
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "turns": 2,
+        "counts": [
+          13,
+          4,
+          2,
+          0
+        ]
+      }
+    ],
+    "watcher": [
+      {
+        "turns": 1,
+        "counts": [
+          160,
+          46,
+          23,
+          0
+        ]
+      },
+      {
+        "turns": 2,
+        "counts": [
+          143,
+          36,
+          21,
+          0
+        ]
+      }
+    ]
+  },
+  "picks": {
+    "defect": {
+      "trials": 2,
+      "turns": 1,
+      "sha256": "8cd343ea41445ed16a98a5903354ea49291b7222ec1895970bb7b54c413d3b3c"
+    },
+    "watcher": {
+      "trials": 2,
+      "turns": 1,
+      "sha256": "80d889e17a2d3f6cd476695eea6259935c60c6a9b7de993bc18a3e844586bd5e"
+    }
+  }
+}

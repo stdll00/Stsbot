@@ -1,0 +1,43 @@
+{
+  "versions": [
+    "v1.9",
+    "v1.9.1"
+  ],
+  "heroes": [
+    "defect",
+    "watcher"
+  ],
+  "masters": {
+    "confirm": 4076522907369803756
+  },
+  "count": 2048,
+  "primary": 57,
+  "secondary": [
+    55,
+    56
+  ],
+  "selection": {
+    "defect": {
+      "trials": 2,
+      "turns": 1,
+      "sha256": "8cd343ea41445ed16a98a5903354ea49291b7222ec1895970bb7b54c413d3b3c"
+    },
+    "watcher": {
+      "trials": 2,
+      "turns": 1,
+      "sha256": "80d889e17a2d3f6cd476695eea6259935c60c6a9b7de993bc18a3e844586bd5e"
+    }
+  },
+  "final": {
+    "defect": {
+      "first": 55,
+      "trials": 4,
+      "turns": 2
+    },
+    "watcher": {
+      "first": 55,
+      "trials": 4,
+      "turns": 2
+    }
+  }
+}

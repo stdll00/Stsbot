@@ -69,6 +69,9 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
         if hero == "silent":
             with np.load(Path(directory) / "late.npz") as value:
                 params.update({"late." + k: value[k] for k in value.files})
+        if search.get("double"):
+            with np.load(Path(directory) / f"{hero}-double.npz") as value:
+                params.update({"double." + k: value[k] for k in value.files})
         if search.get("city"):
             with np.load(Path(directory) / f"{hero}-city.npz") as value:
                 params.update({"boss." + k: value[k] for k in value.files})

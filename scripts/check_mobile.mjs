@@ -143,6 +143,45 @@ try{
   }
   await chart.locator("button[data-panel=fresh]").click();
   assert.equal(await chart.locator("#benchStage").inputValue(),"57");
+  await page.keyboard.press("Escape");
+  await page.locator("#wins .doubleLink").click();
+  await chart.locator('[data-panel="double"][aria-pressed="true"]').waitFor();
+  assert.equal(await chart.locator("#benchStage").inputValue(),"55");
+  for(const [i,cohort] of manifest.doubleAudit.entries()){
+    await chart.locator("#benchGroup").selectOption(String(i));
+    const followup=manifest.combinedTrial[cohort.hero];
+    const scores=chart.locator(".followupScore");
+    assert.equal(await scores.count(),followup?2:0);
+    if(followup){
+      assert((await scores.first().innerText()).includes(followup.results.arrivals.join(" → ")));
+      assert((await scores.last().innerText()).includes(followup.confirmation.wins.join(" → ")));
+    }
+    for(const stage of cohort.stages){
+      await chart.locator("#benchStage").selectOption(String(stage.floor));
+      assert.deepEqual(await buttons.locator("b").allInnerTexts(),stage.rows.map(r=>r[0].toLocaleString("ja")+"回"));
+      assert.deepEqual(await chart.locator(".benchDraws b").allInnerTexts(),
+        stage.draws.map(row=>row.map(n=>n.toLocaleString("ja")).join(" → ")+"回"));
+      assert.equal(await chart.locator(".benchRange").count(),cohort.versions.length-1);
+      if(stage.interval)assert.match(await chart.locator(".benchRange").innerText(),/95%/);
+    }
+  }
+  for(const width of [320,360,820]){
+    await page.setViewportSize({width,height:850});
+    assert(await chart.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  }
+  await page.keyboard.press("Escape");
+  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial)]){
+    for(const example of examples){
+      await page.goto(site+"/#compare/"+example.seed);
+      await page.locator(`#matchSamples [data-seed="${example.seed}"][aria-pressed=true]`).waitFor();
+      assert.equal(await page.locator("#matchFrom").inputValue(),version);
+      assert.equal(await page.locator("#matchVersions").innerText(),example.from+" → "+version);
+      assert.equal(await page.locator("#matchResult .matchMove b").count(),2);
+      assert((await page.locator("#matchResult>div").last().innerText()).includes("検証版 "+version));
+      await page.setViewportSize({width:320,height:850});
+      assert(await page.locator("#matchResult").evaluate(el=>el.scrollWidth<=el.clientWidth));
+    }
+  }
   assert.deepEqual(heavy,[]);
   assert.deepEqual(errors,[]);
   console.log("Mobile layout, version history and lightweight comparison playback passed");

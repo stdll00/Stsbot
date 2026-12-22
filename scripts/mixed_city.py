@@ -16,6 +16,7 @@ from scripts.seed_audit import draw_master
 from scripts.train_city import COHORTS, SOURCE, collect, dataset, fit, fold_of
 from stsbot.a20.combat_value import TurnValue
 from stsbot.a20.environment import CONFIG, Runs, config_for
+from stsbot.a20.keys import KeyGuard
 from stsbot.a20.long_train import device_batch, dump
 from stsbot.a20.student import Student
 
@@ -41,8 +42,10 @@ def training_seeds(hero, master, count):
 
 
 @torch.inference_mode()
-def fresh_entrances(hero, seeds, device, width=256):
-    """Keep every start through its first floor-33 decision or an earlier loss."""
+def fresh_entrances(hero, seeds, device, width=256, *, target=33):
+    """Play new training starts up to the first decision of the requested boss."""
+    if target not in (33, 50):
+        raise ValueError("Expected floor 33 or 50")
     width = min(len(seeds), width)
     g = Runs(width, 9831, seeds[:width], character=hero, threads=2)
     model = Student.load(MODELS[hero], hero).to(device)
@@ -52,19 +55,24 @@ def fresh_entrances(hero, seeds, device, width=256):
     lengths = np.zeros(width, dtype=int)
     actions = np.empty((width, CONFIG["decision_cap"]), dtype=np.int32)
     cursor = width
+    guard = KeyGuard(g.schema) if target == 50 else None
+
+    def infer(view):
+        x = device_batch(encode(view), device)
+        return x.actions.gather(1, model(x)[0].argmax(1, keepdim=True)).flatten().cpu().numpy()
+
     while (active := index < len(seeds)).any():
         obs = g.observe()
         view = obs if active.all() else {k: v[active] for k, v in obs.items()}
-        x = device_batch(encode(view), device)
         moves = obs["mask"].argmax(1)
-        moves[active] = (
-            x.actions.gather(1, model(x)[0].argmax(1, keepdim=True)).flatten().cpu().numpy()
-        )
+        moves[active] = infer(view)
+        if guard is not None:
+            guard.correct(obs, active, moves, infer)
         actions[active, lengths[active]] = moves[active]
         lengths += active
         out = g.step(moves)
         done = out["terminated"] > 0
-        arrived = (~done) & (out["scalars"][:, floor] == 33)
+        arrived = (~done) & (out["scalars"][:, floor] == target)
         for i in np.flatnonzero(active & (arrived | done)):
             n = int(index[i])
             if arrived[i]:

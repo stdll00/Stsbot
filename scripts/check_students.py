@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from scripts.model_versions import check_versions
+from scripts.model_versions import check_versions, combined_release, double_release
 from scripts.play_browser import NativeSearch
 from stsbot.a20.environment import Runs
 from stsbot.a20.keys import KeyGuard
@@ -153,17 +153,25 @@ def check_search(out, meta, release, load_policy):
     ]
 
 
-def check_samples(out, meta, releases, module):
-    """Run the first changed decision of each v1.7 demo through the bundled code."""
-    folder = Path("experiments/browser-v1.7")
-    samples = []
+def sample_cases(releases):
     for index, hero in enumerate(("ironclad", "silent", "defect", "watcher")):
-        release = releases["models"][hero]
-        with gzip.open(folder / f"match-{release['example']}.json.gz") as f:
+        live = releases["models"][hero]
+        yield index, hero, live, live["examples"][0]
+        for key, variant in (("doubleBoss", double_release), ("combinedTrial", combined_release)):
+            for example in releases[key].get(hero, {}).get("examples", []):
+                yield index, hero, variant(releases, hero), example
+
+
+def check_samples(out, meta, releases, module):
+    """Run the first changed decision through the exported policy and record its lookahead."""
+    samples = []
+    for index, hero, release, example in sample_cases(releases):
+        folder = Path("experiments") / ("browser-" + release["version"])
+        with gzip.open(folder / f"match-{example['seed']}.json.gz") as f:
             old, current = json.load(f)
         assert old["seed"] == current["seed"]
         assert current["version"] == release["version"]
-        assert old["version"] == releases["previous"][hero]["version"]
+        assert old["version"] == example["from"]
         cut = next(
             i
             for i, (a, b) in enumerate(zip(old["frames"], current["frames"]))
@@ -181,6 +189,15 @@ def check_samples(out, meta, releases, module):
             protect = module["make_protection"](module["setup_schema"](meta), bridge.advance)
             reasons, allowed = bridge.predict(protect, obs)
             assert reasons[prior] == "smoke" and allowed[chosen] and not allowed[prior]
+        elif "double" in release["search"]:
+            config = release["search"]
+            path = out / (hero + "-double.npz")
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == config["double"]["sha256"]
+            predict = module["load_policy"](meta, hero, out, search=config, advance=bridge.advance)
+            decision = bridge.predict(predict, obs)["search"]
+            budget = config.get("final", config["double"])
+            assert decision["action"] == chosen and bridge.steps
+            assert all(decision[k] == budget[k] for k in ("turns", "trials"))
         else:
             load = module["load_policy"]
             config = release["search"]
@@ -229,7 +246,7 @@ def check_samples(out, meta, releases, module):
             "steps": bridge.steps,
         }
     )
-    print("Verified four published decisions and one Ironclad rescue")
+    print("Verified", len(samples), "published and trial decisions, including the Ironclad rescue")
     return samples
 
 

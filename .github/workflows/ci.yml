@@ -126,6 +126,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  double-audit:
+    name: A20H • two Act III bosses • replay the three matched draws
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - *checkout
+      - *uv
+      - name: Verify training splits, budget selection and all four characters
+        run: uv run --locked python -m scripts.check_double
+
   seed-audit:
     name: A20H • fixed and fresh seeds • all four characters
     runs-on: ubuntu-24.04

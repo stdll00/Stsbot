@@ -77,6 +77,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
                 encounter = {"floor": floor, "active": active}
             result = search(obs, prior, floor, state) if encounter["active"] else None
             return {"encounter": encounter, **(result or {})}
+        if config.get("double") and floor in (50, 51):
+            return search(obs, prior, floor, state)
         final = config.get("final")
         if final and final["first"] <= floor <= 56:
             return search(obs, prior, floor, state)
@@ -103,6 +105,9 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         if config.get("final") and config["final"]["first"] <= floor <= 56:
             budget = config["final"]
         value = "boss." if boss else "act3." if elite else "late."
+        if config.get("double") and floor in (50, 51):
+            budget = config["double"]
+            value = "double."
         if boss:
             head = "city." if hero == "silent" else "refine."
         else:

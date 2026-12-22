@@ -80,6 +80,15 @@ function changes(edge) {
     .filter(([n])=>n>0).map(([n,what])=>what+" "+n).join("　");
 }
 
+export function combatLabel(m,f,jp){
+  if(m.verb==="SKIP")return "スキップ";
+  if(m.verb==="END_TURN")return "ターン終了";
+  if(m.verb==="CONFIRM")return "選択を確定";
+  const name=potions[m.name]??jp(m.name);
+  const target=f.enemies.find(e=>e.slot===m.target);
+  return name+(target&&f.enemies.length>1?" → "+enemyName(target):"");
+}
+
 export function mountDemo(root,options) {
   root.innerHTML=`<div class="modes"><button id="fullRun">ランを通して観る</button><button id="singleFight">戦闘を比較</button></div><div id="player"></div>`;
   let cleanup;
@@ -188,14 +197,7 @@ function mountPlayer(root,options,full) {
       }
     }
   }
-  function label(m,f) {
-    if(m.verb==="SKIP") return "スキップ";
-    if(m.verb==="END_TURN") return "ターン終了";
-    if(m.verb==="CONFIRM") return "選択を確定";
-    const name = potions[m.name] ?? jp(m.name);
-    const target = f.enemies.find(e=>e.slot===m.target);
-    return name + (target && f.enemies.length>1 ? " → "+enemyName(target) : "");
-  }
+  const label=(m,f)=>combatLabel(m,f,jp);
   function unit(u,player,marked,damage) {
     const stances={CALM:"平静",WRATH:"憤怒",DIVINITY:"神聖",NEUTRAL:"構えなし"};
     const orbs={Lightning:"雷",Dark:"闇",Frost:"氷",Plasma:"プラズマ",Empty:"空"};

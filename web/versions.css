@@ -37,12 +37,15 @@
 #matchStart:hover{background:#174838}
 #matchStatus{margin:9px 0 0}
 #matchStatus span{display:block;color:var(--ink);margin-top:4px}
-#matchResult{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#matchResult{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #matchResult>div{color:#526960;background:#f4f6f4;border-radius:11px;padding:12px 16px}
 #matchResult>div+div{color:var(--jade);background:var(--mint)}
 #matchResult strong{margin-left:auto;font:700 21px/1.4 system-ui}
 #matchResult button{display:flex;margin-top:9px;padding:5px 12px;font-size:13px}
 .matchTools{display:flex;flex-wrap:wrap;gap:0 8px}
+.matchMove{border-top:1px solid var(--line);margin-top:10px;padding:9px 0 3px;overflow-wrap:anywhere}
+.matchMove small{display:block;font-size:12px}
+.matchMove b{display:block;color:var(--ink);font-size:14px;margin-top:4px}
 .matchSearch{display:block;margin-top:4px;font-weight:700}
 .matchSearch span{margin-left:6px}
 .floorTrack{background:#dbe4df;border-radius:4px;overflow:hidden;height:7px;margin:7px 0}
@@ -69,8 +72,20 @@
 #publishedModels [data-character=defect]{border-left-color:#246db1}
 #publishedModels [data-character=watcher]{border-left-color:#7950af}
 #versionBench{border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin:0 0 24px}
+.followupWin:not([hidden]){display:grid;gap:4px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--jade);border-radius:9px;margin-top:14px;font-size:13px;line-height:1.6}
+.followupWin strong{font-size:14px;font-variant-numeric:tabular-nums}
+.followupScore{display:flex;flex-wrap:wrap;gap:0 10px}
+.followupScore span{white-space:nowrap}
+.confirmTitle{padding-top:9px;margin-top:5px;border-top:1px solid var(--line)}
+.followupWin a{justify-self:start;font-weight:600}
+.doubleLink{display:inline-block;margin-top:10px;font-size:14px;font-weight:600}
+.benchDraws:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;font-variant-numeric:tabular-nums}
+.benchDraws div{padding:7px 4px;border:1px solid var(--line);border-radius:8px;text-align:center;display:grid;gap:2px;font-size:13px}
+.benchDraws small{font-size:11px;color:var(--muted)}
+.benchDraws>small{grid-column:1/-1;text-align:right}
+@media(max-width:420px){.benchDraws div{font-size:11px}.benchDraws:not([hidden]){gap:3px}}
 .benchSets{display:flex;background:#eff4f1;padding:3px;border-radius:9px;gap:2px;margin:0 0 12px}
-.benchSets button{flex:1;border:none;border-radius:7px;padding:7px 0;font-size:12px;font-weight:600;background:transparent;color:var(--ink)}
+.benchSets button{flex:1;min-width:0;border:none;border-radius:7px;padding:7px 0;font-size:12px;font-weight:600;background:transparent;color:var(--ink)}
 .benchSets button[aria-pressed=true]{background:var(--jade);color:white}
 .benchMethod:not([hidden]){display:inline-block;margin-top:6px;font-size:12px;font-weight:600}
 .benchRange{display:block;color:var(--ink);line-height:1.6;font-size:12px;margin-top:4px}
@@ -116,6 +131,9 @@
 @media(max-width:760px){
  #modelMatch{padding:14px}
  .matchHeader h2{font-size:15px}
+ .matchMove b{font-size:12px}
+ .benchSets{display:grid;grid-template-columns:1fr 1.35fr 1.1fr 1fr 1fr}
+ .benchSets button{font-size:11px;padding:8px 0}
  #matchForm{display:grid;gap:6px;grid-template-columns:1fr 1.15fr}
  #matchForm :is(select,input,button){width:100%;min-width:0;font-size:12px;padding:9px 7px}
  #matchForm #matchExample{grid-column:1}
