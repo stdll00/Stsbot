@@ -1,0 +1,49 @@
+{
+  "masters": {
+    "draw1": 3044005838835025178,
+    "draw2": 2769220178804036185
+  },
+  "counts": {
+    "ironclad": 12,
+    "silent": 768,
+    "defect": 768,
+    "watcher": 2048
+  },
+  "baseline": {
+    "ironclad": "v1.7",
+    "silent": "v1.7",
+    "defect": "v1.7",
+    "watcher": "v1.9.1"
+  },
+  "primary": {
+    "ironclad": 57,
+    "silent": 34,
+    "defect": 34,
+    "watcher": 57
+  },
+  "candidates": {
+    "silent": [
+      {
+        "trials": 4,
+        "turns": 2
+      }
+    ],
+    "defect": [
+      {
+        "trials": 4,
+        "turns": 1
+      }
+    ],
+    "watcher": [
+      {
+        "trials": 4,
+        "turns": 3
+      },
+      {
+        "trials": 8,
+        "turns": 2
+      }
+    ]
+  },
+  "selection": "Watcher only: For the training entrances that reached 56, maximize kills, break ties by lower total last observed enemy HP before the final action (zero on victory), then prefer the first budget. No selection using the evaluation draws."
+}

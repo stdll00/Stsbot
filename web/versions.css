@@ -10,6 +10,18 @@
 .modelTag{display:inline-block;font:600 11px/1.5 system-ui;letter-spacing:.02em;padding:1px 5px;border-radius:5px;background:#eef2ed;color:#49645a;vertical-align:middle}
 #standings .modelTag{color:var(--hue);background:color-mix(in srgb,var(--hue) 9%,white)}
 #releaseNote{display:grid;grid-template-columns:auto 1fr auto;align-items:center;border:1px solid #d3e3db;background:#ecf4ef;border-radius:13px;gap:8px 4%;padding:16px 20px;text-align:left}
+.experimentLink{display:flex;gap:12px;align-items:center;padding:12px 16px;border:1px solid #d0e3d9;border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;font-size:14px}
+.experimentLink:hover{background:#f3f9f5}
+.experimentLink strong{color:#07563f;background:#ddf1e7;padding:3px 9px;border-radius:6px;font-size:13px}
+.experimentLink b{margin-left:auto;color:var(--jade);white-space:nowrap;font-size:13px}
+.trialLinks{display:flex;flex-wrap:wrap;gap:4px 16px}
+.trialLinks a{padding:4px 0}
+@media(max-width:550px){
+ .experimentLink{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:13px;padding:11px 13px}
+ .experimentLink strong{justify-self:start}
+ .experimentLink b{grid-column:2;grid-row:1}
+ .experimentLink span{grid-column:1/-1}
+}
 #releaseNote:hover{background:#e1f0e8;border-color:#a1c9b6}
 .releaseTitle{color:var(--ink);font-size:15px;display:grid;gap:5px}
 .releaseSample{grid-column:1/-1;font-weight:400;color:var(--muted);font-size:12px;white-space:normal}
@@ -132,7 +144,7 @@
  #modelMatch{padding:14px}
  .matchHeader h2{font-size:15px}
  .matchMove b{font-size:12px}
- .benchSets{display:grid;grid-template-columns:1fr 1.35fr 1.1fr 1fr 1fr}
+ .benchSets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  .benchSets button{font-size:11px;padding:8px 0}
  #matchForm{display:grid;gap:6px;grid-template-columns:1fr 1.15fr}
  #matchForm :is(select,input,button){width:100%;min-width:0;font-size:12px;padding:9px 7px}
@@ -173,7 +185,7 @@
  #versionBench{padding:10px}
  #versionBench h3{font-size:14px}
  .benchHeader select{font-size:12px}
- .benchBars button{grid-template-columns:31px minmax(24px,1fr) 54px 53px;gap:5px;padding:7px 4px;font-size:12px}
+ .benchBars button{grid-template-columns:44px minmax(24px,1fr) 54px 53px;gap:5px;padding:7px 4px;font-size:12px}
  .benchBars code{font-size:12px}
  .benchBars small{font-size:11px}
  #versionTimeline article{padding:0 0 22px 15px}
@@ -201,7 +213,7 @@
 }
 @media(max-width:440px){
  .benchHeader select{flex:1 1 100%;width:100%;max-width:100%}
- .benchBars button{grid-template-columns:30px minmax(15px,1fr) 61px 55px}
+ .benchBars button{grid-template-columns:43px minmax(15px,1fr) 58px 55px}
  .versionMetrics div{padding-inline:3px;text-align:center}
  .versionMetrics span{display:block}
  .versionMetrics.allHeroes div{padding-inline:2px}

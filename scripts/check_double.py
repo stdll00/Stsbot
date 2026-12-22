@@ -41,6 +41,42 @@ def parent_checks(hero):
     return fit
 
 
+def draw_seeds(masters, n, previous_draws):
+    """Verify the complete seed sets against every earlier benchmark."""
+    earlier = {
+        int(r["seed"])
+        for path in (
+            EARLIER / "rows.jsonl.gz",
+            EARLIER / "repeats/rows.jsonl.gz",
+            ENDGAME / "blind.jsonl.gz",
+        )
+        for r in seed_audit.read_rows(path)
+    }
+    for master in previous_draws.values():
+        earlier.update(eval_seed(master, i) for i in range(1024))
+    draws = {}
+    for panel, master in masters.items():
+        if not 2**61 <= master < 2**62:
+            raise ValueError("Invalid evaluation master")
+        seeds = [eval_seed(master, i) for i in range(n)]
+        if (
+            len(set(seeds)) != n
+            or any(not s & EVAL_BIT for s in seeds)
+            or not earlier.isdisjoint(seeds)
+        ):
+            raise ValueError("Duplicate or previously used evaluation seed")
+        earlier.update(seeds)
+        draws[panel] = seeds
+    panel_seeds = set().union(*draws.values())
+    if any(
+        eval_seed(m, i) in panel_seeds
+        for m, count in seed_audit.RESERVED.items()
+        for i in range(count)
+    ):
+        raise ValueError("Overlap with the original benchmarks")
+    return draws
+
+
 def assignments(plan, confirmation=None):
     """Pair heroes across fresh draws. Reject every previous panel before computing scores."""
     if (
@@ -53,17 +89,6 @@ def assignments(plan, confirmation=None):
         or list(plan["masters"]) != ["draw1", "draw2", "draw3"]
     ):
         raise ValueError("Unexpected evaluation plan")
-    earlier = {
-        int(r["seed"])
-        for path in (
-            EARLIER / "rows.jsonl.gz",
-            EARLIER / "repeats/rows.jsonl.gz",
-            ENDGAME / "blind.jsonl.gz",
-        )
-        for r in seed_audit.read_rows(path)
-    }
-    for master in plan["previous_draws"].values():
-        earlier.update(eval_seed(master, i) for i in range(1024))
     n = plan["count"]
     jobs = []
     masters = dict(plan["masters"])
@@ -78,26 +103,9 @@ def assignments(plan, confirmation=None):
         ):
             raise ValueError("Unexpected confirmation plan")
         masters.update(confirmation["masters"])
-    for panel, master in masters.items():
-        if not 2**61 <= master < 2**62:
-            raise ValueError("Invalid evaluation master")
-        seeds = [eval_seed(master, i) for i in range(n)]
-        if (
-            len(set(seeds)) != n
-            or any(not s & EVAL_BIT for s in seeds)
-            or not earlier.isdisjoint(seeds)
-        ):
-            raise ValueError("Duplicate or previously used evaluation seed")
-        earlier.update(seeds)
+    for panel, seeds in draw_seeds(masters, n, plan["previous_draws"]).items():
         for h in HEROES if panel == "confirm" else MODELS:
             jobs.extend((panel, h, i, s) for i, s in enumerate(seeds[: plan["controls"].get(h, n)]))
-    panel_seeds = {j[-1] for j in jobs}
-    if any(
-        eval_seed(m, i) in panel_seeds
-        for m, count in seed_audit.RESERVED.items()
-        for i in range(count)
-    ):
-        raise ValueError("Overlap with the original benchmarks")
     return jobs
 
 

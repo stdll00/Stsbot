@@ -104,6 +104,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         budget = city if boss else act3 if elite else config
         if config.get("final") and config["final"]["first"] <= floor <= 56:
             budget = config["final"]
+        if floor == 56 and config.get("heart"):
+            budget = config["heart"]
         value = "boss." if boss else "act3." if elite else "late."
         if config.get("double") and floor in (50, 51):
             budget = config["double"]

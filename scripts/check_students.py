@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from scripts.model_versions import check_versions, combined_release, double_release
+from scripts.model_versions import check_versions, combined_release, double_release, search_release
 from scripts.play_browser import NativeSearch
 from stsbot.a20.environment import Runs
 from stsbot.a20.keys import KeyGuard
@@ -157,7 +157,11 @@ def sample_cases(releases):
     for index, hero in enumerate(("ironclad", "silent", "defect", "watcher")):
         live = releases["models"][hero]
         yield index, hero, live, live["examples"][0]
-        for key, variant in (("doubleBoss", double_release), ("combinedTrial", combined_release)):
+        for key, variant in (
+            ("doubleBoss", double_release),
+            ("combinedTrial", combined_release),
+            ("searchTrial", search_release),
+        ):
             for example in releases[key].get(hero, {}).get("examples", []):
                 yield index, hero, variant(releases, hero), example
 
@@ -195,7 +199,7 @@ def check_samples(out, meta, releases, module):
             assert hashlib.sha256(path.read_bytes()).hexdigest() == config["double"]["sha256"]
             predict = module["load_policy"](meta, hero, out, search=config, advance=bridge.advance)
             decision = bridge.predict(predict, obs)["search"]
-            budget = config.get("final", config["double"])
+            budget = config.get("heart", config.get("final", config["double"]))
             assert decision["action"] == chosen and bridge.steps
             assert all(decision[k] == budget[k] for k in ("turns", "trials"))
         else:
@@ -212,8 +216,16 @@ def check_samples(out, meta, releases, module):
             )
             result = bridge.predict(predict, obs)
             assert result["city"] and result["search"]["action"] == chosen
-            assert result["search"]["changed"] and bridge.steps
-            assert np.flatnonzero(obs["mask"])[np.argmax(result["scores"])] == prior
+            assert bridge.steps
+            if release["version"] == "v1.10":
+                assert all(result["search"][k] == config["city"][k] for k in ("turns", "trials"))
+                reference = NativeSearch(game)
+                old_config = dict(releases["models"][hero]["search"], encounter=entry)
+                old_predict = load(meta, hero, out, search=old_config, advance=reference.advance)
+                assert reference.predict(old_predict, obs)["search"]["action"] == prior
+            else:
+                assert result["search"]["changed"]
+                assert np.flatnonzero(obs["mask"])[np.argmax(result["scores"])] == prior
         samples.append(
             {
                 "hero": index,

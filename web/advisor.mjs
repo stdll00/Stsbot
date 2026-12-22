@@ -349,7 +349,7 @@ async function render(){
     $("answer").replaceChildren();
     if(kind==="home"){
       disposeDemo=mountHome($("theater"),loadIron,(move,frame)=>combatLabel(move,frame,jp));
-      if(location.hash==="#versions"||location.hash==="#double") showVersions();
+      if(["#versions","#double","#v1.10"].includes(location.hash)) showVersions();
       if(location.hash==="#wins")requestAnimationFrame(()=>$("wins")?.scrollIntoView({block:"start"}));
       if(/^#compare(?:\/|$)/.test(location.hash))requestAnimationFrame(()=>$("modelMatch")?.scrollIntoView({block:"center"}));
       return;

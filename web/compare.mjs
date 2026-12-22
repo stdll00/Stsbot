@@ -1,6 +1,6 @@
 import {simulate,parseSeed,formatSeed,finalFloor} from "./seed.mjs?v=10";
 import {decide} from "./combat.mjs?v=10";
-import {modelHash,modelSearch,modelVersion,comparisonVersions,exampleSeed,examples,trialVersion,doubleVersion,combinedVersion,versionStatus} from "./versions.mjs?v=10";
+import {modelHash,modelSearch,modelVersion,comparisonsFor,exampleSeed,examples,versionStatus} from "./versions.mjs?v=10";
 
 // Only the last pair lives in memory. Comparisons never enter the random-run standings.
 let pair,recording;
@@ -15,6 +15,13 @@ export function firstDifference(a,b){
 // Only share an opening while the two releases have identical rules and weights.
 export function sharedDecisions(run,version,matchingWeights){
   if(!matchingWeights)return 0;
+  if(version==="v1.10"){
+    const heart=run.hero==="watcher"&&run.version==="v1.9.1";
+    const city=["silent","defect"].includes(run.hero)&&run.version==="v1.7";
+    if(!heart&&!city)return 0;
+    const index=run.frames.findIndex(f=>f.floor>=(heart?56:33));
+    return index===-1?run.frames.length:index;
+  }
   if(version==="v1.8"&&run.version==="v1.7"&&["silent","defect","watcher"].includes(run.hero)){
     const index=run.frames.findIndex(f=>f.floor>=(run.hero==="silent"?56:55));
     return index===-1?run.frames.length:index;
@@ -85,21 +92,17 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
   const from=el("matchFrom"),library=el("matchLibrary"),samples=el("matchSamples");
   for(const h of available)hero.add(new Option(heroes[h],h));
   let controller;
-  // v1.9.1 isolates the extra Act IV search by using the v1.9 start.
-  const isCombined=()=>from.value===combinedVersion(hero.value);
-  const isDouble=()=>from.value===doubleVersion(hero.value);
-  const baseline=()=>isCombined()?doubleVersion(hero.value):isDouble()?modelVersion(hero.value):from.value;
-  const trial=()=>isCombined()||isDouble()?from.value:from.value===modelVersion(hero.value)&&trialVersion(hero.value);
-  const selectPair=(old,now)=>{from.value=now&&[doubleVersion(hero.value),combinedVersion(hero.value)].includes(now)?now:old};
+  let options;
+  const selected=()=>options[from.selectedIndex];
+  const baseline=()=>selected().from;
+  const trial=()=>selected().to;
+  function selectPair(old,now){
+    const target=options.find(o=>o.from===old&&o.to===now);
+    from.value=target?.key??old;
+  }
   function comparisonOptions(){
-    const options=comparisonVersions(hero.value);
-    from.replaceChildren(...options.map(version=>new Option(version,version)));
-    const current=modelVersion(hero.value),next=trialVersion(hero.value);
-    if(next)from.add(new Option(current+" → "+next+" 検証版",current));
-    const boss=doubleVersion(hero.value);
-    if(boss)from.add(new Option(current+" → "+boss+" 連戦",boss));
-    const both=combinedVersion(hero.value);
-    if(both)from.add(new Option(boss+" → "+both+" 連戦＋終盤",both));
+    options=comparisonsFor(hero.value);
+    from.replaceChildren(...options.map(o=>new Option(o.label,o.key)));
     from.hidden=from.options.length<2;
     const saved=examples(hero.value);
     library.hidden=!saved.length;
@@ -107,7 +110,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
     for(const item of saved){
       const button=document.createElement("button");
       button.type="button";
-      button.dataset.seed=item.seed;
+      button.dataset.seed=item.id??item.seed;
       button.onclick=()=>compare(item);
       const version=document.createElement("small");
       version.textContent=item.from+" → "+(item.to??modelVersion(hero.value));
@@ -120,8 +123,13 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
     start.textContent="端末で比較する";
     example.hidden=!library.hidden||!exampleSeed(hero.value);
     for(const b of samples.children)b.setAttribute("aria-pressed","false");
-    status.textContent=isCombined()?"両版とも連戦を先読み。v1.9.1 は55階から4通りの山札で2ターン先まで読みます。比較結果は戦績に含めません。"
-      :isDouble()?`検証版は50・51階のボス戦で、連戦を突破できるかを${modelSearch(hero.value,trial()).double.turns}ターン先まで読みます。49階までの行動は共通です。比較結果は戦績に含めません。`
+    const {kind}=selected();
+    const test=modelSearch(hero.value,trial());
+    const budget=hero.value==="watcher"?test?.heart:test?.city;
+    status.textContent=kind==="horizon"?
+      `v1.10 は${hero.value==="watcher"?"56階の心臓戦":"33階のボス戦"}で、${budget.trials}通りの山札を使い${budget.turns}ターン先まで読みます。そこまでの行動は共通です。比較結果は戦績に含めません。`
+      :kind==="combined"?"両版とも連戦を先読み。v1.9.1 は55階から4通りの山札で2ターン先まで読みます。比較結果は戦績に含めません。"
+      :kind==="double"?`検証版は50・51階のボス戦で、連戦を突破できるかを${modelSearch(hero.value,trial()).double.turns}ターン先まで読みます。49階までの行動は共通です。比較結果は戦績に含めません。`
       :trial()?`検証版は${modelSearch(hero.value,trial()).final.first}階から先読みを強化。そこまでの行動は共通です。比較結果は戦績に含めません。`
       :modelSearch(hero.value)?.city&&modelHash(hero.value)===modelHash(hero.value,from.value)
       ?"32階までの共通部分は一度だけ計算します。終盤まで進むと1分以上かかる場合があります。比較結果は戦績に含めません。"
@@ -141,7 +149,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
       const detail=document.createElement("span");
       detail.textContent=recording.detail;
       status.append(detail);
-      for(const b of samples.children)b.setAttribute("aria-pressed",String(b.dataset.seed===recording.seed));
+      for(const b of samples.children)b.setAttribute("aria-pressed",String(b.dataset.seed===(recording.id??recording.seed)));
     }
     result.replaceChildren();
     for(const [i,[run,bank]] of pair.entries()){
@@ -251,7 +259,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
       let next;
       if(item){
         status.textContent="保存済みの2ランを読み込み中…";
-        const res=await fetch(`match-${item.seed}.json.gz?v=${item.sha256}`,{signal:task.signal});
+        const res=await fetch(`match-${item.id??item.seed}.json.gz?v=${item.sha256}`,{signal:task.signal});
         if(!res.ok)throw Error("Missing recorded comparison");
         next=await unpackExample(new Uint8Array(await res.arrayBuffer()),item,hero.value);
       }else next=await calculate(code,task.signal);
@@ -259,7 +267,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
       pair=next;
       recording=item;
       show();
-      if(item)history.replaceState(null,"","#compare/"+item.seed);
+      if(item)history.replaceState(null,"","#compare/"+(item.id??item.seed));
       else resetLink();
     }catch(error){
       if(task.signal.aborted)status.textContent="比較を中止しました。";
@@ -285,8 +293,8 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
   };
   stop.onclick=()=>controller?.abort();
   el("matchForm").onsubmit=e=>{e.preventDefault();compare()};
-  const linkedHero=available.find(h=>examples(h).some(item=>location.hash==="#compare/"+item.seed));
-  const linked=linkedHero&&examples(linkedHero).find(item=>location.hash==="#compare/"+item.seed);
+  const linkedHero=available.find(h=>examples(h).some(item=>location.hash==="#compare/"+(item.id??item.seed)));
+  const linked=linkedHero&&examples(linkedHero).find(item=>location.hash==="#compare/"+(item.id??item.seed));
   if(linked)hero.value=linkedHero;
   else if(pair){
     hero.value=pair[0][0].hero;

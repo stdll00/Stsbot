@@ -116,6 +116,22 @@ def combined_release(info, hero):
     return pair
 
 
+def search_release(info, hero):
+    """Apply the new budget to exactly one encounter in the reference release."""
+    spec = info.get("searchTrial", {}).get(hero)
+    if not spec:
+        return None
+    if hero == "watcher":
+        old = combined_release(info, hero)
+        change = {"heart": spec["budget"]}
+    else:
+        old = info["models"][hero]
+        change = {"city": {**old["search"]["city"], **spec["budget"]}}
+    if old["version"] != spec["from"]:
+        raise ValueError("Incompatible search baseline")
+    return {**old, "version": spec["version"], "search": {**old["search"], **change}}
+
+
 def heart_path(run):
     """First observed Heart HP per player turn in an A20H recording."""
     turns = {}
@@ -129,7 +145,7 @@ def heart_path(run):
 def comparison_examples(info, hero):
     return [
         example
-        for key in ("models", "trial", "doubleBoss", "combinedTrial")
+        for key in ("models", "trial", "doubleBoss", "combinedTrial", "searchTrial")
         for example in info.get(key, {}).get(hero, {}).get("examples", [])
     ]
 
@@ -227,13 +243,14 @@ def check_versions(path=Path("web/versions.json")):
             "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         }:
             raise ValueError(f"Invalid archived browser release for {hero}")
-    seeds = set()
+    recording_ids = set()
     victories = info.get("victories", {})
     if (
         victories.keys() != MODELS.keys()
         or info.get("trial", {}).keys() != CITY_VALUES.keys()
         or info.get("doubleBoss", {}).keys() != DOUBLE_VALUES.keys()
         or info.get("combinedTrial", {}).keys() != DOUBLE_VALUES.keys()
+        or info.get("searchTrial", {}).keys() != CITY_VALUES.keys()
     ):
         raise ValueError("Incomplete endgame comparison")
     for hero, live in models.items():
@@ -248,13 +265,15 @@ def check_versions(path=Path("web/versions.json")):
             or [e["from"] for e in examples] != versions
         ):
             raise ValueError(f"Invalid {hero} comparison examples")
-        for key in ("trial", "doubleBoss", "combinedTrial"):
-            if hero not in info[key]:
+        for key in ("trial", "doubleBoss", "combinedTrial", "searchTrial"):
+            if hero not in info.get(key, {}):
                 continue
             spec = info[key][hero]
-            baseline = (
-                info["doubleBoss"][hero]["version"] if key == "combinedTrial" else live["version"]
-            )
+            baseline = live["version"]
+            if key == "combinedTrial":
+                baseline = info["doubleBoss"][hero]["version"]
+            if key == "searchTrial":
+                baseline = spec["from"]
             if not spec.get("examples") or any(
                 example["from"] != baseline
                 or example.get("to") != spec["version"]
@@ -267,10 +286,15 @@ def check_versions(path=Path("web/versions.json")):
         matched = False
         for example in comparison_examples(info, hero):
             seed = example["seed"]
-            if not re.fullmatch(r"[0-9A-NP-Z]{1,13}", seed) or seed in seeds:
-                raise ValueError("Invalid comparison seed")
-            seeds.add(seed)
             version = example.get("to", live["version"])
+            recording_id = example.get("id", seed)
+            if (
+                not re.fullmatch(r"[0-9A-NP-Z]{1,13}", seed)
+                or recording_id in recording_ids
+                or recording_id not in (seed, f"{seed}-{version}")
+            ):
+                raise ValueError("Invalid comparison seed")
+            recording_ids.add(recording_id)
             if example in examples and version != (
                 live["version"] if example["from"] == old["version"] else old["version"]
             ):
@@ -279,7 +303,7 @@ def check_versions(path=Path("web/versions.json")):
             data = gzip.decompress((folder / f"match-{seed}.json.gz").read_bytes())
             if hashlib.sha256(data).hexdigest() != example["sha256"]:
                 raise ValueError("Invalid recorded comparison digest")
-            if victory["seed"] == seed:
+            if victory["seed"] == recording_id:
                 _, run = json.loads(data)
                 if (
                     not run["win"]
@@ -318,6 +342,13 @@ def check_versions(path=Path("web/versions.json")):
             or cfg["sha256"] != hashlib.sha256(DOUBLE_VALUES[hero].read_bytes()).hexdigest()
         ):
             raise ValueError(f"Invalid double boss model for {hero}")
+    for hero, spec in info["searchTrial"].items():
+        item = search_release(info, hero)
+        allowed = {"silent": [(4, 2)], "defect": [(4, 1)], "watcher": [(4, 3), (8, 2)]}
+        if item["version"] != "v1.10" or spec["budget"] not in [
+            {"trials": trials, "turns": turns} for trials, turns in allowed[hero]
+        ]:
+            raise ValueError("Invalid search trial settings")
     return info
 
 

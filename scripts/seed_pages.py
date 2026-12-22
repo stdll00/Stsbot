@@ -213,7 +213,9 @@ def bundle_comparisons(out):
         for item in comparison_examples(info, hero):
             directory = Path("experiments") / ("browser-" + item.get("to", model["version"]))
             filename = f"match-{item['seed']}.json.gz"
-            shutil.copyfile(directory / filename, out / filename)
+            shutil.copyfile(
+                directory / filename, out / f"match-{item.get('id', item['seed'])}.json.gz"
+            )
 
 
 def bundle_trace(out):

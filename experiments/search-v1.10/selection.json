@@ -1,0 +1,62 @@
+{
+  "silent": {
+    "count": 273,
+    "wins": [
+      57,
+      65
+    ],
+    "budget": {
+      "trials": 4,
+      "turns": 2
+    },
+    "gained": 18,
+    "lost": 10,
+    "additional": {
+      "count": 136,
+      "wins": [
+        24,
+        27
+      ]
+    }
+  },
+  "defect": {
+    "count": 200,
+    "wins": [
+      70,
+      74
+    ],
+    "budget": {
+      "trials": 4,
+      "turns": 1
+    },
+    "gained": 14,
+    "lost": 10
+  },
+  "watcher": {
+    "count": 53,
+    "wins": [
+      10,
+      12,
+      12
+    ],
+    "budget": {
+      "trials": 4,
+      "turns": 3
+    },
+    "gained": 3,
+    "lost": 1,
+    "additional": {
+      "count": 30,
+      "wins": [
+        0,
+        0,
+        0
+      ]
+    },
+    "remaining": [
+      26152,
+      24581,
+      25165
+    ]
+  }
+}

@@ -34,11 +34,14 @@ def draw_master():
         root / "browser-v1.8/plan.json",
         root / "double-boss/draws.json",
         root / "double-boss/confirm.json",
+        root / "search-v1.10/plan.json",
     ):
         data = json.loads(path.read_text(encoding="utf8"))
         masters = data["masters"]
         registered.update(masters.values() if isinstance(masters, dict) else masters)
         registered.update(data.get("previous_draws", {}).values())
+    plans = json.loads((root / "search-v1.10/development.json").read_text(encoding="utf8"))
+    registered.update(spec["master"] for spec in plans.values())
     while True:
         master = (1 << 61) | secrets.randbits(61)
         if master not in registered:

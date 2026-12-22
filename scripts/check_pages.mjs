@@ -118,13 +118,14 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
   const double={defect:[[689,50,0]],watcher:[[519,50,0],[598,50,0]]};
   const combined={defect:[[740,55,0]],watcher:[[670,55,20],[640,55,0]]};
   const recordings={"v1.7":expected,"v1.8":extra,"v1.9":double,"v1.9.1":combined};
-  for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial].flatMap(Object.entries)){
+  for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial,versions.searchTrial].flatMap(Object.entries)){
     const trial=version!=="v1.7";
-    const cases=recordings[version][hero];
+    const horizon=version==="v1.10";
+    const cases=horizon?examples.map(e=>e.fork):recordings[version][hero];
     const index=["ironclad","silent","defect","watcher"].indexOf(hero);
     assert.equal(examples.length,cases.length);
     for(const [n,example] of examples.entries()){
-      const bytes=read("match-"+example.seed+".json.gz");
+      const bytes=read("match-"+(example.id??example.seed)+".json.gz");
       const [[old],[current]]=await unpackExample(bytes,example,hero,version);
       await assert.rejects(unpackExample(bytes,{...example,to:"v0.0"},hero,version),/version mismatch/);
       assert.equal(current.previous,example.to??false);
@@ -136,7 +137,15 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
         assert.deepEqual([old.endFloor,current.endFloor],[52,57]);
       }else{
         assert(shared>0&&shared<=at);
-        assert.equal(current.frames[shared].floor,version==="v1.9"?50:trial?versions.trial[hero].final.first:33);
+        const first=horizon?(hero==="watcher"?56:33):version==="v1.9"?50:trial?versions.trial[hero].final.first:33;
+        assert.equal(current.frames[shared].floor,first);
+        if(horizon){
+          assert.equal(current.frames[at].floor,first);
+          const {trials,turns}=versions.searchTrial[hero].budget;
+          const search=current.frames[at].search;
+          assert.deepEqual([search.trials,search.turns],[trials,turns]);
+          assert.equal(sharedDecisions({...old,version:"v1.6"},version,true),0);
+        }
         assert.deepEqual(old.frames.slice(0,shared),current.frames.slice(0,shared));
         assert.equal(sharedDecisions({...old,frames:old.frames.slice(0,shared-1)},version,true),shared-1);
       }

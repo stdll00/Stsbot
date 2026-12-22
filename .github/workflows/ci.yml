@@ -127,7 +127,7 @@ jobs:
           retention-days: 14
 
   double-audit:
-    name: A20H • two Act III bosses • replay the three matched draws
+    name: A20H • replay boss and Heart comparisons
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -139,6 +139,8 @@ jobs:
       - *uv
       - name: Verify training splits, budget selection and all four characters
         run: uv run --locked python -m scripts.check_double
+      - name: Replay v1.10 training fights, historical Hearts and both new draws
+        run: uv run --locked python -m scripts.check_horizon
 
   seed-audit:
     name: A20H • fixed and fresh seeds • all four characters

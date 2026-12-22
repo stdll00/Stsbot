@@ -170,10 +170,38 @@ try{
     assert(await chart.evaluate(el=>el.scrollWidth<=el.clientWidth));
   }
   await page.keyboard.press("Escape");
-  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial)]){
+  await page.goto(site+"/#home");
+  await page.locator("a.experimentLink").click();
+  await chart.locator('[data-panel="horizon"][aria-pressed="true"]').waitFor();
+  for(const [i,cohort] of manifest.searchAudit.entries()){
+    await chart.locator("#benchGroup").selectOption(String(i));
+    assert.equal(await chart.locator("#benchStage").inputValue(),String(cohort.primary));
+    const spec=manifest.searchTrial[cohort.hero];
+    assert.equal(await chart.locator(".trialLinks a").count(),spec?.examples.length??0);
+    for(const stage of cohort.stages){
+      await chart.locator("#benchStage").selectOption(String(stage.floor));
+      assert.deepEqual(await buttons.locator("b").allInnerTexts(),stage.rows.map(r=>r[0].toLocaleString("ja")+"回"));
+      assert.deepEqual(await chart.locator(".benchDraws b").allInnerTexts(),
+        stage.draws.map(row=>row.map(n=>n.toLocaleString("ja")).join(" → ")+"回"));
+      if(stage.interval)assert.match(await chart.locator(".benchRange").innerText(),/95%/);
+    }
+    for(const width of [320,360,820]){
+      await page.setViewportSize({width,height:850});
+      assert(await chart.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    }
+  }
+  await chart.locator(".trialLinks a").first().click();
+  const seed=manifest.searchTrial.watcher.examples[0].seed;
+  await page.locator(`#matchSamples [data-seed="${seed}"][aria-pressed=true]`).waitFor();
+  await page.goto(site+"/#v1.10");
+  await chart.locator('[data-panel="horizon"][aria-pressed="true"]').waitFor();
+  await page.keyboard.press("Escape");
+  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial)]){
     for(const example of examples){
-      await page.goto(site+"/#compare/"+example.seed);
-      await page.locator(`#matchSamples [data-seed="${example.seed}"][aria-pressed=true]`).waitFor();
+      const id=example.id??example.seed;
+      await page.goto(site+"/#compare/"+id);
+      await page.locator(`#matchSamples [data-seed="${id}"][aria-pressed=true]`).waitFor();
+      assert.equal(await page.locator("#matchSamples [aria-pressed=true]").count(),1);
       assert.equal(await page.locator("#matchFrom").inputValue(),version);
       assert.equal(await page.locator("#matchVersions").innerText(),example.from+" → "+version);
       assert.equal(await page.locator("#matchResult .matchMove b").count(),2);

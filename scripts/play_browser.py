@@ -14,6 +14,7 @@ from scripts.model_versions import (
     check_versions,
     combined_release,
     double_release,
+    search_release,
     trial_release,
 )
 from scripts.seed_pages import bundle_students
@@ -126,7 +127,7 @@ def play(seed, release, directory, load_policy, hero="silent", *, prefix=(), sta
     floor = game.schema.col("scalars", "floor")
     # These encounters have no persistent search state carried from earlier rooms.
     if prefix:
-        if hero == "ironclad" or start_floor not in (33, 50, 55):
+        if hero == "ironclad" or start_floor not in (33, 50, 55, 56):
             raise ValueError("Expected a supported student encounter")
         for action in prefix:
             stage = int(game.observe()["scalars"][0, floor])
@@ -177,6 +178,8 @@ def main():
         releases.append(double)
     if combined := combined_release(manifest, hero):
         releases.append(combined)
+    if trial := search_release(manifest, hero):
+        releases.append(trial)
     versions = {r["version"]: r for r in releases}
     parser.add_argument("seed", type=parse_seed, help="Seed as displayed on the browser site")
     parser.add_argument("--version", choices=versions, default=current["version"])
