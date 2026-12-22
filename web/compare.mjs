@@ -15,6 +15,10 @@ export function firstDifference(a,b){
 // Only share an opening while the two releases have identical rules and weights.
 export function sharedDecisions(run,version,matchingWeights){
   if(!matchingWeights)return 0;
+  if(version==="v1.11"&&run.hero==="watcher"&&run.version==="v1.10"){
+    const index=run.frames.findIndex(f=>f.floor>=53);
+    return index===-1?run.frames.length:index;
+  }
   if(version==="v1.10"){
     const heart=run.hero==="watcher"&&run.version==="v1.9.1";
     const city=["silent","defect"].includes(run.hero)&&run.version==="v1.7";
@@ -126,7 +130,9 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
     const {kind}=selected();
     const test=modelSearch(hero.value,trial());
     const budget=hero.value==="watcher"?test?.heart:test?.city;
-    status.textContent=kind==="horizon"?
+    status.textContent=kind==="supplies"?
+      "52階までは同じ行動です。v1.11 は休憩所や店で矛と盾の戦いを先読みし、心臓戦に残せるHPを重視します。比較結果は戦績に含めません。"
+      :kind==="horizon"?
       `v1.10 は${hero.value==="watcher"?"56階の心臓戦":"33階のボス戦"}で、${budget.trials}通りの山札を使い${budget.turns}ターン先まで読みます。そこまでの行動は共通です。比較結果は戦績に含めません。`
       :kind==="combined"?"両版とも連戦を先読み。v1.9.1 は55階から4通りの山札で2ターン先まで読みます。比較結果は戦績に含めません。"
       :kind==="double"?`検証版は50・51階のボス戦で、連戦を突破できるかを${modelSearch(hero.value,trial()).double.turns}ターン先まで読みます。49階までの行動は共通です。比較結果は戦績に含めません。`
@@ -167,13 +173,23 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
         ${modelSearch(now.hero)?.city&&!early?`<small class="matchSearch">${searched.length?`先読み ${searched.length}回 <span>推奨変更 ${changed}回</span>`:"先読みなし"}</small>`:""}
         <div class="matchTools"></div>`;
       const fork=run.frames[at];
-      if(fork?.enemies?.length&&combatLabel){
+      if(now.version==="v1.11"&&run.frames.some(f=>f.floor===53)){
+        const heart=run.frames.find(f=>f.floor===56);
+        const hp=document.createElement("div");
+        hp.className="matchHp";
+        hp.textContent=heart?"心臓戦開始":"心臓戦に未到達";
+        if(heart)hp.append(document.createElement("br"),"HP "+heart.hp+" / "+heart.max);
+        row.querySelector(".matchTools").before(hp);
+      }
+      const prep=fork&&[53,54].includes(fork.floor)&&now.version==="v1.11";
+      if((fork?.enemies?.length||prep)&&combatLabel){
         const move=fork.moves.find(m=>m.id===fork.chosen);
-        if(move&&(move.name||["END_TURN","SKIP","CONFIRM"].includes(move.verb))){
+        if(move&&(prep||move.name||["END_TURN","SKIP","CONFIRM"].includes(move.verb))){
           const note=document.createElement("div");
           note.className="matchMove";
           const label=document.createElement("small"),name=document.createElement("b");
-          label.textContent=fork.floor+"階 ・ "+fork.turn+"ターン目の選択";
+          const place={SHOP:"商人",CAMPFIRE:"休憩所",CARD_REWARD:"カード報酬",DECK_SELECT:fork.purpose==="UPGRADE"?"強化するカード":fork.purpose==="REMOVE"?"削除するカード":"カード選択"};
+          label.textContent=fork.floor+"階 ・ "+(prep?(place[fork.kind]??"準備"):fork.turn+"ターン目の選択");
           name.textContent=combatLabel(move,fork);
           note.append(label,name);
           row.querySelector(".matchTools").before(note);
@@ -195,8 +211,10 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
       const offer=run.frames.findIndex(f=>f.deckGuide);
       if(offer>=0)shortcut(offer,run.frames[offer].floor+"階の"+(run.frames[offer].kind==="CAMPFIRE"?"休憩":"報酬"));
       if(elite>=0)shortcut(elite,run.frames[elite].floor+"階のエリート戦");
-      for(const [floor,label] of [[50,"50階のボス"],[51,"51階のボス"],[55,"矛と盾"],[56,"心臓戦"]]){
-        shortcut(run.frames.findIndex(f=>f.floor===floor&&f.enemies?.length),label);
+      for(const [floor,label] of [[50,"50階のボス"],[51,"51階のボス"],[53,"53階の休憩所"],[54,"54階の商人"],[55,"矛と盾"],[56,"心臓戦"]]){
+        const preparation=floor===53||floor===54;
+        if(preparation&&now.version!=="v1.11")continue;
+        shortcut(run.frames.findIndex(f=>f.floor===floor&&(preparation?f.moves.length>1:f.enemies?.length)),label);
       }
       if(run.win)shortcut(run.frames.length-1,"撃破の手");
       const rescue=run.frames.findIndex(f=>f.rescue);
@@ -205,6 +223,9 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
       result.append(row);
     }
     result.hidden=false;
+    if(recording&&now.version==="v1.11"&&status.getBoundingClientRect().bottom>innerHeight){
+      status.scrollIntoView({block:"start"});
+    }
   }
   function setBusy(on){
     hero.disabled=from.disabled=seed.disabled=example.disabled=start.hidden=library.inert=on;

@@ -9,7 +9,13 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from scripts.model_versions import check_versions, combined_release, double_release, search_release
+from scripts.model_versions import (
+    check_versions,
+    combined_release,
+    double_release,
+    search_release,
+    supply_release,
+)
 from scripts.play_browser import NativeSearch
 from stsbot.a20.environment import Runs
 from stsbot.a20.keys import KeyGuard
@@ -161,6 +167,7 @@ def sample_cases(releases):
             ("doubleBoss", double_release),
             ("combinedTrial", combined_release),
             ("searchTrial", search_release),
+            ("supplyTrial", supply_release),
         ):
             for example in releases[key].get(hero, {}).get("examples", []):
                 yield index, hero, variant(releases, hero), example
@@ -199,7 +206,23 @@ def check_samples(out, meta, releases, module):
             assert hashlib.sha256(path.read_bytes()).hexdigest() == config["double"]["sha256"]
             predict = module["load_policy"](meta, hero, out, search=config, advance=bridge.advance)
             decision = bridge.predict(predict, obs)["search"]
-            budget = config.get("heart", config.get("final", config["double"]))
+            if release["version"] == "v1.11":
+                stage = current["frames"][cut]["floor"]
+                assert 53 <= stage <= 55
+                before = search_release(releases, hero)
+                reference = NativeSearch(game)
+                compare = module["load_policy"](
+                    meta, hero, out, search=before["search"], advance=reference.advance
+                )
+                output = reference.predict(compare, obs)
+                original = output.get("search", {}).get("action")
+                if original is None:
+                    original = np.flatnonzero(obs["mask"])[np.argmax(output["scores"])]
+                assert original == prior
+                assert decision["supplies" if stage < 55 else "reserve"]
+                budget = config["supplies" if stage < 55 else "final"]
+            else:
+                budget = config.get("heart", config.get("final", config["double"]))
             assert decision["action"] == chosen and bridge.steps
             assert all(decision[k] == budget[k] for k in ("turns", "trials"))
         else:

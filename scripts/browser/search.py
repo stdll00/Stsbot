@@ -5,6 +5,7 @@ import numpy as np
 if "TurnFeatures" not in globals():
     from stsbot.a20.combat_value import TurnFeatures
     from stsbot.a20.cycles import EscapePlanGuard
+    from stsbot.a20.tactics import SOURCE, VERB
 
 
 def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="silent"):
@@ -56,10 +57,86 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             moves[choose] = scores.argmax(1)
         return moves
 
+    supplies = config.get("supplies")
+    rest = schema.code("decision_kind", "CAMPFIRE")
+    shop = schema.code("decision_kind", "SHOP")
+    deck = schema.code("decision_kind", "DECK_SELECT")
+    reward = schema.code("decision_kind", "CARD_REWARD")
+
+    def prepare(obs, prior, kind):
+        """Compare visible deck and shop choices through the upcoming elite fight."""
+        actions = np.flatnonzero(obs["mask"])
+        if kind == shop and not any(VERB[a] == "SKIP" for a in actions):
+            return None  # Opening the store, or returning to the map.
+        if kind == deck:
+            actions = np.array([a for a in actions if VERB[a] == "SELECT_CARD"])
+        if len(actions) < 2 or prior not in actions:
+            return None
+        trials = supplies["trials"]
+        limit = supplies["turns"]
+        # Common artificial worlds for all choices, including the original recommendation.
+        seeds = 7307321 + 104729 * np.arange(trials)
+        moves = np.repeat(actions, trials)
+        ids = np.arange(len(moves))
+        scores = np.zeros(len(moves), dtype=np.float32)
+        request = np.empty((len(ids), 3), dtype=np.int32)
+        request[:, 2] = np.tile(seeds, len(actions))
+        for depth in range(96):
+            request = request[: len(ids)]
+            request[:, 0], request[:, 1] = ids, moves
+            raw = advance(request)
+            if raw is None:
+                return None
+            out = unpack(raw, len(ids))
+            state = out["scalars"]
+            heal, loss, dmg, clear, used = out["events"][:, events].T
+            won = (clear > 0) | (state[:, s["floor"]] >= 56)
+            stop = (state[:, s["floor"]] == 55) & (state[:, s["turn"]] > limit)
+            done = (out["terminated"] > 0) | won | stop | (depth == 95)
+            scores[ids] += 0.025 * (heal - loss) + 0.002 * dmg - 0.07 * used
+            scores[ids[won]] += 4.0
+            scores[ids[stop & ~won & (out["terminated"] == 0)]] += 1.5
+            if done.all():
+                break
+            moves = follow(out, ~done, "endgame.")
+            ids = ids[~done]
+            request[:, 2] = -1
+        expected = scores.reshape(-1, trials).mean(1) + supplies["margin"] * (actions == prior)
+        if supplies.get("curate") and kind in (shop, reward):
+            # Cards bought now dilute the opening hands of both remaining fights.
+            cards = obs["cards"]
+            owned = cards[cards[:, schema.col("cards", "loc")] == schema.code("loc", "DECK"), 0]
+            size = int(obs["scalars"][schema.col("scalars", "deck_size")])
+            for i, a in enumerate(actions):
+                if VERB[a] != "SELECT_CARD":
+                    continue
+                card = cards[SOURCE[a]]
+                cost = card[schema.col("cards", "cost")]
+                penalty = (
+                    0.12 * min(1, max(0, size - 15) / 10)
+                    + 0.20 * (card[0] in owned)
+                    + 0.15 * max(0, int(cost) - 1)
+                )
+                expected[i] -= penalty
+        chosen = int(actions[np.argmax(expected >= expected.max() - 1e-6)])
+        return {
+            "action": chosen,
+            "trials": trials,
+            "turns": limit,
+            "changed": chosen != int(prior),
+            "supplies": True,
+        }
+
     def plan(obs, prior):
         nonlocal pair, encounter
         state = obs["scalars"]
         floor = int(state[s["floor"]])
+        if (
+            supplies
+            and floor in (53, 54)
+            and state[s["decision_kind"]] in (rest, shop, deck, reward)
+        ):
+            return prepare(obs, prior, state[s["decision_kind"]])
         boss = city and floor == 33 and state[s["turn"]] > 0
         elite = (
             act3
@@ -155,7 +232,12 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             hp += heal - loss
             # These two endgame actors have no Silent value head. Reward
             # damage while conserving HP, and save potions for the Heart.
-            if hero != "silent" and floor >= 55:
+            if floor == 55 and config.get("reserve"):
+                weights = config["reserve"]
+                scores[ids] += (
+                    (heal - loss) * weights["hp"] + dmg * 0.0035 - weights["potion"] * used
+                )
+            elif hero != "silent" and floor >= 55:
                 scores[ids] += (heal - loss) * 0.017 + dmg * 0.0035 - 0.045 * used * (not heart)
             else:
                 scores[ids] += (heal - loss) * 0.003 + dmg * 0.00032 - 0.025 * used * (not heart)
@@ -179,7 +261,12 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             moves = follow(out, live, head)
             ids, hp = ids[live], hp[live]
             request[:, 2] = -1
-        expected = scores.reshape(-1, trials).mean(1) + 0.018 * (actions == prior)
+        samples = scores.reshape(-1, trials)
+        expected = samples.mean(1)
+        if floor == 55 and config.get("reserve"):
+            risk = config["reserve"]["risk"]
+            expected = (1 - risk) * expected + risk * samples.min(1)
+        expected = expected + 0.018 * (actions == prior)
         # A float32 rollout can differ by a few ulps between WASM and desktop BLAS.
         chosen = int(actions[np.argmax(expected >= expected.max() - 1e-6)])
         result = {
@@ -188,6 +275,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             "turns": turns,
             "changed": chosen != int(prior),
         }
+        if floor == 55 and config.get("reserve"):
+            result["reserve"] = True
         if floor in (50, 51):
             result["pair"] = True
         return result

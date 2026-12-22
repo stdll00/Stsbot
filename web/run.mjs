@@ -17,6 +17,26 @@ const skipped = (f,jp)=>f.offer.filter((_,i)=>i!==f.taken).map(jp).join("、");
 const count = deck=>Object.values(deck).reduce((a,b)=>a+b,0);
 
 
+export function choiceLabel(m,f,jp,potions,gifts={},costs={}){
+  const item=potions[m.name]??jp(m.name);
+  if(m.verb==="USE_POTION")return item+"を使う";
+  if(m.verb==="DISCARD_POTION")return item+"を捨てる";
+  if(m.verb==="CONFIRM")return f.kind==="COMBAT_REWARD"?(f.offer?"全スキップ":"報酬を終える"):f.kind==="DECK_SELECT"?"確定":"先へ進む";
+  if(m.verb==="SKIP")return f.kind==="SHOP"?"店を出る":f.offer?"全スキップ":"スキップ";
+  if(m.verb==="SELECT_CARD")return f.kind==="SHOP"?item+"を購入":item;
+  switch(m.kind){
+    case "NEOW": return m.name?(gifts[m.name]?.[0]??m.name)+(m.cost==="NONE"?"":" ／ "+(costs[m.cost]??m.cost)):"先へ進む";
+    case "MAP": return rooms[m.name]+(m.arg>=0?"（左から"+(m.arg+1)+"列目）":"");
+    case "EVENT":return eventChoice(m,f,jp,potions);
+    case "MATCH_SLOT":return (m.source+1)+"枚目をめくる"+(item?"（"+item+"）":"");
+    case "GOLD":case "STOLEN_GOLD":return m.arg+" Gを回収";
+    case "CAMPFIRE":return actions[m.name]??m.name;
+    case "SHOP_RELIC": case "SHOP_POTION":return item+" ／ "+m.arg+" G";
+    case "SHOP_PURGE":return actions[m.kind]+" ／ "+m.arg+" G";
+    default:return actions[m.kind]??(item||"選択肢 "+(m.source+1));
+  }
+}
+
 export function mountRun(root,helpers) {
   const {ort,session,tie,jp,fetchFile,gifts,costs,el,label,board,pileButton,showPile,cardView,ranking,equipment,decide,changes,numberEnemies,enemyName,potions,animate,cancel}=helpers;
   let data,frames,scores,offers,starts,position=0,playing=true,busy=true,timer,version=0;
@@ -80,24 +100,7 @@ export function mountRun(root,helpers) {
     if(position===i&&action!=null)intervene(action);
   }
   function name(m,f) {
-    if(f.enemies)return label(m,f);
-    const item=potions[m.name]??jp(m.name);
-    if(m.verb==="USE_POTION")return item+"を使う";
-    if(m.verb==="DISCARD_POTION")return item+"を捨てる";
-    if(m.verb==="CONFIRM")return f.kind==="COMBAT_REWARD"?(f.offer?"全スキップ":"報酬を終える"):f.kind==="DECK_SELECT"?"確定":"先へ進む";
-    if(m.verb==="SKIP")return f.kind==="SHOP"?"店を出る":f.offer?"全スキップ":"スキップ";
-    if(m.verb==="SELECT_CARD")return f.kind==="SHOP"?item+"を購入":item;
-    switch(m.kind){
-      case "NEOW": return m.name?(gifts[m.name]?.[0]??m.name)+(m.cost==="NONE"?"":" ／ "+(costs[m.cost]??m.cost)):"先へ進む";
-      case "MAP": return rooms[m.name]+(m.arg>=0?"（左から"+(m.arg+1)+"列目）":"");
-      case "EVENT":return eventChoice(m,f,jp,potions);
-      case "MATCH_SLOT":return (m.source+1)+"枚目をめくる"+(item?"（"+item+"）":"");
-      case "GOLD":case "STOLEN_GOLD":return m.arg+" Gを回収";
-      case "CAMPFIRE":return actions[m.name]??m.name;
-      case "SHOP_RELIC": case "SHOP_POTION":return item+" ／ "+m.arg+" G";
-      case "SHOP_PURGE":return actions[m.kind]+" ／ "+m.arg+" G";
-      default:return actions[m.kind]??(item||"選択肢 "+(m.source+1));
-    }
+    return f.enemies?label(m,f):choiceLabel(m,f,jp,potions,gifts,costs);
   }
   function title(f) {
     if(f.enemies)return [...new Set(f.enemies.map(e=>enemyName(e).replace(/[①②③④⑤]/g,"")))].join("・");

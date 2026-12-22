@@ -1,0 +1,25 @@
+{
+  "baseline": "v1.10",
+  "candidate": "v1.11",
+  "hero": "watcher",
+  "first": 53,
+  "masters": {
+    "draw1": 2717569132355798589,
+    "draw2": 3400350189294281749
+  },
+  "count": 4096,
+  "settings": {
+    "supplies": {
+      "trials": 6,
+      "turns": 5,
+      "margin": 0.16,
+      "curate": true
+    },
+    "reserve": {
+      "hp": 0.034,
+      "potion": 0.1,
+      "risk": 0.0
+    }
+  },
+  "primary": "Mean HP entering floor 56 per arrival at 53. Count zero on death before the Heart. Report kills, arrivals, potions, isolated changes and the two independent draws separately."
+}

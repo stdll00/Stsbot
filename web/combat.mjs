@@ -4,6 +4,8 @@ const guideReasons={MAP:"体力と経路を評価",CAMPFIRE:"体力に応じて�
 export function recommendation(frame){
   if(frame.rescue)return "3通りの山札で即敗北を確認・別の手を推奨";
   if(frame.keyGuard)return keyReasons[frame.keyGuard.reason]??"鍵を優先";
+  if(frame.search?.supplies)return `矛と盾の${frame.search.turns}ターン目まで試し、デッキとHPを評価${frame.search.changed?"・推奨を変更":""}`;
+  if(frame.search?.reserve)return `心臓戦へのHPとポーション温存を重視${frame.search.changed?"・推奨を変更":""}`;
   if(frame.search?.guard)return "脱出計画のループを回避";
   if(frame.city&&frame.search?.trials)return `第2幕ボス戦・${frame.search.turns}ターン先読み${frame.search.changed?"・推奨を変更":""}`;
   if(frame.search?.encounter&&frame.search.trials)return `エリート戦・${frame.search.turns}ターン先読み${frame.search.changed?"・推奨を変更":""}`;

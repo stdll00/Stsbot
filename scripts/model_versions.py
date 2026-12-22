@@ -132,6 +132,17 @@ def search_release(info, hero):
     return {**old, "version": spec["version"], "search": {**old["search"], **change}}
 
 
+def supply_release(info, hero):
+    """Keep v1.10 combat through the double boss and in the Heart fight."""
+    spec = info.get("supplyTrial", {}).get(hero)
+    if spec is None:
+        return None
+    base = search_release(info, hero)
+    if hero != "watcher" or spec["from"] != base["version"]:
+        raise ValueError("Invalid Act IV baseline")
+    return {**base, "version": spec["version"], "search": {**base["search"], **spec["settings"]}}
+
+
 def heart_path(run):
     """First observed Heart HP per player turn in an A20H recording."""
     turns = {}
@@ -145,7 +156,7 @@ def heart_path(run):
 def comparison_examples(info, hero):
     return [
         example
-        for key in ("models", "trial", "doubleBoss", "combinedTrial", "searchTrial")
+        for key in ("models", "trial", "doubleBoss", "combinedTrial", "searchTrial", "supplyTrial")
         for example in info.get(key, {}).get(hero, {}).get("examples", [])
     ]
 
@@ -265,14 +276,14 @@ def check_versions(path=Path("web/versions.json")):
             or [e["from"] for e in examples] != versions
         ):
             raise ValueError(f"Invalid {hero} comparison examples")
-        for key in ("trial", "doubleBoss", "combinedTrial", "searchTrial"):
+        for key in ("trial", "doubleBoss", "combinedTrial", "searchTrial", "supplyTrial"):
             if hero not in info.get(key, {}):
                 continue
             spec = info[key][hero]
             baseline = live["version"]
             if key == "combinedTrial":
                 baseline = info["doubleBoss"][hero]["version"]
-            if key == "searchTrial":
+            if key in ("searchTrial", "supplyTrial"):
                 baseline = spec["from"]
             if not spec.get("examples") or any(
                 example["from"] != baseline
@@ -349,6 +360,14 @@ def check_versions(path=Path("web/versions.json")):
             {"trials": trials, "turns": turns} for trials, turns in allowed[hero]
         ]:
             raise ValueError("Invalid search trial settings")
+    if info.get("supplyTrial", {}).keys() != {"watcher"}:
+        raise ValueError("Missing Act IV comparison")
+    release = supply_release(info, "watcher")
+    if release["version"] != "v1.11" or info["supplyTrial"]["watcher"]["settings"] != {
+        "supplies": {"trials": 6, "turns": 5, "margin": 0.16, "curate": True},
+        "reserve": {"hp": 0.034, "potion": 0.1, "risk": 0.0},
+    }:
+        raise ValueError("Invalid Act IV settings")
     return info
 
 

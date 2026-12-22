@@ -141,6 +141,8 @@ jobs:
         run: uv run --locked python -m scripts.check_double
       - name: Replay v1.10 training fights, historical Hearts and both new draws
         run: uv run --locked python -m scripts.check_horizon
+      - name: Verify Act IV deck choices and HP entering the Heart fight
+        run: uv run --locked python -m scripts.check_supplies
 
   seed-audit:
     name: A20H • fixed and fresh seeds • all four characters

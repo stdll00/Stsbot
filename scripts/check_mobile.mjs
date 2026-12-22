@@ -172,6 +172,27 @@ try{
   await page.keyboard.press("Escape");
   await page.goto(site+"/#home");
   await page.locator("a.experimentLink").click();
+  const supply=manifest.supplyTrial.watcher;
+  const preparation=page.locator("#versions[open] #supplyBench");
+  await preparation.waitFor();
+  assert.equal(new URL(page.url()).hash,"#v1.11");
+  const {fresh:all,draws,history}=supply.report;
+  for(const [i,group] of [all,...draws,history].entries()){
+    await preparation.locator("button").nth(i).click();
+    const rows=preparation.locator("tr");
+    assert.deepEqual(await rows.nth(1).locator("td").allInnerTexts(),group.hp.map(n=>(n/group.starts).toFixed(1)));
+    assert.deepEqual(await rows.nth(2).locator("td").allInnerTexts(),group.arrivals.map(n=>n+"回"));
+    assert.deepEqual(await rows.nth(4).locator("td").allInnerTexts(),group.wins.map(n=>n+"回"));
+    if(group.isolated)await preparation.locator("summary").click();
+    for(const width of [320,375,820]){
+      await page.setViewportSize({width,height:850});
+      assert(await preparation.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    }
+  }
+  await preparation.locator(".supplyReplays a").first().click();
+  await page.waitForSelector("#matchResult:not([hidden]) .matchHp");
+  assert.equal(await page.locator("#matchVersions").innerText(),"v1.10 → v1.11");
+  await page.goto(site+"/#v1.10");
   await chart.locator('[data-panel="horizon"][aria-pressed="true"]').waitFor();
   for(const [i,cohort] of manifest.searchAudit.entries()){
     await chart.locator("#benchGroup").selectOption(String(i));
@@ -196,7 +217,7 @@ try{
   await page.goto(site+"/#v1.10");
   await chart.locator('[data-panel="horizon"][aria-pressed="true"]').waitFor();
   await page.keyboard.press("Escape");
-  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial)]){
+  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial),...Object.values(manifest.supplyTrial)]){
     for(const example of examples){
       const id=example.id??example.seed;
       await page.goto(site+"/#compare/"+id);
@@ -205,6 +226,14 @@ try{
       assert.equal(await page.locator("#matchFrom").inputValue(),version);
       assert.equal(await page.locator("#matchVersions").innerText(),example.from+" → "+version);
       assert.equal(await page.locator("#matchResult .matchMove b").count(),2);
+      if(version==="v1.11"){
+        assert.equal(await page.locator("#matchResult .matchHp").count(),2);
+        assert((await page.locator("#matchResult .matchMove b").allInnerTexts()).every(Boolean));
+        if(example.seed==="48HQBTB1WF73P"){
+          assert((await page.locator("#matchResult .matchMove b").last().innerText()).includes("鋼のエッセンス"));
+          assert((await page.locator("#matchResult .matchHp").last().innerText()).includes("55 / "));
+        }
+      }
       assert((await page.locator("#matchResult>div").last().innerText()).includes("検証版 "+version));
       await page.setViewportSize({width:320,height:850});
       assert(await page.locator("#matchResult").evaluate(el=>el.scrollWidth<=el.clientWidth));

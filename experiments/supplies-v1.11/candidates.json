@@ -1,0 +1,72 @@
+{
+  "arms": {
+    "base": {},
+    "supply": {
+      "supplies": {
+        "trials": 6,
+        "turns": 5,
+        "margin": 0.16
+      }
+    },
+    "save": {
+      "reserve": {
+        "hp": 0.034,
+        "potion": 0.1,
+        "risk": 0.0
+      }
+    },
+    "risk": {
+      "reserve": {
+        "hp": 0.026,
+        "potion": 0.125,
+        "risk": 0.25
+      }
+    },
+    "mix": {
+      "supplies": {
+        "trials": 6,
+        "turns": 5,
+        "margin": 0.16
+      },
+      "reserve": {
+        "hp": 0.034,
+        "potion": 0.1,
+        "risk": 0.0
+      }
+    },
+    "mixrisk": {
+      "supplies": {
+        "trials": 6,
+        "turns": 5,
+        "margin": 0.16
+      },
+      "reserve": {
+        "hp": 0.026,
+        "potion": 0.125,
+        "risk": 0.25
+      }
+    },
+    "thin": {
+      "supplies": {
+        "trials": 6,
+        "turns": 5,
+        "margin": 0.16,
+        "curate": true
+      }
+    },
+    "curated": {
+      "supplies": {
+        "trials": 6,
+        "turns": 5,
+        "margin": 0.16,
+        "curate": true
+      },
+      "reserve": {
+        "hp": 0.034,
+        "potion": 0.1,
+        "risk": 0.0
+      }
+    }
+  },
+  "selection": "Choose among mix, mixrisk, curated. Require no fewer wins overall if possible. Then maximize average of the HP gains per floor 53 start on all and additional training starts (zeros on failure). Break ties by overall arrivals. Do not tune on any evaluation seed."
+}

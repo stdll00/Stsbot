@@ -15,6 +15,7 @@ from scripts.model_versions import (
     combined_release,
     double_release,
     search_release,
+    supply_release,
     trial_release,
 )
 from scripts.seed_pages import bundle_students
@@ -125,9 +126,10 @@ def play(seed, release, directory, load_policy, hero="silent", *, prefix=(), sta
     moves = []
     searches = changes = key_assists = rescues = 0
     floor = game.schema.col("scalars", "floor")
+    heart_hp = heart_potions = None
     # These encounters have no persistent search state carried from earlier rooms.
     if prefix:
-        if hero == "ironclad" or start_floor not in (33, 50, 55, 56):
+        if hero == "ironclad" or start_floor not in (33, 50, 53, 55, 56):
             raise ValueError("Expected a supported student encounter")
         for action in prefix:
             stage = int(game.observe()["scalars"][0, floor])
@@ -138,6 +140,10 @@ def play(seed, release, directory, load_policy, hero="silent", *, prefix=(), sta
             raise ValueError(f"Expected a floor-{start_floor} entrance")
     while True:
         obs = {k: v[0] for k, v in game.observe().items()}
+        if heart_hp is None and obs["scalars"][floor] == 56:
+            heart_hp = int(obs["scalars"][game.schema.col("scalars", "hp")])
+            potions = obs["potions"][:, game.schema.col("potions", "potion_id")]
+            heart_potions = int((potions > 0).sum())
         answer = bridge.predict(policy, obs)
         search = answer.get("search", {})
         searches += int("trials" in search)
@@ -156,6 +162,8 @@ def play(seed, release, directory, load_policy, hero="silent", *, prefix=(), sta
             return {
                 "version": release["version"],
                 **game.result(0),
+                "heart_start_hp": heart_hp,
+                "heart_start_potions": heart_potions,
                 "searches": searches,
                 "changes": changes,
                 "key_assists": key_assists,
@@ -180,6 +188,8 @@ def main():
         releases.append(combined)
     if trial := search_release(manifest, hero):
         releases.append(trial)
+    if supplies := supply_release(manifest, hero):
+        releases.append(supplies)
     versions = {r["version"]: r for r in releases}
     parser.add_argument("seed", type=parse_seed, help="Seed as displayed on the browser site")
     parser.add_argument("--version", choices=versions, default=current["version"])

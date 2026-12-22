@@ -1,6 +1,6 @@
 import {heroes} from "./stats.mjs?v=10";
 import {decide as scoreFrame} from "./combat.mjs?v=10";
-import {mountRun} from "./run.mjs?v=10";
+import {mountRun,choiceLabel} from "./run.mjs?v=10";
 import {portrait,forecast,icon,illustratedCard} from "./art.mjs?v=5";
 
 const enemyNames = {
@@ -81,6 +81,7 @@ function changes(edge) {
 }
 
 export function combatLabel(m,f,jp){
+  if(!f.enemies)return choiceLabel(m,f,jp,potions);
   if(m.verb==="SKIP")return "スキップ";
   if(m.verb==="END_TURN")return "ターン終了";
   if(m.verb==="CONFIRM")return "選択を確定";

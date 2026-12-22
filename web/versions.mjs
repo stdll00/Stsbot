@@ -2,7 +2,7 @@
 const statuses={live:"公開中",research:"検証中",past:"旧版"};
 const el=id=>document.getElementById(id);
 const number=new Intl.NumberFormat("ja-JP",{maximumFractionDigits:4});
-let current,previous,archive,latest,trials,doubles,combined,horizon,wins;
+let current,previous,archive,latest,trials,doubles,combined,horizon,supplies,wins;
 
 export const isVersion=v=>typeof v==="string"&&/^v\d+(?:\.\d+){1,3}$/.test(v);
 function release(hero,old){
@@ -11,6 +11,7 @@ function release(hero,old){
   if(old===doubles?.[hero]?.version)return doubles[hero];
   if(old===combined?.[hero]?.version)return combined[hero];
   if(old===horizon?.[hero]?.version)return horizon[hero];
+  if(old===supplies?.[hero]?.version)return supplies[hero];
   if(old===true||old===previous?.[hero]?.version)return previous?.[hero];
   return archive?.[hero]?.find(model=>model.version===old);
 }
@@ -26,14 +27,15 @@ export function comparisonsFor(hero){
   add(combined?.[hero],doubles?.[hero]?.version,"combined","連戦＋終盤");
   const test=horizon?.[hero];
   add(test,test?.from,"horizon",hero==="watcher"?"心臓戦":"33階");
+  add(supplies?.[hero],test?.version,"supplies","デッキとHP温存");
   return choices;
 }
 export const modelVersion=(hero,old=false)=>release(hero,old)?.version??"";
 export const modelHash=(hero,old=false)=>release(hero,old)?.sha256??"";
 export const modelSearch=(hero,old=false)=>release(hero,old)?.search;
 export const exampleSeed=hero=>current?.[hero]?.example??"";
-export const examples=hero=>[...current?.[hero]?.examples??[],...trials?.[hero]?.examples??[],...doubles?.[hero]?.examples??[],...combined?.[hero]?.examples??[],...horizon?.[hero]?.examples??[]];
-export const versionStatus=(hero,v)=>v&&[trials,doubles,combined,horizon].some(set=>set?.[hero]?.version===v)?"検証版":v===modelVersion(hero)?"公開中":"旧版";
+export const examples=hero=>[...current?.[hero]?.examples??[],...trials?.[hero]?.examples??[],...doubles?.[hero]?.examples??[],...combined?.[hero]?.examples??[],...horizon?.[hero]?.examples??[],...supplies?.[hero]?.examples??[]];
+export const versionStatus=(hero,v)=>v&&[trials,doubles,combined,horizon,supplies].some(set=>set?.[hero]?.version===v)?"検証版":v===modelVersion(hero)?"公開中":"旧版";
 
 export function showWins(root,heroes){
   if(!wins)return;
@@ -304,11 +306,87 @@ function changes(entry,heroes,models){
   }
   return row;
 }
+function supplyBench(spec){
+  if(!spec?.report)return;
+  const root=el("supplyBench");
+  root.hidden=false;
+  const {fresh,draws,history}=spec.report;
+  const title=node("h3","心臓戦に残せたHP");
+  const badge=node("small","ウォッチャー　"+spec.version+" 検証版","supplyTag");
+  const lead=node("p","休憩所や店で矛と盾の戦いを先読みし、デッキと買い物を決めます。55階では被ダメージとポーション消費を重く評価します。");
+  const options=node("div",null,"benchSets");
+  options.setAttribute("role","group");
+  options.setAttribute("aria-label","第4幕の検証データ");
+  const stats=node("div",null,"supplyStats");
+  stats.setAttribute("aria-live","polite");
+  function select(i){
+    const data=[fresh,...draws,history][i];
+    const fixed=data===history;
+    const {count,starts,hp,wins,arrivals,potions,interval,gained,lost}=data;
+    for(const [j,b] of Array.from(options.children).entries())b.setAttribute("aria-pressed",String(i===j));
+    const origin=fixed?"以前の評価で第4幕に進んだ全"+starts+"件です。新規抽選には含めていません。":
+        "ネオーから同じ"+number.format(count)+"シードを比較。第4幕の休憩所まで進んだ"+starts+"件が対象です。";
+    const description=node("p",origin+"心臓に届かなかった場合はHPを0として平均します。");
+    const table=node("table"),header=node("tr");
+    header.append(node("th","第4幕"),node("th",spec.from),node("th",spec.version));
+    table.append(header);
+    function row(label,values){
+      const line=node("tr"),head=node("th",label);
+      head.scope="row";
+      line.append(head,...values.map(value=>node("td",value)));
+      table.append(line);
+    }
+    row("平均HP",hp.map(n=>(n/starts).toFixed(1)));
+    row("心臓戦到達",arrivals.map(n=>n+"回"));
+    row("ポーション残数",potions.map(n=>n+"本"));
+    row("心臓撃破",wins.map(n=>n+"回"));
+    const signed=n=>(n>0?"+":"")+n.toFixed(2);
+    const summary=node("p","平均HPの差は "+signed((hp[1]-hp[0])/starts)+"（95%区間 "+interval.map(signed).join("〜")+"）。HPが増えたランは"+gained+"件、減ったランは"+lost+"件です。");
+    if(interval[0]<=0&&interval[1]>=0)summary.append("差が0の可能性も残ります。");
+    stats.replaceChildren(description,table,summary,node("small","ポーション残数は心臓戦に持ち込めた本数の合計です。"));
+    if(data.isolated){
+      const detail=node("details");
+      detail.append(node("summary","変更を一つずつ試した結果"));
+      for(const [j,[n,arrived,total,,kills]] of data.isolated.entries()){
+        detail.append(node("p",(j?"55階の戦い方だけ":"休憩所と店の判断だけ")+"を変更すると、平均HPは"+(total/n).toFixed(1)+"、心臓戦到達は"+arrived+"回、撃破は"+kills+"回でした。"));
+      }
+      stats.append(detail);
+    }
+  }
+  for(const [i,text] of ["新規合計","1組目","2組目","過去分"].entries()){
+    const tab=node("button",text);
+    tab.type="button";
+    tab.onclick=()=>select(i);
+    options.append(tab);
+  }
+  const replays=node("div",null,"supplyReplays");
+  replays.append(node("b","判断が変わった場面を見る"));
+  for(const e of spec.examples){
+    const link=node("a",e.label);
+    link.href="#compare/"+(e.id??e.seed);
+    link.onclick=()=>el("versions").close();
+    replays.append(link);
+  }
+  const source=node("a","評価方法と全ランの記録 ↗","benchMethod");
+  source.href="https://github.com/stdll00/Stsbot/tree/master/experiments/supplies-v1.11";
+  source.target="_blank";
+  source.rel="noopener";
+  root.replaceChildren(badge,title,lead,options,stats,replays,source);
+  select(0);
+}
+
 export function showVersions(){
   const dialog=el("versions");
   if(!current||dialog.open)return;
   dialog.showModal();
   dialog.querySelector(".versionsBody").scrollTop=0;
+  if(location.hash==="#v1.11"){
+    const section=el("supplyBench");
+    const first=section.querySelector("button");
+    first?.click();
+    first?.focus({preventScroll:true});
+    section.scrollIntoView({block:"start"});
+  }
   if(location.hash==="#double"||location.hash==="#v1.10"){
     const panel=location.hash==="#double"?"double":"horizon";
     const tab=dialog.querySelector(`button[data-panel=${panel}]`);
@@ -319,9 +397,10 @@ export function showVersions(){
     }
   }
 }
-export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit,endgameAudit,doubleAudit,searchAudit,trial={},doubleBoss={},combinedTrial={},searchTrial={},victories},heroes){
+export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit,endgameAudit,doubleAudit,searchAudit,trial={},doubleBoss={},combinedTrial={},searchTrial={},supplyTrial={},victories},heroes){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
+  supplyBench(supplyTrial.watcher);
   benchmark(measurements,heroes,comparisons,seedAudit,endgameAudit,doubleAudit,combinedTrial,searchAudit,searchTrial);
   el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes,models)));
   if(/^[a-f0-9]{40}$/.test(revision)){
@@ -354,6 +433,11 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
     const change=hero==="watcher"?{heart:spec.budget}:{city:{...model.search.city,...spec.budget}};
     horizon[hero]={...model,...spec,search:{...model.search,...change}};
   }
+  supplies={};
+  for(const [hero,spec] of Object.entries(supplyTrial)){
+    const model=horizon[hero];
+    supplies[hero]={...model,...spec,search:{...model.search,...spec.settings}};
+  }
   previous=prior;
   archive=older;
   latest=history.find(entry=>entry.status==="live");
@@ -362,7 +446,7 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
   el("openVersions").hidden=false;
   el("openVersions").onclick=showVersions;
   el("versions").onclose=()=>{
-    if(["#versions","#double","#v1.10"].includes(location.hash))window.history.replaceState(null,"","#home");
+    if(["#versions","#double","#v1.10","#v1.11"].includes(location.hash))window.history.replaceState(null,"","#home");
   };
 }
 export function releaseNote(button,heroes){
@@ -392,10 +476,10 @@ export function releaseNote(button,heroes){
     button.append(node("small",latest.sample,"releaseSample"));
   }
   button.onclick=showVersions;
-  if(horizon?.silent){
+  if(supplies?.watcher){
     const link=node("a",null,"experimentLink");
-    link.href="#v1.10";
-    link.append(node("strong",horizon.silent.version),node("span","検証版　33階と心臓戦の先読み"),node("b","結果を見る →"));
+    link.href="#v1.11";
+    link.append(node("strong",supplies.watcher.version),node("span","検証版　ウォッチャーのデッキとHP温存"),node("b","結果を見る →"));
     button.after(link);
   }
 }

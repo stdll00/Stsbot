@@ -35,6 +35,7 @@ def draw_master():
         root / "double-boss/draws.json",
         root / "double-boss/confirm.json",
         root / "search-v1.10/plan.json",
+        root / "supplies-v1.11/plan.json",
     ):
         data = json.loads(path.read_text(encoding="utf8"))
         masters = data["masters"]
