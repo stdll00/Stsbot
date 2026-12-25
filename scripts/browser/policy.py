@@ -70,7 +70,8 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
             with np.load(Path(directory) / "late.npz") as value:
                 params.update({"late." + k: value[k] for k in value.files})
         if search.get("double"):
-            with np.load(Path(directory) / f"{hero}-double.npz") as value:
+            revision = "-168" if search["double"].get("checkpoint") == 168 else ""
+            with np.load(Path(directory) / f"{hero}-double{revision}.npz") as value:
                 params.update({"double." + k: value[k] for k in value.files})
         if search.get("city"):
             with np.load(Path(directory) / f"{hero}-city.npz") as value:

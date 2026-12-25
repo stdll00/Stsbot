@@ -101,7 +101,12 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             moves = follow(out, ~done, "endgame.")
             ids = ids[~done]
             request[:, 2] = -1
-        expected = scores.reshape(-1, trials).mean(1) + supplies["margin"] * (actions == prior)
+        samples = scores.reshape(-1, trials)
+        expected = samples.mean(1) + supplies["margin"] * (actions == prior)
+        if supplies.get("uncertainty"):
+            # Same worlds on both sides. Discount gains driven by a few favorable shuffles.
+            delta = samples - samples[actions == prior]
+            expected -= supplies["uncertainty"] * delta.std(1, ddof=1) / np.sqrt(trials)
         if supplies.get("curate") and kind in (shop, reward):
             # Cards bought now dilute the opening hands of both remaining fights.
             cards = obs["cards"]

@@ -16,6 +16,16 @@ CITY_VALUE = CITY_VALUES["silent"]
 DOUBLE_VALUES = {
     hero: Path("models/a20") / hero / "planner/double.npz" for hero in ("defect", "watcher")
 }
+WATCHER_RETRAINED = Path("models/a20/watcher/planner/double-168.npz")
+TRIALS = (
+    "trial",
+    "doubleBoss",
+    "combinedTrial",
+    "searchTrial",
+    "supplyTrial",
+    "deckTrial",
+    "bossTrial",
+)
 # Alternate student files. Silent reuses its main weights for every retained edition.
 ALTERNATE = {
     "silent": Path("models/a20/silent/city-route.npz"),
@@ -143,6 +153,30 @@ def supply_release(info, hero):
     return {**base, "version": spec["version"], "search": {**base["search"], **spec["settings"]}}
 
 
+def deck_release(info, hero):
+    """Retain v1.11 preparation decisions and use v1.10 combat on floor 55."""
+    spec = info.get("deckTrial", {}).get(hero)
+    if spec is None:
+        return None
+    old = supply_release(info, hero)
+    if hero != "watcher" or spec["from"] != old["version"]:
+        raise ValueError("Invalid deck baseline")
+    search = {k: v for k, v in old["search"].items() if k != "reserve"}
+    return {**old, "version": spec["version"], "search": search}
+
+
+def boss_release(info, hero):
+    """Replace only the value network used for the double boss."""
+    spec = info.get("bossTrial", {}).get(hero)
+    if spec is None:
+        return None
+    old = deck_release(info, hero)
+    if hero != "watcher" or spec["from"] != old["version"]:
+        raise ValueError("Invalid boss baseline")
+    double = {**old["search"]["double"], **spec["weights"]}
+    return {**old, "version": spec["version"], "search": {**old["search"], "double": double}}
+
+
 def heart_path(run):
     """First observed Heart HP per player turn in an A20H recording."""
     turns = {}
@@ -156,7 +190,7 @@ def heart_path(run):
 def comparison_examples(info, hero):
     return [
         example
-        for key in ("models", "trial", "doubleBoss", "combinedTrial", "searchTrial", "supplyTrial")
+        for key in ("models", *TRIALS)
         for example in info.get(key, {}).get(hero, {}).get("examples", [])
     ]
 
@@ -276,17 +310,22 @@ def check_versions(path=Path("web/versions.json")):
             or [e["from"] for e in examples] != versions
         ):
             raise ValueError(f"Invalid {hero} comparison examples")
-        for key in ("trial", "doubleBoss", "combinedTrial", "searchTrial", "supplyTrial"):
+        for key in TRIALS:
             if hero not in info.get(key, {}):
                 continue
             spec = info[key][hero]
             baseline = live["version"]
             if key == "combinedTrial":
                 baseline = info["doubleBoss"][hero]["version"]
-            if key in ("searchTrial", "supplyTrial"):
+            if key in ("searchTrial", "supplyTrial", "deckTrial", "bossTrial"):
                 baseline = spec["from"]
+            sources = (
+                {baseline, info["searchTrial"][hero]["version"]}
+                if key == "deckTrial"
+                else {baseline}
+            )
             if not spec.get("examples") or any(
-                example["from"] != baseline
+                example["from"] not in sources
                 or example.get("to") != spec["version"]
                 or not example.get("label")
                 or not example.get("detail")
@@ -368,6 +407,20 @@ def check_versions(path=Path("web/versions.json")):
         "reserve": {"hp": 0.034, "potion": 0.1, "risk": 0.0},
     }:
         raise ValueError("Invalid Act IV settings")
+    if any(info.get(key, {}).keys() != {"watcher"} for key in ("deckTrial", "bossTrial")):
+        raise ValueError("Missing Watcher comparisons")
+    deck = deck_release(info, "watcher")
+    boss = boss_release(info, "watcher")
+    if (
+        deck["version"] != "v1.12"
+        or boss["version"] != "v1.13"
+        or info["bossTrial"]["watcher"]["weights"]
+        != {
+            "checkpoint": 168,
+            "sha256": hashlib.sha256(WATCHER_RETRAINED.read_bytes()).hexdigest(),
+        }
+    ):
+        raise ValueError("Invalid Watcher checkpoint")
     return info
 
 

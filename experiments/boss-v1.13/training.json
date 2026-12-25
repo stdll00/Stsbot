@@ -1,0 +1,28 @@
+{
+  "hero": "watcher",
+  "base": "80d889e17a2d3f6cd476695eea6259935c60c6a9b7de993bc18a3e844586bd5e",
+  "policy": "388017d6653935e456dbd551c4be93b8a6cd5391290f171b23fc98915a63ddad",
+  "size": 2048,
+  "master": 3583269403211809922,
+  "repeats": 6,
+  "blocks": 300,
+  "starts": 614400,
+  "fit_parents": 44788,
+  "turns": 2138811,
+  "dev_parents": 265,
+  "baseline": {
+    "mse": [
+      0.12668859958648682,
+      0.021216413006186485,
+      0.0539226233959198
+    ],
+    "score": 0.20010416638106107
+  },
+  "learning_rate": 0.00022,
+  "batch_size": 512,
+  "loss_weights": [
+    1,
+    1.3,
+    0.85
+  ]
+}

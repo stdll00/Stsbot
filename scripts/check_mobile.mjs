@@ -172,6 +172,41 @@ try{
   await page.keyboard.press("Escape");
   await page.goto(site+"/#home");
   await page.locator("a.experimentLink").click();
+  const route=page.locator("#versions[open] #routeBench");
+  await route.waitFor();
+  assert.equal(new URL(page.url()).hash,"#v1.13");
+  for(const spec of [manifest.bossTrial.watcher,manifest.deckTrial.watcher]){
+    await page.locator(`[data-route="${spec.version}"]`).click();
+    for(const [i,r] of [spec.report.combined,...spec.report.draws].entries()){
+      await route.locator(".routeSets button").nth(i).click();
+      const first=await route.locator("tr").nth(1).locator("td").allInnerTexts();
+      if(r.floors){
+        assert.deepEqual(first,r.floors["55"].slice(0,2).map(n=>n+"回"));
+        assert.deepEqual(await route.locator(".routeRate strong").allInnerTexts(),r.floors["55"].slice(0,2).map(n=>(100*n/r.entrances).toFixed(1)+"%"));
+        await route.locator("summary").click();
+        const mean=r.common.hp.map(n=>(n/r.common.count).toFixed(1)).join(" → ");
+        assert((await route.locator("details").innerText()).includes(mean));
+      }else{
+        assert.deepEqual(first,r.totals.map(([n,,hp])=>(hp/n).toFixed(1)));
+        await route.locator(".compareSets button").last().click();
+        assert((await route.locator(".routeDetails").innerText()).includes("休憩所と店"));
+      }
+      for(const width of [320,375,820]){
+        await page.setViewportSize({width,height:850});
+        assert(await route.evaluate(el=>el.scrollWidth<=el.clientWidth));
+      }
+    }
+    await route.locator(".supplyReplays a").first().click();
+    const firstReplay=spec.examples[0];
+    await page.waitForSelector(`#matchSamples [data-seed="${firstReplay.id??firstReplay.seed}"][aria-pressed=true]`);
+    assert.equal(await page.locator("#matchVersions").innerText(),spec.examples[0].from+" → "+spec.version);
+    await page.goto(site+"/#"+spec.version);
+    await route.waitFor();
+    assert.equal(await page.locator("#routeTabs [aria-pressed=true]").getAttribute("data-route"),spec.version);
+  }
+  await page.keyboard.press("Escape");
+  await page.waitForURL(site+"/#home");
+  await page.goto(site+"/#v1.11");
   const supply=manifest.supplyTrial.watcher;
   const preparation=page.locator("#versions[open] #supplyBench");
   await preparation.waitFor();
@@ -190,7 +225,7 @@ try{
     }
   }
   await preparation.locator(".supplyReplays a").first().click();
-  await page.waitForSelector("#matchResult:not([hidden]) .matchHp");
+  await page.waitForSelector(`#matchSamples [data-seed="${supply.examples[0].seed}"][aria-pressed=true]`);
   assert.equal(await page.locator("#matchVersions").innerText(),"v1.10 → v1.11");
   await page.goto(site+"/#v1.10");
   await chart.locator('[data-panel="horizon"][aria-pressed="true"]').waitFor();
@@ -217,16 +252,28 @@ try{
   await page.goto(site+"/#v1.10");
   await chart.locator('[data-panel="horizon"][aria-pressed="true"]').waitFor();
   await page.keyboard.press("Escape");
-  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial),...Object.values(manifest.supplyTrial)]){
+  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial),...Object.values(manifest.supplyTrial),...Object.values(manifest.deckTrial),...Object.values(manifest.bossTrial)]){
     for(const example of examples){
       const id=example.id??example.seed;
       await page.goto(site+"/#compare/"+id);
       await page.locator(`#matchSamples [data-seed="${id}"][aria-pressed=true]`).waitFor();
       assert.equal(await page.locator("#matchSamples [aria-pressed=true]").count(),1);
-      assert.equal(await page.locator("#matchFrom").inputValue(),version);
+      assert.equal(await page.locator("#matchFrom").inputValue(),version==="v1.12"&&example.from==="v1.10"?"v1.12-deck":version);
       assert.equal(await page.locator("#matchVersions").innerText(),example.from+" → "+version);
       assert.equal(await page.locator("#matchResult .matchMove b").count(),2);
-      if(version==="v1.11"){
+      if(version==="v1.12"||version==="v1.13"){
+        const detail=page.locator("#matchResult .matchResources");
+        await detail.locator("summary").click();
+        const cells=detail.locator("tbody tr").first().locator("td button");
+        for(const [i,unit] of ["HP","枚","本"].entries()){
+          await detail.locator(".benchSets button").nth(i).click();
+          const values=await cells.allInnerTexts();
+          assert.equal(values.length,2);
+          assert.equal(values[0],values[1]);
+          assert(values[0].includes(unit));
+        }
+      }
+      if(["v1.11","v1.12","v1.13"].includes(version)){
         assert.equal(await page.locator("#matchResult .matchHp").count(),2);
         assert((await page.locator("#matchResult .matchMove b").allInnerTexts()).every(Boolean));
         if(example.seed==="48HQBTB1WF73P"){

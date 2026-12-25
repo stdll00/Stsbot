@@ -2,7 +2,7 @@
 const statuses={live:"公開中",research:"検証中",past:"旧版"};
 const el=id=>document.getElementById(id);
 const number=new Intl.NumberFormat("ja-JP",{maximumFractionDigits:4});
-let current,previous,archive,latest,trials,doubles,combined,horizon,supplies,wins;
+let current,previous,archive,latest,trials,doubles,combined,horizon,supplies,decks,bosses,wins;
 
 export const isVersion=v=>typeof v==="string"&&/^v\d+(?:\.\d+){1,3}$/.test(v);
 function release(hero,old){
@@ -12,6 +12,8 @@ function release(hero,old){
   if(old===combined?.[hero]?.version)return combined[hero];
   if(old===horizon?.[hero]?.version)return horizon[hero];
   if(old===supplies?.[hero]?.version)return supplies[hero];
+  if(old===decks?.[hero]?.version)return decks[hero];
+  if(old===bosses?.[hero]?.version)return bosses[hero];
   if(old===true||old===previous?.[hero]?.version)return previous?.[hero];
   return archive?.[hero]?.find(model=>model.version===old);
 }
@@ -28,14 +30,17 @@ export function comparisonsFor(hero){
   const test=horizon?.[hero];
   add(test,test?.from,"horizon",hero==="watcher"?"心臓戦":"33階");
   add(supplies?.[hero],test?.version,"supplies","デッキとHP温存");
+  add(decks?.[hero],test?.version,"deck","デッキのみ","v1.12-deck");
+  add(decks?.[hero],supplies?.[hero]?.version,"balance","矛と盾");
+  add(bosses?.[hero],decks?.[hero]?.version,"retrained","連戦の追加学習");
   return choices;
 }
 export const modelVersion=(hero,old=false)=>release(hero,old)?.version??"";
 export const modelHash=(hero,old=false)=>release(hero,old)?.sha256??"";
 export const modelSearch=(hero,old=false)=>release(hero,old)?.search;
 export const exampleSeed=hero=>current?.[hero]?.example??"";
-export const examples=hero=>[...current?.[hero]?.examples??[],...trials?.[hero]?.examples??[],...doubles?.[hero]?.examples??[],...combined?.[hero]?.examples??[],...horizon?.[hero]?.examples??[],...supplies?.[hero]?.examples??[]];
-export const versionStatus=(hero,v)=>v&&[trials,doubles,combined,horizon,supplies].some(set=>set?.[hero]?.version===v)?"検証版":v===modelVersion(hero)?"公開中":"旧版";
+export const examples=hero=>[...current?.[hero]?.examples??[],...trials?.[hero]?.examples??[],...doubles?.[hero]?.examples??[],...combined?.[hero]?.examples??[],...horizon?.[hero]?.examples??[],...supplies?.[hero]?.examples??[],...decks?.[hero]?.examples??[],...bosses?.[hero]?.examples??[]];
+export const versionStatus=(hero,v)=>v&&[trials,doubles,combined,horizon,supplies,decks,bosses].some(set=>set?.[hero]?.version===v)?"検証版":v===modelVersion(hero)?"公開中":"旧版";
 
 export function showWins(root,heroes){
   if(!wins)return;
@@ -306,6 +311,159 @@ function changes(entry,heroes,models){
   }
   return row;
 }
+function makeGroup(labels,description,onSelect,className){
+  const group=node("div",null,className);
+  group.setAttribute("role","group");
+  group.setAttribute("aria-label",description);
+  labels.forEach((label,i)=>{
+    const button=node("button",label);
+    button.type="button";
+    button.onclick=()=>{
+      for(const b of group.children)b.setAttribute("aria-pressed",String(b===button));
+      onSelect(i);
+    };
+    group.append(button);
+  });
+  return group;
+}
+
+function tableOf(versions,rows){
+  const table=node("table");
+  const header=node("tr");
+  for(const name of ["指標",...versions]){
+    const th=node("th",name);
+    th.scope="col";
+    header.append(th);
+  }
+  table.append(header);
+  for(const [key,values] of rows){
+    const line=node("tr"),head=node("th",key);
+    head.scope="row";
+    line.append(head,...values.map(value=>node("td",value)));
+    table.append(line);
+  }
+  return table;
+}
+
+function routeLinks(spec,path){
+  const replays=node("div",null,"supplyReplays");
+  replays.append(node("b","判断が変わった場面を見る"));
+  for(const e of spec.examples){
+    const link=node("a",e.label);
+    link.href="#compare/"+(e.id??e.seed);
+    link.onclick=()=>el("versions").close();
+    replays.append(link);
+  }
+  const source=node("a","評価方法と全ランの記録 ↗","benchMethod");
+  source.href="https://github.com/stdll00/Stsbot/tree/master/experiments/"+path;
+  source.target="_blank";
+  source.rel="noopener";
+  return [replays,source];
+}
+
+const signed=n=>(n>0?"+":"")+n.toFixed(2);
+const intervalText=interval=>interval.map(signed).join("〜");
+const counts=xs=>xs.map(n=>number.format(n)+"回");
+function deckStats(stats,data){
+  const {order,totals,vs_base:base,vs_previous:prev}=data;
+  const summary=node("p","ネオーから"+number.format(data.starts)+"シード。第4幕に進んだ"+prev.starts+"件について、心臓未到達はHPを0として平均しました。");
+  const table=tableOf(order,[
+    ["平均HP",totals.map(([n,,hp])=>(hp/n).toFixed(1))],
+    ["心臓到達",counts(totals.map(row=>row[1]))],
+    ["持込合計",totals.map(row=>row[3]+"本")],
+    ["心臓撃破",counts(totals.map(row=>row[4]))]
+  ]);
+  const detail=node("div",null,"routeDetails");
+  const tabs=makeGroup(["v1.11 との差","v1.10 との差"],"比較対象",i=>{
+    const c=i?base:prev;
+    const change=(c.hp[1]-c.hp[0])/c.starts;
+    detail.replaceChildren(
+      node("b",i?"休憩所と店の判断だけを変更":"55階の戦い方だけを変更"),
+      node("p","v1.12 の平均HPの差は "+signed(change)+"（95%区間 "+intervalText(c.interval)+"）。HPが増えたランは"+c.gained+"件、減ったランは"+c.lost+"件です。")
+    );
+  },"benchSets compareSets");
+  stats.replaceChildren(summary,table,node("small","持込合計は心臓戦に残せたポーションの本数です。"),tabs,detail);
+  tabs.firstElementChild.click();
+}
+
+function bossStats(stats,data,spec){
+  const {entrances,floors,interval}=data;
+  const [old,now,gained,lost]=floors["55"];
+  const lead=node("p","ネオーから"+number.format(data.starts)+"シード。50階まで進んだ"+entrances+"件で、同じデッキ・HPから比較しました。");
+  const comparison=node("div",null,"routeRate");
+  comparison.append(node("b","50階から矛と盾まで進んだ割合"));
+  for(const [i,total] of [old,now].entries()){
+    const line=node("div"),track=node("span"),fill=node("i");
+    const percent=100*total/entrances;
+    fill.style.width=percent+"%";
+    track.append(fill);
+    line.append(node("small",i?spec.version:spec.from),track,node("strong",percent.toFixed(1)+"%"));
+    comparison.append(line);
+  }
+  const delta=node("p","新たに到達 "+gained+"件、到達を逃したラン "+lost+"件。差は "+signed(100*(now-old)/entrances)+" ポイント（95%区間 "+intervalText(interval)+"）。");
+  const table=tableOf([spec.from,spec.version],[
+    ["矛と盾に到達",counts([old,now])],
+    ["2体目のボスへ",counts(floors["51"].slice(0,2))],
+    ["心臓に到達",counts(floors["56"].slice(0,2))],
+    ["心臓撃破",counts(floors["57"].slice(0,2))],
+    ["心臓戦の平均HP",data.hp.map(n=>(n/entrances).toFixed(2))]
+  ]);
+  const note=node("small","平均HPは50階からの全"+entrances+"件が対象です。心臓未到達は0で数えます。");
+  const more=node("details");
+  more.append(node("summary","両版で心臓に届いた時のHPと勝敗"));
+  const {count,hp,increased,decreased,wins}=data.common;
+  if(count){
+    const means=hp.map(n=>(n/count).toFixed(1)).join(" → ");
+    more.append(
+      node("p","両版とも心臓に届いた"+count+"件の平均開始HPは "+means+"。HPが増えたのは"+increased+"件、減ったのは"+decreased+"件です。"),
+      node("p","この"+count+"件の心臓撃破は "+wins.join(" → ")+"件でした。")
+    );
+  }
+  for(const [floor,text] of [[51,"2体目のボスに到達"],[56,"心臓に到達"],[57,"心臓を撃破"]]){
+    const [,,,missed]=floors[floor];
+    more.append(node("p",text+"できたのは、v1.13 だけで"+floors[floor][2]+"件、v1.12 だけで"+missed+"件です。"));
+  }
+  stats.replaceChildren(lead,comparison,delta,table,note,more);
+}
+
+function setupRoutes(deck,boss){
+  if(!deck?.report||!boss?.report)return;
+  const panel=el("routeBench"),supply=el("supplyBench");
+  const labels=["v1.13 連戦","v1.12 デッキ","v1.11 温存"];
+  const tabs=makeGroup(labels,"ウォッチャーの検証版",i=>{
+    const dialog=el("versions");
+    if(dialog.open){
+      const hash="#"+tabs.children[i].dataset.route;
+      if(location.hash!==hash)window.history.replaceState(null,"",hash);
+      dialog.dataset.route=hash;
+    }
+    panel.hidden=i===2;
+    supply.hidden=i!==2;
+    if(i===2){
+      supply.querySelector("button").click();
+      return;
+    }
+    const spec=i?deck:boss;
+    const title=node("h3",i?"デッキ構築とHP温存の効果":"ボス2連戦を追加学習");
+    const badge=node("small","ウォッチャー　"+spec.version+" 検証版","supplyTag");
+    const lead=node("p",i?"v1.10 に休憩所と店の先読みを加えたのが v1.12 です。v1.11 と比べると、矛と盾でのHPとポーションの評価だけが変わります。":
+      "50・51階で、どの手が連戦突破につながるかを予測するモデルを更新。休憩所や店、心臓戦の判断は v1.12 と共通です。");
+    const stats=node("div",null,"supplyStats");
+    stats.setAttribute("aria-live","polite");
+    const group=makeGroup(["新規合計","1組目","2組目"],"新規シードの集計範囲",j=>{
+      const data=j?spec.report.draws[j-1]:spec.report.combined;
+      if(i)deckStats(stats,data);
+      else bossStats(stats,data,spec);
+    },"benchSets routeSets");
+    panel.replaceChildren(badge,title,lead,group,stats,...routeLinks(spec,i?"deck-v1.12":"boss-v1.13"));
+    group.firstElementChild.click();
+  },"benchSets routeTabs");
+  tabs.id="routeTabs";
+  for(const [i,btn] of Array.from(tabs.children).entries())btn.dataset.route=[boss.version,deck.version,"v1.11"][i];
+  panel.before(tabs);
+  tabs.firstElementChild.click();
+}
+
 function supplyBench(spec){
   if(!spec?.report)return;
   const root=el("supplyBench");
@@ -327,20 +485,12 @@ function supplyBench(spec){
     const origin=fixed?"以前の評価で第4幕に進んだ全"+starts+"件です。新規抽選には含めていません。":
         "ネオーから同じ"+number.format(count)+"シードを比較。第4幕の休憩所まで進んだ"+starts+"件が対象です。";
     const description=node("p",origin+"心臓に届かなかった場合はHPを0として平均します。");
-    const table=node("table"),header=node("tr");
-    header.append(node("th","第4幕"),node("th",spec.from),node("th",spec.version));
-    table.append(header);
-    function row(label,values){
-      const line=node("tr"),head=node("th",label);
-      head.scope="row";
-      line.append(head,...values.map(value=>node("td",value)));
-      table.append(line);
-    }
-    row("平均HP",hp.map(n=>(n/starts).toFixed(1)));
-    row("心臓戦到達",arrivals.map(n=>n+"回"));
-    row("ポーション残数",potions.map(n=>n+"本"));
-    row("心臓撃破",wins.map(n=>n+"回"));
-    const signed=n=>(n>0?"+":"")+n.toFixed(2);
+    const table=tableOf([spec.from,spec.version],[
+      ["平均HP",hp.map(n=>(n/starts).toFixed(1))],
+      ["心臓戦到達",counts(arrivals)],
+      ["ポーション残数",potions.map(n=>n+"本")],
+      ["心臓撃破",counts(wins)]
+    ]);
     const summary=node("p","平均HPの差は "+signed((hp[1]-hp[0])/starts)+"（95%区間 "+interval.map(signed).join("〜")+"）。HPが増えたランは"+gained+"件、減ったランは"+lost+"件です。");
     if(interval[0]<=0&&interval[1]>=0)summary.append("差が0の可能性も残ります。");
     stats.replaceChildren(description,table,summary,node("small","ポーション残数は心臓戦に持ち込めた本数の合計です。"));
@@ -359,33 +509,21 @@ function supplyBench(spec){
     tab.onclick=()=>select(i);
     options.append(tab);
   }
-  const replays=node("div",null,"supplyReplays");
-  replays.append(node("b","判断が変わった場面を見る"));
-  for(const e of spec.examples){
-    const link=node("a",e.label);
-    link.href="#compare/"+(e.id??e.seed);
-    link.onclick=()=>el("versions").close();
-    replays.append(link);
-  }
-  const source=node("a","評価方法と全ランの記録 ↗","benchMethod");
-  source.href="https://github.com/stdll00/Stsbot/tree/master/experiments/supplies-v1.11";
-  source.target="_blank";
-  source.rel="noopener";
-  root.replaceChildren(badge,title,lead,options,stats,replays,source);
+  root.replaceChildren(badge,title,lead,options,stats,...routeLinks(spec,"supplies-v1.11"));
   select(0);
 }
 
 export function showVersions(){
   const dialog=el("versions");
-  if(!current||dialog.open)return;
-  dialog.showModal();
+  if(!current)return;
+  if(!dialog.open)dialog.showModal();
+  dialog.dataset.route=location.hash;
   dialog.querySelector(".versionsBody").scrollTop=0;
-  if(location.hash==="#v1.11"){
-    const section=el("supplyBench");
-    const first=section.querySelector("button");
-    first?.click();
-    first?.focus({preventScroll:true});
-    section.scrollIntoView({block:"start"});
+  const route=Array.from(dialog.querySelectorAll("[data-route]")).find(b=>"#"+b.dataset.route===location.hash);
+  if(route){
+    route.click();
+    route.focus({preventScroll:true});
+    el("routeTabs").scrollIntoView({block:"start"});
   }
   if(location.hash==="#double"||location.hash==="#v1.10"){
     const panel=location.hash==="#double"?"double":"horizon";
@@ -397,10 +535,11 @@ export function showVersions(){
     }
   }
 }
-export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit,endgameAudit,doubleAudit,searchAudit,trial={},doubleBoss={},combinedTrial={},searchTrial={},supplyTrial={},victories},heroes){
+export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit,endgameAudit,doubleAudit,searchAudit,trial={},doubleBoss={},combinedTrial={},searchTrial={},supplyTrial={},deckTrial={},bossTrial={},victories},heroes){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
   supplyBench(supplyTrial.watcher);
+  setupRoutes(deckTrial.watcher,bossTrial.watcher);
   benchmark(measurements,heroes,comparisons,seedAudit,endgameAudit,doubleAudit,combinedTrial,searchAudit,searchTrial);
   el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes,models)));
   if(/^[a-f0-9]{40}$/.test(revision)){
@@ -438,6 +577,16 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
     const model=horizon[hero];
     supplies[hero]={...model,...spec,search:{...model.search,...spec.settings}};
   }
+  decks={};
+  for(const [hero,spec] of Object.entries(deckTrial)){
+    const model=horizon[hero];
+    decks[hero]={...model,...spec,search:{...model.search,supplies:supplies[hero].search.supplies}};
+  }
+  bosses={};
+  for(const [hero,spec] of Object.entries(bossTrial)){
+    const model=decks[hero];
+    bosses[hero]={...model,...spec,search:{...model.search,double:{...model.search.double,...spec.weights}}};
+  }
   previous=prior;
   archive=older;
   latest=history.find(entry=>entry.status==="live");
@@ -446,7 +595,9 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
   el("openVersions").hidden=false;
   el("openVersions").onclick=showVersions;
   el("versions").onclose=()=>{
-    if(["#versions","#double","#v1.10","#v1.11"].includes(location.hash))window.history.replaceState(null,"","#home");
+    const dialog=el("versions");
+    if(dialog.open||location.hash!==dialog.dataset.route)return;
+    if(["#versions","#double","#v1.10","#v1.11","#v1.12","#v1.13"].includes(location.hash))window.history.replaceState(null,"","#home");
   };
 }
 export function releaseNote(button,heroes){
@@ -476,10 +627,10 @@ export function releaseNote(button,heroes){
     button.append(node("small",latest.sample,"releaseSample"));
   }
   button.onclick=showVersions;
-  if(supplies?.watcher){
+  if(bosses?.watcher){
     const link=node("a",null,"experimentLink");
-    link.href="#v1.11";
-    link.append(node("strong",supplies.watcher.version),node("span","検証版　ウォッチャーのデッキとHP温存"),node("b","結果を見る →"));
+    link.href="#v1.13";
+    link.append(node("strong",bosses.watcher.version),node("span","検証版　ウォッチャーのボス2連戦とデッキ"),node("b","結果を見る →"));
     button.after(link);
   }
 }

@@ -10,8 +10,10 @@ import numpy as np
 import torch
 
 from scripts.model_versions import (
+    boss_release,
     check_versions,
     combined_release,
+    deck_release,
     double_release,
     search_release,
     supply_release,
@@ -168,6 +170,8 @@ def sample_cases(releases):
             ("combinedTrial", combined_release),
             ("searchTrial", search_release),
             ("supplyTrial", supply_release),
+            ("deckTrial", deck_release),
+            ("bossTrial", boss_release),
         ):
             for example in releases[key].get(hero, {}).get("examples", []):
                 yield index, hero, variant(releases, hero), example
@@ -202,14 +206,20 @@ def check_samples(out, meta, releases, module):
             assert reasons[prior] == "smoke" and allowed[chosen] and not allowed[prior]
         elif "double" in release["search"]:
             config = release["search"]
-            path = out / (hero + "-double.npz")
+            path = out / (
+                hero + ("-double-168.npz" if release["version"] == "v1.13" else "-double.npz")
+            )
             assert hashlib.sha256(path.read_bytes()).hexdigest() == config["double"]["sha256"]
             predict = module["load_policy"](meta, hero, out, search=config, advance=bridge.advance)
             decision = bridge.predict(predict, obs)["search"]
-            if release["version"] == "v1.11":
+            if release["version"] in ("v1.11", "v1.12", "v1.13"):
                 stage = current["frames"][cut]["floor"]
-                assert 53 <= stage <= 55
-                before = search_release(releases, hero)
+                reference_release = {
+                    "v1.10": search_release,
+                    "v1.11": supply_release,
+                    "v1.12": deck_release,
+                }
+                before = reference_release[example["from"]](releases, hero)
                 reference = NativeSearch(game)
                 compare = module["load_policy"](
                     meta, hero, out, search=before["search"], advance=reference.advance
@@ -219,8 +229,16 @@ def check_samples(out, meta, releases, module):
                 if original is None:
                     original = np.flatnonzero(obs["mask"])[np.argmax(output["scores"])]
                 assert original == prior
-                assert decision["supplies" if stage < 55 else "reserve"]
-                budget = config["supplies" if stage < 55 else "final"]
+                if release["version"] == "v1.13":
+                    assert stage in (50, 51)
+                    budget = config["double"]
+                else:
+                    assert 53 <= stage <= 55
+                    if stage < 55:
+                        assert decision["supplies"]
+                    else:
+                        assert decision.get("reserve", False) == (release["version"] == "v1.11")
+                    budget = config["supplies" if stage < 55 else "final"]
             else:
                 budget = config.get("heart", config.get("final", config["double"]))
             assert decision["action"] == chosen and bridge.steps

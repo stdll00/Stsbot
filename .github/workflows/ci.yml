@@ -126,6 +126,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  watcher-audit:
+    name: A20H • Watcher deck and double-boss trials
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - *checkout
+      - *uv
+      - name: Verify training cohorts and replay all 16,384 new starts
+        run: uv run --locked python -m scripts.check_routes --full
+
   double-audit:
     name: A20H • replay boss and Heart comparisons
     runs-on: ubuntu-24.04

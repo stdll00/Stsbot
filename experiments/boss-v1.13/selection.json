@@ -1,0 +1,256 @@
+{
+  "count": 256,
+  "records": [
+    {
+      "checkpoint": {
+        "block": 9,
+        "fit": 144,
+        "test": 30,
+        "turns": 7042,
+        "file": "double-0009.npz",
+        "sha256": "dd0e5fa7c043c6253deb527a6d2d09a7e65de169fdee7ab3bbb7945c85705d4b",
+        "mse": [
+          0.11663944274187088,
+          0.019465874880552292,
+          0.04530390352010727
+        ],
+        "score": 0.18045339807868002
+      },
+      "floors": {
+        "51": {
+          "baseline": 97,
+          "candidate": 108,
+          "gained": 26,
+          "lost": 15,
+          "interval_pp": [
+            -0.390625,
+            9.375
+          ]
+        },
+        "55": {
+          "baseline": 24,
+          "candidate": 31,
+          "gained": 14,
+          "lost": 7,
+          "interval_pp": [
+            -0.78125,
+            6.25
+          ]
+        },
+        "56": {
+          "baseline": 14,
+          "candidate": 18,
+          "gained": 9,
+          "lost": 5,
+          "interval_pp": [
+            -1.171875,
+            4.296875
+          ]
+        },
+        "57": {
+          "baseline": 0,
+          "candidate": 0,
+          "gained": 0,
+          "lost": 0,
+          "interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hp": 785
+    },
+    {
+      "checkpoint": {
+        "block": 37,
+        "fit": 138,
+        "test": 32,
+        "turns": 6543,
+        "file": "double-0037.npz",
+        "sha256": "f21ab50880d181cae5f7e41009aabf8a8a2a0984aaae60ae29d7147ea261d12d",
+        "mse": [
+          0.11127492785453796,
+          0.018265878781676292,
+          0.043660782277584076
+        ],
+        "score": 0.1721322352066636
+      },
+      "floors": {
+        "51": {
+          "baseline": 97,
+          "candidate": 100,
+          "gained": 19,
+          "lost": 16,
+          "interval_pp": [
+            -3.515625,
+            5.859375
+          ]
+        },
+        "55": {
+          "baseline": 24,
+          "candidate": 33,
+          "gained": 13,
+          "lost": 4,
+          "interval_pp": [
+            0.390625,
+            6.640625
+          ]
+        },
+        "56": {
+          "baseline": 14,
+          "candidate": 20,
+          "gained": 10,
+          "lost": 4,
+          "interval_pp": [
+            -0.390625,
+            5.078125
+          ]
+        },
+        "57": {
+          "baseline": 0,
+          "candidate": 0,
+          "gained": 0,
+          "lost": 0,
+          "interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hp": 865
+    },
+    {
+      "checkpoint": {
+        "block": 112,
+        "fit": 168,
+        "test": 24,
+        "turns": 8327,
+        "file": "double-0112.npz",
+        "sha256": "27cc085a8ed30e516e98c48e780863686ddbd6e889aa4a67355140acee90ac79",
+        "mse": [
+          0.10792528092861176,
+          0.01723868027329445,
+          0.042532891035079956
+        ],
+        "score": 0.1664885226637125
+      },
+      "floors": {
+        "51": {
+          "baseline": 97,
+          "candidate": 112,
+          "gained": 30,
+          "lost": 15,
+          "interval_pp": [
+            0.78125,
+            10.9375
+          ]
+        },
+        "55": {
+          "baseline": 24,
+          "candidate": 31,
+          "gained": 14,
+          "lost": 7,
+          "interval_pp": [
+            -0.78125,
+            6.25
+          ]
+        },
+        "56": {
+          "baseline": 14,
+          "candidate": 18,
+          "gained": 10,
+          "lost": 6,
+          "interval_pp": [
+            -1.5625,
+            4.6875
+          ]
+        },
+        "57": {
+          "baseline": 0,
+          "candidate": 0,
+          "gained": 0,
+          "lost": 0,
+          "interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hp": 861
+    },
+    {
+      "checkpoint": {
+        "block": 168,
+        "fit": 152,
+        "test": 35,
+        "turns": 7420,
+        "file": "double-0168.npz",
+        "sha256": "7f7c8ad6fcb416cb97b96fecc46d1baf7ec7e8776b8e87163c5d5e9d6080c447",
+        "mse": [
+          0.10799393802881241,
+          0.017062300816178322,
+          0.04146473482251167
+        ],
+        "score": 0.16541995368897916
+      },
+      "floors": {
+        "51": {
+          "baseline": 97,
+          "candidate": 108,
+          "gained": 28,
+          "lost": 17,
+          "interval_pp": [
+            -0.78125,
+            9.375
+          ]
+        },
+        "55": {
+          "baseline": 24,
+          "candidate": 29,
+          "gained": 15,
+          "lost": 10,
+          "interval_pp": [
+            -1.953125,
+            5.859375
+          ]
+        },
+        "56": {
+          "baseline": 14,
+          "candidate": 19,
+          "gained": 10,
+          "lost": 5,
+          "interval_pp": [
+            -0.78125,
+            5.078125
+          ]
+        },
+        "57": {
+          "baseline": 0,
+          "candidate": 1,
+          "gained": 1,
+          "lost": 0,
+          "interval_pp": [
+            0.0,
+            1.171875
+          ]
+        }
+      },
+      "hp": 829
+    }
+  ],
+  "pick": {
+    "block": 168,
+    "fit": 152,
+    "test": 35,
+    "turns": 7420,
+    "file": "double-0168.npz",
+    "sha256": "7f7c8ad6fcb416cb97b96fecc46d1baf7ec7e8776b8e87163c5d5e9d6080c447",
+    "mse": [
+      0.10799393802881241,
+      0.017062300816178322,
+      0.04146473482251167
+    ],
+    "score": 0.16541995368897916
+  },
+  "retained_dev_counts": true
+}

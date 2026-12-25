@@ -36,11 +36,17 @@ def draw_master():
         root / "double-boss/confirm.json",
         root / "search-v1.10/plan.json",
         root / "supplies-v1.11/plan.json",
+        root / "deck-v1.12/plan.json",
+        root / "boss-v1.13/plan.json",
     ):
         data = json.loads(path.read_text(encoding="utf8"))
         masters = data["masters"]
         registered.update(masters.values() if isinstance(masters, dict) else masters)
         registered.update(data.get("previous_draws", {}).values())
+        if path.parent.name == "deck-v1.12":
+            registered.add(data["development"]["master"])
+    training = json.loads((root / "boss-v1.13/training.json").read_text(encoding="utf8"))
+    registered.update(training["master"] + i * training["size"] for i in range(training["blocks"]))
     plans = json.loads((root / "search-v1.10/development.json").read_text(encoding="utf8"))
     registered.update(spec["master"] for spec in plans.values())
     while True:

@@ -1,0 +1,16 @@
+{
+  "hero": "watcher",
+  "first": 50,
+  "baseline": "v1.12",
+  "candidate": "v1.13",
+  "masters": {
+    "draw1": 4317071465240165350,
+    "draw2": 2351949150791973651
+  },
+  "count": 4096,
+  "double": {
+    "block": 168,
+    "sha256": "7f7c8ad6fcb416cb97b96fecc46d1baf7ec7e8776b8e87163c5d5e9d6080c447"
+  },
+  "primary": "Reach floor 55 (both bosses cleared with keys). Report Heart arrivals, HP at floor 56 including zero on failure, kills and losses, separately for both draws. Same preparations as v1.12. No tuning after evaluation."
+}

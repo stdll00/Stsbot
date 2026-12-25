@@ -24,13 +24,13 @@ FIRST = 53
 read = horizon.read
 
 
-def assignments(plan):
+def assignments(plan, *, candidate="v1.11", baseline="v1.10", first=FIRST):
     if (
         list(plan["masters"]) != ["draw1", "draw2"]
         or plan["count"] != 4096
         or plan["hero"] != HERO
-        or plan["first"] != FIRST
-        or [plan["baseline"], plan["candidate"]] != ["v1.10", "v1.11"]
+        or plan["first"] != first
+        or [plan["baseline"], plan["candidate"]] != [baseline, candidate]
     ):
         raise ValueError("Unexpected Act IV benchmark")
     double = read(horizon.DOUBLE / "draws.json")

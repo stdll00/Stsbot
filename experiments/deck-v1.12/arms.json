@@ -1,0 +1,24 @@
+{
+  "options": {
+    "deck": {
+      "trials": 6,
+      "turns": 5,
+      "margin": 0.16,
+      "curate": true
+    },
+    "wide": {
+      "trials": 12,
+      "turns": 5,
+      "margin": 0.16,
+      "curate": true
+    },
+    "paired": {
+      "trials": 12,
+      "turns": 5,
+      "margin": 0.16,
+      "curate": true,
+      "uncertainty": 0.7
+    }
+  },
+  "selection": "Start with the six-world preparation-only policy. Require each cohort (previous 77 and new non-test starts) to retain its kills, arrivals and total HP or improve. Rank eligible options by combined kills, then mean of each cohort's mean entry HP, then fewer trials. All candidates use v1.10 combat. Keep both evaluation draws sealed until selection."
+}

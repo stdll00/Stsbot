@@ -37,7 +37,7 @@
 #matchVersions{font-weight:700;color:var(--jade);font-size:13px}
 #matchLibrary{margin:0 0 16px}
 #matchLibrary p{font-size:13px;margin:0 0 6px}
-#matchSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#matchSamples{max-height:236px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#96aba0 #f5f8f6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #matchSamples button{display:grid;gap:4px;text-align:left;padding:10px 14px;color:var(--ink);background:#f5f8f6;border-color:#d8e5dc}
 #matchSamples small{font:600 12px/1.35 system-ui;color:var(--jade)}
 #matchSamples button:is(:hover,[aria-pressed=true]){background:var(--mint);border-color:var(--jade)}
@@ -83,10 +83,25 @@
 #publishedModels [data-character=silent]{border-left-color:#238465}
 #publishedModels [data-character=defect]{border-left-color:#246db1}
 #publishedModels [data-character=watcher]{border-left-color:#7950af}
-#supplyBench{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:18px;font-variant-numeric:tabular-nums}
+#routeBench,#supplyBench{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:18px;font-variant-numeric:tabular-nums}
+.routeTabs{scroll-margin-top:12px}
+.routeTabs button{line-height:1.5}
+#routeBench .routeSets,#routeBench .compareSets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#routeBench .compareSets{grid-template-columns:1fr 1fr;margin:14px 0 6px}
+.routeRate{padding:12px;border-radius:10px;background:#f1f6f2;font-size:13px}
+.routeRate>div{display:grid;grid-template-columns:40px 1fr 55px;gap:5px;align-items:center;margin-top:5px}
+.routeRate strong{text-align:right;font-size:16px}
+.routeRate>div:last-child{color:var(--jade)}
+.routeRate span{display:block;background:#dce6de;height:9px;border-radius:9px;overflow:hidden}
+.routeRate i{display:block;height:100%;background:#60786c;border-radius:inherit}
+.routeRate>div:last-child i{background:var(--jade)}
+#routeBench .routeRate small{margin:0;font-weight:650;color:inherit}
+.routeDetails{margin:8px 0 14px;font-size:13px}
+#routeBench td{white-space:nowrap}
+#routeBench .supplyStats th{line-height:1.45}
 .supplyTag{color:#664391;font-weight:650;font-size:12px}
-#supplyBench h3{font-size:18px;margin:5px 0}
-#supplyBench p,.supplyStats small,.supplyStats summary{font-size:12px;line-height:1.65;margin:6px 0 10px}
+#routeBench h3,#supplyBench h3{font-size:18px;margin:5px 0}
+#routeBench p,#supplyBench p,.supplyStats small,.supplyStats summary{font-size:12px;line-height:1.65;margin:6px 0 10px}
 #supplyBench .benchSets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 8px}
 .supplyStats table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;color:var(--ink)}
 .supplyStats th,.supplyStats td{text-align:right;font-weight:500;padding:6px 7px;border-top:1px solid var(--line)}
@@ -99,9 +114,22 @@
 .supplyReplays a{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600;padding:5px 0;text-wrap:balance}
 .supplyReplays a::after{content:"→";flex:none}
 #matchStatus{scroll-margin-top:72px}
+.matchResources{grid-column:1/-1;border-block:1px solid var(--line);padding:10px 0;min-width:0}
+.matchResources summary{color:var(--jade);font-weight:650;font-size:13px;cursor:pointer}
+.matchResources .benchSets{margin:12px 0 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.matchResources table{width:100%;font-size:13px;table-layout:fixed;font-variant-numeric:tabular-nums}
+.matchResources th{font-weight:550}
+.matchResources :is(th,td){text-align:center;padding:2px}
+.matchResources tr>*:first-child{text-align:left}
+#matchResult .matchResources button{display:block;min-width:0;width:100%;margin:0;padding:7px 1px;font-size:12px}
+#matchResult .matchResources td button{color:var(--jade);background:#f4f8f5;border:1px solid var(--line)}
+#matchResult .matchResources td button:hover{background:var(--mint);border-color:var(--jade)}
+.matchResources small{display:block;font-size:12px;color:var(--muted);margin:6px 0}
 .matchHp{font-weight:650;color:var(--jade);font-size:13px;margin-top:8px}
 @media(max-width:380px){
-  #supplyBench{padding:10px}
+  #routeBench,#supplyBench{padding:10px}
+  #routeBench .supplyStats :is(td,th){padding-inline:2px;font-size:11px}
+  #routeBench .supplyStats tr:nth-child(2) td{font-size:15px}
   .supplyStats th,.supplyStats td{font-size:12px;padding:6px 4px}
   .supplyStats tr:nth-child(2) td{font-size:17px}
 }

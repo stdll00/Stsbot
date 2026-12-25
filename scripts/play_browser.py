@@ -11,8 +11,10 @@ import numpy as np
 
 from scripts.model_versions import (
     MODELS,
+    boss_release,
     check_versions,
     combined_release,
+    deck_release,
     double_release,
     search_release,
     supply_release,
@@ -190,6 +192,9 @@ def main():
         releases.append(trial)
     if supplies := supply_release(manifest, hero):
         releases.append(supplies)
+    for variant in (deck_release, boss_release):
+        if experiment := variant(manifest, hero):
+            releases.append(experiment)
     versions = {r["version"]: r for r in releases}
     parser.add_argument("seed", type=parse_seed, help="Seed as displayed on the browser site")
     parser.add_argument("--version", choices=versions, default=current["version"])

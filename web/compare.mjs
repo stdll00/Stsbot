@@ -15,8 +15,11 @@ export function firstDifference(a,b){
 // Only share an opening while the two releases have identical rules and weights.
 export function sharedDecisions(run,version,matchingWeights){
   if(!matchingWeights)return 0;
-  if(version==="v1.11"&&run.hero==="watcher"&&run.version==="v1.10"){
-    const index=run.frames.findIndex(f=>f.floor>=53);
+  if(run.hero==="watcher"&&["v1.11","v1.12","v1.13"].includes(version)){
+    const first=version==="v1.13"?(run.version==="v1.12"?50:0)
+      :run.version==="v1.10"?53:version==="v1.12"&&run.version==="v1.11"?55:0;
+    if(!first)return 0;
+    const index=run.frames.findIndex(f=>f.floor>=first);
     return index===-1?run.frames.length:index;
   }
   if(version==="v1.10"){
@@ -66,6 +69,64 @@ export async function unpackExample(bytes,example,hero,version=modelVersion(hero
     if(!previous&&example.to)run.previous=example.to;
     return [run,new Float32Array()];
   });
+}
+
+// Sample only the first observation on each floor, just like the published benchmark.
+function resources(pair,watch){
+  const detail=document.createElement("details");
+  detail.className="matchResources";
+  const heading=document.createElement("summary");
+  heading.textContent="階ごとのHP・デッキ枚数・ポーションを比べる";
+  const tabs=document.createElement("div");
+  tabs.className="benchSets";
+  tabs.setAttribute("role","group");
+  tabs.setAttribute("aria-label","比較する持ち物とHP");
+  const table=document.createElement("table"),header=table.createTHead().insertRow();
+  const body=table.createTBody();
+  for(const text of ["到達時",...pair.map(([run])=>run.version)]){
+    const th=document.createElement("th");
+    th.scope="col";
+    th.textContent=text;
+    header.append(th);
+  }
+  const cells=[];
+  for(const [floor,label] of [[50,"ボス1"],[51,"ボス2"],[53,"休憩所"],[54,"商人"],[55,"矛と盾"],[56,"心臓"]]){
+    const row=body.insertRow(),th=document.createElement("th");
+    th.textContent=label;
+    th.scope="row";
+    row.append(th);
+    for(const [run,bank] of pair){
+      const cell=row.insertCell(),at=run.frames.findIndex(f=>f.floor===floor);
+      if(at<0){
+        cell.textContent="—";
+        continue;
+      }
+      const f=run.frames[at],jump=document.createElement("button");
+      const size=Object.values(run.inventory[f.inventory].deck).reduce((sum,n)=>sum+n,0);
+      jump.type="button";
+      jump.onclick=()=>watch([run,bank,at]);
+      cell.append(jump);
+      cells.push({jump,label:run.version+" "+floor+"階 "+label,values:["HP "+f.hp,size+"枚",f.potions.length+"本"]});
+    }
+  }
+  ["HP","デッキ","ポーション"].forEach((text,i)=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.textContent=text;
+    btn.onclick=()=>{
+      for(const b of tabs.children)b.setAttribute("aria-pressed",String(b===btn));
+      for(const {jump,label,values} of cells){
+        jump.textContent=values[i];
+        jump.setAttribute("aria-label",label+" "+text+" "+values[i]+" の場面を見る");
+      }
+    };
+    tabs.append(btn);
+  });
+  const hint=document.createElement("small");
+  hint.textContent="数値を押すとその階の最初の手に移動します。— は未到達です。";
+  detail.append(heading,tabs,table,hint);
+  tabs.firstElementChild.click();
+  return detail;
 }
 
 export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
@@ -130,7 +191,11 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
     const {kind}=selected();
     const test=modelSearch(hero.value,trial());
     const budget=hero.value==="watcher"?test?.heart:test?.city;
-    status.textContent=kind==="supplies"?
+    status.textContent=kind==="retrained"?
+        "49階までの行動は共通です。v1.13 は50・51階のボス連戦で、追加学習したモデルを使います。"
+        :kind==="balance"?"54階までの行動は共通です。v1.12 は55階でのHPとポーションの評価を v1.10 と同じ重みに戻します。"
+        :kind==="deck"?"v1.10 と同じ戦い方で、休憩所と店の判断だけを変更します。最初に差が出るのは53階以降です。"
+        :kind==="supplies"?
       "52階までは同じ行動です。v1.11 は休憩所や店で矛と盾の戦いを先読みし、心臓戦に残せるHPを重視します。比較結果は戦績に含めません。"
       :kind==="horizon"?
       `v1.10 は${hero.value==="watcher"?"56階の心臓戦":"33階のボス戦"}で、${budget.trials}通りの山札を使い${budget.turns}ターン先まで読みます。そこまでの行動は共通です。比較結果は戦績に含めません。`
@@ -144,6 +209,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
   }
   function show(){
     const [old,now]=pair.map(([run])=>run);
+    const actFour=["v1.11","v1.12","v1.13"].includes(now.version);
     const at=firstDifference(old.frames,now.frames);
     el("matchVersions").textContent=old.version+" → "+now.version;
     const early=sharedDecisions(old,now.version,modelHash(old.hero,old.version)===modelHash(now.hero))===old.frames.length;
@@ -155,9 +221,14 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
       const detail=document.createElement("span");
       detail.textContent=recording.detail;
       status.append(detail);
-      for(const b of samples.children)b.setAttribute("aria-pressed",String(b.dataset.seed===(recording.id??recording.seed)));
+      for(const b of samples.children){
+        const selected=b.dataset.seed===(recording.id??recording.seed);
+        b.setAttribute("aria-pressed",String(selected));
+        if(selected)samples.scrollTop+=b.getBoundingClientRect().top-samples.getBoundingClientRect().top;
+      }
     }
     result.replaceChildren();
+    if(actFour&&old.frames.some(f=>f.floor===50))result.append(resources(pair,watch));
     for(const [i,[run,bank]] of pair.entries()){
       const end=run.frames.at(-1),floor=finalFloor(run);
       const row=document.createElement("div");
@@ -173,7 +244,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
         ${modelSearch(now.hero)?.city&&!early?`<small class="matchSearch">${searched.length?`先読み ${searched.length}回 <span>推奨変更 ${changed}回</span>`:"先読みなし"}</small>`:""}
         <div class="matchTools"></div>`;
       const fork=run.frames[at];
-      if(now.version==="v1.11"&&run.frames.some(f=>f.floor===53)){
+      if(actFour&&run.frames.some(f=>f.floor>=50)){
         const heart=run.frames.find(f=>f.floor===56);
         const hp=document.createElement("div");
         hp.className="matchHp";
@@ -181,7 +252,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
         if(heart)hp.append(document.createElement("br"),"HP "+heart.hp+" / "+heart.max);
         row.querySelector(".matchTools").before(hp);
       }
-      const prep=fork&&[53,54].includes(fork.floor)&&now.version==="v1.11";
+      const prep=fork&&[53,54].includes(fork.floor)&&actFour;
       if((fork?.enemies?.length||prep)&&combatLabel){
         const move=fork.moves.find(m=>m.id===fork.chosen);
         if(move&&(prep||move.name||["END_TURN","SKIP","CONFIRM"].includes(move.verb))){
@@ -213,7 +284,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
       if(elite>=0)shortcut(elite,run.frames[elite].floor+"階のエリート戦");
       for(const [floor,label] of [[50,"50階のボス"],[51,"51階のボス"],[53,"53階の休憩所"],[54,"54階の商人"],[55,"矛と盾"],[56,"心臓戦"]]){
         const preparation=floor===53||floor===54;
-        if(preparation&&now.version!=="v1.11")continue;
+        if(preparation&&!actFour)continue;
         shortcut(run.frames.findIndex(f=>f.floor===floor&&(preparation?f.moves.length>1:f.enemies?.length)),label);
       }
       if(run.win)shortcut(run.frames.length-1,"撃破の手");
@@ -223,7 +294,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
       result.append(row);
     }
     result.hidden=false;
-    if(recording&&now.version==="v1.11"&&status.getBoundingClientRect().bottom>innerHeight){
+    if(recording&&actFour&&status.getBoundingClientRect().bottom>innerHeight){
       status.scrollIntoView({block:"start"});
     }
   }

@@ -118,11 +118,12 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
   const double={defect:[[689,50,0]],watcher:[[519,50,0],[598,50,0]]};
   const combined={defect:[[740,55,0]],watcher:[[670,55,20],[640,55,0]]};
   const recordings={"v1.7":expected,"v1.8":extra,"v1.9":double,"v1.9.1":combined};
-  for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial,versions.searchTrial,versions.supplyTrial].flatMap(Object.entries)){
+  for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial,versions.searchTrial,versions.supplyTrial,versions.deckTrial,versions.bossTrial].flatMap(Object.entries)){
     const trial=version!=="v1.7";
     const horizon=version==="v1.10";
-    const supplies=version==="v1.11";
-    const cases=horizon||supplies?examples.map(e=>e.fork):recordings[version][hero];
+    const supplies=version==="v1.11"||version==="v1.12";
+    const trained=version==="v1.13";
+    const cases=horizon||supplies||trained?examples.map(e=>e.fork):recordings[version][hero];
     const index=["ironclad","silent","defect","watcher"].indexOf(hero);
     assert.equal(examples.length,cases.length);
     for(const [n,example] of examples.entries()){
@@ -138,18 +139,25 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
         assert.deepEqual([old.endFloor,current.endFloor],[52,57]);
       }else{
         assert(shared>0&&shared<=at);
-        const first=supplies?53:horizon?(hero==="watcher"?56:33):version==="v1.9"?50:trial?versions.trial[hero].final.first:33;
+        const first=trained?50:supplies?(old.version==="v1.11"?55:53):horizon?(hero==="watcher"?56:33):version==="v1.9"?50:trial?versions.trial[hero].final.first:33;
         assert.equal(current.frames[shared].floor,first);
         if(supplies){
           const frame=current.frames[at];
           assert.equal(hero,"watcher");
           assert(frame.floor>=53&&frame.floor<=55);
-          assert(frame.search[frame.floor===55?"reserve":"supplies"]);
+          if(frame.floor===55){
+            assert.equal(!!frame.search.reserve,version==="v1.11");
+          }else assert(frame.search.supplies);
           assert.equal(sharedDecisions({...old,version:"v1.9.1"},version,true),0);
           if(frame.floor!==55){
             const {trials,turns}=versions.supplyTrial[hero].settings.supplies;
             assert.deepEqual([frame.search.trials,frame.search.turns],[trials,turns]);
           }
+        }
+        if(trained){
+          assert.equal(old.version,"v1.12");
+          assert([50,51].includes(current.frames[at].floor));
+          assert.equal(sharedDecisions({...old,version:"v1.11"},version,true),0);
         }
         if(horizon){
           assert.equal(current.frames[at].floor,first);

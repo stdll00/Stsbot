@@ -1,0 +1,23 @@
+{
+  "hero": "watcher",
+  "first": 53,
+  "baseline": "v1.10",
+  "previous": "v1.11",
+  "candidate": "v1.12",
+  "masters": {
+    "draw1": 2919846753327972653,
+    "draw2": 4370722656856373224
+  },
+  "count": 4096,
+  "development": {
+    "master": 4266622686602191893,
+    "starts": 6144
+  },
+  "primary": "Heart kills and average HP at floor 56 per Act IV start, counting 0 on a missed Heart. Keep previous v1.11 and v1.10 controls. Two new draws, 4096 seeds each; no development decisions based on either draw.",
+  "settings": {
+    "trials": 6,
+    "turns": 5,
+    "margin": 0.16,
+    "curate": true
+  }
+}

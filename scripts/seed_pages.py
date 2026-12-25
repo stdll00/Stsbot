@@ -21,6 +21,7 @@ from scripts.model_versions import (
     DOUBLE_VALUES,
     LATE_VALUE,
     MODELS,
+    WATCHER_RETRAINED,
     check_versions,
     comparison_examples,
 )
@@ -161,6 +162,7 @@ def bundle_students(out, *, search_source=BRIDGE / "search.py", policy_source=BR
     (out / "policy.py").write_text("\n".join(header), encoding="utf8")
     shutil.copyfile(LATE_VALUE, out / "late.npz")
     shutil.copyfile(ACT3_VALUE, out / "act3.npz")
+    shutil.copyfile(WATCHER_RETRAINED, out / "watcher-double-168.npz")
     for hero, source in DOUBLE_VALUES.items():
         shutil.copyfile(source, out / f"{hero}-double.npz")
     for hero, previous in ALTERNATE.items():
