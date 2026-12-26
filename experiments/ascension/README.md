@@ -19,6 +19,8 @@
 | サイレント | A0 | 86 | 12 | 7 | 0 |
 | サイレント | A1 | 72 | 10 | 7 | 1 |
 
+[サイレントの敗因と追加6条件の比較](silent.md)に、第2幕ボス以降の脱落、報酬・呪いの扱い、毒で勝てる手を逃した局面を記録した。
+
 A0〜19 では心臓戦が55階、A20 では56階にある。記録側の判定だけを難度に合わせた。公開方策内部の固定階判定は初回評価で変更していない。
 
 アイアンクラッドは同じ評価シードの先頭16件で A5、A10、A15、A20 と難度を上げた。追加学習なしで心臓撃破は順に **16 / 16、16 / 16、16 / 16、15 / 16**。唯一の敗戦は A20 のインデックス1で、50階の第3幕ボス戦だった。各16件の小規模な確認なので、難度間の勝率差の推定には使わない。
@@ -140,10 +142,11 @@ A1 で両方とも心臓に到達した56組に限ると、心臓戦開始時の
 
 初回の比較は探索的で、複数条件の検定に対する補正はしていない。[分岐の行動列と集計](search/)、[追加の公開版ラン](holdout/)、[追加シードでの比較](confirmation/)を参照。
 
-ブラウザ版の記録は公開版2,624件と比較条件6,400件、PPO の評価は5,120件。分岐前に敗退したランの再利用と同一シードの繰り返しを含むため、件数は独立シード数とは異なる。
+ブラウザ版の記録は公開版2,624件と比較条件7,936件、PPO の評価は5,120件。分岐前に敗退したランの再利用と同一シードの繰り返しを含むため、件数は独立シード数とは異なる。
 
 ```sh
 python -m scripts.ascension_search --input experiments/ascension/live --output experiments/ascension/search --heroes watcher defect silent --levels 0 1 --arms aligned heart both
+python -m scripts.ascension_search --input experiments/ascension/live --output experiments/ascension/search --heroes silent --levels 0 1 --arms silent1 silent2 silent4 support purge rescue33
 python -m scripts.ascension_search --input experiments/ascension/live --output experiments/ascension/search --levels 0 1 --arms beam boss tower danger double
 python -m scripts.ascension_search --input experiments/ascension/live --output experiments/ascension/search --levels 5 10 15 20 --arms double
 python -m scripts.ascension_search --input experiments/ascension/live --output experiments/ascension/search --levels 1 --arms cycle trim

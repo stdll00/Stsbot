@@ -19,7 +19,24 @@ from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.specialist import build
 from stsbot.a20.tactics import CARDS, SOURCE, VERB
 
+SILENT_TURNS = {"silent1": 1, "silent2": 2, "silent4": 4}
+REMOVABLE = (
+    "Normality",
+    "Pain",
+    "Regret",
+    "Writhe",
+    "Shame",
+    "Doubt",
+    "Decay",
+    "Injury",
+    "Parasite",
+    "Clumsy",
+)
 START = {
+    **dict.fromkeys(SILENT_TURNS, 50),
+    "support": 0,
+    "purge": 0,
+    "rescue33": 33,
     "aligned": 54,
     "heart": 55,
     "both": 54,
@@ -33,7 +50,7 @@ START = {
     "trim": 0,
 }
 BEAM = {"beam", "boss", "tower", "danger"}
-DECK = {"cycle", "trim"}
+DECK = {"cycle", "trim", "support"}
 COUNTERS = ("searches", "changes", "key_assists", "rescues")
 
 
@@ -41,12 +58,17 @@ def variant(release, arm):
     if arm in ("double", "combined"):
         return dict(release, search=pair_release["search"])
     config = dict(release["search"])
+    if arm in SILENT_TURNS:
+        # Force the pair search on every Act 3 boss. This budget also applies on floor 55.
+        config.update(threshold=1.01, turns=SILENT_TURNS[arm])
+    if arm == "rescue33":
+        config["city"] = dict(config["city"], minimum=0.0)
     if arm in ("heart", "both"):
         config["final"] = {"first": START[arm] + 1, "trials": 2, "turns": 2}
     return dict(release, search=config)
 
 
-def reward_choice(obs, prior, deck_loc, trim):
+def reward_choice(obs, prior, deck_loc, trim, *, support=False):
     """Only override optional rewards. Preserve premium choices and incomplete observations."""
     state, cards = obs["scalars"], obs["cards"]
     if state[31] or VERB[prior] not in ("SKIP", "SELECT_CARD"):
@@ -58,6 +80,29 @@ def reward_choice(obs, prior, deck_loc, trim):
     legal = np.flatnonzero(obs["mask"])
     offers = {int(a): CARDS[cards[SOURCE[a], 0]] for a in legal if VERB[a] == "SELECT_CARD"}
     old = offers.get(prior)
+    if support:
+        targets = ("PiercingWail", "Backflip", "Well Laid Plans", "Calculated Gamble", "Acrobatics")
+        keep = (
+            "Adrenaline",
+            "Terror",
+            "Leg Sweep",
+            "Blade Dance",
+            "Noxious Fumes",
+            "Footwork",
+            "Corpse Explosion",
+            "Catalyst",
+            "After Image",
+            "Wraith Form v2",
+            "Glass Knife",
+        )
+        if not 8 <= state[3] <= 15 or old is None or old in targets or old in keep:
+            return prior
+        for want in targets:
+            if want not in owned:
+                for action, card in offers.items():
+                    if card == want:
+                        return action
+        return prior
     core = ("TalkToTheHand", "Tantrum", "FearNoEvil", "Scrawl", "Vault", "Wallop")
     if old in core:
         return prior
@@ -85,11 +130,54 @@ def reward_policy(arm, counts):
             ):
                 return answer
             prior = int(np.flatnonzero(obs["mask"])[np.argmax(answer["scores"])])
-            action = reward_choice(obs, prior, deck, arm == "trim")
+            action = reward_choice(obs, prior, deck, arm == "trim", support=arm == "support")
             if action != prior:
                 counts["rewards"] += 1
                 return {"guide": action}
             return answer
+
+        return predict
+
+    return wrap
+
+
+def purge_policy(counts):
+    """Try spending gold on a removable curse before other purchases through floor 32."""
+
+    def wrap(game, policy):
+        schema = game.schema
+        shop = schema.code("decision_kind", "SHOP")
+        select = schema.code("decision_kind", "DECK_SELECT")
+        remove = schema.code("select_purpose", "REMOVE")
+        purge = schema.code("option_kind", "SHOP_PURGE")
+        deck = schema.code("loc", "DECK")
+        pending = False
+
+        def predict(obs):
+            nonlocal pending
+            state, cards = obs["scalars"], obs["cards"]
+            if pending:
+                pending = False
+                if state[0] != select or state[20] != remove:
+                    raise ValueError("No card removal screen after shop purge")
+                choices = {
+                    CARDS[cards[SOURCE[a], 0]]: int(a)
+                    for a in np.flatnonzero(obs["mask"])
+                    if VERB[a] == "SELECT_CARD"
+                }
+                for curse in REMOVABLE:
+                    if curse in choices:
+                        counts["purges"] += 1
+                        return {"guide": choices[curse]}
+                raise ValueError("No removable curse after shop purge")
+            if state[0] == shop and state[3] < 33 and not state[31]:
+                master = cards[cards[:, 1] == deck]
+                if any(CARDS[c[0]] in REMOVABLE for c in master):
+                    for a in np.flatnonzero(obs["mask"]):
+                        if VERB[a] == "CHOOSE_OPTION" and obs["options"][SOURCE[a], 0] == purge:
+                            pending = True
+                            return {"guide": int(a)}
+            return policy(obs)
 
         return predict
 
@@ -185,8 +273,10 @@ def reroll(job):
     row, arm = job
     hero, level = row["character"], row["ascension"]
     start = fork_floor(arm, level)
-    if (arm in ("double", "combined") or arm in DECK) and hero != "watcher":
+    if arm in ("double", "combined", "cycle", "trim") and hero != "watcher":
         raise ValueError("Expected Watcher for this trial")
+    if (arm in SILENT_TURNS or arm in ("support", "purge", "rescue33")) and hero != "silent":
+        raise ValueError("Expected Silent for this trial")
     if row["version"] != releases[hero]["version"]:
         raise ValueError("Control release differs from the current release")
     # Counters from the original play span the entire game and cannot be partitioned.
@@ -201,6 +291,9 @@ def reroll(job):
     if arm in DECK:
         extra["rewards"] = 0
         kwargs["wrap"] = reward_policy(arm, extra)
+    if arm == "purge":
+        extra["purges"] = 0
+        kwargs["wrap"] = purge_policy(extra)
     stats, moves = play(
         int(row["game_seed"]),
         variant(releases[hero], arm),

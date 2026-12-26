@@ -3,7 +3,7 @@ import pytest
 from sts_env import eval_seed
 
 from scripts.ascension_report import summary
-from scripts.ascension_search import fork_floor, reward_choice
+from scripts.ascension_search import fork_floor, reward_choice, variant
 from stsbot.a20.environment import CONFIG, Runs, config_for
 from stsbot.a20.tactics import CARDS, SOURCE, VERB
 
@@ -24,6 +24,47 @@ def test_trigger_follows_the_encounter_and_preserves_boss_floor():
     assert [fork_floor("heart", level) for level in (0, 19, 20)] == [55, 55, 56]
     assert [fork_floor("beam", level) for level in (0, 19, 20)] == [54, 54, 55]
     assert [fork_floor("double", level) for level in (0, 19, 20)] == [50] * 3
+
+
+def test_silent_boss_trials_leave_control_and_earlier_budgets_unchanged():
+    city = {"turns": 2, "threshold": 0.9, "minimum": 0.005}
+    release = {"search": {"threshold": 0.2, "trials": 2, "turns": 1, "city": city}}
+    for turns in (1, 2, 4):
+        arm = f"silent{turns}"
+        assert fork_floor(arm, 0) == 50
+        search = variant(release, arm)["search"]
+        assert search == dict(release["search"], threshold=1.01, turns=turns)
+    assert release["search"]["threshold"] == 0.2
+    assert release["search"]["turns"] == 1
+    assert fork_floor("rescue33", 1) == 33
+    rescue = variant(release, "rescue33")["search"]
+    assert rescue["city"] == dict(city, minimum=0.0)
+    assert release["search"]["city"]["minimum"] == 0.005
+
+
+def test_silent_support_is_limited_to_first_copies_and_optional_late_act_one_rewards():
+    first, second = np.flatnonzero(VERB == "SELECT_CARD")[:2]
+    skip = np.flatnonzero(VERB == "SKIP")[0]
+    mask = np.zeros_like(VERB, dtype=bool)
+    mask[[first, second, skip]] = True
+    cards = np.zeros((max(SOURCE[first], SOURCE[second]) + 2, 5), dtype=int)
+    cards[-1, 1], cards[-1, 3], cards[-1, 0] = 9, 16, CARDS.index("Strike_G")
+    state = np.zeros(80, dtype=int)
+    state[33] = 16
+    obs = {"cards": cards, "mask": mask, "scalars": state}
+    cards[SOURCE[first], 0] = CARDS.index("Flying Knee")
+    cards[SOURCE[second], 0] = CARDS.index("Backflip")
+    for floor in (7, 8, 15, 16):
+        state[3] = floor
+        expected = second if floor in (8, 15) else first
+        assert reward_choice(obs, first, 9, False, support=True) == expected
+    state[3] = 10
+    assert reward_choice(obs, skip, 9, False, support=True) == skip
+    cards[-1, 0] = CARDS.index("Backflip")
+    assert reward_choice(obs, first, 9, False, support=True) == first
+    cards[-1, 0] = CARDS.index("Strike_G")
+    cards[SOURCE[first], 0] = CARDS.index("Noxious Fumes")
+    assert reward_choice(obs, first, 9, False, support=True) == first
 
 
 def test_clear_without_keys_is_not_a_heart_win():

@@ -4,6 +4,28 @@ import pytest
 from scripts import ascension_search as search
 from scripts.ascension_replay import LIVE
 from stsbot.a20.environment import Runs
+from stsbot.a20.tactics import CARDS, SOURCE, VERB
+
+
+def test_purge_trial_removes_a_curse_from_an_actual_silent_shop():
+    row = search.controls(LIVE / "silent-a0.jsonl.gz", "silent", 0)[1]
+    game = Runs(1, 2026, [int(row["game_seed"])], character="silent", ascension=0)
+    counts = {"purges": 0}
+    choose = search.purge_policy(counts)(game, lambda _: None)
+    for action in row["actions"][:463]:
+        game.step([action])
+    shop = {k: v[0] for k, v in game.observe().items()}
+    state = shop["scalars"].copy()
+    state[3] = 34
+    assert choose(dict(shop, scalars=state)) is None
+    payment = choose(shop)["guide"]
+    assert shop["mask"][payment]
+    game.step([payment])
+    selection = {k: v[0] for k, v in game.observe().items()}
+    action = choose(selection)["guide"]
+    assert selection["mask"][action] and VERB[action] == "SELECT_CARD"
+    assert CARDS[selection["cards"][SOURCE[action], 0]] == "Decay"
+    assert counts["purges"] == 1
 
 
 def test_alignment_only_changes_act_four_input_below_a20():

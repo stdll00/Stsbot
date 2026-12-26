@@ -1,0 +1,21 @@
+{
+  "character": "silent",
+  "ascension": 1,
+  "arm": "silent4",
+  "start_floor": 50,
+  "episodes": 128,
+  "rerolled": 38,
+  "changed": 36,
+  "heart_reached": {
+    "control": 7,
+    "candidate": 6,
+    "gained": 2,
+    "lost": 3
+  },
+  "heart_killed": {
+    "control": 1,
+    "candidate": 0,
+    "gained": 0,
+    "lost": 1
+  }
+}
