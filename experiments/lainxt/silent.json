@@ -1,0 +1,37 @@
+{
+  "epoch": 11,
+  "validation_kl": 0.09175508469343185,
+  "screens": {
+    "CARD_REWARD": {
+      "training": 8767,
+      "validation": 1217,
+      "agree": 1042,
+      "confident": 778,
+      "confident_agree": 746
+    },
+    "CAMPFIRE": {
+      "training": 3834,
+      "validation": 542,
+      "agree": 542,
+      "confident": 541,
+      "confident_agree": 541
+    },
+    "BOSS_RELIC": {
+      "training": 722,
+      "validation": 104,
+      "agree": 92,
+      "confident": 67,
+      "confident_agree": 66
+    }
+  },
+  "character": "silent",
+  "base": "models/a20/silent/city-route.npz",
+  "teacher": "c25978835646cac78e90f2fd0860b827a90444dd",
+  "train_runs": 896,
+  "validation_runs": 128,
+  "margin": [
+    0.45,
+    0.45,
+    0.45
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "epoch": 12,
+  "validation_kl": 0.1556573063135147,
+  "screens": {
+    "CARD_REWARD": {
+      "training": 10870,
+      "validation": 1522,
+      "agree": 1251,
+      "confident": 970,
+      "confident_agree": 898
+    },
+    "CAMPFIRE": {
+      "training": 3907,
+      "validation": 559,
+      "agree": 515,
+      "confident": 458,
+      "confident_agree": 452
+    },
+    "BOSS_RELIC": {
+      "training": 899,
+      "validation": 125,
+      "agree": 104,
+      "confident": 81,
+      "confident_agree": 75
+    }
+  },
+  "character": "defect",
+  "base": "models/a20/defect/keyed.npz",
+  "teacher": "c25978835646cac78e90f2fd0860b827a90444dd",
+  "train_runs": 896,
+  "validation_runs": 128,
+  "margin": [
+    0.45,
+    0.45,
+    0.45
+  ]
+}

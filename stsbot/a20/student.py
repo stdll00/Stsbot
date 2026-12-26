@@ -297,6 +297,7 @@ class Student(nn.Module):
         self.endgame_floor = None
         self.city = None
         self.guide = None
+        self.ooc = None
         self.dims = (states, moves)
         self.embedding = nn.Embedding(sum(VOCABS), 8)
         self.move = nn.Sequential(
@@ -313,6 +314,8 @@ class Student(nn.Module):
             encode = RichEncoder(schema, self.character, self.tactical)
             if self.guide is not None:
                 encode = self.guide.bind(encode, schema)
+            if self.ooc is not None:
+                encode = self.ooc.bind(encode, schema)
             return encode
         return Encoder(schema, self.character, self.tactical)
 
@@ -411,6 +414,12 @@ class Student(nn.Module):
                 if character != "silent" or model.refine is None:
                     raise ValueError("Unexpected Silent guide")
                 model.guide = SilentGuide.load(data)
+            if "ooc.margin" in data:
+                from .ooc import Distilled
+
+                if model.refine is None:
+                    raise ValueError("Distillation requires a refined student")
+                model.ooc = Distilled()
             model.load_state_dict(
                 {
                     k: torch.from_numpy(data[k])

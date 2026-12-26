@@ -1,0 +1,291 @@
+{
+  "valid": {
+    "silent": {
+      "base": {
+        "path": "models/a20/silent/city-route.npz",
+        "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
+        "mean_floor": 25.41796875,
+        "act2": 192,
+        "act3": 15,
+        "act4": 0,
+        "floor50": 0,
+        "heart": 0
+      },
+      "lainxt": {
+        "path": "models/a20/silent/lainxt.npz",
+        "sha256": "8e94412c81cb0e16f3e171703c7b4e379f64824b5553239c4f53eef63230878c",
+        "mean_floor": 21.171875,
+        "act2": 128,
+        "act3": 6,
+        "act4": 0,
+        "floor50": 2,
+        "heart": 0
+      },
+      "only-card_reward": {
+        "path": "runs/ooc/silent/only-card_reward.npz",
+        "sha256": "8c7f2fea00abd471174c54b675e4058f85e4a28089d5e3d889f019646f53390e",
+        "mean_floor": 23.71484375,
+        "act2": 168,
+        "act3": 10,
+        "act4": 0,
+        "floor50": 2,
+        "heart": 0
+      },
+      "only-campfire": {
+        "path": "runs/ooc/silent/only-campfire.npz",
+        "sha256": "710055ffc045477c638a18190477d7aeb2df891fd563256158342480f7507913",
+        "mean_floor": 22.34375,
+        "act2": 146,
+        "act3": 6,
+        "act4": 0,
+        "floor50": 1,
+        "heart": 0
+      },
+      "only-boss_relic": {
+        "path": "runs/ooc/silent/only-boss_relic.npz",
+        "sha256": "03cff9eba80f2d92b5e02412f6ca5baa8ea558eb60ecdde33ffcbb321c5ca3df",
+        "mean_floor": 25.08203125,
+        "act2": 192,
+        "act3": 14,
+        "act4": 0,
+        "floor50": 1,
+        "heart": 0
+      },
+      "pairs": {
+        "n": 256,
+        "seed": 791623,
+        "higher": 34,
+        "lower": 139,
+        "mean_floor_delta": -4.24609375,
+        "paired_se": 0.4942608131706593
+      },
+      "low_hp_choices": {
+        "total": 140,
+        "confident": 139,
+        "smith": 139
+      }
+    },
+    "defect": {
+      "base": {
+        "path": "models/a20/defect/keyed.npz",
+        "sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078",
+        "mean_floor": 28.55859375,
+        "act2": 224,
+        "act3": 32,
+        "act4": 1,
+        "floor50": 7,
+        "heart": 0
+      },
+      "lainxt": {
+        "path": "models/a20/defect/lainxt.npz",
+        "sha256": "86582092e20748f507de7ea7f2ba7eba2ac968f28eb375f661b8f26fc12d3088",
+        "mean_floor": 25.0859375,
+        "act2": 184,
+        "act3": 15,
+        "act4": 0,
+        "floor50": 3,
+        "heart": 0
+      },
+      "only-card_reward": {
+        "path": "runs/ooc/defect/only-card_reward.npz",
+        "sha256": "3a75a6f567ebcdf91de02f446e18a50c663e7138de77f143791d40df1309e0c6",
+        "mean_floor": 27.52734375,
+        "act2": 221,
+        "act3": 28,
+        "act4": 0,
+        "floor50": 4,
+        "heart": 0
+      },
+      "only-campfire": {
+        "path": "runs/ooc/defect/only-campfire.npz",
+        "sha256": "81d3895488d60e36dc10867c07fb3a6ef7175946a1f75a785329823f9ebb3e04",
+        "mean_floor": 25.91796875,
+        "act2": 192,
+        "act3": 19,
+        "act4": 0,
+        "floor50": 3,
+        "heart": 0
+      },
+      "only-boss_relic": {
+        "path": "runs/ooc/defect/only-boss_relic.npz",
+        "sha256": "5d1f32410d1f7d459659e20779b5677feb7cf55eb20c761bc15457ac3dd9f2a8",
+        "mean_floor": 27.765625,
+        "act2": 224,
+        "act3": 25,
+        "act4": 1,
+        "floor50": 6,
+        "heart": 0
+      },
+      "pairs": {
+        "n": 256,
+        "seed": 791623,
+        "higher": 56,
+        "lower": 134,
+        "mean_floor_delta": -3.47265625,
+        "paired_se": 0.5787257887006589
+      },
+      "low_hp_choices": {
+        "total": 174,
+        "confident": 101,
+        "smith": 91
+      }
+    },
+    "watcher": {
+      "base": {
+        "path": "models/a20/watcher/keyed.npz",
+        "sha256": "388017d6653935e456dbd551c4be93b8a6cd5391290f171b23fc98915a63ddad",
+        "mean_floor": 31.6015625,
+        "act2": 223,
+        "act3": 81,
+        "act4": 2,
+        "floor50": 24,
+        "heart": 0
+      },
+      "lainxt": {
+        "path": "models/a20/watcher/lainxt.npz",
+        "sha256": "c32966ef6477fee8b17e1ebd65a7b67edd9efd0db150ce1eba19377c5b96ad97",
+        "mean_floor": 25.875,
+        "act2": 174,
+        "act3": 42,
+        "act4": 1,
+        "floor50": 15,
+        "heart": 0
+      },
+      "only-card_reward": {
+        "path": "runs/ooc/watcher/only-card_reward.npz",
+        "sha256": "7b5adb7ecaa6002ce5e50683440ac085e0b565f68ef8fd2c370755ac7e5dffab",
+        "mean_floor": 28.41796875,
+        "act2": 201,
+        "act3": 55,
+        "act4": 0,
+        "floor50": 21,
+        "heart": 0
+      },
+      "only-campfire": {
+        "path": "runs/ooc/watcher/only-campfire.npz",
+        "sha256": "0a0d7d15f9e77fe85717a145f376eff535519fa74b89004ce066b20852ac682e",
+        "mean_floor": 30.78515625,
+        "act2": 204,
+        "act3": 81,
+        "act4": 0,
+        "floor50": 32,
+        "heart": 0
+      },
+      "only-boss_relic": {
+        "path": "runs/ooc/watcher/only-boss_relic.npz",
+        "sha256": "c13e7620cf4be178cc33392a8162af82c251afe5fd7f1a82300d0f3866fb11de",
+        "mean_floor": 30.19921875,
+        "act2": 223,
+        "act3": 68,
+        "act4": 0,
+        "floor50": 18,
+        "heart": 0
+      },
+      "pairs": {
+        "n": 256,
+        "seed": 791623,
+        "higher": 55,
+        "lower": 153,
+        "mean_floor_delta": -5.7265625,
+        "paired_se": 0.7550773741253634
+      },
+      "low_hp_choices": {
+        "total": 129,
+        "confident": 62,
+        "smith": 48
+      }
+    }
+  },
+  "test": {
+    "silent": {
+      "base": {
+        "path": "models/a20/silent/city-route.npz",
+        "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
+        "mean_floor": 25.1904296875,
+        "act2": 752,
+        "act3": 53,
+        "act4": 0,
+        "floor50": 7,
+        "heart": 0
+      },
+      "lainxt": {
+        "path": "models/a20/silent/lainxt.npz",
+        "sha256": "8e94412c81cb0e16f3e171703c7b4e379f64824b5553239c4f53eef63230878c",
+        "mean_floor": 20.6875,
+        "act2": 474,
+        "act3": 19,
+        "act4": 1,
+        "floor50": 4,
+        "heart": 0
+      },
+      "pairs": {
+        "n": 1024,
+        "seed": 801623,
+        "higher": 151,
+        "lower": 547,
+        "mean_floor_delta": -4.5029296875,
+        "paired_se": 0.2639815707838715
+      }
+    },
+    "defect": {
+      "base": {
+        "path": "models/a20/defect/keyed.npz",
+        "sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078",
+        "mean_floor": 28.001953125,
+        "act2": 888,
+        "act3": 119,
+        "act4": 0,
+        "floor50": 20,
+        "heart": 0
+      },
+      "lainxt": {
+        "path": "models/a20/defect/lainxt.npz",
+        "sha256": "86582092e20748f507de7ea7f2ba7eba2ac968f28eb375f661b8f26fc12d3088",
+        "mean_floor": 24.443359375,
+        "act2": 719,
+        "act3": 52,
+        "act4": 0,
+        "floor50": 12,
+        "heart": 0
+      },
+      "pairs": {
+        "n": 1024,
+        "seed": 801623,
+        "higher": 231,
+        "lower": 522,
+        "mean_floor_delta": -3.55859375,
+        "paired_se": 0.2973645356379801
+      }
+    },
+    "watcher": {
+      "base": {
+        "path": "models/a20/watcher/keyed.npz",
+        "sha256": "388017d6653935e456dbd551c4be93b8a6cd5391290f171b23fc98915a63ddad",
+        "mean_floor": 30.8349609375,
+        "act2": 863,
+        "act3": 314,
+        "act4": 8,
+        "floor50": 113,
+        "heart": 0
+      },
+      "lainxt": {
+        "path": "models/a20/watcher/lainxt.npz",
+        "sha256": "c32966ef6477fee8b17e1ebd65a7b67edd9efd0db150ce1eba19377c5b96ad97",
+        "mean_floor": 25.3271484375,
+        "act2": 690,
+        "act3": 149,
+        "act4": 5,
+        "floor50": 47,
+        "heart": 0
+      },
+      "pairs": {
+        "n": 1024,
+        "seed": 801623,
+        "higher": 247,
+        "lower": 600,
+        "mean_floor_delta": -5.5078125,
+        "paired_se": 0.40334103247724273
+      }
+    }
+  }
+}
