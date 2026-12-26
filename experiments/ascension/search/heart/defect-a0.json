@@ -1,0 +1,21 @@
+{
+  "character": "defect",
+  "ascension": 0,
+  "arm": "heart",
+  "start_floor": 55,
+  "episodes": 128,
+  "rerolled": 13,
+  "changed": 12,
+  "heart_reached": {
+    "control": 13,
+    "candidate": 13,
+    "gained": 0,
+    "lost": 0
+  },
+  "heart_killed": {
+    "control": 0,
+    "candidate": 0,
+    "gained": 0,
+    "lost": 0
+  }
+}
