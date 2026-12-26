@@ -29,9 +29,9 @@
 
 5%は記録を見て区切った値。次回は帯を先に固定し、コレクターだけ、チャンプだけ、追加なしを同じ抽選で比較する。50階到達の獲得・喪失と合計推論時間で判断する。
 
-## 追加学習した重みに戦闘補助を組み合わせる
+## 追加学習した重みに補助を組み合わせる
 
-**有望。** PC版の `refined.npz` で中盤の到達を増やすなら、`adaptive` を組み合わせる。[学習前後の比較](../../experiments/five_hour/README.md)では旧版の重みが条件ごとに異なる。今回は[補助なし](../../experiments/five_hour/defect-none.csv)と[補助あり](../../experiments/five_hour/defect-adaptive.csv)の `game_seed` を照合し、両方とも学習後の `after_floor` を使った。
+**有望。** PC版の `refined.npz` で中盤の到達を増やすなら、`adaptive` を組み合わせる。[学習前後の比較](../../experiments/five_hour/README.md)では旧版の重みが条件ごとに異なる。今回は[補助なし](../../experiments/five_hour/defect-none.csv)と[補助あり](../../experiments/five_hour/defect-adaptive.csv)の `game_seed` を照合し、両方とも学習後の `after_floor` を使った。[補助の範囲](../../stsbot/a20/evaluate.py)には戦闘以外の経路・報酬の判断も含む。
 
 | 到達点 | 補助なし → あり（各1,000開始） | 獲得 / 喪失 |
 | --- | ---: | ---: |

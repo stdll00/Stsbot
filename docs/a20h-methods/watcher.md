@@ -39,7 +39,7 @@ uv run --locked python -m scripts.check_box --arm slime --seed 526483BLSFSTI
 
 ## 循環候補の多さで採用を決める
 
-**見送り。** 猪突猛進があり、平静と憤怒の往復に必要なエナジーを賄えることを「候補」とした。山札を引き切って再度同じ手札を作れるか、繰り返しでHPを失わないかは、この条件からは分からない。
+**見送り。** 猪突猛進があり、平静と憤怒の往復に必要なエナジーを賄えることを「候補」とした。スネッコアイとベルベットチョーカーは除外し、条件付きで平静に入る「悪しきを恐れず」も候補に含む。山札を引き切って再度同じ手札を作れるか、繰り返しでHPを失わないかは、この条件からは分からない。
 
 [最初の記録](../../experiments/stance-v1.15/trials.jsonl.gz)と[追加記録](../../experiments/stance-v1.15/followup.jsonl.gz)から `fixed` を除き、共通の `setup` だけを追った。重複のない8,192開始で v1.14 → v1.15 を比較。分岐がないときは元の行を使い、[指標定義](../../scripts/check_stance.py)の `metrics[2]` で34階の候補を判定した。
 
@@ -63,9 +63,9 @@ uv run --locked python -m scripts.check_box --arm slime --seed 526483BLSFSTI
 
 [追試手順](order.md)で手順が変わった7件はすべて両版とも敗北。勝ちと負けが相殺された例もなかった。過去の入口を使った比較なので、v1.16 で序盤からデッキを組んだときの発動頻度は推定できない。次は新規の入口で両札が同時に使える回数を先に数え、変更が起きた戦闘で次ターンのHPと撃破の両方を追う。
 
-## 追加学習後も最初から戦闘補助を使う
+## 追加学習後も最初から補助を使う
 
-**見送り。** PC版の `refined.npz` に `adaptive` を最初から適用する案を調べた。評価シード80383の[補助なし](../../experiments/five_hour/watcher-none.csv)と[補助あり](../../experiments/five_hour/watcher-adaptive.csv)を `game_seed` で対応付け、学習後同士の `after_floor` を1,000組で比較した。
+**見送り。** PC版の `refined.npz` に `adaptive` を最初から適用する案を調べた。評価シード80383の[補助なし](../../experiments/five_hour/watcher-none.csv)と[補助あり](../../experiments/five_hour/watcher-adaptive.csv)を `game_seed` で対応付け、学習後同士の `after_floor` を1,000組で比較した。[補助の範囲](../../stsbot/a20/evaluate.py)には戦闘以外の経路・報酬の判断も含む。
 
 17階到達は721 → 622件（獲得137、喪失236）。第3幕到達は95 → 42件で、32件が新たに届いた一方で85件を失った。50階は12 → 4件で、両方で届いた例は0件。55階に進んだのは補助ありの1件だけで、両条件とも心臓戦には届かなかった。
 
