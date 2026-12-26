@@ -16,6 +16,7 @@ from scripts.model_versions import (
     combined_release,
     deck_release,
     double_release,
+    power_release,
     search_release,
     supply_release,
     trial_release,
@@ -192,7 +193,7 @@ def main():
         releases.append(trial)
     if supplies := supply_release(manifest, hero):
         releases.append(supplies)
-    for variant in (deck_release, boss_release):
+    for variant in (deck_release, boss_release, power_release):
         if experiment := variant(manifest, hero):
             releases.append(experiment)
     versions = {r["version"]: r for r in releases}

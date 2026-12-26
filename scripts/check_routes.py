@@ -128,7 +128,7 @@ def validate_weights(plan):
         raise ValueError("Wrong double boss checkpoint")
 
 
-def examples(spec):
+def examples(spec, *, hero=HERO):
     pairs = {}
     for e in spec["examples"]:
         file = Path("experiments") / ("browser-" + spec["version"]) / f"match-{e['seed']}.json.gz"
@@ -136,7 +136,7 @@ def examples(spec):
             runs = json.load(f)
         seed = int(parse_seed(e["seed"]))
         if [r["version"] for r in runs] != [e["from"], spec["version"]] or any(
-            int(r["seed"]) != seed or r["hero"] != HERO for r in runs
+            int(r["seed"]) != seed or r["hero"] != hero for r in runs
         ):
             raise ValueError("Wrong replay or version")
         left, right = [[m["chosen"] for m in r["frames"]] for r in runs]

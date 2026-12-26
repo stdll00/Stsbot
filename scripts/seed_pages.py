@@ -29,6 +29,7 @@ from scripts.run_demo import option, run_state
 from stsbot.a20 import approach, build, heart, itinerary, silent_guide, student
 from stsbot.a20.combat_value import TurnFeatures
 from stsbot.a20.cycles import EscapePlanGuard
+from stsbot.a20.deck_power import DeckPower
 from stsbot.a20.forecast import FightFeatures
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.refinement import EncounterFeatures
@@ -151,6 +152,7 @@ def bundle_students(out, *, search_source=BRIDGE / "search.py", policy_source=BR
         inspect.getsource(FightFeatures),
         inspect.getsource(TurnFeatures),
         inspect.getsource(EscapePlanGuard),
+        *([inspect.getsource(DeckPower)] if search_source == BRIDGE / "search.py" else []),
         inspect.getsource(EncounterFeatures),
         inspect.getsource(KeyGuard),
         *guide_source(),

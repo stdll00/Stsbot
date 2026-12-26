@@ -139,6 +139,19 @@ jobs:
       - name: Verify training cohorts and replay all 16,384 new starts
         run: uv run --locked python -m scripts.check_routes --full
 
+  power-audit:
+    name: A20H • deck power trials and Heart replays
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - *checkout
+      - *uv
+      - name: Replay matched runs and regenerate the four Heart fights
+        run: uv run --locked python -m scripts.check_power --full --infer
+
   double-audit:
     name: A20H • replay boss and Heart comparisons
     runs-on: ubuntu-24.04

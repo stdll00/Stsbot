@@ -4,6 +4,11 @@ const guideReasons={MAP:"体力と経路を評価",CAMPFIRE:"体力に応じて�
 export function recommendation(frame){
   if(frame.rescue)return "3通りの山札で即敗北を確認・別の手を推奨";
   if(frame.keyGuard)return keyReasons[frame.keyGuard.reason]??"鍵を優先";
+  if(frame.search?.deckPower){
+    const names={image:"残像の重ねがけ",discard:"捨て札の回転",redraw:"手札の引き直し",wrath:"憤怒のコスト",calm:"平静でエナジーを回収",draw:"憤怒でドロー",block:"スタンス変更時の防御",cycle:"循環中の防御"};
+    return "デッキパワー・"+names[frame.search.deckPower];
+  }
+  if(frame.search?.powerSamples)return frame.heart?"先読みで残像の発動を確認":"先読みで手札の回収と与ダメージを確認";
   if(frame.search?.supplies)return `矛と盾の${frame.search.turns}ターン目まで試し、デッキとHPを評価${frame.search.changed?"・推奨を変更":""}`;
   if(frame.search?.reserve)return `心臓戦へのHPとポーション温存を重視${frame.search.changed?"・推奨を変更":""}`;
   if(frame.search?.guard)return "脱出計画のループを回避";

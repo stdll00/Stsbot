@@ -1,3 +1,4 @@
+import {powerDetails} from "./power.mjs?v=10";
 import {mountLive} from "./live.mjs?v=10";
 import {recommendation} from "./combat.mjs?v=10";
 import {heroOptions,heroes,recordRun,takePreview} from "./stats.mjs?v=10";
@@ -217,8 +218,12 @@ export function mountRun(root,helpers) {
     el("scrub").value=i;
     const inv=data.inventory[f.inventory];
     el("runStats").innerHTML=`<b>${heroes[root.dataset.hero]} ${data.version??modelVersion(root.dataset.hero)}　Act ${f.act}　${f.floor}階</b>　${f.gold} G　${pileButton("deck",count(inv.deck))}　<span>${i+1} / ${frames.length} 手</span>`;
+    const expanded=el("equipment").querySelector(".deckPower")?.open;
     equipment(inv);
-    el("loadout").querySelector("summary").textContent=`現在のデッキ ${count(inv.deck)}枚・レリック ${inv.relics.length}個`;
+    const report=powerDetails(data.hero??root.dataset.hero,inv,f.floor===56?frames.slice(starts.get(56),i+1):[]);
+    report.open=!!expanded;
+    el("equipment").prepend(report);
+    el("loadout").querySelector("summary").textContent=`デッキパワー・${count(inv.deck)}枚・レリック ${inv.relics.length}個`;
     highlight(i);
   }
   async function show(i,play){

@@ -1,3 +1,4 @@
+import {powerDetails} from "./power.mjs?v=10";
 import {heroes} from "./stats.mjs?v=10";
 import {recommendation} from "./combat.mjs?v=10";
 import {routeView} from "./route.mjs?v=7";
@@ -123,8 +124,12 @@ export function mountLive(root,helpers,{name,title,rooms,pause}){
     const inv=f.deck?f:inventory.at(-1);
     const count=Object.values(inv.deck).reduce((a,b)=>a+b,0);
     numberEnemies([f]);
+    const expanded=el("equipment").querySelector(".deckPower")?.open;
     equipment(inv);
-    el("loadout").querySelector("summary").textContent=`現在のデッキ ${count}枚・レリック ${inv.relics.length}個`;
+    const report=powerDetails(hero,inv,f.floor===56?[...frames.filter(x=>x.floor===56),f]:[]);
+    report.open=!!expanded;
+    el("equipment").prepend(report);
+    el("loadout").querySelector("summary").textContent=`デッキパワー・${count}枚・レリック ${inv.relics.length}個`;
     const label=`Act ${f.act}　${f.floor}階　HP ${f.hp}/${f.max}　${f.gold} G`;
     el("liveStatus").textContent=label;
     el("timing").textContent="ライブ";

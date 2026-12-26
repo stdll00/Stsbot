@@ -1,3 +1,4 @@
+import {powerDetails} from "./power.mjs?v=10";
 import {simulate,parseSeed,formatSeed,finalFloor} from "./seed.mjs?v=10";
 import {decide} from "./combat.mjs?v=10";
 import {modelHash,modelSearch,modelVersion,comparisonsFor,exampleSeed,examples,versionStatus} from "./versions.mjs?v=10";
@@ -191,7 +192,9 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
     const {kind}=selected();
     const test=modelSearch(hero.value,trial());
     const budget=hero.value==="watcher"?test?.heart:test?.city;
-    status.textContent=kind==="retrained"?
+    status.textContent=kind==="power"?
+      (hero.value==="silent"?"残像の2枚目と捨て札の組み合わせを優先。":"小さなデッキで平静と憤怒を往復できる組み合わせを優先。")+"ネオーから両版を計算します。":
+      kind==="retrained"?
         "49階までの行動は共通です。v1.13 は50・51階のボス連戦で、追加学習したモデルを使います。"
         :kind==="balance"?"54階までの行動は共通です。v1.12 は55階でのHPとポーションの評価を v1.10 と同じ重みに戻します。"
         :kind==="deck"?"v1.10 と同じ戦い方で、休憩所と店の判断だけを変更します。最初に差が出るのは53階以降です。"
@@ -209,7 +212,8 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
   }
   function show(){
     const [old,now]=pair.map(([run])=>run);
-    const actFour=["v1.11","v1.12","v1.13"].includes(now.version);
+    const enhanced=now.version==="v1.14";
+    const actFour=enhanced||["v1.11","v1.12","v1.13"].includes(now.version);
     const at=firstDifference(old.frames,now.frames);
     el("matchVersions").textContent=old.version+" → "+now.version;
     const early=sharedDecisions(old,now.version,modelHash(old.hero,old.version)===modelHash(now.hero))===old.frames.length;
@@ -252,7 +256,12 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
         if(heart)hp.append(document.createElement("br"),"HP "+heart.hp+" / "+heart.max);
         row.querySelector(".matchTools").before(hp);
       }
-      const prep=fork&&[53,54].includes(fork.floor)&&actFour;
+      if(enhanced){
+        const heart=run.frames.filter(f=>f.floor===56);
+        const inv=run.inventory[(heart[0]??end).inventory];
+        row.querySelector(".matchTools").before(powerDetails(run.hero,inv,heart));
+      }
+      const prep=fork&&(enhanced||[53,54].includes(fork.floor)&&actFour);
       if((fork?.enemies?.length||prep)&&combatLabel){
         const move=fork.moves.find(m=>m.id===fork.chosen);
         if(move&&(prep||move.name||["END_TURN","SKIP","CONFIRM"].includes(move.verb))){

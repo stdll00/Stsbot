@@ -1,0 +1,25 @@
+{
+  "masters": {
+    "draw1": 2838971845848868287,
+    "draw2": 2943164804900528690
+  },
+  "count": 1024,
+  "baseline": {
+    "watcher": "v1.13"
+  },
+  "version": "v1.14",
+  "measures": [
+    "50",
+    "55",
+    "56",
+    "57"
+  ],
+  "rule": "Fixed set is exploratory. Before new draws: only pursue Watcher stance pieces when <=16 cards and Rushdown plus energy-balanced Wrath and Calm are present after the choice. No Snecko. Test both fresh draws once. Combat logic unchanged.",
+  "fixed": {
+    "watcher": {
+      "source": "boss-v1.13",
+      "panel": "draw1",
+      "count": 1024
+    }
+  }
+}

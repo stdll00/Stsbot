@@ -38,6 +38,8 @@ def draw_master():
         root / "supplies-v1.11/plan.json",
         root / "deck-v1.12/plan.json",
         root / "boss-v1.13/plan.json",
+        root / "power-v1.14/plan.json",
+        root / "power-v1.14/conditional.json",
     ):
         data = json.loads(path.read_text(encoding="utf8"))
         masters = data["masters"]

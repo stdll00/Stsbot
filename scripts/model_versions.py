@@ -25,6 +25,7 @@ TRIALS = (
     "supplyTrial",
     "deckTrial",
     "bossTrial",
+    "powerTrial",
 )
 # Alternate student files. Silent reuses its main weights for every retained edition.
 ALTERNATE = {
@@ -177,6 +178,19 @@ def boss_release(info, hero):
     return {**old, "version": spec["version"], "search": {**old["search"], "double": double}}
 
 
+def power_release(info, hero):
+    """Attach the deck and combat checks without changing the baseline weights."""
+    spec = info.get("powerTrial", {}).get(hero)
+    if not spec:
+        return None
+    if hero not in ("watcher", "silent"):
+        raise ValueError("No deck power policy for this character")
+    old = boss_release(info, hero) if hero == "watcher" else search_release(info, hero)
+    if spec["from"] != old["version"] or spec["version"] != "v1.14":
+        raise ValueError("Invalid deck power baseline")
+    return {**old, "version": spec["version"], "search": {**old["search"], "deckPower": True}}
+
+
 def heart_path(run):
     """First observed Heart HP per player turn in an A20H recording."""
     turns = {}
@@ -317,7 +331,7 @@ def check_versions(path=Path("web/versions.json")):
             baseline = live["version"]
             if key == "combinedTrial":
                 baseline = info["doubleBoss"][hero]["version"]
-            if key in ("searchTrial", "supplyTrial", "deckTrial", "bossTrial"):
+            if key in ("searchTrial", "supplyTrial", "deckTrial", "bossTrial", "powerTrial"):
                 baseline = spec["from"]
             sources = (
                 {baseline, info["searchTrial"][hero]["version"]}
@@ -421,6 +435,10 @@ def check_versions(path=Path("web/versions.json")):
         }
     ):
         raise ValueError("Invalid Watcher checkpoint")
+    if set(info.get("powerTrial", {})) != {"silent", "watcher"}:
+        raise ValueError("Missing deck power comparisons")
+    for hero in info["powerTrial"]:
+        power_release(info, hero)
     return info
 
 

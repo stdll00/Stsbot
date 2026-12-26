@@ -15,6 +15,7 @@ from scripts.model_versions import (
     combined_release,
     deck_release,
     double_release,
+    power_release,
     search_release,
     supply_release,
 )
@@ -172,6 +173,7 @@ def sample_cases(releases):
             ("supplyTrial", supply_release),
             ("deckTrial", deck_release),
             ("bossTrial", boss_release),
+            ("powerTrial", power_release),
         ):
             for example in releases[key].get(hero, {}).get("examples", []):
                 yield index, hero, variant(releases, hero), example
@@ -204,6 +206,13 @@ def check_samples(out, meta, releases, module):
             protect = module["make_protection"](module["setup_schema"](meta), bridge.advance)
             reasons, allowed = bridge.predict(protect, obs)
             assert reasons[prior] == "smoke" and allowed[chosen] and not allowed[prior]
+        elif release["search"].get("deckPower"):
+            predict = module["load_policy"](
+                meta, hero, out, search=release["search"], advance=bridge.advance
+            )
+            decision = bridge.predict(predict, obs)["search"]
+            assert decision["prior"] == prior and decision["action"] == chosen
+            assert decision["deckPower"] == current["frames"][cut]["search"]["deckPower"]
         elif "double" in release["search"]:
             config = release["search"]
             path = out / (

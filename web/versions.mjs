@@ -1,8 +1,10 @@
+import {showPowerCases} from "./power.mjs?v=10";
+
 // Standard runs use models. A trial can only be launched in the comparison view.
 const statuses={live:"公開中",research:"検証中",past:"旧版"};
 const el=id=>document.getElementById(id);
 const number=new Intl.NumberFormat("ja-JP",{maximumFractionDigits:4});
-let current,previous,archive,latest,trials,doubles,combined,horizon,supplies,decks,bosses,wins;
+let current,previous,archive,latest,trials,doubles,combined,horizon,supplies,decks,bosses,power,wins;
 
 export const isVersion=v=>typeof v==="string"&&/^v\d+(?:\.\d+){1,3}$/.test(v);
 function release(hero,old){
@@ -14,6 +16,7 @@ function release(hero,old){
   if(old===supplies?.[hero]?.version)return supplies[hero];
   if(old===decks?.[hero]?.version)return decks[hero];
   if(old===bosses?.[hero]?.version)return bosses[hero];
+  if(old===power?.[hero]?.version)return power[hero];
   if(old===true||old===previous?.[hero]?.version)return previous?.[hero];
   return archive?.[hero]?.find(model=>model.version===old);
 }
@@ -33,14 +36,15 @@ export function comparisonsFor(hero){
   add(decks?.[hero],test?.version,"deck","デッキのみ","v1.12-deck");
   add(decks?.[hero],supplies?.[hero]?.version,"balance","矛と盾");
   add(bosses?.[hero],decks?.[hero]?.version,"retrained","連戦の追加学習");
+  add(power?.[hero],power?.[hero]?.from,"power","デッキパワー");
   return choices;
 }
 export const modelVersion=(hero,old=false)=>release(hero,old)?.version??"";
 export const modelHash=(hero,old=false)=>release(hero,old)?.sha256??"";
 export const modelSearch=(hero,old=false)=>release(hero,old)?.search;
 export const exampleSeed=hero=>current?.[hero]?.example??"";
-export const examples=hero=>[...current?.[hero]?.examples??[],...trials?.[hero]?.examples??[],...doubles?.[hero]?.examples??[],...combined?.[hero]?.examples??[],...horizon?.[hero]?.examples??[],...supplies?.[hero]?.examples??[],...decks?.[hero]?.examples??[],...bosses?.[hero]?.examples??[]];
-export const versionStatus=(hero,v)=>v&&[trials,doubles,combined,horizon,supplies,decks,bosses].some(set=>set?.[hero]?.version===v)?"検証版":v===modelVersion(hero)?"公開中":"旧版";
+export const examples=hero=>[...current?.[hero]?.examples??[],...trials?.[hero]?.examples??[],...doubles?.[hero]?.examples??[],...combined?.[hero]?.examples??[],...horizon?.[hero]?.examples??[],...supplies?.[hero]?.examples??[],...decks?.[hero]?.examples??[],...bosses?.[hero]?.examples??[],...power?.[hero]?.examples??[]];
+export const versionStatus=(hero,v)=>v&&[trials,doubles,combined,horizon,supplies,decks,bosses,power].some(set=>set?.[hero]?.version===v)?"検証版":v===modelVersion(hero)?"公開中":"旧版";
 
 export function showWins(root,heroes){
   if(!wins)return;
@@ -426,23 +430,113 @@ function bossStats(stats,data,spec){
   stats.replaceChildren(lead,comparison,delta,table,note,more);
 }
 
-function setupRoutes(deck,boss){
+function heartBreakdown(hero,{history,fresh,rematch},prior){
+  const watcher=hero==="watcher";
+  const box=node("details",null,"powerEvidence supplyStats");
+  const ready=watcher?"循環候補":"残像2枚以上";
+  const active=watcher?"HPを保ち2周以上":"残像を2重発動";
+  const diff=(a,b)=>a.map((n,i)=>n-b[i]);
+  const record=([n,w])=>n?`${w} / ${n}`:"該当なし";
+  const row=(label,select)=>[label,[history,fresh].map(data=>record(select(data)))];
+  box.append(node("summary","同じデッキで再戦した結果と開始HP別の成績"),
+    node("p",`過去の${rematch.starts}戦すべてで開始時のデッキとHPをそろえ、心臓戦だけを再計算しました。${rematch.changed}戦で手順が変わりました。`),
+    tableOf([prior,"v1.14"],[
+      ["心臓撃破",counts(rematch.wins.slice(0,2))],
+      [active,counts(rematch.active.map(([n])=>n))],
+      ["そのうち撃破",counts(rematch.active.map(([,w])=>w))]
+    ]),
+    node("p","次の表は元の記録と新規の通し評価を条件ごとに集計しています。撃破数 / 該当する戦闘数で、同じ戦闘が複数の行に入ります。"),
+    tableOf(["過去の記録","新規 v1.14"],[
+      row("心臓戦すべて",r=>r.all),
+      row(ready,r=>r.ready),
+      row(active,r=>r.active),
+      row("HP50以上・候補あり",r=>r.hp50Ready),
+      row("HP50以上・候補なし",r=>diff(r.hp50,r.hp50Ready)),
+      row("HP50未満・候補あり",r=>diff(r.ready,r.hp50Ready)),
+      row("HP50未満・候補なし",r=>diff(diff(r.all,r.hp50),diff(r.ready,r.hp50Ready)))
+    ]),
+    node("p",watcher?
+      "候補は猪突猛進があり、平静と憤怒を往復する費用を回収できる構成です。枚数は問いません。2周の判定には各周でHPとエナジーを維持し、実際にダメージを与える必要があります。":
+      "候補は強化前・強化済みを合わせて残像を2枚以上持つ構成です。発動数には戦闘中に追加された効果も含みます。"),
+    node("small","過去の記録は実例の選出元にある旧版の心臓戦です。新規は下の通し評価で v1.14 が到達した戦闘です。開始HPで分けても、他のカードやレリックなどの影響が残ります。"));
+  return box;
+}
+
+function powerBench(panel,trial,jp){
+  let currentHero;
+  const section=node("div");
+  const cases=fetch("./power-cases.json"+new URL(import.meta.url).search)
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+  const heroes=makeGroup(["ウォッチャー","サイレント"],"デッキパワーを比較するキャラクター",i=>{
+    const hero=currentHero=i?"silent":"watcher";
+    const spec=trial[hero],report=spec.report;
+    const title=node("h3",i?"残像はどこまで防げる？":"同じHP68から、ループを比較");
+    const description=node("p",i?"デッキ内の枚数と、実際に発動した残像の数を分けて追います。":"平静と憤怒を行き来し、手札とエナジーが戻るか、HPを失わず心臓を削れるかを調べます。");
+    const host=node("div","実戦記録を読み込み中…","powerCases");
+    cases.then(data=>{
+      if(hero!==currentHero)return;
+      if(data)showPowerCases(host,data,hero,jp,spec.from);
+      else host.textContent="実戦記録を取得できませんでした。";
+    });
+    const disclaimer=node("p","保存したデッキから心臓戦だけを v1.14 で再計算した実例です。下の通し成績には加えていません。","powerCaption");
+    const stats=node("div",null,"supplyStats");
+    stats.setAttribute("aria-live","polite");
+    const sets=makeGroup(["新規合計","1組目","2組目","固定"],"評価したシード",j=>{
+      const data=[report.combined,...report.draws,report.fixed][j];
+      const count=node("p",`ネオーから${number.format(data.starts)}件。選択が変わったのは${data.changed}件です。`);
+      const rows=[[34,"第3幕"],[50,"ボス連戦"],[55,"矛と盾"],[56,"心臓到達"],[57,"心臓撃破"]];
+      const table=tableOf([spec.from,spec.version],rows.map(([f,label])=>[label,counts(data.floors[f].slice(0,2))]));
+      const note=node("small",j===3?"以前のシードを再利用した参考値です。新規合計に含めていません。":"学習と候補選びに使わなかった評価用シードです。");
+      const more=node("details");
+      more.append(node("summary","勝敗や到達の入れ替わり"));
+      for(const [f,label] of rows){
+        const [,,gain,loss]=data.floors[f];
+        more.append(node("p",`${label}　新たに達成 ${gain}件・達成を逃したラン ${loss}件`));
+      }
+      stats.replaceChildren(count,table,note,more);
+      if(spec.broad&&j===0){
+        const first=spec.broad.combined;
+        const detail=node("details");
+        detail.append(node("summary","組み合わせが未完成でも優先した場合"),
+          node("p",`初期案は別の${number.format(first.starts)}シードで検証しました。心臓到達は増えましたが、ボス連戦まで進めたランが減ったため、採用を見送りました。`),
+          tableOf([spec.from,"初期案"],rows.map(([f,label])=>[label,counts(first.floors[f].slice(0,2))])));
+        stats.append(detail);
+      }
+    },"benchSets powerSets");
+    const rule=node("p",i?
+      "残像の2枚目や、手札交換に反射や策士を組み合わせられる選択を優先します。":
+      "16枚以下で、猪突猛進のドローと平静解除のエナジー回収がかみ合う選択を優先します。コストが変動するスネッコアイ所持時は除きます。");
+    section.replaceChildren(title,description,host,disclaimer,heartBreakdown(hero,spec.evidence,spec.from),node("h3","デッキ構築を変えた通し成績"),rule,sets,stats,...routeLinks(spec,"power-v1.14"));
+    sets.firstElementChild.click();
+  },"benchSets powerHeroes");
+  panel.replaceChildren(node("small","デッキパワー　v1.14 検証版","supplyTag"),heroes,section);
+  heroes.firstElementChild.click();
+}
+
+function setupRoutes(deck,boss,trial,jp){
   if(!deck?.report||!boss?.report)return;
   const panel=el("routeBench"),supply=el("supplyBench");
-  const labels=["v1.13 連戦","v1.12 デッキ","v1.11 温存"];
-  const tabs=makeGroup(labels,"ウォッチャーの検証版",i=>{
+  const labels=["v1.14 デッキパワー","v1.13 連戦","v1.12 デッキ","v1.11 温存"];
+  const tabs=makeGroup(labels,"検証するモデル",i=>{
     const dialog=el("versions");
     if(dialog.open){
       const hash="#"+tabs.children[i].dataset.route;
       if(location.hash!==hash)window.history.replaceState(null,"",hash);
       dialog.dataset.route=hash;
     }
-    panel.hidden=i===2;
-    supply.hidden=i!==2;
-    if(i===2){
+    const bench=el("powerBench");
+    bench.hidden=i!==0;
+    panel.hidden=i===0||i===3;
+    supply.hidden=i!==3;
+    if(!i){
+      if(!bench.childElementCount)powerBench(bench,trial,jp);
+      return;
+    }
+    if(i===3){
       supply.querySelector("button").click();
       return;
     }
+    i--;
     const spec=i?deck:boss;
     const title=node("h3",i?"デッキ構築とHP温存の効果":"ボス2連戦を追加学習");
     const badge=node("small","ウォッチャー　"+spec.version+" 検証版","supplyTag");
@@ -459,9 +553,9 @@ function setupRoutes(deck,boss){
     group.firstElementChild.click();
   },"benchSets routeTabs");
   tabs.id="routeTabs";
-  for(const [i,btn] of Array.from(tabs.children).entries())btn.dataset.route=[boss.version,deck.version,"v1.11"][i];
-  panel.before(tabs);
-  tabs.firstElementChild.click();
+  for(const [i,btn] of Array.from(tabs.children).entries())btn.dataset.route=["v1.14",boss.version,deck.version,"v1.11"][i];
+  el("powerBench").before(tabs);
+  tabs.children[1].click();
 }
 
 function supplyBench(spec){
@@ -520,6 +614,11 @@ export function showVersions(){
   dialog.dataset.route=location.hash;
   dialog.querySelector(".versionsBody").scrollTop=0;
   const route=Array.from(dialog.querySelectorAll("[data-route]")).find(b=>"#"+b.dataset.route===location.hash);
+  if(!route&&location.hash==="#versions"){
+    dialog.querySelector('[data-route="v1.14"]')?.click();
+    window.history.replaceState(null,"","#versions");
+    dialog.dataset.route="#versions";
+  }
   if(route){
     route.click();
     route.focus({preventScroll:true});
@@ -535,11 +634,11 @@ export function showVersions(){
     }
   }
 }
-export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit,endgameAudit,doubleAudit,searchAudit,trial={},doubleBoss={},combinedTrial={},searchTrial={},supplyTrial={},deckTrial={},bossTrial={},victories},heroes){
+export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit,endgameAudit,doubleAudit,searchAudit,trial={},doubleBoss={},combinedTrial={},searchTrial={},supplyTrial={},deckTrial={},bossTrial={},powerTrial={},victories},heroes,jp){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
   supplyBench(supplyTrial.watcher);
-  setupRoutes(deckTrial.watcher,bossTrial.watcher);
+  setupRoutes(deckTrial.watcher,bossTrial.watcher,powerTrial,jp);
   benchmark(measurements,heroes,comparisons,seedAudit,endgameAudit,doubleAudit,combinedTrial,searchAudit,searchTrial);
   el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes,models)));
   if(/^[a-f0-9]{40}$/.test(revision)){
@@ -587,6 +686,11 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
     const model=decks[hero];
     bosses[hero]={...model,...spec,search:{...model.search,double:{...model.search.double,...spec.weights}}};
   }
+  power={};
+  for(const [hero,spec] of Object.entries(powerTrial)){
+    const model=hero==="watcher"?bosses[hero]:horizon[hero];
+    power[hero]={...model,...spec,search:{...model.search,deckPower:true}};
+  }
   previous=prior;
   archive=older;
   latest=history.find(entry=>entry.status==="live");
@@ -597,7 +701,7 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
   el("versions").onclose=()=>{
     const dialog=el("versions");
     if(dialog.open||location.hash!==dialog.dataset.route)return;
-    if(["#versions","#double","#v1.10","#v1.11","#v1.12","#v1.13"].includes(location.hash))window.history.replaceState(null,"","#home");
+    if(["#versions","#double","#v1.10","#v1.11","#v1.12","#v1.13","#v1.14"].includes(location.hash))window.history.replaceState(null,"","#home");
   };
 }
 export function releaseNote(button,heroes){
@@ -627,10 +731,10 @@ export function releaseNote(button,heroes){
     button.append(node("small",latest.sample,"releaseSample"));
   }
   button.onclick=showVersions;
-  if(bosses?.watcher){
+  if(power?.watcher){
     const link=node("a",null,"experimentLink");
-    link.href="#v1.13";
-    link.append(node("strong",bosses.watcher.version),node("span","検証版　ウォッチャーのボス2連戦とデッキ"),node("b","結果を見る →"));
+    link.href="#v1.14";
+    link.append(node("strong",power.watcher.version),node("span","デッキパワー　心臓戦のループと残像を検証"),node("b","結果を見る →"));
     button.after(link);
   }
 }

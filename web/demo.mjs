@@ -247,7 +247,7 @@ function mountPlayer(root,options,full) {
   function ranking(f,selected,values,best,describe) {
       const ranked=f.moves.map((m,i)=>({m,i,value:values[i]})).sort((a,b)=>b.value-a.value);
       const min=ranked.at(-1).value, span=ranked[0].value-min;
-      const priority=f.keyGuard?"鍵を優先":f.guide!=null?"攻略ガイド":"";
+      const priority=f.keyGuard?"鍵を優先":f.search?.deckPower?"デッキパワー":f.guide!=null?"攻略ガイド":"";
       if(priority)ranked.unshift(...ranked.splice(ranked.findIndex(r=>r.i===best),1));
       el("ranking").innerHTML=ranked.map(({m,i,value})=>{
         const suffix=i===best&&priority?" "+priority:m.verb==="PLAY"?" #"+(m.source+1):"";

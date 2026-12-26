@@ -346,6 +346,8 @@ def main():
         "index.html",
         "versions.css",
         "versions.mjs",
+        "power.mjs",
+        "power-cases.json",
         "versions.json",
         "advisor.mjs",
         "advisor.css",

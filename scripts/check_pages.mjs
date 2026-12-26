@@ -10,6 +10,29 @@ import {buildJournal,outcome} from "../runs/advisor-site/journal.mjs";
 import {eventName,eventChoice} from "../runs/advisor-site/events.mjs";
 import {bankFor} from "../runs/advisor-site/fork.mjs";
 import {firstDifference,sharedDecisions,unpackExample} from "../runs/advisor-site/compare.mjs";
+import {bestCycle,deckStatus} from "../runs/advisor-site/power.mjs";
+const powerCases=JSON.parse(readFileSync("runs/advisor-site/power-cases.json"));
+const [safe,unsafe,two,three]=powerCases;
+assert.deepEqual([safe.previous.hp,safe.hp],[49,68]);
+assert.deepEqual([safe.previous.turns,safe.frames.at(-1).turn],[10,9]);
+for(const [example,laps,damage,keptHp] of [[safe,17,152,true],[unsafe,4,88,false]]){
+  const loop=bestCycle(example.frames);
+  assert.equal(loop.laps,laps);
+  assert.equal(loop.damage,damage);
+  assert.equal(loop.safe,keptHp);
+  assert.equal(loop.balanced,true);
+  const pass=example.frames.slice(loop.i,loop.i+2*loop.width+1);
+  assert.equal(bestCycle(pass.slice(0,-1)),undefined);
+  for(const change of [{turn:42},{position:null},{boss:pass[0].boss}]){
+    assert.equal(bestCycle([...pass.slice(0,-1),{...pass.at(-1),...change}]),undefined);
+  }
+}
+assert.match(deckStatus("silent",two).facts[0],/残像 2枚/);
+assert.match(deckStatus("silent",three).facts[0],/残像 3枚/);
+assert.equal(two.win,true);
+assert.equal(three.win,false);
+assert.match(deckStatus("watcher",unsafe).title,/攻撃時/);
+assert.match(deckStatus("watcher",{...safe,relics:["Snecko Eye"]}).title,/変動/);
 const versions=JSON.parse(readFileSync("runs/advisor-site/versions.json"));
 assert.equal(parseSeed(versions.models.silent.example),"9225106750088465577");
 assert.deepEqual(versions.models.silent.examples.map(e=>parseSeed(e.seed)),
@@ -118,12 +141,13 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
   const double={defect:[[689,50,0]],watcher:[[519,50,0],[598,50,0]]};
   const combined={defect:[[740,55,0]],watcher:[[670,55,20],[640,55,0]]};
   const recordings={"v1.7":expected,"v1.8":extra,"v1.9":double,"v1.9.1":combined};
-  for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial,versions.searchTrial,versions.supplyTrial,versions.deckTrial,versions.bossTrial].flatMap(Object.entries)){
+  for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial,versions.searchTrial,versions.supplyTrial,versions.deckTrial,versions.bossTrial,versions.powerTrial].flatMap(Object.entries)){
     const trial=version!=="v1.7";
     const horizon=version==="v1.10";
     const supplies=version==="v1.11"||version==="v1.12";
     const trained=version==="v1.13";
-    const cases=horizon||supplies||trained?examples.map(e=>e.fork):recordings[version][hero];
+    const power=version==="v1.14";
+    const cases=power||horizon||supplies||trained?examples.map(e=>e.fork):recordings[version][hero];
     const index=["ironclad","silent","defect","watcher"].indexOf(hero);
     assert.equal(examples.length,cases.length);
     for(const [n,example] of examples.entries()){
@@ -137,6 +161,10 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
         assert.equal(shared,0);
         assert.equal(current.frames[at].keyGuard.reason,"smoke");
         assert.deepEqual([old.endFloor,current.endFloor],[52,57]);
+      }else if(power){
+        assert.equal(shared,0);
+        assert(current.frames[at].search.deckPower);
+        assert.equal(old.version,versions.powerTrial[hero].from);
       }else{
         assert(shared>0&&shared<=at);
         const first=trained?50:supplies?(old.version==="v1.11"?55:53):horizon?(hero==="watcher"?56:33):version==="v1.9"?50:trial?versions.trial[hero].final.first:33;

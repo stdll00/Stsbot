@@ -306,3 +306,48 @@
 .winPath i{background:color-mix(in srgb,var(--hue) 78%,white);border-radius:3px 3px 0 0;min-height:2px;flex:1}
 @media(max-width:800px){.winList{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 @media(max-width:480px){.winList a{padding:10px}.winList b{font-size:13px}.winList small{font-size:11px}.winList>a>span{font-size:12px}.winStats{flex-direction:column}.winList strong{font-size:20px}}
+
+/* Matched Heart evidence and deck context */
+#routeTabs{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr}
+#powerBench{padding:16px;border-radius:12px;border:1px solid var(--line);margin-bottom:18px}
+#powerBench h3{font-size:18px;margin:10px 0 5px}
+#powerBench p,#powerBench small{display:block;font-size:13px;line-height:1.6;margin:6px 0 10px}
+#powerBench .supplyTag{margin:0 0 10px;font-size:12px}
+#powerBench .benchSets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#powerBench .powerSets{grid-template-columns:repeat(4,minmax(0,1fr))}
+#powerBench .powerCaption{margin:8px 0 18px;color:var(--muted);font-size:12px}
+.powerCases{background:#f4f8f5;padding:12px;border-radius:12px;font-variant-numeric:tabular-nums}
+#powerBench .caseTabs{background:#e3ede7}
+#powerBench .caseTabs button[aria-pressed=true]{background:white;color:var(--jade);box-shadow:0 1px 3px #082b1824}
+#powerBench .powerExample small{color:var(--muted);font-size:12px}
+.powerExample>small{display:block}
+#powerBench .powerExample>small:nth-of-type(3){color:#07563f;font-weight:700;margin-bottom:8px}
+.powerExample h4{font-size:17px;line-height:1.4;margin:0;color:#074c39}
+.powerExample output{display:block;font-weight:600;font-size:13px}
+.powerExample progress{display:block;appearance:none;width:100%;height:7px;margin:6px 0 12px;border:none;border-radius:4px;overflow:hidden;background:#e8dedd}
+.powerExample progress::-webkit-progress-bar{background:#e8dedd}
+.powerExample progress::-webkit-progress-value{background:#b64548}
+.powerExample progress::-moz-progress-bar{background:#b64548}
+.powerTimeline{display:flex;gap:4px}
+.powerTimeline div{background:white;flex:1;text-align:center;border-radius:7px;padding:6px 0}
+.powerTimeline b{font-size:20px}
+#powerBench .powerTimeline small{margin:0;font-weight:500}
+.powerEvidence{margin-block:12px}
+#powerBench .powerEvidence th{overflow-wrap:anywhere;line-height:1.5}
+.powerExample input{display:block;width:100%;margin:6px 0;height:28px;accent-color:var(--jade);cursor:pointer}
+.powerExample summary,.deckPower summary{color:var(--jade);font-weight:650;cursor:pointer;font-size:13px;line-height:1.6}
+.deckPower{font-size:13px;line-height:1.55;padding-block:10px;overflow-wrap:anywhere}
+.deckPower p{margin:5px 0}
+.deckPower small{display:block}
+#equipment .deckPower{grid-column:1/-1;border-bottom:1px solid var(--line);width:100%}
+#matchResult .deckPower{border-block:1px solid #0d654226;margin:8px 0}
+@media(max-width:540px){
+  #routeTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #powerBench{padding:10px}
+  #powerBench .supplyStats :is(td,th){padding-inline:3px;font-size:12px}
+  #powerBench .supplyStats tr:nth-child(2) td{font-size:16px}
+  .powerCases{padding:9px}
+  #powerBench .powerTimeline small{font-size:10px}
+  .powerExample h4{font-size:15px}
+  .deckPower,.deckPower summary{font-size:12px}
+}

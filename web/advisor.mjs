@@ -349,7 +349,7 @@ async function render(){
     $("answer").replaceChildren();
     if(kind==="home"){
       disposeDemo=mountHome($("theater"),loadIron,(move,frame)=>combatLabel(move,frame,jp));
-      if(["#versions","#double","#v1.10","#v1.11","#v1.12","#v1.13"].includes(location.hash)) showVersions();
+      if(["#versions","#double","#v1.10","#v1.11","#v1.12","#v1.13","#v1.14"].includes(location.hash)) showVersions();
       if(location.hash==="#wins")requestAnimationFrame(()=>$("wins")?.scrollIntoView({block:"start"}));
       if(/^#compare(?:\/|$)/.test(location.hash))requestAnimationFrame(()=>$("modelMatch")?.scrollIntoView({block:"center"}));
       return;
@@ -434,8 +434,9 @@ $("file").onchange=async e=>{
   }catch{notice("このファイルは読み込めません。アイアンクラッドの非Mod・Act 1〜3のセーブを確認してください。未対応カードや複数回の強化がある場合は手入力してください。")}
 };
 try{
-  const versions=fetchFile("versions.json?v=10").then(data=>setupVersions(data,heroes)).catch(()=>{});
-  [vocab,names,trials]=await Promise.all([fetchFile("vocab.json"),fetchFile("names.json?v=8"),fetchFile("trials.json"),versions]);
+  let versions;
+  [vocab,names,trials,versions]=await Promise.all([fetchFile("vocab.json"),fetchFile("names.json?v=10"),fetchFile("trials.json"),fetchFile("versions.json?v=10").catch(()=>null)]);
+  if(versions)setupVersions(versions,heroes,jp);
   try{const saved=JSON.parse(localStorage.getItem(memory));if(saved){validate(saved);run=saved}}catch{}
   window.onhashchange=()=>{notice();render();window.scrollTo(0,0)};
   render();

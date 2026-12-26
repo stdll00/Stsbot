@@ -172,6 +172,44 @@ try{
   await page.keyboard.press("Escape");
   await page.goto(site+"/#home");
   await page.locator("a.experimentLink").click();
+  const power=page.locator("#versions[open] #powerBench");
+  await power.locator(".powerExample").waitFor();
+  assert.equal(new URL(page.url()).hash,"#v1.14");
+  for(const [j,hero] of ["watcher","silent"].entries()){
+    const report=manifest.powerTrial[hero].report;
+    await power.locator(".powerHeroes button").nth(j).click();
+    const evidence=power.locator(".powerEvidence");
+    await evidence.locator("summary").click();
+    const counts=[manifest.powerTrial[hero].evidence.history,manifest.powerTrial[hero].evidence.fresh];
+    const recorded=counts.map(({all:[n,w]})=>n?`${w} / ${n}`:"該当なし");
+    const tables=evidence.locator("table");
+    const wins=manifest.powerTrial[hero].evidence.rematch.wins.slice(0,2);
+    assert.deepEqual(await tables.first().locator("tr").nth(1).locator("td").allInnerTexts(),wins.map(n=>n+"回"));
+    assert.deepEqual(await tables.last().locator("tr").nth(1).locator("td").allInnerTexts(),recorded);
+    const view=power.locator(".powerExample");
+    for(const i of [0,1]){
+      await power.locator(".caseTabs button").nth(i).click();
+      assert((await view.innerText()).includes(j?"残像":i?"4周":"17周"));
+      const slider=view.locator("input");
+      await slider.press("Home");
+      const first=await view.locator("output").innerText();
+      await slider.press("End");
+      assert.notEqual(await view.locator("output").innerText(),first);
+      await view.locator("summary").click();
+      for(const width of [320,375,820]){
+        await page.setViewportSize({width,height:850});
+        assert(await power.evaluate(el=>el.scrollWidth<=el.clientWidth));
+      }
+    }
+    for(const [i,data] of [report.combined,...report.draws,report.fixed].entries()){
+      await power.locator(".powerSets button").nth(i).click();
+      const rows=power.locator(".supplyStats:not(.powerEvidence)>table tr");
+      for(const [n,floor] of [34,50,55,56,57].entries()){
+        assert.deepEqual(await rows.nth(n+1).locator("td").allInnerTexts(),data.floors[floor].slice(0,2).map(n=>n+"回"));
+      }
+    }
+  }
+  await page.locator('[data-route="v1.13"]').click();
   const route=page.locator("#versions[open] #routeBench");
   await route.waitFor();
   assert.equal(new URL(page.url()).hash,"#v1.13");
@@ -252,7 +290,7 @@ try{
   await page.goto(site+"/#v1.10");
   await chart.locator('[data-panel="horizon"][aria-pressed="true"]').waitFor();
   await page.keyboard.press("Escape");
-  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial),...Object.values(manifest.supplyTrial),...Object.values(manifest.deckTrial),...Object.values(manifest.bossTrial)]){
+  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial),...Object.values(manifest.supplyTrial),...Object.values(manifest.deckTrial),...Object.values(manifest.bossTrial),...Object.values(manifest.powerTrial)]){
     for(const example of examples){
       const id=example.id??example.seed;
       await page.goto(site+"/#compare/"+id);
@@ -261,6 +299,15 @@ try{
       assert.equal(await page.locator("#matchFrom").inputValue(),version==="v1.12"&&example.from==="v1.10"?"v1.12-deck":version);
       assert.equal(await page.locator("#matchVersions").innerText(),example.from+" → "+version);
       assert.equal(await page.locator("#matchResult .matchMove b").count(),2);
+      if(version==="v1.14"){
+        const details=page.locator("#matchResult .deckPower");
+        assert.equal(await details.count(),2);
+        await details.last().locator("summary").click();
+        if(example.seed==="2ZDSSA54PJ2UN"){
+          assert((await details.last().innerText()).includes("残像 2枚"));
+          assert((await page.locator("#matchResult .matchMove b").last().innerText()).includes("残像"));
+        }
+      }
       if(version==="v1.12"||version==="v1.13"){
         const detail=page.locator("#matchResult .matchResources");
         await detail.locator("summary").click();

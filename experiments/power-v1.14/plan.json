@@ -1,0 +1,31 @@
+{
+  "masters": {
+    "draw1": 2889359309521776433,
+    "draw2": 2963186458365034989
+  },
+  "count": 1024,
+  "baseline": {
+    "silent": "v1.10",
+    "watcher": "v1.13"
+  },
+  "version": "v1.14",
+  "measures": [
+    "50",
+    "55",
+    "56",
+    "57"
+  ],
+  "rule": "Two disjoint evaluation draws for both heroes. Include all starts. No tuning after evaluation. Separate archived results.",
+  "fixed": {
+    "silent": {
+      "source": "search-v1.10",
+      "panel": "draw1",
+      "count": 768
+    },
+    "watcher": {
+      "source": "boss-v1.13",
+      "panel": "draw1",
+      "count": 1024
+    }
+  }
+}

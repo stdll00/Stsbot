@@ -32,7 +32,7 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: Check model versions and the published benchmarks
         run: |
-          uv run --locked pytest -q tests/test_model_versions.py tests/test_seed_audit.py tests/test_endgame.py tests/test_double.py tests/test_horizon.py tests/test_supplies.py tests/test_routes.py
+          uv run --locked pytest -q tests/test_model_versions.py tests/test_seed_audit.py tests/test_endgame.py tests/test_double.py tests/test_horizon.py tests/test_supplies.py tests/test_routes.py tests/test_deck_power.py
           uv run --locked python -m scripts.check_late
           uv run --locked python -m scripts.check_act3
           uv run --locked python -m scripts.check_city

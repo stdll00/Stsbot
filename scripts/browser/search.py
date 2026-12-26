@@ -5,10 +5,16 @@ import numpy as np
 if "TurnFeatures" not in globals():
     from stsbot.a20.combat_value import TurnFeatures
     from stsbot.a20.cycles import EscapePlanGuard
+    from stsbot.a20.deck_power import DeckPower
     from stsbot.a20.tactics import SOURCE, VERB
 
 
 def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="silent"):
+    strength = (
+        DeckPower(meta, hero, VERB, SOURCE, require_cycle=config["deckPower"] != "broad")
+        if config.get("deckPower")
+        else None
+    )
     features = TurnFeatures(schema)
     guard = EscapePlanGuard(schema)
     s = features.s
@@ -141,7 +147,17 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             and floor in (53, 54)
             and state[s["decision_kind"]] in (rest, shop, deck, reward)
         ):
-            return prepare(obs, prior, state[s["decision_kind"]])
+            choice = prepare(obs, prior, state[s["decision_kind"]])
+            if strength:
+                selected = choice["action"] if choice else prior
+                override = strength.choose(obs, selected)
+                if override:
+                    return {**(choice or {}), **override, "changed": override["action"] != prior}
+            return choice
+        if strength and state[s["decision_kind"]] in (shop, deck, reward):
+            choice = strength.choose(obs, prior)
+            if choice:
+                return choice
         boss = city and floor == 33 and state[s["turn"]] > 0
         elite = (
             act3
@@ -215,6 +231,9 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         scores = np.zeros(len(ids), dtype=np.float32)
         hp = np.full(len(ids), state[s["hp"]], dtype=np.float32)
         heart = floor == 56
+        progress = strength.combat(obs) if strength and heart else None
+        if progress:
+            bonuses = np.zeros(len(ids), dtype=np.float32)
 
         def utility(win, hp, third):
             if boss:
@@ -260,12 +279,17 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             if len(cut) and (hero == "silent" or floor < 55):
                 p, h, both = evaluate(features(out, cut), value).T
                 scores[ids[cut]] += utility(p, h, both)
+            if progress:
+                bonuses[ids] = np.maximum(bonuses[ids], progress(out, ~done))
+                bonuses[ids[done]] = 0  # A terminal result supersedes any setup.
             live = ~done & ~stop
             if not live.any():
                 break
             moves = follow(out, live, head)
             ids, hp = ids[live], hp[live]
             request[:, 2] = -1
+        if progress:
+            scores += bonuses
         samples = scores.reshape(-1, trials)
         expected = samples.mean(1)
         if floor == 55 and config.get("reserve"):
@@ -280,6 +304,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             "turns": turns,
             "changed": chosen != int(prior),
         }
+        if progress and bonuses.any():
+            result["powerSamples"] = int((bonuses.reshape(-1, trials)[actions == chosen] > 0).sum())
         if floor == 55 and config.get("reserve"):
             result["reserve"] = True
         if floor in (50, 51):
