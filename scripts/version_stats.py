@@ -68,7 +68,7 @@ def benchmark(threshold, minimum=None):
 
 def comparisons():
     """New-vs-old cohorts. Each column pair is measured on exactly the same seeds."""
-    from scripts.model_versions import current_search
+    from scripts.model_versions import v17_search
 
     folder = Path("experiments/browser-v1.7")
     results = []
@@ -89,7 +89,7 @@ def comparisons():
                 for r in read_rows(split, folder)
             ]
         else:
-            threshold = current_search(hero)["city"]["threshold"]
+            threshold = v17_search(hero)["city"]["threshold"]
             rows = [
                 (int(r["prior_floor"]), city_floor(r, threshold)) for r in read_rows(hero, folder)
             ]
@@ -140,7 +140,7 @@ def paired_interval(row, count):
 if __name__ == "__main__":
     from scripts.model_versions import check_versions
 
-    rule = check_versions()["models"]["silent"]["search"]["city"]
+    rule = check_versions()["previous"]["silent"]["search"]["city"]
     data = benchmark(rule["threshold"], rule["minimum"])
     print(data["count"], *data["versions"], "gained lost")
     for stage in data["stages"]:

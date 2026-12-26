@@ -11,7 +11,8 @@ import torch
 from sts_env import EVAL_BIT, train_seed
 from sts_env._native import EnvEpisode
 
-from scripts.model_versions import CITY_VALUES, MODELS
+from scripts.model_versions import CITY_VALUES
+from scripts.model_versions import V1_7_MODELS as MODELS
 from scripts.seed_audit import draw_master
 from scripts.train_city import COHORTS, SOURCE, collect, dataset, fit, fold_of
 from stsbot.a20.combat_value import TurnValue

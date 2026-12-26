@@ -12,7 +12,7 @@ from sts_env import replay_episodes, replay_games, vocab_names
 
 from scripts.ascension_replay import LIVE
 from scripts.ascension_search import REMOVABLE, controls
-from scripts.model_versions import CITY_VALUE, MODELS, check_versions
+from scripts.model_versions import CITY_VALUE, V1_7_MODELS, check_versions, v17_model
 from scripts.play_browser import NativeSearch, metadata
 from scripts.seed_pages import bundle_students
 from stsbot.a20.combat_value import TurnFeatures, TurnValue
@@ -30,7 +30,7 @@ def recheck_collector(row):
     """Compare the cached and fresh search decisions on the exact same final hand."""
     game = Runs(1, 2026, [int(row["game_seed"])], "silent", ascension=row["ascension"])
     bridge = NativeSearch(game)
-    release = check_versions()["models"]["silent"]
+    release = v17_model(check_versions(), "silent")
     if row["version"] != release["version"]:
         raise ValueError("Collector example requires the recorded policy version")
     floor = game.schema.col("scalars", "floor")
@@ -41,7 +41,12 @@ def recheck_collector(row):
 
         def fresh():
             return load(
-                metadata(game), "silent", folder, search=release["search"], advance=bridge.advance
+                metadata(game),
+                "silent",
+                folder,
+                previous=True,
+                search=release["search"],
+                advance=bridge.advance,
             )
 
         original = fresh()
@@ -132,8 +137,8 @@ def inspect(level):
     s = Encoder(schema, "silent").scalars
     features = TurnFeatures(schema)
     value = TurnValue.load(CITY_VALUE)
-    rule = check_versions()["models"]["silent"]["search"]["city"]
-    with np.load(MODELS["silent"]) as params:
+    rule = v17_model(check_versions(), "silent")["search"]["city"]
+    with np.load(V1_7_MODELS["silent"]) as params:
         _, _, guide = SilentGuide.load(params).selector(schema, s)
     reward = schema.code("decision_kind", "CARD_REWARD")
     combat = schema.code("decision_kind", "COMBAT_TURN")

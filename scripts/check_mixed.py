@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from scripts.mixed_city import COHORTS, load_parents
-from scripts.model_versions import check_versions
+from scripts.model_versions import check_versions, v17_model
 from scripts.play_browser import play
 from scripts.seed_audit import matched_row, read_rows, replay
 from scripts.seed_pages import bundle_students
@@ -70,7 +70,7 @@ def frozen_candidate(root, hero, model):
 
 
 def evaluate(root, hero, workers, *, verify=False):
-    model = check_versions()["models"][hero]
+    model = v17_model(check_versions(), hero)
     choice, tests = frozen_candidate(root, hero, model)
     candidate = root / choice["candidate"]
     if verify:

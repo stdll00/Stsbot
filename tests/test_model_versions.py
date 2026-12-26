@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.model_versions import check_versions, current_targets
+from scripts.model_versions import check_versions, current_targets, v17_model
 
 
 def published_metrics(info):
@@ -80,8 +80,8 @@ def test_partial_release_preserves_the_original_benchmark(tmp_path):
     assert current_targets(old) == set()
     old.update(status="live", retired=["silent"])
     assert current_targets(old) == {"defect", "watcher"}
-    assert [m["version"] for m in info["archive"]["silent"]] == ["v1.5", "v1.4", "v1.3"]
-    assert info["previous"]["silent"]["version"] == "v1.6"
+    assert [m["version"] for m in info["archive"]["silent"]] == ["v1.6", "v1.5", "v1.4", "v1.3"]
+    assert info["previous"]["silent"]["version"] == "v1.7"
     old.pop("retired")
     path = tmp_path / "overlap.json"
     path.write_text(json.dumps(info))
@@ -89,12 +89,12 @@ def test_partial_release_preserves_the_original_benchmark(tmp_path):
         check_versions(path)
 
 
-@pytest.mark.parametrize("field", ["trials", "turns", "threshold", "sha256"])
+@pytest.mark.parametrize("field", ["trials", "turns", "assist", "sha256"])
 def test_late_search_is_pinned_to_the_current_silent_release(tmp_path, field):
     info = check_versions()
-    assert "search" not in info["archive"]["silent"][2]
-    assert "act3" not in info["archive"]["silent"][1]["search"]
-    assert "city" not in info["archive"]["silent"][0]["search"]
+    assert "search" not in info["archive"]["silent"][3]
+    assert "act3" not in info["archive"]["silent"][2]["search"]
+    assert "city" not in info["archive"]["silent"][1]["search"]
     path = tmp_path / "wrong-search.json"
     info["models"]["silent"]["search"][field] = 0
     path.write_text(json.dumps(info))
@@ -105,7 +105,7 @@ def test_late_search_is_pinned_to_the_current_silent_release(tmp_path, field):
 @pytest.mark.parametrize("field", ["trials", "turns", "threshold", "sha256"])
 def test_act3_search_is_pinned(tmp_path, field):
     info = check_versions()
-    info["models"]["silent"]["search"]["act3"][field] = 0
+    info["previous"]["silent"]["search"]["act3"][field] = 0
     path = tmp_path / "wrong-act3.json"
     path.write_text(json.dumps(info))
     with pytest.raises(ValueError, match="silent"):
@@ -115,7 +115,7 @@ def test_act3_search_is_pinned(tmp_path, field):
 @pytest.mark.parametrize("field", ["trials", "turns", "threshold", "sha256"])
 def test_act2_boss_search_is_pinned(tmp_path, field):
     info = check_versions()
-    info["models"]["silent"]["search"]["city"][field] = 0
+    info["previous"]["silent"]["search"]["city"][field] = 0
     path = tmp_path / "wrong-city.json"
     path.write_text(json.dumps(info))
     with pytest.raises(ValueError, match="silent"):
@@ -322,7 +322,7 @@ def test_act3_comparison_reproduces_the_homepage():
             key = "before" if variant == "prior" else "after"
             assert [m[key] for m in entry["metrics"]] == expected[:3]
     assert [m["label"] for m in entry["metrics"]] == ["45階到達", "50階到達", "51階到達"]
-    threshold = info["models"]["silent"]["search"]["act3"]["threshold"]
+    threshold = info["previous"]["silent"]["search"]["act3"]["threshold"]
     calls = fights = 0
     with gzip.open(folder / "holdout.jsonl.gz", "rt") as f:
         for i, log in zip(reached, map(json.loads, f), strict=True):
@@ -345,7 +345,7 @@ def test_act3_encounter_parents_are_disjoint():
     with gzip.open(folder / "encounters.jsonl.gz", "rt") as f:
         cases = list(map(json.loads, f))
     metadata = json.loads((folder / "train.json").read_text(encoding="utf8"))
-    threshold = check_versions()["models"]["silent"]["search"]["act3"]["threshold"]
+    threshold = check_versions()["previous"]["silent"]["search"]["act3"]["threshold"]
     assert Counter(r["fold"] for r in cases) == {"fit": 1167, "dev": 242, "test": 254}
     seen = set()
     for fold, n, repeats in (("fit", 873, 24), ("dev", 195, 12), ("test", 190, 0)):
@@ -380,7 +380,7 @@ def test_city_comparison_reproduces_the_homepage():
     )
 
     info = check_versions()
-    threshold = info["previous"]["silent"]["search"]["city"]["threshold"]
+    threshold = info["archive"]["silent"][0]["search"]["city"]["threshold"]
     assert threshold == 0.5
     games = set()
     for split, start, count in (("selection", 0, 100000), ("holdout", START, COUNT)):
@@ -427,7 +427,7 @@ def test_city_comparison_reproduces_the_homepage():
 
     # Only the later, disjoint starts contribute to the chart.
     data = benchmark(threshold)
-    rule = info["models"]["silent"]["search"]["city"]
+    rule = info["previous"]["silent"]["search"]["city"]
     assert info["benchmark"] == benchmark(rule["threshold"], rule["minimum"])
     entry = next(item for item in info["history"] if item["version"] == "v1.6")
     assert entry["hero"] == data["hero"] and entry["metrics"] == metrics(data)
@@ -458,8 +458,8 @@ def test_floor_33_preview_matches_both_native_runs():
     from scripts.version_stats import ROOT, read_rows
 
     info = check_versions()
-    release = info["previous"]["silent"]
-    example = info["models"]["silent"]["examples"][1]
+    release = info["archive"]["silent"][0]
+    example = info["models"]["silent"]["examples"][2]
     assert example["to"] == release["version"]
     with gzip.open(ROOT / f"match-{example['seed']}.json.gz") as f:
         old, new = json.load(f)
@@ -537,13 +537,15 @@ def test_exported_models_match_pytorch(tmp_path):
 
 def test_release_17_reuses_the_published_policy_and_distinct_assistance(tmp_path):
     info = check_versions()
-    assert {r["version"] for r in info["models"].values()} == {"v1.7"}
-    for hero, model in info["models"].items():
-        previous = info["previous"][hero]
+    assert {r["version"] for r in info["models"].values()} == {"v1.7", "v1.17"}
+    for hero in info["models"]:
+        model = v17_model(info, hero)
+        assert model["version"] == "v1.7"
+        previous = info["archive"]["silent"][0] if hero == "silent" else info["previous"][hero]
         assert model["sha256"] == previous["sha256"]
         assert model["search"] != previous.get("search")
         broken = check_versions()
-        broken["models"][hero]["search"] = previous.get("search")
+        v17_model(broken, hero)["search"] = previous.get("search")
         path = tmp_path / (hero + ".json")
         path.write_text(json.dumps(broken))
         with pytest.raises(ValueError, match=hero):
@@ -558,7 +560,7 @@ def test_latest_silent_gate_on_two_additional_cohorts():
     from scripts.version_stats import MASTER, read_rows
 
     info = check_versions()
-    rule = info["models"]["silent"]["search"]["city"]
+    rule = info["previous"]["silent"]["search"]["city"]
     metric = next(m for m in published_metrics(info) if m["hero"] == "silent")
     folder = Path("experiments/browser-v1.7")
     stages = (34, 45, 50, 51, 55, 56, 57)
@@ -698,7 +700,8 @@ def test_all_character_comparison_charts_match_the_release():
         hero = chart["hero"]
         assert hero == metric["hero"] and chart["count"] == metric["count"]
         assert chart["versions"] == [
-            info[section][hero]["version"] for section in ("previous", "models")
+            "v1.6" if hero == "silent" else info["previous"][hero]["version"],
+            "v1.7",
         ]
         for stage in chart["stages"]:
             (before, _, _), (after, gained, lost) = stage["rows"]

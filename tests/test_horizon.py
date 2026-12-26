@@ -6,7 +6,7 @@ from sts_env import EVAL_BIT
 
 from scripts import check_horizon as audit
 from scripts import seed_audit
-from scripts.model_versions import check_versions, combined_release, search_release
+from scripts.model_versions import check_versions, combined_release, search_release, v17_model
 from scripts.play_browser import parse_seed
 
 
@@ -14,7 +14,7 @@ def test_search_release_changes_only_one_encounter(tmp_path):
     info = check_versions()
     assert search_release(info, "ironclad") is None
     for h, spec in info["searchTrial"].items():
-        baseline = combined_release(info, h) if h == "watcher" else info["models"][h]
+        baseline = combined_release(info, h) if h == "watcher" else v17_model(info, h)
         assert spec["from"] == baseline["version"]
         change = (
             {"heart": spec["budget"]}

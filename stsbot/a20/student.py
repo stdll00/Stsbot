@@ -1,5 +1,6 @@
 """A small, permutation-equivariant policy over the current legal choices."""
 
+import json
 from types import SimpleNamespace
 from typing import NamedTuple
 
@@ -297,6 +298,7 @@ class Student(nn.Module):
         self.endgame_floor = None
         self.city = None
         self.guide = None
+        self.pattern_policy = None
         self.dims = (states, moves)
         self.embedding = nn.Embedding(sum(VOCABS), 8)
         self.move = nn.Sequential(
@@ -313,6 +315,10 @@ class Student(nn.Module):
             encode = RichEncoder(schema, self.character, self.tactical)
             if self.guide is not None:
                 encode = self.guide.bind(encode, schema)
+            if self.pattern_policy is not None:
+                from .pattern_policy import bind
+
+                return bind(self, encode, schema)
             return encode
         return Encoder(schema, self.character, self.tactical)
 
@@ -354,6 +360,10 @@ class Student(nn.Module):
         ):
             raise ValueError("Act 2 combat requires a Silent actor before the late policy")
         meta = {} if self.forecast is None else {"forecast_scale": self.forecast.scale}
+        if self.pattern_policy is not None:
+            if self.refine is None:
+                raise ValueError("A pattern policy requires a refined base")
+            meta["pattern_policy"] = json.dumps(self.pattern_policy, allow_nan=False)
         if self.refine is not None:
             meta["refine_states"] = self.refine.states
         if self.endgame is not None:
@@ -411,6 +421,10 @@ class Student(nn.Module):
                 if character != "silent" or model.refine is None:
                     raise ValueError("Unexpected Silent guide")
                 model.guide = SilentGuide.load(data)
+            if "pattern_policy" in data:
+                if model.refine is None:
+                    raise ValueError("Missing pattern policy base")
+                model.pattern_policy = json.loads(str(data["pattern_policy"]))
             model.load_state_dict(
                 {
                     k: torch.from_numpy(data[k])
@@ -426,6 +440,7 @@ class Student(nn.Module):
                         "guide_cards",
                         "guide_relics",
                         "guide_options",
+                        "pattern_policy",
                     )
                 }
             )

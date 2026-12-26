@@ -116,7 +116,7 @@ try{
     const win=page.locator("#matchResult>div").last();
     assert((await win.innerText()).includes("心臓撃破"));
     if(manifest.trial[hero]){
-      assert.equal(await page.locator("#matchFrom").inputValue(),manifest.models[hero].version);
+      assert.equal(await page.locator("#matchFrom").inputValue(),hero==="silent"?manifest.trial[hero].version:manifest.models[hero].version);
       assert((await win.innerText()).includes("検証版 "+entry.version));
     }
     await win.getByText("撃破の手").click();

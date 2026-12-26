@@ -34,9 +34,9 @@ assert.equal(three.win,false);
 assert.match(deckStatus("watcher",unsafe).title,/攻撃時/);
 assert.match(deckStatus("watcher",{...safe,relics:["Snecko Eye"]}).title,/変動/);
 const versions=JSON.parse(readFileSync("runs/advisor-site/versions.json"));
-assert.equal(parseSeed(versions.models.silent.example),"9225106750088465577");
+assert.equal(parseSeed(versions.models.silent.example),"14844251423900290996");
 assert.deepEqual(versions.models.silent.examples.map(e=>parseSeed(e.seed)),
-  ["9225106750088465577","17581108320874744813","9976855668059727242","14503501355134772913"]);
+  ["14844251423900290996","9225106750088465577","17581108320874744813","9976855668059727242","14503501355134772913"]);
 for(const hero of Object.keys(versions.previous)){
   const model=versions.models[hero];
   assert.notEqual(model.version,versions.previous[hero].version);
@@ -140,9 +140,9 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
   const extra={silent:[[848,56,7]],defect:[[809,55,33]],watcher:[[629,55,17],[654,55,0],[681,55,13]]};
   const double={defect:[[689,50,0]],watcher:[[519,50,0],[598,50,0]]};
   const combined={defect:[[740,55,0]],watcher:[[670,55,20],[640,55,0]]};
-  const recordings={"v1.7":expected,"v1.8":extra,"v1.9":double,"v1.9.1":combined};
+  const recordings={"v1.17":{silent:[[24,3,0],...expected.silent]},"v1.7":expected,"v1.8":extra,"v1.9":double,"v1.9.1":combined};
   for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial,versions.searchTrial,versions.supplyTrial,versions.deckTrial,versions.bossTrial,versions.powerTrial,versions.stanceTrial].flatMap(Object.entries)){
-    const trial=version!=="v1.7";
+    const trial=version!=="v1.7"&&version!=="v1.17";
     const horizon=version==="v1.10";
     const supplies=version==="v1.11"||version==="v1.12";
     const trained=version==="v1.13";
@@ -157,11 +157,18 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
       await assert.rejects(unpackExample(bytes,{...example,to:"v0.0"},hero,version),/version mismatch/);
       assert.equal(current.previous,example.to??false);
       const at=firstDifference(old.frames,current.frames);
-      const shared=sharedDecisions(old,version,true);
+      const target=version==="v1.17"&&n>0?"v1.7":version;
+      const shared=sharedDecisions(old,target,true);
       if(hero==="ironclad"){
         assert.equal(shared,0);
         assert.equal(current.frames[at].keyGuard.reason,"smoke");
         assert.deepEqual([old.endFloor,current.endFloor],[52,57]);
+      }else if(target==="v1.17"){
+        assert.equal(shared,0);
+        assert.equal(current.frames[at].silentAssist,"shop/Pain");
+        assert.match(recommendation(current.frames[at]),/呪い/);
+        const remove=current.frames[at+1];
+        assert.equal(remove.moves.find(m=>m.id===remove.chosen).name,"Pain");
       }else if(power){
         assert.equal(shared,0);
         const result=current.frames[at].search;
@@ -201,10 +208,10 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
           assert.equal(sharedDecisions({...old,version:"v1.6"},version,true),0);
         }
         assert.deepEqual(old.frames.slice(0,shared),current.frames.slice(0,shared));
-        assert.equal(sharedDecisions({...old,frames:old.frames.slice(0,shared-1)},version,true),shared-1);
+        assert.equal(sharedDecisions({...old,frames:old.frames.slice(0,shared-1)},target,true),shared-1);
       }
       assert.equal(sharedDecisions(old,version,false),0);
-      if(!trial)assert.equal(sharedDecisions(old,"v1.8",true),0);
+      if(!trial&&target!=="v1.17")assert.equal(sharedDecisions(old,"v1.8",true),0);
       assert.deepEqual([at,current.frames[at].floor,current.hp],cases[n]);
       for(const replay of [old,current]){
         engine.start(BigInt(replay.seed),index);

@@ -70,6 +70,14 @@ def freeze(directory, *, archived=False):
     info = check_versions()
     if archived:
         # Use the recorded implementation to reproduce the v1.7 audit byte for byte.
+        examples = info["models"]["silent"]["examples"][1:]
+        examples[0].pop("to")
+        info["models"]["silent"] = {
+            **info["previous"]["silent"],
+            "example": examples[0]["seed"],
+            "examples": examples,
+        }
+        info["previous"]["silent"] = info["archive"]["silent"][0]
         archive = Path("experiments/generalization-v1.7")
         bundle_students(
             directory, search_source=archive / "search.py", policy_source=archive / "policy.py"

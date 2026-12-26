@@ -218,7 +218,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
     const actFour=enhanced||["v1.11","v1.12","v1.13"].includes(now.version);
     const at=firstDifference(old.frames,now.frames);
     el("matchVersions").textContent=old.version+" → "+now.version;
-    const early=sharedDecisions(old,now.version,modelHash(old.hero,old.version)===modelHash(now.hero))===old.frames.length;
+    const early=sharedDecisions(old,now.version,modelHash(old.hero,old.version)===modelHash(now.hero,now.version))===old.frames.length;
     const same=early?"同じ行動をとる区間で終了":"最後まで同じ行動";
     const where=at<0?same:`最初に手が分かれたのは${old.frames[at].floor===0?"ネオー":old.frames[at].floor+"階"}（${at+1}手目）`;
     status.textContent=`${recording?"保存済み":"端末で計算"}　${heroes[now.hero]}　${formatSeed(now.seed)}　·　${where}`;

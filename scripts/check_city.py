@@ -32,7 +32,7 @@ def verify(split, hero="silent"):
     ]
     assert [trace["index"] for trace in traces] == expected
     manifest = check_versions()
-    release = manifest["previous" if hero == "silent" else "models"][hero]
+    release = manifest["archive"]["silent"][0] if hero == "silent" else manifest["models"][hero]
     threshold = release["search"]["city"]["threshold"]
     schema = Runs(1, 0, character=hero).schema
     features = TurnFeatures(schema)

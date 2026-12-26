@@ -4,7 +4,7 @@ import json
 import pytest
 
 from scripts import check_endgame, confirm_mixed, seed_audit
-from scripts.model_versions import check_versions, trial_release
+from scripts.model_versions import check_versions, trial_release, v17_model
 from scripts.play_browser import parse_seed
 
 
@@ -12,7 +12,7 @@ def test_trials_only_extend_the_published_policy_at_act_four(tmp_path):
     info = check_versions()
     assert trial_release(info, "ironclad") is None
     for hero, start in check_endgame.START.items():
-        live = info["models"][hero]
+        live = v17_model(info, hero)
         trial = trial_release(info, hero)
         assert "final" not in live["search"]
         assert trial["sha256"] == live["sha256"]

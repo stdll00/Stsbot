@@ -11,7 +11,7 @@ from sts_env import EVAL_BIT, train_seed, vocab_names
 from sts_env._native import EnvEpisode
 from torch.nn import functional as F
 
-from scripts.model_versions import MODELS
+from scripts.model_versions import V1_7_MODELS as MODELS
 from stsbot.a20.combat_value import TurnFeatures, TurnValue
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.long_train import device_batch, dump

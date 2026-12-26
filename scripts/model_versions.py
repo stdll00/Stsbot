@@ -7,6 +7,7 @@ import re
 from datetime import date
 from pathlib import Path
 
+SILENT_VALUE = Path("models/a20/silent/planner/value.npz")
 LATE_VALUE = Path("models/a20/silent/planner/late.npz")
 ACT3_VALUE = Path("models/a20/silent/planner/act3.npz")
 CITY_VALUES = {
@@ -28,18 +29,23 @@ TRIALS = (
     "powerTrial",
     "stanceTrial",
 )
-# Alternate student files. Silent reuses its main weights for every retained edition.
+# Alternate student files. Silent editions through v1.16 share city-route weights.
 ALTERNATE = {
     "silent": Path("models/a20/silent/city-route.npz"),
     "defect": Path("models/a20/defect/paired.npz"),
     "watcher": Path("models/a20/watcher/paired.npz"),
 }
-MODELS = {
+V1_7_MODELS = {
     "ironclad": Path("models/a20/grouped.npz"),
-    "silent": Path("models/a20/silent/city-route.npz"),
+    "silent": ALTERNATE["silent"],
     "defect": Path("models/a20/defect/keyed.npz"),
     "watcher": Path("models/a20/watcher/keyed.npz"),
 }
+MODELS = {**V1_7_MODELS, "silent": Path("models/a20/silent/engines.npz")}
+
+
+def v17_model(info, hero):
+    return info["previous" if hero == "silent" else "models"][hero]
 
 
 def targets(entry):
@@ -77,6 +83,17 @@ def silent_search(*, act3, city=False):
 
 
 def current_search(hero):
+    if hero != "silent":
+        return v17_search(hero)
+    return {
+        "assist": True,
+        "sha256": hashlib.sha256(SILENT_VALUE.read_bytes()).hexdigest(),
+        "trials": 4,
+        "turns": 2,
+    }
+
+
+def v17_search(hero):
     if hero == "ironclad":
         return {"protection": True}
     if hero == "silent":
@@ -98,7 +115,7 @@ def trial_release(info, hero):
     spec = info.get("trial", {}).get(hero)
     if not spec:
         return None
-    current = info["models"][hero]
+    current = v17_model(info, hero)
     return {
         **current,
         "version": spec["version"],
@@ -110,7 +127,7 @@ def double_release(info, hero):
     spec = info.get("doubleBoss", {}).get(hero)
     if not spec:
         return None
-    current = info["models"][hero]
+    current = v17_model(info, hero)
     return {
         **current,
         "version": spec["version"],
@@ -137,7 +154,7 @@ def search_release(info, hero):
         old = combined_release(info, hero)
         change = {"heart": spec["budget"]}
     else:
-        old = info["models"][hero]
+        old = v17_model(info, hero)
         change = {"city": {**old["search"]["city"], **spec["budget"]}}
     if old["version"] != spec["from"]:
         raise ValueError("Incompatible search baseline")
@@ -272,9 +289,9 @@ def check_versions(path=Path("web/versions.json")):
             raise ValueError("Stale browser release")
         if entry.get("metrics") and not entry.get("sample"):
             raise ValueError("Measurements need an evaluation cohort")
-    for hero, source in MODELS.items():
+    for hero, source in V1_7_MODELS.items():
         old = info["previous"][hero]
-        search = silent_search(act3=True, city=True) if hero == "silent" else None
+        search = v17_search(hero) if hero == "silent" else None
         if (
             old["family"] != source.stem
             or old.get("search") != search
@@ -292,7 +309,12 @@ def check_versions(path=Path("web/versions.json")):
     # All archived Silent versions share one policy file. Only the search budgets differ.
     archived = info.get("archive", {}).get("silent", [])
     old = info["previous"]["silent"]
-    expected = {"v1.5": silent_search(act3=True), "v1.4": silent_search(act3=False), "v1.3": None}
+    expected = {
+        "v1.6": silent_search(act3=True, city=True),
+        "v1.5": silent_search(act3=True),
+        "v1.4": silent_search(act3=False),
+        "v1.3": None,
+    }
     if info.get("archive", {}).keys() != ALTERNATE.keys() or len(archived) != len(expected):
         raise ValueError("Invalid archived browser release for silent")
     for item, (version, search) in zip(archived, expected.items(), strict=True):
@@ -349,7 +371,7 @@ def check_versions(path=Path("web/versions.json")):
             if hero not in info.get(key, {}):
                 continue
             spec = info[key][hero]
-            baseline = live["version"]
+            baseline = v17_model(info, hero)["version"]
             if key == "combinedTrial":
                 baseline = info["doubleBoss"][hero]["version"]
             if key in (
@@ -388,7 +410,11 @@ def check_versions(path=Path("web/versions.json")):
                 raise ValueError("Invalid comparison seed")
             recording_ids.add(recording_id)
             if example in examples and version != (
-                live["version"] if example["from"] == old["version"] else old["version"]
+                live["version"]
+                if example["from"] == old["version"]
+                else "v1.7"
+                if example["from"] == "v1.6"
+                else "v1.6"
             ):
                 raise ValueError("Invalid comparison target")
             folder = Path("experiments") / ("browser-" + version)

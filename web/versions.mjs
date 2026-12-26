@@ -28,7 +28,7 @@ export function comparisonsFor(hero){
   function add(release,from,kind,label,key=release?.version){
     if(release)choices.push({key,from,to:release.version,kind,label:from+" → "+release.version+" "+label});
   }
-  add(trials?.[hero],active,"trial","検証版",active);
+  add(trials?.[hero],hero==="silent"?previous[hero].version:active,"trial","検証版",hero==="silent"?trials?.[hero]?.version:active);
   add(doubles?.[hero],active,"double","連戦");
   add(combined?.[hero],doubles?.[hero]?.version,"combined","連戦＋終盤");
   const test=horizon?.[hero];
@@ -109,7 +109,7 @@ function metadata(entry,heroes){
 function checkpoint(hero,label,model){
   const card=node("div");
   card.dataset.character=hero;
-  const family=model.family+(model.search?.protection?" + 鍵・生存判断":model.search?.act3?" + 第2〜4幕の先読み":model.search?.city?" + 第2幕の先読み":"");
+  const family=model.family+(model.search?.assist?" + 呪い対策・終盤の先読み":model.search?.protection?" + 鍵・生存判断":model.search?.act3?" + 第2〜4幕の先読み":model.search?.city?" + 第2幕の先読み":"");
   card.append(node("b",label),node("code",model.version),node("small",family+" ・ "+model.date.replaceAll("-",".")));
   card.title="SHA-256  "+model.sha256;
   return card;
@@ -306,7 +306,7 @@ function changes(entry,heroes,models){
     row.append(box);
   }
   if(entry.sample)row.append(node("small",entry.sample,"versionSample"));
-  const archived=model?.examples?.find(item=>item.to===entry.version);
+  const archived=model?.examples?.find(item=>(item.to??model.version)===entry.version);
   if(archived)row.append(replayLink(archived,archived.from+" と比較したプレイ例を見る"));
   if(entry.url?.startsWith("https://")){
     const link=node("a","詳細を見る ↗");
@@ -728,7 +728,7 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
   wins=victories;
   trials={};
   for(const [hero,spec] of Object.entries(trial)){
-    const model=models[hero];
+    const model=hero==="silent"?prior[hero]:models[hero];
     trials[hero]={...model,version:spec.version,examples:spec.examples,search:{...model.search,final:spec.final}};
   }
   doubles={};
@@ -743,7 +743,7 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
   }
   horizon={};
   for(const [hero,spec] of Object.entries(searchTrial)){
-    const model=hero==="watcher"?combined[hero]:models[hero];
+    const model=hero==="watcher"?combined[hero]:hero==="silent"?prior[hero]:models[hero];
     const change=hero==="watcher"?{heart:spec.budget}:{city:{...model.search.city,...spec.budget}};
     horizon[hero]={...model,...spec,search:{...model.search,...change}};
   }

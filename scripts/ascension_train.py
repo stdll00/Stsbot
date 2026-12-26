@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 import torch
 
-from scripts.model_versions import MODELS
+from scripts.model_versions import V1_7_MODELS as MODELS
 from stsbot.a20.characters import SEARCH_CHARACTERS
 from stsbot.a20.environment import Runs
 from stsbot.a20.long_train import Trainer, dump, save

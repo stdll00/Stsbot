@@ -11,7 +11,10 @@ if "Encoder" not in globals():
     from scripts.browser.search import make_search
     from stsbot.a20.approach import Offers as make_offers
     from stsbot.a20.keys import KeyGuard
+    from stsbot.a20.pattern_policy import PatternOffers, accepts
     from stsbot.a20.refinement import EncounterFeatures
+    from stsbot.a20.silent_assist import SilentAssist
+    from stsbot.a20.silent_engines import SilentEngines, accept
     from stsbot.a20.silent_guide import SilentGuide
     from stsbot.a20.student import LAYOUT, OFFSETS, TABLES, Encoder, layout
 
@@ -63,11 +66,23 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
             if not k.startswith(("critic.", "forecast.")) and ".value." not in k
         }
     act3 = (search or {}).get("act3")
+    assisted = (search or {}).get("assist")
+    patterns = None
+    if "pattern_policy" in params:
+        patterns = json.loads(str(params["pattern_policy"]))
+        drafts = PatternOffers(schema, hero)
+        engines = SilentEngines(drafts, schema)
+    if assisted:
+        if hero != "silent" or not patterns:
+            raise ValueError("Silent assist requires the engines checkpoint")
+        assist = SilentAssist(schema)
     if search:
         if advance is None:
             raise ValueError("Expected a simulator for lookahead")
         if hero == "silent":
-            with np.load(Path(directory) / "late.npz") as value:
+            with np.load(
+                Path(directory) / ("silent-value.npz" if assisted else "late.npz")
+            ) as value:
                 params.update({"late." + k: value[k] for k in value.files})
         if search.get("double"):
             revision = "-168" if search["double"].get("checkpoint") == 168 else ""
@@ -190,7 +205,7 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
         head = "endgame." if late is not None and s[fields.floor] >= late else "refine."
         if boss_fight(s):
             head = "city."
-        if search and hero == "silent" and s[fields.floor] == 56:
+        if search and not assisted and hero == "silent" and s[fields.floor] == 56:
             head = "late.heart."
         return batch_scores({k: obs[k][None] for k in encoder_tables}, head)
 
@@ -220,7 +235,7 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
         if late is not None:
             if boss_fight(obs["scalars"]):
                 result["city"] = True
-            if search and hero == "silent" and obs["scalars"][fields.floor] == 56:
+            if search and not assisted and hero == "silent" and obs["scalars"][fields.floor] == 56:
                 result["heart"] = True
             action = guided(obs)
             if action is not None:
@@ -241,6 +256,26 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
                         result["deckGuide"] = True
             else:
                 action = np.flatnonzero(obs["mask"])[values.argmax()]
+            if patterns and 16 <= obs["scalars"][fields.floor] < 50 and len(values) > 1:
+                batch = {k: obs[k][None] for k in encoder_tables}
+                draft = drafts.eligible(batch)[0]
+                if draft or engines.upgrades(batch)[0]:
+                    prior = action
+                    if draft:
+                        proposal = drafts.proposal(batch, 0, prior, planning=True)
+                        if proposal and accepts(patterns, proposal):
+                            action = proposal["action"]
+                    candidate = engines.propose(batch, 0, prior, action)
+                    if candidate and accept(patterns["silent_engines"], candidate):
+                        action = candidate["action"]
+                    if action != prior:
+                        result["guide"] = int(action)
+                        result["deckGuide"] = True
+            if assisted:
+                move, reason = assist.choose(obs, action, "combined")
+                if move != action:
+                    action = move
+                    result.update(guide=int(move), silentAssist=reason)
             if search:
                 decision = plan(obs, action)
                 if decision:

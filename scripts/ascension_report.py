@@ -11,7 +11,7 @@ from sts_env import eval_seed
 from scripts.ascension_eval import digest
 from scripts.ascension_replay import replay
 from scripts.ascension_search import controls, entry, fork_floor, paired
-from scripts.model_versions import MODELS
+from scripts.model_versions import V1_7_MODELS as MODELS
 from stsbot.a20.compare import mcnemar
 from stsbot.a20.environment import Runs
 

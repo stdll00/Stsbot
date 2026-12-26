@@ -21,12 +21,26 @@ from scripts.model_versions import (
     DOUBLE_VALUES,
     LATE_VALUE,
     MODELS,
+    SILENT_VALUE,
+    V1_7_MODELS,
     WATCHER_RETRAINED,
     check_versions,
     comparison_examples,
 )
 from scripts.run_demo import option, run_state
-from stsbot.a20 import approach, build, heart, itinerary, silent_guide, student
+from stsbot.a20 import (
+    approach,
+    build,
+    heart,
+    heart_patterns,
+    itinerary,
+    pattern_distance,
+    pattern_policy,
+    silent_assist,
+    silent_engines,
+    silent_guide,
+    student,
+)
 from stsbot.a20.box_plan import BoxPlan
 from stsbot.a20.combat_value import TurnFeatures
 from stsbot.a20.cycles import EscapePlanGuard
@@ -127,6 +141,50 @@ def guide_source():
     ]
 
 
+def silent_source():
+    """Export only the NumPy decisions. Keep the two feature functions in separate scopes."""
+    engines = [
+        *(
+            f"{k} = {getattr(silent_engines, k)!r}"
+            for k in ("COPIES", "IMAGE", "WRAITH", "CATALYST")
+        ),
+        *(
+            inspect.getsource(getattr(silent_engines, k))
+            for k in ("count", "alternative", "change", "SilentEngines", "features", "accept")
+        ),
+        "return SilentEngines, accept",
+    ]
+    patterns = [
+        "from collections import Counter",
+        *map(
+            inspect.getsource,
+            (
+                heart_patterns.evaluate,
+                heart_patterns.rank,
+                pattern_distance.gaps,
+                pattern_distance.progress,
+                pattern_policy.completions,
+                pattern_policy.PatternOffers,
+                pattern_policy.features,
+                pattern_policy.accepts,
+            ),
+        ),
+        "def engines():",
+        indent("\n".join(engines), "    "),
+        "return PatternOffers, accepts, *engines()",
+    ]
+    return [
+        "def pattern_rules():",
+        indent("\n".join(patterns), "    "),
+        "PatternOffers, accepts, SilentEngines, accept = pattern_rules()",
+        *(
+            f"{k} = {getattr(silent_assist, k)!r}"
+            for k in ("EVENTS", "CURSES", "SEVERE", "IRON_EVENTS")
+        ),
+        inspect.getsource(silent_assist.SilentAssist),
+    ]
+
+
 def bundle_students(out, *, search_source=BRIDGE / "search.py", policy_source=BRIDGE / "policy.py"):
     """Reuse the training encoder, with its single torch conversion left as numpy."""
     layout = student.layout
@@ -166,6 +224,7 @@ def bundle_students(out, *, search_source=BRIDGE / "search.py", policy_source=BR
         inspect.getsource(EncounterFeatures),
         inspect.getsource(KeyGuard),
         *guide_source(),
+        *(silent_source() if policy_source == BRIDGE / "policy.py" else []),
         source.replace(conversion, "return globals_, moves, ids, actions"),
         search_source.read_text(encoding="utf8"),
         (BRIDGE / "protect.py").read_text(encoding="utf8"),
@@ -173,13 +232,15 @@ def bundle_students(out, *, search_source=BRIDGE / "search.py", policy_source=BR
     ]
     (out / "policy.py").write_text("\n".join(header), encoding="utf8")
     shutil.copyfile(LATE_VALUE, out / "late.npz")
+    shutil.copyfile(SILENT_VALUE, out / "silent-value.npz")
     shutil.copyfile(ACT3_VALUE, out / "act3.npz")
     shutil.copyfile(WATCHER_RETRAINED, out / "watcher-double-168.npz")
     for hero, source in DOUBLE_VALUES.items():
         shutil.copyfile(source, out / f"{hero}-double.npz")
+    models = MODELS if policy_source == BRIDGE / "policy.py" else V1_7_MODELS
     for hero, previous in ALTERNATE.items():
         shutil.copyfile(CITY_VALUES[hero], out / f"{hero}-city.npz")
-        shutil.copyfile(MODELS[hero], out / f"{hero}.npz")
+        shutil.copyfile(models[hero], out / f"{hero}.npz")
         shutil.copyfile(previous, out / f"{hero}-previous.npz")
 
 

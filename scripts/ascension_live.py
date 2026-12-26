@@ -1,4 +1,4 @@
-"""Run the published policies unchanged, using paired Neow seeds at each ascension."""
+"""Run the v1.7 policies unchanged, using paired Neow seeds at each ascension."""
 
 import argparse
 import gzip
@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import torch
 from sts_env import eval_seed
 
-from scripts.model_versions import MODELS, check_versions
+from scripts.model_versions import MODELS, check_versions, v17_model
 from scripts.play_browser import play
 from scripts.seed_pages import bundle_students
 from stsbot.a20.teacher import prepare
@@ -22,7 +22,8 @@ def initialize(folder, teacher):
     global directory, load, releases, root, ready
     directory, root, ready = folder, teacher, False
     load = runpy.run_path(str(folder / "policy.py"))["load_policy"]
-    releases = check_versions()["models"]
+    manifest = check_versions()
+    releases = {hero: v17_model(manifest, hero) for hero in manifest["models"]}
 
 
 def run(job):

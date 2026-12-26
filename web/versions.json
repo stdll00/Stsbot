@@ -20,37 +20,32 @@
       ]
     },
     "silent": {
-      "version": "v1.7",
-      "family": "city-route",
-      "date": "2026-12-22",
-      "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
-      "example": "2QJ6MVIUYU3UC",
+      "version": "v1.17",
+      "family": "engines",
+      "date": "2026-12-27",
+      "sha256": "c9eb4a56307e283c442b40efa7ceb980f71f5dd51200f6f6452ec70ac712412f",
+      "example": "4DR6FMESZAQTG",
       "search": {
-        "sha256": "78c98ad7c3b3f2cdff1844abf974ff7b5fa5bdcfa648d558b2f2437e756e3e49",
-        "trials": 2,
-        "turns": 1,
-        "threshold": 0.2,
-        "act3": {
-          "sha256": "d0377409b4b5efa7faddead3e867156abae8744b2eeb5836218d9aeebad66514",
-          "trials": 2,
-          "turns": 2,
-          "threshold": 0.75
-        },
-        "city": {
-          "sha256": "3e24c67f2ac7ca2403af71eafbd18a8d06332fddab6a09a3607228fafc6039e3",
-          "trials": 2,
-          "turns": 2,
-          "threshold": 0.9,
-          "minimum": 0.005
-        }
+        "assist": true,
+        "sha256": "5d9af70f90327d452522e48b0b3c78ef1c98da9e48cf1b4786088fec9ff59bfb",
+        "trials": 4,
+        "turns": 2
       },
       "examples": [
+        {
+          "seed": "4DR6FMESZAQTG",
+          "from": "v1.7",
+          "label": "痛みを優先して削除",
+          "detail": "3階の店でポーションの購入を見送り、呪い「痛み」を削除。旧版は20階、新版は33階まで到達。",
+          "sha256": "5bf68fad6c3558f0f6e615da6a15f9fd2dbe7429b3383fb88f7bad34d39c6cf9"
+        },
         {
           "seed": "2QJ6MVIUYU3UC",
           "from": "v1.6",
           "label": "チャンプ戦から55階へ",
           "detail": "33階の初手がアドレナリンから金切り声＋に変わり、第4幕の矛と盾に到達。",
-          "sha256": "6d0348809db4eafa5a015f4fddfecd8a276af545fb5ca71acf05bd99e5a06567"
+          "sha256": "6d0348809db4eafa5a015f4fddfecd8a276af545fb5ca71acf05bd99e5a06567",
+          "to": "v1.7"
         },
         {
           "seed": "573B8GB4KX5VD",
@@ -128,6 +123,14 @@
     }
   },
   "history": [
+    {
+      "version": "v1.17",
+      "date": "2026-12-27",
+      "hero": "silent",
+      "status": "live",
+      "title": "サイレントの呪い対策と終盤の先読み",
+      "summary": "PC版と同じく、カード削除では痛み・凡庸・後悔の順に優先します。店とイベントでも呪いに対処し、デッキの組み合わせを考慮します。50・51・55・56階では山札4通りで2ターン先まで評価します。"
+    },
     {
       "version": "v1.16",
       "date": "2026-12-26",
@@ -243,6 +246,7 @@
       "version": "v1.7",
       "date": "2026-12-22",
       "status": "live",
+      "retired": ["silent"],
       "hero": "all",
       "title": "4キャラの判断を更新",
       "summary": "アイアンクラッドは鍵の取り逃しと即敗北を確認。サイレントは33階の先読み条件を調整しました。ディフェクトとウォッチャーは新しい専用モデルで第2幕のボス戦を1ターン先まで読みます。",
@@ -631,7 +635,7 @@
       "sha256": "eabde4e920ac4462cb60d47e71ac46a0bdc0ad894339435e4593a48d540ffdd5"
     },
     "silent": {
-      "version": "v1.6",
+      "version": "v1.7",
       "family": "city-route",
       "date": "2026-12-22",
       "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
@@ -650,7 +654,8 @@
           "sha256": "3e24c67f2ac7ca2403af71eafbd18a8d06332fddab6a09a3607228fafc6039e3",
           "trials": 2,
           "turns": 2,
-          "threshold": 0.5
+          "threshold": 0.9,
+          "minimum": 0.005
         }
       }
     },
@@ -669,6 +674,30 @@
   },
   "archive": {
     "silent": [
+      {
+        "version": "v1.6",
+        "family": "city-route",
+        "date": "2026-12-22",
+        "sha256": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
+        "search": {
+          "sha256": "78c98ad7c3b3f2cdff1844abf974ff7b5fa5bdcfa648d558b2f2437e756e3e49",
+          "trials": 2,
+          "turns": 1,
+          "threshold": 0.2,
+          "act3": {
+            "sha256": "d0377409b4b5efa7faddead3e867156abae8744b2eeb5836218d9aeebad66514",
+            "trials": 2,
+            "turns": 2,
+            "threshold": 0.75
+          },
+          "city": {
+            "sha256": "3e24c67f2ac7ca2403af71eafbd18a8d06332fddab6a09a3607228fafc6039e3",
+            "trials": 2,
+            "turns": 2,
+            "threshold": 0.5
+          }
+        }
+      },
       {
         "version": "v1.5",
         "family": "city-route",

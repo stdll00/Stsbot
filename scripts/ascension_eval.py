@@ -9,7 +9,7 @@ from pathlib import Path
 import torch
 
 from scripts.ascension_train import LADDER, SCHEDULES
-from scripts.model_versions import MODELS
+from scripts.model_versions import V1_7_MODELS as MODELS
 from stsbot.a20.evaluate import play_indices, summarize
 from stsbot.a20.long_train import device_batch
 from stsbot.a20.student import Student

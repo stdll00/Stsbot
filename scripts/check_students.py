@@ -19,6 +19,7 @@ from scripts.model_versions import (
     search_release,
     stance_release,
     supply_release,
+    v17_model,
 )
 from scripts.play_browser import NativeSearch
 from stsbot.a20.environment import Runs
@@ -48,7 +49,7 @@ def check_search(out, meta, release, load_policy):
     old = load_policy(meta, "silent", out, previous=True)(obs)
     assert "search" not in old
     assert np.flatnonzero(obs["mask"])[np.argmax(old["scores"])] == example["prior"]
-    predict = load_policy(meta, "silent", out, search=params, advance=bridge.advance)
+    predict = load_policy(meta, "silent", out, previous=True, search=params, advance=bridge.advance)
     result = bridge.predict(predict, obs)
     steps = bridge.steps
     np.testing.assert_array_equal(old["scores"], result["scores"])
@@ -64,8 +65,13 @@ def check_search(out, meta, release, load_policy):
     game = Runs(1, 2026, [14503501355134772913], character="silent")
     bridge = NativeSearch(game, record=True)
     # The archived Heart win used v1.6's original 50% gate.
-    v16 = check_versions()["previous"]["silent"]["search"]
-    predict = load_policy(meta, "silent", out, search=v16, advance=bridge.advance)
+    manifest = check_versions()
+    v16 = manifest["archive"]["silent"][0]["search"]
+    assisted = manifest["models"]["silent"]["search"]
+    assert hashlib.sha256((out / "silent-value.npz").read_bytes()).hexdigest() == assisted["sha256"]
+    live = load_policy(meta, "silent", out, search=assisted, advance=bridge.advance)
+    live_steps = []
+    predict = load_policy(meta, "silent", out, previous=True, search=v16, advance=bridge.advance)
     floor = game.schema.col("scalars", "floor")
     verified = set()
     expected = trace["prefix"] + trace["planned"]
@@ -84,6 +90,22 @@ def check_search(out, meta, release, load_policy):
                 assert result["search"]["action"] == action
                 assert bool(result.get("heart")) == (stage == 56)
                 assert steps
+            current = bridge.predict(live, obs)
+            if stage == 33:
+                assert "search" not in current and not bridge.steps
+            else:
+                search = current["search"]
+                assert "heart" not in current and bridge.steps
+                assert (search["trials"], search["turns"]) == (4, 2)
+                assert obs["mask"][search["action"]]
+                live_steps.append(
+                    {
+                        "seed": "14503501355134772913",
+                        "prefix": expected[:i],
+                        "chosen": search["action"],
+                        "steps": bridge.steps,
+                    }
+                )
             verified.add(stage)
         assert bool(game.step([action])["terminated"][0]) == (i == len(expected) - 1)
     assert verified == {33, 50, 51, 55, 56}
@@ -103,7 +125,9 @@ def check_search(out, meta, release, load_policy):
         offset = next(i for i, (a, b) in enumerate(zip(trace["prior"], trace["planned"])) if a != b)
         game = Runs(1, 2026, [seed], character="silent")
         bridge = NativeSearch(game, record=True)
-        current = load_policy(meta, "silent", out, search=params, advance=bridge.advance)
+        current = load_policy(
+            meta, "silent", out, previous=True, search=params, advance=bridge.advance
+        )
         previous = load_policy(
             meta, "silent", out, previous=True, search=late_only, advance=bridge.advance
         )
@@ -141,7 +165,7 @@ def check_search(out, meta, release, load_policy):
     baseline = load_policy(
         meta, "silent", out, previous=True, search=previous, advance=bridge.advance
     )
-    current = load_policy(meta, "silent", out, search=params, advance=bridge.advance)
+    current = load_policy(meta, "silent", out, previous=True, search=params, advance=bridge.advance)
     old = bridge.predict(baseline, obs)
     new = bridge.predict(current, obs)
     steps = bridge.steps
@@ -159,6 +183,7 @@ def check_search(out, meta, release, load_policy):
             "chosen": example["chosen"],
             "steps": example_steps,
         },
+        *live_steps,
         {"seed": "17581108320874744813", "prefix": trace["prefix"], "chosen": 43, "steps": steps},
     ]
 
@@ -208,9 +233,21 @@ def check_samples(out, meta, releases, module):
             protect = module["make_protection"](module["setup_schema"](meta), bridge.advance)
             reasons, allowed = bridge.predict(protect, obs)
             assert reasons[prior] == "smoke" and allowed[chosen] and not allowed[prior]
-        elif release["search"].get("deckPower"):
+        elif release["search"].get("assist"):
             predict = module["load_policy"](
                 meta, hero, out, search=release["search"], advance=bridge.advance
+            )
+            result = bridge.predict(predict, obs)
+            assert result["guide"] == chosen
+            assert result["silentAssist"] == current["frames"][cut]["silentAssist"] == "shop/Pain"
+        elif release["search"].get("deckPower"):
+            predict = module["load_policy"](
+                meta,
+                hero,
+                out,
+                previous=hero == "silent",
+                search=release["search"],
+                advance=bridge.advance,
             )
             decision = bridge.predict(predict, obs)["search"]
             assert decision["prior"] == prior and decision["action"] == chosen
@@ -265,7 +302,12 @@ def check_samples(out, meta, releases, module):
             entry = current["frames"][cut]["search"]["encounter"]
             assert entry == {"floor": 33, "active": True}
             predict = load(
-                meta, hero, out, search=dict(config, encounter=entry), advance=bridge.advance
+                meta,
+                hero,
+                out,
+                previous=hero == "silent",
+                search=dict(config, encounter=entry),
+                advance=bridge.advance,
             )
             result = bridge.predict(predict, obs)
             assert result["city"] and result["search"]["action"] == chosen
@@ -273,8 +315,15 @@ def check_samples(out, meta, releases, module):
             if release["version"] == "v1.10":
                 assert all(result["search"][k] == config["city"][k] for k in ("turns", "trials"))
                 reference = NativeSearch(game)
-                old_config = dict(releases["models"][hero]["search"], encounter=entry)
-                old_predict = load(meta, hero, out, search=old_config, advance=reference.advance)
+                old_config = dict(v17_model(releases, hero)["search"], encounter=entry)
+                old_predict = load(
+                    meta,
+                    hero,
+                    out,
+                    previous=hero == "silent",
+                    search=old_config,
+                    advance=reference.advance,
+                )
                 assert reference.predict(old_predict, obs)["search"]["action"] == prior
             else:
                 assert result["search"]["changed"]
@@ -331,7 +380,7 @@ def check(out, seeds=None):
             model = Student.load(path, hero)
             predict = load_policy(meta, hero, out, previous=previous)
             verify_run(game, model, predict, previous)
-    return check_search(out, meta, releases["models"]["silent"], load_policy) + check_samples(
+    return check_search(out, meta, releases["previous"]["silent"], load_policy) + check_samples(
         out, meta, releases, module
     )
 

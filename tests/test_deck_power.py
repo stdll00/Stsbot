@@ -186,7 +186,8 @@ def test_power_is_opt_in_and_all_published_results_are_reproducible():
     info = check_versions()
     assert power_release(info, "ironclad") is power_release(info, "defect") is None
     for hero, release in (("silent", search_release), ("watcher", boss_release)):
-        assert info["models"][hero]["version"] == "v1.7"
+        assert info["models"][hero]["version"] == ("v1.17" if hero == "silent" else "v1.7")
+        assert "deckPower" not in info["models"][hero]["search"]
         old = release(info, hero)
         assert power_release(info, hero) == {
             **old,

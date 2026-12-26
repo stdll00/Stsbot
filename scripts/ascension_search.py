@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from sts_env import eval_seed, replay_games
 
-from scripts.model_versions import check_versions, double_release
+from scripts.model_versions import check_versions, double_release, v17_model
 from scripts.play_browser import play
 from scripts.seed_pages import bundle_students
 from stsbot.a20.characters import SEARCH_CHARACTERS
@@ -236,7 +236,7 @@ def initialize(folder):
     directory = folder
     load = runpy.run_path(str(folder / "policy.py"))["load_policy"]
     manifest = check_versions()
-    releases = manifest["models"]
+    releases = {hero: v17_model(manifest, hero) for hero in manifest["models"]}
     pair_release = double_release(manifest, "watcher")
     schema = Runs(1, 0).schema
 

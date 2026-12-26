@@ -18,6 +18,7 @@ export function recommendation(frame){
   if(frame.search?.guard)return "脱出計画のループを回避";
   if(frame.city&&frame.search?.trials)return `第2幕ボス戦・${frame.search.turns}ターン先読み${frame.search.changed?"・推奨を変更":""}`;
   if(frame.search?.encounter&&frame.search.trials)return `エリート戦・${frame.search.turns}ターン先読み${frame.search.changed?"・推奨を変更":""}`;
+  if(frame.silentAssist)return frame.silentAssist.startsWith("shop/")?"危険な呪いを店で削除":frame.silentAssist.startsWith("remove/")?"危険な呪いから優先して削除":"呪いを避けてイベントを選択";
   if(frame.deckGuide)return frame.kind==="CAMPFIRE"?"連戦に備えてHPを回復":"デッキとレリックの相性を評価";
   if(frame.search?.trials)return `${frame.heart?"心臓専用・":""}${frame.search.trials}通りの山札で${frame.search.turns}ターン先読み${frame.search.changed?"・推奨を変更":""}`;
   if(frame.heart)return "心臓戦専用モデル";

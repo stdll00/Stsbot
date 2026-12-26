@@ -23,7 +23,7 @@ export function finalFloor(run){
 
 export function simulate(seed,{decide,ort,session,tie,onDecision,previous=false,opening},onProgress,signal,fork,hero=fork?.run.hero??"ironclad"){
   return new Promise((resolve,reject)=>{
-    const old=fork?fork.run.previous??false:previous;
+    const old=fork?fork.run.version??fork.run.previous??false:previous;
     const version=modelVersion(hero,old),sha256=modelHash(hero,old);
     if(old&&(!version||!sha256))throw Error("Missing previous model");
     const source=fork??opening;

@@ -154,6 +154,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         nonlocal pair, encounter
         state = obs["scalars"]
         floor = int(state[s["floor"]])
+        if config.get("assist"):
+            return search(obs, prior, floor, state) if floor in (50, 51, 55, 56) else None
         if (
             supplies
             and floor in (53, 54)
@@ -240,7 +242,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         if boss:
             head = "city." if hero == "silent" else "refine."
         else:
-            head = "late.heart." if floor == 56 and hero == "silent" else "endgame."
+            heart_head = floor == 56 and hero == "silent" and not config.get("assist")
+            head = "late.heart." if heart_head else "endgame."
         trials, turns = budget["trials"], budget["turns"]
         mask = obs["mask"]
         if hero == "silent":

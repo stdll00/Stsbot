@@ -2,11 +2,13 @@
 
 [モデルの更新履歴](https://stdll00.github.io/Stsbot/#versions)では、ブラウザで動作するモデルとPCでの検証結果を分けている。公開中の重み、表示する版、日付、計測結果は [web/versions.json](../web/versions.json) で管理する。
 
-[心臓撃破の4例](https://stdll00.github.io/Stsbot/#wins)から各キャラの比較を開ける。「撃破の手」で最終手に移動できる。標準のランダム対戦は v1.7。比較画面の候補にある v1.8 はサイレント、ディフェクト、ウォッチャーの終盤の先読みを増やした検証版。更新履歴の「v1.8」では、新しく抽選したディフェクトとウォッチャーの各4,096件を表示する。[勝った例と負けた例、夜間の記録と再現手順](../experiments/browser-v1.8/README.md)を公開している。
+サイレントの v1.17 は PC 版の `planner-assist` と同じ判断を使う。49階まではカード削除で呪いを優先し、痛み・凡庸・後悔を持っていて削除できる店では先に削除する。イベントでは「大きな魚」「黄金の社」「霊廟」で呪いを避ける。16〜49階はカードの組み合わせを評価し、50・51・55・56階の戦闘では山札4通りで2ターン先を読む。[3階で痛みを削除する例](https://stdll00.github.io/Stsbot/#compare/4DR6FMESZAQTG)では、v1.7 は20階、v1.17 は33階まで到達した。これは1シードの比較で、歴代グラフの2万件には v1.17 を含めていない。過去の検証版は当時の重みと設定を使う。
+
+[心臓撃破の4例](https://stdll00.github.io/Stsbot/#wins)から各キャラの比較を開ける。「撃破の手」で最終手に移動できる。標準のランダム対戦はサイレントが v1.17、他の3キャラが v1.7。比較画面の候補にある v1.8 はサイレント、ディフェクト、ウォッチャーの終盤の先読みを増やした検証版。更新履歴の「v1.8」では、新しく抽選したディフェクトとウォッチャーの各4,096件を表示する。[勝った例と負けた例、夜間の記録と再現手順](../experiments/browser-v1.8/README.md)を公開している。
 
 [v1.9 のボス連戦](https://stdll00.github.io/Stsbot/#double)では、新しく抽選した3組について、各組と合計の両方を確認できる。ディフェクトとウォッチャーで v1.7 → v1.9 を選ぶと、50・51階で専用の評価モデルを使う。v1.9 → v1.9.1 では、さらに55階から v1.8 と同じ先読みを使う。[残りHP20で勝ったウォッチャー](https://stdll00.github.io/Stsbot/#compare/38ND5HHA98ZCN)と[心臓に届かなくなった例](https://stdll00.github.io/Stsbot/#compare/3WCSY3F8K99HT)で、最初に選択が分かれた手を見比べられる。[実験の記録](../experiments/double-boss/README.md)では、この追加検証と、設定を固定した後の別の2,048シードを分けている。
 
-[v1.10 の比較](https://stdll00.github.io/Stsbot/#v1.10)では、サイレントとディフェクトの33階、ウォッチャーの心臓戦に限って先読みを増やした。新たに抽選した2組で、両キャラの第3幕進出は増加。ウォッチャーは4,096シードから心臓戦に23回届いたが、両版とも撃破0回だった。過去の58戦では[HP24で新しく勝った戦い](https://stdll00.github.io/Stsbot/#compare/2YL0A47Z3PT8S)と[以前の勝ちを失った戦い](https://stdll00.github.io/Stsbot/#compare/38ND5HHA98ZCN-v1.10)が1件ずつある。[抽選と検証の記録](../experiments/search-v1.10/README.md)で、設定を選んだデータと新規評価を区別している。標準版は全キャラ v1.7。
+[v1.10 の比較](https://stdll00.github.io/Stsbot/#v1.10)では、サイレントとディフェクトの33階、ウォッチャーの心臓戦に限って先読みを増やした。新たに抽選した2組で、両キャラの第3幕進出は増加。ウォッチャーは4,096シードから心臓戦に23回届いたが、両版とも撃破0回だった。過去の58戦では[HP24で新しく勝った戦い](https://stdll00.github.io/Stsbot/#compare/2YL0A47Z3PT8S)と[以前の勝ちを失った戦い](https://stdll00.github.io/Stsbot/#compare/38ND5HHA98ZCN-v1.10)が1件ずつある。[抽選と検証の記録](../experiments/search-v1.10/README.md)で、設定を選んだデータと新規評価を区別している。
 
 グラフの最初のプルダウンでキャラ別の新旧比較を選べる。サイレントの歴代グラフでは、v1.0〜v1.7 を同じ2万シードで比較できる。プルダウンで到達地点を選び、各版の行を押すと、直前の版から新たに達成した件数と達成できなくなった件数が分かる。下の更新履歴には各公開時の評価を残しているため、シード群や件数はグラフと異なる場合がある。
 
@@ -16,7 +18,7 @@
 
 [v1.13 のボス連戦](https://stdll00.github.io/Stsbot/#v1.13)では、50・51階の判断に使うモデルを追加学習した。評価にはさらに別の8,192シードを使用。50階に到達した922件のうち、v1.12 に比べて矛と盾に進んだのは83件から102件、心臓到達は61件から72件に増えた。撃破は各3件。[新たに勝てた例](https://stdll00.github.io/Stsbot/#compare/4TPZZT4NEXCK9)と[勝ちを逃した例](https://stdll00.github.io/Stsbot/#compare/4KNDVAKX3LBFN)で、最初に手が分かれた場面と残りHPを比較できる。[学習と抽選別の結果](../experiments/boss-v1.13/README.md)も参照。両版ともウォッチャーの検証版で、標準は v1.7 のまま。
 
-[v1.14 のデッキパワー](https://stdll00.github.io/Stsbot/#v1.14)では、ウォッチャーのスタンス循環とサイレントの残像・手札交換をカード選択と心臓戦の先読みに使う。保存したデッキで再計算した心臓戦はスライダーで1周ずつ、または1手ずつ確認できる。開始HP別の過去の成績と、各キャラの新規2,048シードを分けて掲載した。[残像を2枚にした分岐](https://stdll00.github.io/Stsbot/#compare/2ZDSSA54PJ2UN)では両版とも33階で敗れている。比較画面で選ぶ検証版で、標準版は v1.7。[評価方法と再現手順](../experiments/power-v1.14/README.md)も参照。
+[v1.14 のデッキパワー](https://stdll00.github.io/Stsbot/#v1.14)では、ウォッチャーのスタンス循環とサイレントの残像・手札交換をカード選択と心臓戦の先読みに使う。保存したデッキで再計算した心臓戦はスライダーで1周ずつ、または1手ずつ確認できる。開始HP別の過去の成績と、各キャラの新規2,048シードを分けて掲載した。[残像を2枚にした分岐](https://stdll00.github.io/Stsbot/#compare/2ZDSSA54PJ2UN)では両版とも33階で敗れている。比較画面で選べる検証版。[評価方法と再現手順](../experiments/power-v1.14/README.md)も参照。
 
 [v1.15 のウォッチャー](https://stdll00.github.io/Stsbot/#v1.15)では、噴火の強化で往復できる場合などに猪突猛進や安いスタンス変更を早めに取る。新規4,096件で第3幕入口の循環候補は8件から40件、心臓到達は29件から27件、撃破は各1件。50階の候補10件はすべて猪突猛進を発動したが、同じ手順で2周できた例はなかった。[33階から50階へ進んだ例](https://stdll00.github.io/Stsbot/#compare/4N7NWQUJU4GQ6)と[心臓に届かなくなった例](https://stdll00.github.io/Stsbot/#compare/3AFMM7CRDCQNS)を比較できる。[集計方法と再現手順](../experiments/stance-v1.15/README.md)も参照。標準版は v1.7 のまま。
 
@@ -45,7 +47,7 @@ node scripts/check_mobile.mjs
 
 ## 公開中のモデルを更新する
 
-1. [scripts/model_versions.py](../scripts/model_versions.py) の `MODELS` で公開版、`ALTERNATE` で旧版の重み、`current_search` でキャラ別の先読みと補助を指定する。アイアンクラッドは grouped を ONNX に書き出す。サイレントの v1.3〜v1.7 は共通の city-route を使う。v1.4 から終盤用の late.npz、v1.5 から第3幕用の act3.npz、v1.6 から第2幕ボス用の city.npz を追加した。ディフェクトとウォッチャーは keyed と paired、v1.7 専用の第2幕ボス評価モデルを配布する。ブラウザは選択したキャラの npz のみを必要に応じて読み込み、SHA-256 を検証する。
+1. [scripts/model_versions.py](../scripts/model_versions.py) の `MODELS` で公開版、`ALTERNATE` で旧版の重み、`current_search` でキャラ別の先読みと補助を指定する。アイアンクラッドは grouped を ONNX に書き出す。サイレントの v1.17 は engines と planner/value.npz を使う。v1.3〜v1.7 は共通の city-route を使う。v1.4 から終盤用の late.npz、v1.5 から第3幕用の act3.npz、v1.6 から第2幕ボス用の city.npz を追加した。ディフェクトとウォッチャーは keyed と paired、v1.7 専用の第2幕ボス評価モデルを配布する。ブラウザは選択したキャラの npz のみを必要に応じて読み込み、SHA-256 を検証する。
 2. 更新するキャラの旧版を JSON の `previous` へ移し、`models` に版、公開日、ファイル名の拡張子を除いた `family`、元の npz の SHA-256 を記入する。Windows では `Get-FileHash -Algorithm SHA256` で求められる。英字は小文字で記入する。`example` は新モデルが終盤まで進んだことをブラウザで確認した表示用シード。
 3. `history` の先頭に公開日・キャラ・版を合わせた `live` の項目を追加する。複数キャラは `hero` に配列で記載し、全員に共通する変更だけを `all` とする。一部だけを更新したら旧版の `retired` 配列に更新したキャラを加える。全員の更新が済んだら `retired` を外し、旧版の状態を `past` にする。戦績画面では最新の `live` の成績を比較する。グラフには同じ単位の指標を使う。
 4. `python -m scripts.model_versions` と `python -m pytest -q tests/test_model_versions.py` で一致を確かめる。更新した重みと設定、比較結果をまとめて `master` へ push し、配信後に `#versions` とランデモを開いて確認する。
