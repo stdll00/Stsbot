@@ -37,10 +37,19 @@ def digest(path):
 def models(root, character, seeds, stage):
     source = MODELS[character]
     yield "base", source
+    budget = None
     for seed in seeds:
         for arm, schedule in SCHEDULES.items():
             folder = root / str(seed) / arm
             meta = json.loads((folder / "job.json").read_text())
+            params = tuple(
+                meta[k]
+                for k in ("envs", "horizon", "updates_per_stage", "objective", "device", "torch")
+            )
+            if budget is None:
+                budget = params
+            if budget != params or meta["character"] != character or meta["arm"] != arm:
+                raise ValueError(f"Inconsistent training budget or model: {folder}")
             if (meta["sha256"], meta["seed"], meta["levels"]) != (
                 digest(source),
                 seed,
@@ -50,7 +59,13 @@ def models(root, character, seeds, stage):
             stats = (folder / "stages.jsonl").read_text().splitlines()
             row = json.loads(stats[stage - 1])
             path = folder / f"stage-{stage}.npz"
-            if row["stage"] != stage or digest(path) != row["sha256"]:
+            if (
+                row["stage"] != stage
+                or row["stage_seed"] != seed + stage - 1
+                or row["ascension"] != schedule[stage - 1]
+                or row["decisions"] != stage * params[0] * params[1] * params[2]
+                or digest(path) != row["sha256"]
+            ):
                 raise ValueError(f"Inconsistent checkpoint: {path}")
             yield f"{arm}-{seed}", path
 
@@ -67,11 +82,14 @@ def main():
     parser.add_argument("--eval-seed", type=seed_value, default=473420)
     parser.add_argument("--episodes", type=positive, default=512)
     parser.add_argument("--batch", type=positive, default=256)
+    parser.add_argument("--skip-base", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=True)
     for level in args.levels or [LADDER[args.stage - 1]]:
         for label, path in models(args.root, args.character, args.seeds, args.stage):
+            if args.skip_base and label == "base":
+                continue
             model = Policy(path, args.character, args.device)
             rows = []
             for start in range(0, args.episodes, args.batch):

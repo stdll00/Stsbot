@@ -8,11 +8,14 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import torch
 from sts_env import eval_seed
 
 from scripts.model_versions import MODELS, check_versions
 from scripts.play_browser import play
 from scripts.seed_pages import bundle_students
+from stsbot.a20.teacher import prepare
+from stsbot.cli import positive, seed_value
 
 
 def initialize(folder, teacher):
@@ -28,7 +31,7 @@ def run(job):
     if hero == "ironclad" and not ready:
         from stsbot.a20 import heart
 
-        heart.prepare(root, hero)
+        torch.set_num_threads(1)
         heart._init(root, MODELS[hero], hero)
         ready = True
     game_seed = int(eval_seed(seed, index))
@@ -47,13 +50,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--teacher", type=Path, default=Path("runs/a20/teacher"))
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--levels", type=int, nargs="+", required=True)
+    parser.add_argument("--levels", type=int, choices=range(21), nargs="+", required=True)
     parser.add_argument("--heroes", choices=MODELS, nargs="+", default=list(MODELS))
-    parser.add_argument("--episodes", type=int, default=128)
+    parser.add_argument("--episodes", type=positive, default=128)
     parser.add_argument("--start", type=int, default=0)
-    parser.add_argument("--seed", type=int, default=473412)
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--seed", type=seed_value, default=473412)
+    parser.add_argument("--workers", type=positive, default=4)
     args = parser.parse_args()
+    if args.start < 0:
+        parser.error("Expected a non-negative start")
+    if "ironclad" in args.heroes:
+        prepare(args.teacher, "ironclad")
     args.output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)

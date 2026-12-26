@@ -1,0 +1,21 @@
+{
+  "character": "watcher",
+  "ascension": 1,
+  "arm": "boss",
+  "start_floor": 50,
+  "episodes": 128,
+  "rerolled": 86,
+  "changed": 86,
+  "heart_reached": {
+    "control": 35,
+    "candidate": 30,
+    "gained": 7,
+    "lost": 12
+  },
+  "heart_killed": {
+    "control": 4,
+    "candidate": 3,
+    "gained": 1,
+    "lost": 2
+  }
+}

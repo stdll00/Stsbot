@@ -193,7 +193,7 @@ class WatcherSearch(TurnSearch):
             return 0
         s = self.s
         current = self.games.observe()["scalars"][owners]
-        heart = current[:, s["floor"]] == 56
+        heart = current[:, s["floor"]] == (56 if self.games.ascension == 20 else 55)
         if not heart.any():
             return 0
         state = out["scalars"]

@@ -113,7 +113,16 @@ def ironclad_policy(game, release, bridge):
 
 
 def play(
-    seed, release, directory, load_policy, hero="silent", *, prefix=(), start_floor=33, ascension=20
+    seed,
+    release,
+    directory,
+    load_policy,
+    hero="silent",
+    *,
+    prefix=(),
+    start_floor=33,
+    ascension=20,
+    wrap=None,
 ):
     game = Runs(1, 2026, [seed], character=hero, ascension=ascension)
     bridge = NativeSearch(game)
@@ -129,13 +138,15 @@ def play(
             search=release.get("search"),
             advance=bridge.advance,
         )
+    if wrap is not None:
+        policy = wrap(game, policy)
     moves = []
     searches = changes = key_assists = rescues = 0
     floor = game.schema.col("scalars", "floor")
     heart_hp = heart_potions = None
     # These encounters have no persistent search state carried from earlier rooms.
     if prefix:
-        if hero == "ironclad" or start_floor not in (33, 50, 53, 55, 56):
+        if hero == "ironclad" or start_floor not in (33, 50, 53, 54, 55, 56):
             raise ValueError("Expected a supported student encounter")
         for action in prefix:
             stage = int(game.observe()["scalars"][0, floor])
