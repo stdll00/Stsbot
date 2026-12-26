@@ -1,0 +1,434 @@
+{
+  "ascension": 20,
+  "gain": {
+    "Aggregate": -0.085227,
+    "All For One": 0.0,
+    "Amplify": -0.075949,
+    "Auto Shields": 0.028736,
+    "Ball Lightning": 0.073733,
+    "Barrage": -0.00241,
+    "Beam Cell": 0.040541,
+    "Biased Cognition": -0.024096,
+    "Blizzard": -0.044586,
+    "BootSequence": 0.050562,
+    "Buffer": 0.0,
+    "Capacitor": -0.018987,
+    "Chaos": 0.060606,
+    "Chill": -0.012658,
+    "Cold Snap": 0.061275,
+    "Compile Driver": 0.031401,
+    "Conserve Battery": 0.040865,
+    "Consume": -0.058824,
+    "Coolheaded": -0.014742,
+    "Core Surge": 0.039474,
+    "Creative AI": -0.041096,
+    "Darkness": -0.010811,
+    "Defragment": 0.029762,
+    "Doom and Gloom": 0.026596,
+    "Double Energy": -0.036145,
+    "Echo Form": 0.027027,
+    "Electrodynamics": 0.059701,
+    "FTL": 0.1,
+    "Fission": -0.047619,
+    "Force Field": -0.016667,
+    "Fusion": -0.069767,
+    "Gash": 0.031111,
+    "Genetic Algorithm": 0.0,
+    "Glacier": 0.039216,
+    "Go for the Eyes": 0.025346,
+    "Heatsinks": -0.04908,
+    "Hello World": 0.117647,
+    "Hologram": -0.006818,
+    "Hyperbeam": -0.013889,
+    "Leap": 0.017167,
+    "Lockon": 0.094972,
+    "Loop": 0.024691,
+    "Machine Learning": 0.028986,
+    "Melter": 0.060606,
+    "Meteor Strike": -0.114943,
+    "Multi-Cast": -0.050633,
+    "Rainbow": 0.027778,
+    "Reboot": -0.014085,
+    "Rebound": 0.011574,
+    "Recycle": -0.045455,
+    "Redo": -0.012285,
+    "Reinforced Body": -0.040462,
+    "Reprogram": -0.023529,
+    "Rip and Tear": 0.068571,
+    "Scrape": -0.028571,
+    "Seek": 0.0,
+    "Self Repair": -0.010363,
+    "Skim": -0.073826,
+    "Stack": 0.013953,
+    "Static Discharge": 0.057692,
+    "Steam": 0.0,
+    "Steam Power": -0.016129,
+    "Storm": -0.072165,
+    "Streamline": 0.035294,
+    "Sunder": -0.017544,
+    "Sweeping Beam": 0.009195,
+    "Tempest": 0.02381,
+    "Thunder Strike": -0.054054,
+    "Turbo": -0.020408,
+    "Undo": -0.006536,
+    "White Noise": 0.021739
+  },
+  "groups": 4061,
+  "pairs": {
+    "Aggregate": [
+      4,
+      113,
+      19
+    ],
+    "All For One": [
+      1,
+      22,
+      1
+    ],
+    "Amplify": [
+      0,
+      33,
+      6
+    ],
+    "Auto Shields": [
+      11,
+      117,
+      6
+    ],
+    "Ball Lightning": [
+      44,
+      338,
+      12
+    ],
+    "Barrage": [
+      29,
+      316,
+      30
+    ],
+    "Beam Cell": [
+      44,
+      334,
+      26
+    ],
+    "Biased Cognition": [
+      3,
+      35,
+      5
+    ],
+    "Blizzard": [
+      7,
+      96,
+      14
+    ],
+    "BootSequence": [
+      18,
+      111,
+      9
+    ],
+    "Buffer": [
+      1,
+      27,
+      1
+    ],
+    "Capacitor": [
+      10,
+      95,
+      13
+    ],
+    "Chaos": [
+      19,
+      97,
+      9
+    ],
+    "Chill": [
+      7,
+      102,
+      9
+    ],
+    "Cold Snap": [
+      38,
+      317,
+      13
+    ],
+    "Compile Driver": [
+      38,
+      311,
+      25
+    ],
+    "Conserve Battery": [
+      37,
+      319,
+      20
+    ],
+    "Consume": [
+      6,
+      92,
+      15
+    ],
+    "Coolheaded": [
+      21,
+      319,
+      27
+    ],
+    "Core Surge": [
+      3,
+      33,
+      0
+    ],
+    "Creative AI": [
+      1,
+      28,
+      4
+    ],
+    "Darkness": [
+      9,
+      125,
+      11
+    ],
+    "Defragment": [
+      10,
+      113,
+      5
+    ],
+    "Doom and Gloom": [
+      10,
+      133,
+      5
+    ],
+    "Double Energy": [
+      3,
+      114,
+      9
+    ],
+    "Echo Form": [
+      4,
+      28,
+      2
+    ],
+    "Electrodynamics": [
+      4,
+      23,
+      0
+    ],
+    "FTL": [
+      21,
+      83,
+      6
+    ],
+    "Fission": [
+      1,
+      18,
+      4
+    ],
+    "Force Field": [
+      10,
+      117,
+      13
+    ],
+    "Fusion": [
+      3,
+      114,
+      15
+    ],
+    "Gash": [
+      44,
+      336,
+      30
+    ],
+    "Genetic Algorithm": [
+      12,
+      108,
+      12
+    ],
+    "Glacier": [
+      15,
+      89,
+      9
+    ],
+    "Go for the Eyes": [
+      30,
+      345,
+      19
+    ],
+    "Heatsinks": [
+      6,
+      103,
+      14
+    ],
+    "Hello World": [
+      22,
+      87,
+      4
+    ],
+    "Hologram": [
+      35,
+      327,
+      38
+    ],
+    "Hyperbeam": [
+      0,
+      31,
+      1
+    ],
+    "Leap": [
+      36,
+      362,
+      28
+    ],
+    "Lockon": [
+      19,
+      118,
+      2
+    ],
+    "Loop": [
+      10,
+      106,
+      6
+    ],
+    "Machine Learning": [
+      4,
+      23,
+      2
+    ],
+    "Melter": [
+      14,
+      107,
+      4
+    ],
+    "Meteor Strike": [
+      1,
+      35,
+      11
+    ],
+    "Multi-Cast": [
+      1,
+      33,
+      5
+    ],
+    "Rainbow": [
+      4,
+      26,
+      2
+    ],
+    "Reboot": [
+      0,
+      30,
+      1
+    ],
+    "Rebound": [
+      35,
+      327,
+      30
+    ],
+    "Recycle": [
+      6,
+      116,
+      14
+    ],
+    "Redo": [
+      25,
+      312,
+      30
+    ],
+    "Reinforced Body": [
+      6,
+      114,
+      13
+    ],
+    "Reprogram": [
+      9,
+      108,
+      13
+    ],
+    "Rip and Tear": [
+      19,
+      109,
+      7
+    ],
+    "Scrape": [
+      7,
+      116,
+      12
+    ],
+    "Seek": [
+      2,
+      27,
+      2
+    ],
+    "Self Repair": [
+      11,
+      129,
+      13
+    ],
+    "Skim": [
+      6,
+      86,
+      17
+    ],
+    "Stack": [
+      36,
+      324,
+      30
+    ],
+    "Static Discharge": [
+      13,
+      99,
+      4
+    ],
+    "Steam": [
+      25,
+      343,
+      25
+    ],
+    "Steam Power": [
+      10,
+      123,
+      13
+    ],
+    "Storm": [
+      7,
+      126,
+      21
+    ],
+    "Streamline": [
+      35,
+      330,
+      20
+    ],
+    "Sunder": [
+      8,
+      112,
+      11
+    ],
+    "Sweeping Beam": [
+      33,
+      333,
+      29
+    ],
+    "Tempest": [
+      15,
+      102,
+      11
+    ],
+    "Thunder Strike": [
+      1,
+      28,
+      5
+    ],
+    "Turbo": [
+      31,
+      330,
+      40
+    ],
+    "Undo": [
+      7,
+      98,
+      8
+    ],
+    "White Noise": [
+      13,
+      122,
+      9
+    ]
+  }
+}
