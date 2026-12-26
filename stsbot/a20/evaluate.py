@@ -124,13 +124,13 @@ def play(model, seed, episodes, start, assist, strategy="auto"):
     return play_indices(model, seed, range(start, start + episodes), assist, strategy)
 
 
-def play_indices(model, seed, indices, assist, strategy):
+def play_indices(model, seed, indices, assist, strategy, *, ascension=20):
     """Play each requested index from Neow, including noncontiguous opening samples."""
     episodes = len(indices)
     if not episodes or len(set(indices)) != episodes:
         raise ValueError("Missing or duplicate evaluation indices")
     seeds = [int(eval_seed(seed, i)) for i in indices]
-    games = Runs(episodes, seed, seeds, model.character)
+    games = Runs(episodes, seed, seeds, model.character, ascension=ascension)
     if strategy == "auto":
         strategy = "rules" if model.tactical else "basic"
         if model.forecast is not None:

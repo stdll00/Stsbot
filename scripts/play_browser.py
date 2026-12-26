@@ -112,8 +112,19 @@ def ironclad_policy(game, release, bridge):
     return predict
 
 
-def play(seed, release, directory, load_policy, hero="silent", *, prefix=(), start_floor=33):
-    game = Runs(1, 2026, [seed], character=hero)
+def play(
+    seed,
+    release,
+    directory,
+    load_policy,
+    hero="silent",
+    *,
+    prefix=(),
+    start_floor=33,
+    ascension=20,
+    wrap=None,
+):
+    game = Runs(1, 2026, [seed], character=hero, ascension=ascension)
     bridge = NativeSearch(game)
     if hero == "ironclad":
         policy = ironclad_policy(game, release, bridge)
@@ -127,13 +138,15 @@ def play(seed, release, directory, load_policy, hero="silent", *, prefix=(), sta
             search=release.get("search"),
             advance=bridge.advance,
         )
+    if wrap is not None:
+        policy = wrap(game, policy)
     moves = []
     searches = changes = key_assists = rescues = 0
     floor = game.schema.col("scalars", "floor")
     heart_hp = heart_potions = None
     # These encounters have no persistent search state carried from earlier rooms.
     if prefix:
-        if hero == "ironclad" or start_floor not in (33, 50, 53, 55, 56):
+        if hero == "ironclad" or start_floor not in (33, 50, 53, 54, 55, 56):
             raise ValueError("Expected a supported student encounter")
         for action in prefix:
             stage = int(game.observe()["scalars"][0, floor])
@@ -144,7 +157,7 @@ def play(seed, release, directory, load_policy, hero="silent", *, prefix=(), sta
             raise ValueError(f"Expected a floor-{start_floor} entrance")
     while True:
         obs = {k: v[0] for k, v in game.observe().items()}
-        if heart_hp is None and obs["scalars"][floor] == 56:
+        if heart_hp is None and obs["scalars"][floor] == (56 if ascension == 20 else 55):
             heart_hp = int(obs["scalars"][game.schema.col("scalars", "hp")])
             potions = obs["potions"][:, game.schema.col("potions", "potion_id")]
             heart_potions = int((potions > 0).sum())

@@ -1,0 +1,20 @@
+{
+  "arm": "direct",
+  "levels": [
+    20,
+    20,
+    20,
+    20,
+    20
+  ],
+  "character": "watcher",
+  "source": "models/a20/watcher/keyed.npz",
+  "sha256": "388017d6653935e456dbd551c4be93b8a6cd5391290f171b23fc98915a63ddad",
+  "seed": 473411,
+  "updates_per_stage": 32,
+  "envs": 64,
+  "horizon": 48,
+  "objective": "progress",
+  "torch": "2.11.0+cu128",
+  "device": "cuda"
+}
