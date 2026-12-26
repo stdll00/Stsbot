@@ -1,0 +1,19 @@
+{
+  "hero": "watcher",
+  "baseline": "v1.15",
+  "masters": {
+    "early1": 4103998300544587068,
+    "early2": 3902703981745529395
+  },
+  "count": 4096,
+  "arms": [
+    "tight",
+    "balanced"
+  ],
+  "condition": "Same Neow relic swap as the first box trial. Include every swap yielding Pandora's Box before evaluating any later decisions.",
+  "selection": "Freeze the balanced variant before the two new draws. Keep the original tight arm as an additional reference. Protect first copies of early defense and damage cards when the deck has fewer than two cheap sources. Compare all floors, Heart wins and damage cycles. No tuning on these draws.",
+  "open": [
+    207,
+    210
+  ]
+}

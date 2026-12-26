@@ -7,10 +7,11 @@ class StancePlan:
     """Extend the v1.14 choice without replacing key, relic, or potion decisions."""
 
     def __init__(self, meta, verbs, sources, mode="both"):
-        if mode not in ("setup", "trim", "both"):
+        if mode not in ("setup", "trim", "both", "guard", "light"):
             raise ValueError("Unknown Watcher plan")
         self.setup = mode != "trim"
-        self.trim = mode != "setup"
+        self.trim = mode in ("trim", "both", "light")
+        self.require_rush = mode in ("guard", "light")
         self.v = meta["v"]
         self.enums = meta["enums"]
         self.verbs = verbs
@@ -130,7 +131,11 @@ class StancePlan:
                     candidates.append((4, -int(a), "rush"))
                 if name == "InnerPeace" and not calm and (rush or (fast and guard)):
                     candidates.append((3, -int(a), "calm"))
-                if name == "MentalFortress" and not guard and (rush or (fast and calm)):
+                if (
+                    name == "MentalFortress"
+                    and not guard
+                    and (rush or (not self.require_rush and fast and calm))
+                ):
                     candidates.append((2, -int(a), "guard"))
                 if rush and not ready:
                     if name == "Tantrum" and not fast:
@@ -141,7 +146,7 @@ class StancePlan:
                 _, neg, reason = max(candidates)
                 return pick(-neg, reason)
 
-        if not self.trim or not building or state[2] < 2:
+        if not self.trim or not building or state[2] < 2 or (self.require_rush and not rush):
             return None
         if shop:
             if deck.get("Strike_P") and size >= 15:
@@ -163,7 +168,10 @@ class StancePlan:
             "Protect",
             "SandsOfTime",
         )
-        if old in extras and deck.get(old, 0) + deck.get(old + "+", 0):
+        if self.require_rush:
+            extras += ("Conclude", "CarveReality", "SashWhip", "Weave")
+        duplicate = deck.get(old, 0) + deck.get(old + "+", 0)
+        if old in extras and (duplicate or (self.require_rush and ready)):
             for a in legal:
                 if self.verbs[a] == "SKIP":
                     return pick(a, "skip")

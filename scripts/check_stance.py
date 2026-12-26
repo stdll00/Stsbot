@@ -20,7 +20,23 @@ ROOT = Path("experiments/stance-v1.15")
 HERO = "watcher"
 ARMS = ("setup", "trim", "both")
 METRICS = ("tookRush", "rush", "balanced", "defense", "engine50", "engine56")
-PANELS = ("fixed", "draw1", "draw2")
+FOLLOWUP = ("guard", "light")
+
+
+def qualifies(data):
+    return all(
+        data["floors"][key][1] >= limit
+        for key, limit in (("34", 365), ("50", 123), ("55", 10), ("56", 7))
+    )
+
+
+def select_followup(reports):
+    """Only try tightening skips if it also keeps enough balanced decks on development."""
+    for mode in ("light", "guard"):
+        data = reports[mode]
+        if qualifies(data) and data["build"]["balanced"][1] >= 10:
+            return mode
+    return None
 
 
 def select(reports):
@@ -29,7 +45,7 @@ def select(reports):
     for name in ARMS:
         data = reports[name]
         city, boss, elite, heart, wins = (data["floors"][str(f)][1] for f in (34, 50, 55, 56, 57))
-        if city >= 365 and boss >= 123 and elite >= 10 and heart >= 7:
+        if qualifies(data):
             pool[name] = wins, heart, elite, data["build"]["balanced"][1], boss, city
     return max(pool, key=pool.get) if pool else None
 
@@ -44,7 +60,7 @@ class Replay:
     def __init__(self):
         self.schema = Runs(1, 0, character=HERO).schema
         meta = {"v": V, "enums": self.schema.enums}
-        self.rules = {k: StancePlan(meta, VERB, SOURCE, k) for k in ARMS}
+        self.rules = {k: StancePlan(meta, VERB, SOURCE, k) for k in (*ARMS, *FOLLOWUP)}
         self.pick = np.array([v == "SELECT_CARD" for v in VERB])
         self.source = np.asarray(SOURCE)
         self.screens = [self.schema.code("decision_kind", k) for k in ("CARD_REWARD", "SHOP")]
@@ -69,7 +85,7 @@ class Replay:
         )
         return rush, ready, ready and profile["guard"]
 
-    def measure(self, row, name=None):
+    def measure(self, row, name=None, *, sizes=None):
         """Replay from Neow, checking the first different decision on the shared state."""
         actions = np.asarray(moves(row, name), dtype=np.int32)
         count = len(actions)
@@ -91,6 +107,11 @@ class Replay:
             raise ValueError("Incomplete or illegal stance run")
         states = obs["scalars"]
         floors = states[:, 3]
+        if sizes is not None:
+            for floor in (16, 34, 50, 55, 56):
+                at = np.flatnonzero(floors == floor)
+                if len(at):
+                    sizes[str(floor)] = int(states[at[0], 33])
         win = out["outcome"][0] == self.schema.code("outcome", "VICTORY")
         item = row if name is None else row["branches"][name]
         if item["floor"] != int(floors[-1]) + int(win):
@@ -146,8 +167,13 @@ def boss_review(rows, side):
     """Post-hoc replay of every candidate, including runs lost to the first boss."""
     schema = Runs(1, 0, character=HERO).schema
     rush = V["power"].index("Adaptation")
-    sizes = []
-    active = repeated = first_loss = second_loss = 0
+    sizes, outside = [], []
+    turn = schema.code("decision_kind", "COMBAT_TURN")
+    hand = schema.code("loc", "HAND")
+    calm = schema.code("stance", "CALM")
+    wrath_cards = {"Eruption", "Tantrum"}
+    calm_cards = {"Vigilance", "InnerPeace", "FearNoEvil"}
+    active = paired = repeated = first_loss = second_loss = 0
     for row in rows:
         item = row["branches"].get(side, row)
         if not item["metrics"][METRICS.index("engine50")]:
@@ -180,19 +206,35 @@ def boss_review(rows, side):
         first_loss += item["floor"] == 50
         second_loss += item["floor"] == 51
         turns = {}
+        has_pair = False
+        exits = []
         for i in fight:
             state, cards, action = states[i], obs["cards"][i], actions[i]
             key = check_power.position(state, cards, obs["potions"][i])
             play = card(cards[SOURCE[action]]) if VERB[action] == "PLAY" else ""
+            if state[0] == turn and DeckPower.amount(obs["powers"][i], rush) > 0:
+                names = {V["card"][c[0]] for c in cards[cards[:, 1] == hand]}
+                if names & calm_cards and names & wrath_cards:
+                    has_pair = True
+                if state[61] == calm and play.rstrip("+") in wrath_cards:
+                    # Availability of another pair depends on what can be redrawn.
+                    # Count cards outside the hand without reading future draw order.
+                    exits.append(int(state[13] + state[14]))
             enemies = int(obs["monsters"][i, :, 3].clip(min=0).sum())
             turns.setdefault((state[3], state[9]), []).append(
                 (key, play, state[4], state[7], enemies)
             )
+        paired += has_pair
+        if exits:
+            outside.append(min(exits))
         repeated += any(check_power.sustained(t) for t in turns.values())
     return {
         "candidates": len(sizes),
         "size": [min(sizes), max(sizes)] if sizes else [],
         "active": active,
+        "paired": paired,
+        "exits": len(outside),
+        "outside": [min(outside), max(outside)] if outside else [],
         "repeated": repeated,
         "lost50": first_loss,
         "lost51": second_loss,
@@ -200,7 +242,7 @@ def boss_review(rows, side):
 
 
 def report(groups, mode):
-    fixed, a, b = (groups[key] for key in PANELS)
+    fixed, a, b = groups["fixed"], groups["draw1"], groups["draw2"]
     both = a + b
     heart = []
     for side in (None, mode):
@@ -217,15 +259,17 @@ def report(groups, mode):
     }
 
 
-def records(plan, full=False):
+def records(plan, full=False, *, followup=False):
     previous = [
         r
         for r in seed_audit.read_rows(check_power.ROOT / "conditional.jsonl.gz")
         if r["panel"] == "fixed"
     ]
-    groups = {name: [] for name in PANELS}
+    groups = {name: [] for name in ("fixed", *plan["masters"])}
+    path = "followup.jsonl.gz" if followup else "trials.jsonl.gz"
+    modes = ("setup", plan["mode"]) if followup else (plan["mode"],)
     replay = Replay() if full else None
-    for r in seed_audit.read_rows(ROOT / "trials.jsonl.gz"):
+    for r in seed_audit.read_rows(ROOT / path):
         panel = r["panel"]
         index = len(groups[panel])
         if index != r["index"] or not r["actions"]:
@@ -238,11 +282,11 @@ def records(plan, full=False):
                 or r["actions"] != (base["actions"][1] or base["actions"][0])
             ):
                 raise ValueError("Fixed v1.14 panel changed")
-            allowed = ARMS
+            allowed = FOLLOWUP if followup else ARMS
         else:
             if int(r["seed"]) != eval_seed(plan["masters"][panel], index):
                 raise ValueError("Unexpected stance draw")
-            allowed = (plan["mode"],)
+            allowed = modes
         for name, change in r["branches"].items():
             i = change["at"]
             if (
@@ -267,6 +311,40 @@ def records(plan, full=False):
     return groups
 
 
+def followup_summary(rows, mode):
+    """Compare v1.14, the published v1.15, and the restricted preference on identical starts."""
+    sides = (None, "setup", mode)
+    floors = np.array([[r["branches"].get(k, r)["floor"] for k in sides] for r in rows])
+    metrics = np.array([[r["branches"].get(k, r)["metrics"] for k in sides] for r in rows])
+    changed = sum(moves(r, "setup") != moves(r, mode) for r in rows)
+    return {
+        "starts": len(rows),
+        "changed": changed,
+        "floors": {str(f): (floors >= f).sum(axis=0).tolist() for f in (34, 50, 55, 56, 57)},
+        "build": {key: metrics[:, :, i].sum(axis=0).tolist() for i, key in enumerate(METRICS)},
+        "shifts": {
+            str(f): counts(floors[:, 1] >= f, floors[:, 2] >= f)[2:] for f in (50, 55, 56, 57)
+        },
+    }
+
+
+def followup_report(groups, mode):
+    dev = {name: summarize(groups["fixed"], name) for name in FOLLOWUP}
+    if select_followup(dev) != mode:
+        raise ValueError("Follow-up did not meet the original progress thresholds")
+    a, b = groups["pilot1"], groups["pilot2"]
+    return {
+        "development": {
+            name: [data["floors"][str(f)][1] for f in (34, 50, 55, 56, 57)]
+            + [data["build"]["balanced"][1]]
+            for name, data in dev.items()
+        },
+        "combined": followup_summary(a + b, mode),
+        "draws": [followup_summary(rows, mode) for rows in (a, b)],
+        "bossReview": [boss_review(a + b, k) for k in ("setup", mode)],
+    }
+
+
 def verify(info, full=False):
     spec = info["stanceTrial"][HERO]
     plan = read(ROOT / "plan.json")
@@ -278,13 +356,29 @@ def verify(info, full=False):
         or plan["selection"]["arms"] != list(ARMS)
     ):
         raise ValueError("Incorrect stance experiment")
+    second = read(ROOT / "followup.json")
+    if (
+        any(plan[k] != second[k] for k in ("hero", "version", "baseline", "count"))
+        or list(second["masters"]) != ["pilot1", "pilot2"]
+        or second["selection"]["arms"] != list(FOLLOWUP)
+        or second["mode"] != "guard"
+    ):
+        raise ValueError("Incorrect stance follow-up")
     check_power.verify_draws(
-        [read(check_power.ROOT / "plan.json"), read(check_power.ROOT / "conditional.json"), plan]
+        [
+            read(check_power.ROOT / "plan.json"),
+            read(check_power.ROOT / "conditional.json"),
+            plan,
+            second,
+        ]
     )
     groups = records(plan, full)
     result = report(groups, plan["mode"])
     if result != spec["report"] or select(result["development"]) != plan["mode"]:
         raise ValueError("Stance results do not match the selection or public report")
+    pilot = records(second, full, followup=True)
+    if spec["followup"] != followup_report(pilot, second["mode"]):
+        raise ValueError("Incorrect follow-up report")
     by_seed = {int(r["seed"]): r for group in groups.values() for r in group}
     for seed, (version, a, b) in examples(spec).items():
         row = by_seed[seed]
@@ -296,4 +390,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--full", action="store_true", help="Rebuild every deck metric from Neow")
     verify(check_versions(), parser.parse_args().full)
-    print("Verified Watcher development and both new draws")
+    print("Verified Watcher development, primary evaluation and independent follow-up")

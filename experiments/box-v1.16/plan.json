@@ -1,0 +1,22 @@
+{
+  "hero": "watcher",
+  "baseline": "v1.15",
+  "masters": {
+    "box1": 4214242904704830515,
+    "box2": 3189506584064701950
+  },
+  "count": 4096,
+  "selection": "Consider all 3 only with at least 17 F34 and 8 F50 on fixed 55. Prefer more wins, Heart, Shield/Spear, F50, F34, then a lower deck size at F34. If none qualify, do not publish as an improvement.",
+  "condition": "Both versions swap at Neow and observe Pandora's Box in relic slot zero. Include every such opening on the new draws. No inspection of transformed cards or future rewards to select seeds.",
+  "arms": [
+    "mild",
+    "tight",
+    "purge"
+  ],
+  "mode": "tight",
+  "fixed": "power-v1.14/conditional fixed, reference v1.15",
+  "open": [
+    207,
+    210
+  ]
+}

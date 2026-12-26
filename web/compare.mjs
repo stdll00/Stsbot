@@ -363,7 +363,15 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
       let next;
       if(item){
         status.textContent="保存済みの2ランを読み込み中…";
-        const res=await fetch(`match-${item.id??item.seed}.json.gz?v=${item.sha256}`,{signal:task.signal});
+        const url=`match-${item.id??item.seed}.json.gz?v=${item.sha256}`;
+        const {signal}=task;
+        let res=await fetch(url,{signal});
+        if([502,503,504].includes(res.status)){
+          status.textContent="一時的な通信エラーです。比較データを再取得します…";
+          await new Promise(resolve=>setTimeout(resolve,600));
+          signal.throwIfAborted();
+          res=await fetch(url,{signal,cache:"reload"});
+        }
         if(!res.ok)throw Error("Missing recorded comparison");
         next=await unpackExample(new Uint8Array(await res.arrayBuffer()),item,hero.value);
       }else next=await calculate(code,task.signal);

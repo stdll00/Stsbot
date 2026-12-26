@@ -1,0 +1,22 @@
+{
+  "hero": "watcher",
+  "version": "v1.15",
+  "baseline": "v1.14",
+  "count": 2048,
+  "masters": {
+    "pilot1": 4469640592138031421,
+    "pilot2": 3177691310806249139
+  },
+  "mode": "guard",
+  "selection": {
+    "arms": [
+      "guard",
+      "light"
+    ],
+    "rule": "On the 1,024 fixed starts, require the v1.15 minima and 10 balanced decks at the Act III entrance. Prefer light if eligible, otherwise guard. Compare the selected rule with both releases on all new starts. No changes on fresh results."
+  },
+  "armDescriptions": {
+    "guard": "Give Mental Fortress extra priority only when Rushdown is already owned.",
+    "light": "Also preserve core cards on removal and reduce extra picks once the engine is built."
+  }
+}

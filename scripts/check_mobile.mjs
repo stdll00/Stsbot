@@ -177,6 +177,9 @@ try{
   assert.equal(new URL(page.url()).hash,"#v1.15");
   const next=manifest.stanceTrial.watcher.report;
   await stance.locator(".stanceArms summary").click();
+  const more=manifest.stanceTrial.watcher.followup.combined;
+  assert.deepEqual(await stance.locator(".stanceArms tr").last().locator("td").allInnerTexts(),
+    more.floors[57].map(v=>v+"回"));
   for(const [i,group] of [next.combined,...next.draws,next.development.setup].entries()){
     await stance.locator(".stanceSets button").nth(i).click();
     const stats=stance.locator(".stanceStats");
@@ -325,6 +328,12 @@ try{
   await page.goto(site+"/#v1.10");
   await chart.locator('[data-panel="horizon"][aria-pressed="true"]').waitFor();
   await page.keyboard.press("Escape");
+  const retry=manifest.stanceTrial.watcher.examples[0];
+  let attempts=0;
+  await page.route(url=>url.pathname===`/match-${retry.id??retry.seed}.json.gz`,route=>{
+    if(++attempts===1)return route.fulfill({status:503});
+    return route.fallback();
+  });
   for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial),...Object.values(manifest.supplyTrial),...Object.values(manifest.deckTrial),...Object.values(manifest.bossTrial),...Object.values(manifest.powerTrial),...Object.values(manifest.stanceTrial)]){
     for(const example of examples){
       const id=example.id??example.seed;
@@ -369,6 +378,7 @@ try{
       assert(await page.locator("#matchResult").evaluate(el=>el.scrollWidth<=el.clientWidth));
     }
   }
+  assert.equal(attempts,2);
   assert.deepEqual(heavy,[]);
   assert.deepEqual(errors,[]);
   console.log("Mobile layout, version history and lightweight comparison playback passed");

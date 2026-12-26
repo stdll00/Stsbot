@@ -1,8 +1,9 @@
 import numpy as np
 import pytest
 
-from scripts import check_stance
+from scripts import check_box, check_power, check_stance
 from scripts.model_versions import check_versions, power_release, stance_release
+from stsbot.a20.box_plan import BoxPlan
 from stsbot.a20.environment import Runs
 from stsbot.a20.review import V
 from stsbot.a20.stance_plan import StancePlan
@@ -11,7 +12,8 @@ from stsbot.a20.stance_plan import StancePlan
 def setup(*deck, kind="CARD_REWARD", mode="setup", offered=("Adaptation", "Consecrate")):
     schema = Runs(1, 0, character="watcher").schema
     verbs = ["SKIP", "SELECT_CARD", "SELECT_CARD", "CHOOSE_OPTION"]
-    policy = StancePlan({"v": V, "enums": schema.enums}, verbs, [0, 0, 1, 0], mode)
+    strategy = BoxPlan if mode in (*check_box.ARMS, "balanced") else StancePlan
+    policy = strategy({"v": V, "enums": schema.enums}, verbs, [0, 0, 1, 0], mode)
     obs = {
         "scalars": np.zeros(80, dtype=int),
         "mask": np.array([1, 1, 1, 0]),
@@ -128,3 +130,81 @@ def test_frozen_trial_and_public_examples():
     assert check_stance.select(dev) == "setup"
     dev["setup"]["floors"]["56"][1] -= 1
     assert check_stance.select(dev) == "trim"
+
+
+def test_guard_followup_requires_rush_and_protects_rare_options():
+    for mode in ("setup", "guard", "light"):
+        p, obs = setup("Tantrum", "InnerPeace", mode=mode, offered=("MentalFortress", "Consecrate"))
+        assert bool(p.choose(obs, 2)) == (mode == "setup")
+        obs["cards"][3, 0] = V["card"].index("Adaptation")
+        assert p.choose(obs, 2)["stancePlan"] == "guard"
+        obs["cards"][1, 0] = V["card"].index("Vault")
+        assert p.choose(obs, 2) is None
+
+
+def test_first_relic_and_deck_observation_are_required():
+    p, obs = setup("Eruption", mode="tight")
+    assert p.choose(obs, 2) is None
+    obs["relics"][1, 0] = p.box
+    assert p.choose(obs, 2) is None
+    obs["relics"][0, 0], obs["relics"][1, 0] = p.box, 0
+    assert p.choose(obs, 2)["action"] == 1
+    obs["mask"][1] = 0
+    assert p.choose(obs, 2) is None
+    obs["mask"][1] = 1
+    obs["scalars"][31] = 1
+    assert p.choose(obs, 2) is None
+    obs["scalars"][31] = 0
+    obs["scalars"][3] = 53
+    assert p.choose(obs, 2) is None
+
+
+@pytest.mark.parametrize(("column", "threshold"), [(9, 4), (7, 6)])
+def test_early_defense_and_damage_exceptions_count_cheap_sources(column, threshold):
+    for mode in ("tight", "balanced", "mild"):
+        p, obs = setup(
+            *(["Defend_P"] * 11), mode=mode, offered=("CutThroughFate", "DeceiveReality")
+        )
+        obs["scalars"][2] = 1
+        obs["scalars"][3] = 6
+        obs["relics"][0, 0] = p.box
+        obs["cards"][1, column] = threshold
+        obs["cards"][2:4, column] = threshold
+        obs["cards"][2:4, 5] = [1, 2]
+        assert bool(p.choose(obs, 2)) == (mode == "tight")
+        obs["cards"][3, 5] = 1
+        assert bool(p.choose(obs, 2)) == (mode != "mild")
+        obs["mask"][0] = 0
+        assert p.choose(obs, 2) is None
+        obs["mask"][0] = 1
+        obs["relics"][1, 0] = V["relic"].index("Snecko Eye")
+        assert p.choose(obs, 2) is None
+
+
+def test_damage_cycles_count_disjoint_spans_and_stop_at_resource_loss():
+    # The fourth return starts a different two-card sequence on the same turn.
+    plays = ["calm", "erupt"] * 3 + ["calm", "tantrum"] * 4 + [""]
+    turn = [(i % 2, move, 39, 2, 740 - 9 * (i // 2)) for i, move in enumerate(plays)]
+    assert list(check_power.repeated_moves(turn)) == [(0, 2, 3), (6, 2, 4)]
+    for col, value in [(0, 99), (2, 38), (3, 1), (4, 735)]:
+        changed = turn[:5]
+        end = list(changed[-1])
+        end[col] = value
+        changed[-1] = tuple(end)
+        assert not check_power.sustained(changed)
+    assert not check_power.sustained(turn[:4])
+
+
+def test_box_evaluation_and_heart_replay():
+    data = check_box.verify()
+    pool = check_box.paired_totals(data)
+    assert pool["starts"] == 418 + 376 + 413
+    assert pool["floors"]["57"] == [2, 5, 4, 1]
+    assert pool["pWin"] == 0.375
+    report = data["first"]
+    assert report["combined"]["starts"] == 418
+    assert check_box.select(report["development"]) == "tight"
+    cycles = report["cycles"][1]
+    assert [x["laps"] for x in cycles] == [3, 11]
+    assert cycles[0]["hp"] == cycles[1]["hp"] == [39, 39]
+    assert cycles[0]["block"][0] == 10 and cycles[-1]["block"][-1] == 222

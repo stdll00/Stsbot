@@ -3,6 +3,7 @@
 import numpy as np
 
 if "TurnFeatures" not in globals():
+    from stsbot.a20.box_plan import BoxPlan
     from stsbot.a20.combat_value import TurnFeatures
     from stsbot.a20.cycles import EscapePlanGuard
     from stsbot.a20.deck_power import DeckPower
@@ -14,6 +15,11 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
     strength = (
         DeckPower(meta, hero, VERB, SOURCE, require_cycle=config["deckPower"] != "broad")
         if config.get("deckPower")
+        else None
+    )
+    box = (
+        BoxPlan(meta, VERB, SOURCE, config["boxPlan"])
+        if hero == "watcher" and config.get("boxPlan")
         else None
     )
     stance = (
@@ -162,10 +168,14 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             return choice
         if strength and state[s["decision_kind"]] in (shop, deck, reward):
             choice = strength.choose(obs, prior)
-            if choice:
+            if not choice and stance and floor <= 52:
+                choice = stance.choose(obs, prior)
+            if box:
+                proposal = box.choose(obs, choice["action"] if choice else prior)
+                if proposal:
+                    return {**proposal, "prior": int(prior), "changed": proposal["action"] != prior}
+            if choice or (stance and floor <= 52):
                 return choice
-            if stance and floor <= 52:
-                return stance.choose(obs, prior)
         boss = city and floor == 33 and state[s["turn"]] > 0
         elite = (
             act3

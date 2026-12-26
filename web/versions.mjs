@@ -559,6 +559,7 @@ function stanceBench(panel,spec){
             ["猪突猛進を発動",pair("active")],["同じ手順で2周",pair("repeated")],
             ["50階で敗退",pair("lost50")],["51階で敗退",pair("lost51")]]),
           node("small","50〜51階の戦闘を再生し、同じターン内で手札と構えが元に戻り、HPとエナジーを保ちながら敵のHPを減らす手順を2回続けたか調べました。"));
+        review.append(node("small",`新版では猪突猛進の発動後、平静札と憤怒札が同時に手札にあったのは${now.paired}件。平静から噴火かかんしゃくを使った${now.exits}件では、その直前に山札と捨て札が合計で最低でも${now.outside[0]}枚残っていました。`));
         stats.append(review);
       stats.append(node("p",`心臓戦でHPとエナジーを維持し、ダメージを与えながら2周以上できたのは、旧版${before[0]}戦、新版${after[0]}戦でした。`));
     }
@@ -566,11 +567,19 @@ function stanceBench(panel,spec){
     view.firstElementChild.click();
   },"benchSets stanceSets");
   const select=node("details",null,"supplyStats stanceArms");
-  select.append(node("summary","固定シードで比較した3つの方針"),
+  select.append(node("summary","固定シードの3案と追加検証"),
     tableOf(["循環候補","ボス連戦","矛と盾"],[["v1.14",development.setup,0],["早めに準備",development.setup,1],
       ["見送り・削除",development.trim,1],["両方を併用",development.both,1]].map(([label,r,i])=>[
         label,counts([r.build.balanced[i],r.floors[50][i],r.floors[55][i]])])),
     node("small","循環候補は第3幕入口で集計。早めに準備する案はボス連戦と矛と盾への到達数を維持しつつ、候補が最も増えたため、新規2組で試しました。"));
+  const extra=spec.followup.combined;
+  select.append(node("h4","別の抽選で精神要塞の優先条件を検証"),
+    node("small",`猪突猛進を持っている時だけ精神要塞の優先度を上げる案を試しました。新規${number.format(extra.starts)}件で v1.15 と手順が変わったのは${extra.changed}件です。`),
+    tableOf([spec.from,spec.version,"条件付き"],[
+      ["第3幕",counts(extra.floors[34])],["循環候補",counts(extra.build.balanced)],
+      ["ボス連戦",counts(extra.floors[50])],["矛と盾",counts(extra.floors[55])],
+      ["心臓到達",counts(extra.floors[56])],["心臓撃破",counts(extra.floors[57])]]),
+    node("small","条件を加えても心臓到達と撃破に変化はなく、v1.15の判断を維持しました。"));
   panel.replaceChildren(node("small","ウォッチャー　v1.15 検証版","supplyTag"),title,story,sets,stats,select,...routeLinks(spec,"stance-v1.15"));
   sets.firstElementChild.click();
 }

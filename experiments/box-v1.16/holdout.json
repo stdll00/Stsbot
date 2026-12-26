@@ -1,0 +1,18 @@
+{
+  "hero": "watcher",
+  "baseline": "v1.15",
+  "masters": {
+    "holdout1": 4261360730225446504,
+    "holdout2": 4513740535750529882
+  },
+  "count": 4096,
+  "arms": [
+    "tight"
+  ],
+  "condition": "Same opening, all Pandora swaps from the two fresh panels. No change to tight, even where balanced helped.",
+  "selection": "Independent replication of the frozen v1.16 policy. Include all eligible runs. Compare first on wins, then Heart entries. Report losses in early progress. Keep separate from the four exploratory draws.",
+  "open": [
+    207,
+    210
+  ]
+}

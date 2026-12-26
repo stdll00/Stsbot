@@ -27,6 +27,7 @@ from scripts.model_versions import (
 )
 from scripts.run_demo import option, run_state
 from stsbot.a20 import approach, build, heart, itinerary, silent_guide, student
+from stsbot.a20.box_plan import BoxPlan
 from stsbot.a20.combat_value import TurnFeatures
 from stsbot.a20.cycles import EscapePlanGuard
 from stsbot.a20.deck_power import DeckPower
@@ -154,7 +155,11 @@ def bundle_students(out, *, search_source=BRIDGE / "search.py", policy_source=BR
         inspect.getsource(TurnFeatures),
         inspect.getsource(EscapePlanGuard),
         *(
-            [inspect.getsource(DeckPower), inspect.getsource(StancePlan)]
+            [
+                inspect.getsource(DeckPower),
+                inspect.getsource(StancePlan),
+                inspect.getsource(BoxPlan),
+            ]
             if search_source == BRIDGE / "search.py"
             else []
         ),

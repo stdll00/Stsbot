@@ -51,10 +51,11 @@ def position(state, cards, potions):
     return (int(state[61]), DeckPower.position(cards), potions.tobytes())
 
 
-def sustained(turn):
-    """At least two consecutive, damaging repetitions that each pay for themselves."""
+def repeated_moves(turn):
+    """Yield non-overlapping stretches of two or more damaging laps, shortest period first."""
+    consumed = 0
     for i, (start, move, hp, energy, boss) in enumerate(turn):
-        if not move:
+        if i < consumed or not move:
             continue
         for width in range(1, (len(turn) - i - 1) // 2 + 1):
             if not turn[i + width - 1][1]:
@@ -67,8 +68,25 @@ def sustained(turn):
                 and boss > mid[4] > end[4]
                 and all(turn[k][1] == turn[k + width][1] for k in range(i, i + width))
             ):
-                return True
-    return False
+                consumed = i + 2 * width
+                while consumed + width < len(turn):
+                    after = turn[consumed + width]
+                    if (
+                        after[0] != start
+                        or after[2] < end[2]
+                        or after[3] < end[3]
+                        or after[4] >= end[4]
+                        or any(turn[i + k][1] != turn[consumed + k][1] for k in range(width))
+                    ):
+                        break
+                    consumed += width
+                    end = after
+                yield i, width, (consumed - i) // width
+                break
+
+
+def sustained(turn):
+    return next(repeated_moves(turn), None) is not None
 
 
 def history(hero):
@@ -81,7 +99,7 @@ def history(hero):
                 yield row["seed"], row["actions"][0]
 
 
-def breakdown(hero, runs, entrances=None):
+def breakdown(hero, runs, entrances=None, *, cycles=None):
     """Descriptive counts only. Never feed results or future draws into the policy."""
     schema = Runs(1, 0, character=hero).schema
     stats = {key: [0, 0] for key in ("all", "hp50", "ready", "active", "hp50Ready")}
@@ -124,6 +142,24 @@ def breakdown(hero, runs, entrances=None):
                     (key, play, state[4], state[7], obs["monsters"][i, 0, 3])
                 )
             active = any(sustained(turn) for turn in turns.values())
+            if active and cycles is not None:
+                for number, turn in turns.items():
+                    indices = fight[states[fight, 9] == number]
+                    for at, width, laps in repeated_moves(turn):
+                        begin, finish = indices[at], indices[at + width * laps]
+                        cycles.append(
+                            {
+                                "seed": str(seed),
+                                "turn": int(number),
+                                "firstAction": int(begin + 1),
+                                "cards": [x[1] for x in turn[at : at + width]],
+                                "laps": laps,
+                                "hp": states[[begin, finish], 4].tolist(),
+                                "block": states[[begin, finish], 6].tolist(),
+                                "energy": states[[begin, finish], 7].tolist(),
+                                "heart": obs["monsters"][[begin, finish], 0, 3].tolist(),
+                            }
+                        )
         else:
             ready = deck.get("After Image", 0) + deck.get("After Image+", 0) >= 2
             image = V["power"].index("After Image")
