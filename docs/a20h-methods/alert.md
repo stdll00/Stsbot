@@ -70,3 +70,50 @@ with gzip.open(base + "records.jsonl.gz", "rt") as stream:
             totals[a, b, results[a], results[b]] += 1
 print(totals)
 ```
+
+## 心臓戦の勝ちを含めて再検証する
+
+[心臓戦の判定に戻る](ironclad.md#危険を検出したら心臓戦の最後まで探索する)
+
+こちらは先の例とは独立して実行できる。56階で最初の発動から戦闘終了まで探索する。出力は勝敗が変わった条件・index・判断番号・元と変更後の勝敗、最後に条件ごとの内訳。条件名の後に数値が2つ並ぶキーは発動なしも含む全開始の勝敗の組、結果名が続くキーは発動した戦闘だけを表す。
+
+```python
+import json
+from collections import Counter
+import numpy as np
+from stsbot.a20 import review as rv
+from stsbot.a20.turn import PatternSearch
+
+game = rv.Runs(1, 2026)
+plan = rv.TurnSearch(game, width=8, depth=10)
+forecast = PatternSearch(game)
+s, f = plan.s, forecast.fields
+counts = Counter()
+with open("experiments/ironclad/records.jsonl", encoding="utf-8") as stream:
+    for r in map(json.loads, stream):
+        obs = rv.heart.trace_ironclad(r, game.schema, ["intents"])
+        st, moves = obs["scalars"], obs["intents"]
+        idx = np.flatnonzero((st[:, s["floor"]] == 56) &
+                             (st[:, s["decision_kind"]] == plan.combat))
+        steps = idx[np.r_[True, np.diff(st[idx, s["turn"]]) != 0]] if len(idx) else idx
+        dmg = (forecast.attacks(obs) * moves[:, :, f["dmg"]] * moves[:, :, f["hits"]]).sum(axis=1)
+        now = np.maximum(st[:, s["incoming_max"]] - st[:, s["block"]], 0)
+        cache = {}
+        for label, risk in [("now", now), ("either", now + dmg)]:
+            fired = steps[risk[steps] >= st[steps, s["hp"]]]
+            win = r["heart_killed"]
+            if len(fired):
+                i = int(fired[0])
+                if i not in cache:
+                    ep = rv.EnvEpisode(rv.CONFIG, r["game_seed"])
+                    for a in r["actions"][:i]:
+                        ep.step(a)
+                    cache[i] = rv.branch(game, ep, r, i, label, plan)
+                result = cache[i]
+                counts[label, result["result"]] += 1
+                win = int(result["heart"])
+                if win != r["heart_killed"]:
+                    print(label, r["index"], i, r["heart_killed"], win)
+            counts[label, r["heart_killed"], win] += 1
+print(counts)
+```
