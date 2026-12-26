@@ -21,13 +21,31 @@ A0〜19 では心臓戦が55階、A20 では56階にある。記録側の判定�
 
 ```sh
 python -m scripts.ascension_live --output experiments/ascension/live --levels 0 1 --episodes 128
+python -m scripts.ascension_live --output experiments/ascension/live --heroes watcher --levels 5 10 15 20 --episodes 128
+python -m scripts.ascension_replay
 ```
 
-## 学習の比較計画
+### ウォッチャーで難度を上げた場合
+
+学習前の v1.7 を固定し、同じ128シードの難度だけを変えた。低難度での心臓撃破は最も多い A1 でも4回。第3幕を越えられる頻度は A10 で大きく下がった。個々の難度差には標本のばらつきがある。全12ファイルの1,536ランについて合法手、最終結果、心臓の敵IDを再生検証した。鍵を欠いて第3幕で勝利終了したランはなかった。
+
+| 難度 | 第3幕進出 | 第4幕進出 | 心臓戦 | 心臓撃破 |
+| --- | ---: | ---: | ---: | ---: |
+| A5 | 104 | 29 | 21 | 1 |
+| A10 | 75 | 8 | 4 | 0 |
+| A15 | 67 | 10 | 6 | 0 |
+| A20 | 49 | 0 | 0 | 0 |
+
+## 段階学習の比較
 
 ウォッチャーの公開重み `keyed.npz` から開始。A0 → 5 → 10 → 15 → 20 の段階学習と A20 固定学習で、乱数、更新回数、学習率、環境リセットのタイミングをそろえる。1段階は64環境 × 48手 × 32更新、合計491,520手。段階間でモデルと最適化状態を引き継ぐ。学習中の勝利はテスト成績に含めない。最終モデルの A20 心臓撃破を優先し、勝利が少ない場合は第3幕・第4幕進出も併記する。
 
 ```sh
 python -m scripts.ascension_train --arm ladder --device cuda --updates-per-stage 32 --output runs/gpu/473411/ladder
 python -m scripts.ascension_train --arm direct --device cuda --updates-per-stage 32 --output runs/gpu/473411/direct
+python -m scripts.ascension_eval --device cuda --output experiments/ascension/ppo --seeds 473411 --stage 5 --episodes 512
 ```
+
+評価は `eval_seed(473420, i)` を使用。ここでは3条件とも PyTorch の貪欲選択と鍵取得補助 `keys` だけを使用した。公開ブラウザ版にある第2幕ボス戦の先読みを省いて、重みを変えた影響を測る。訓練時は鍵補助なしで、既存の `progress` 報酬を使って `refine` 部分だけを更新した。終盤専用の重みは固定している。
+
+最初の学習乱数 473411 の A20 評価では、512シードで学習前・段階学習・固定学習とも心臓撃破が0回だった。第3幕進出は順に175・144・164回、第4幕進出は3・3・1回。[シード別の結果](ppo/)。
