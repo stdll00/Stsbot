@@ -197,7 +197,18 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             return search(obs, prior, floor, state)
         final = config.get("final")
         if final and final["first"] <= floor <= 56:
-            return search(obs, prior, floor, state)
+            decision = search(obs, prior, floor, state)
+            if floor == 56 and strength and config.get("handFirst"):
+                selected = decision["action"] if decision else prior
+                action = strength.hand_first(obs, selected)
+                if action is not None:
+                    return {
+                        **(decision or {}),
+                        "handFirst": True,
+                        "action": action,
+                        "changed": action != prior,
+                    }
+            return decision
         if hero != "silent":
             return None
         if floor == 50 and pair is None:

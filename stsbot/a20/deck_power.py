@@ -147,6 +147,39 @@ class DeckPower:
             )
         )
 
+    def hand_first(self, obs, prior):
+        """Consider applying Talk to the Hand before a multi-hit Tantrum on the Heart."""
+        s = obs["scalars"]
+        if (
+            self.hero != "watcher"
+            or s[3] != 56
+            or s[31]
+            or self.kind[s[0]] != "COMBAT_TURN"
+            or self.verbs[prior] != "PLAY"
+        ):
+            return None
+        cards = obs["cards"]
+        attack = cards[self.sources[prior]]
+        if self.cards[attack[0]] != "Tantrum":
+            return None
+        powers = obs["powers"]
+        if self.amount(powers, self.powers.index("Artifact"), owner=1):
+            return None
+        if s[4] + s[6] <= self.amount(powers, self.powers.index("BeatOfDeath"), owner=1):
+            return None
+        # Use current costs (including Confusion). Never queue the second card.
+        options = []
+        for action in np.flatnonzero(obs["mask"]):
+            if self.verbs[action] != "PLAY":
+                continue
+            candidate = cards[self.sources[action]]
+            if (
+                self.cards[candidate[0]] == "TalkToTheHand"
+                and 0 <= candidate[6] <= s[7] - attack[6]
+            ):
+                options.append((int(candidate[4]), -int(candidate[6]), int(action)))
+        return max(options)[2] if options else None
+
     def combat(self, obs):
         """Credit setup in sampled outcomes, never a prediction of an infinite loop."""
         state = obs["scalars"]

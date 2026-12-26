@@ -363,19 +363,26 @@ def paired_totals(reports):
     return totals
 
 
-def play_pair(seed, arm):
-    """Compare against v1.15, or v1.16 for the Slime Boss follow-up."""
+def releases(arm):
+    """Compare the opening against v1.15 and the follow-ups against v1.16."""
     base = stance_release(check_versions(), HERO)
     version = "v1.16" if arm == "tight" else f"v1.16-{arm}"
     trial = {**base, "version": version, "search": {**base["search"], "boxPlan": arm}}
-    if arm == "slime":
+    if arm in ("slime", "order"):
         base = {**base, "version": "v1.16", "search": {**base["search"], "boxPlan": "tight"}}
-        trial["search"]["boxAttacks"] = attack_ids()
+        if arm == "slime":
+            trial["search"]["boxAttacks"] = attack_ids()
+        else:
+            trial["search"] = {**base["search"], "handFirst": True}
+    return base, trial
+
+
+def play_pair(seed, arm):
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
         bundle_students(out)
         load = runpy.run_path(str(out / "policy.py"))["load_policy"]
-        for release in (base, trial):
+        for release in releases(arm):
             yield play(seed, release, out, load, HERO)
 
 
@@ -385,7 +392,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--seed", type=parse_seed, help="Play a single seed instead of verifying the archive"
     )
-    parser.add_argument("--arm", choices=(*ARMS, "balanced", "slime"), default="tight")
+    parser.add_argument("--arm", choices=(*ARMS, "balanced", "slime", "order"), default="tight")
     parser.add_argument("--actions", action="store_true")
     args = parser.parse_args()
     if args.seed is not None:

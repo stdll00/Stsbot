@@ -28,6 +28,34 @@ def put(obs, slot, name, count=1, zone=8):
     obs["scalars"][33] = cards[cards[:, 1] == 8, 3].sum()
 
 
+def test_hand_first_uses_legal_current_costs_and_observed_heart_powers():
+    power, obs = setup("watcher")
+    power.verbs = ["SKIP", "PLAY", "PLAY", "PLAY"]
+    power.sources = [0, 0, 1, 2]
+    s = obs["scalars"]
+    s[0], s[3], s[4], s[7] = power.kind.index("COMBAT_TURN"), 56, 12, 1
+    put(obs, 0, "Tantrum", zone=1)
+    put(obs, 1, "TalkToTheHand", zone=1)
+    put(obs, 2, "TalkToTheHand+", zone=1)
+    obs["cards"][:3, 6] = [1, 0, 0]
+    obs["powers"] = np.array(
+        [[1, V["power"].index("BeatOfDeath"), 2], [1, V["power"].index("Artifact"), 0]]
+    )
+    assert power.hand_first(obs, 1) == 2
+    assert power.hand_first(obs, 2) is None
+    obs["mask"][3] = 1
+    assert power.hand_first(obs, 1) == 3
+    obs["powers"][1, 2] = 1
+    assert power.hand_first(obs, 1) is None
+    obs["powers"][1, 2] = 0
+    for column, value in [(7, 0), (4, 2), (3, 55), (31, 1)]:
+        old, s[column] = s[column], value
+        assert power.hand_first(obs, 1) is None
+        s[column] = old
+    obs["mask"][2:] = 0
+    assert power.hand_first(obs, 1) is None
+
+
 def test_after_image_stacking_depends_on_owned_copies_and_legal_actions():
     power, obs = setup("silent")
     put(obs, 0, "After Image", zone=9)
