@@ -40,6 +40,14 @@ class SmallPolicy:
         self.assist = strategy not in ("none", "keys")
         self.keys = KeyGuard(games.schema) if strategy == "keys" else None
         self.endgame = None
+        self.defect = None
+        if strategy == "defect-act1":
+            from .defect_act1 import DefectAct1
+
+            self.defect = DefectAct1(games)
+            self.keys = KeyGuard(games.schema)
+            self.rules = self.search = None
+            return
         if strategy == "adaptive":
             self.rules, self.search = specialist(games)
             # Defect already values saved HP and Frost in its state evaluation.
@@ -69,10 +77,19 @@ class SmallPolicy:
         obs = self.games.observe()
         choices = self.encode(obs)
         logits, _ = self.model(choices)
-        openers = two_card_wins(self.games, choices, active) if self.assist else None
+        if self.defect:
+            from .defect_act1 import confirmed_wins
+
+            wins = confirmed_wins(self.games, active)
+            legal = choices.actions >= 0
+            openers = torch.from_numpy(wins).gather(1, choices.actions.clamp_min(0)) & legal
+        else:
+            openers = two_card_wins(self.games, choices, active) if self.assist else None
         picks, _ = choose(logits, choices, self.assist, openers)
         actions = choices.engine_actions(picks)
-        if self.endgame:
+        if self.defect:
+            self.defect.apply(obs, active, wins.any(1), actions)
+        elif self.endgame:
             self._adaptive(obs, actions, logits, choices, active, openers)
         else:
             if self.rules:

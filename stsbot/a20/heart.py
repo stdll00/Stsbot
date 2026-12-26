@@ -218,6 +218,7 @@ def read_records(paths, model=None, seed=None, start=0, episodes=None, character
         "specialist",
         "ascent",
         "adaptive",
+        "defect-act1",
         "keys",
         "rescue",
         "defend",
