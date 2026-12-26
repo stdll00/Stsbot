@@ -172,6 +172,41 @@ try{
   await page.keyboard.press("Escape");
   await page.goto(site+"/#home");
   await page.locator("a.experimentLink").click();
+  const stance=page.locator("#versions[open] #stanceBench");
+  await stance.waitFor();
+  assert.equal(new URL(page.url()).hash,"#v1.15");
+  const next=manifest.stanceTrial.watcher.report;
+  await stance.locator(".stanceArms summary").click();
+  for(const [i,group] of [next.combined,...next.draws,next.development.setup].entries()){
+    await stance.locator(".stanceSets button").nth(i).click();
+    const stats=stance.locator(".stanceStats");
+    if(i===0){
+      const detail=stats.locator(".stanceReview");
+      await detail.locator("summary").click();
+      const review=next.bossReview;
+      for(const [j,key] of ["candidates","size","active","repeated","lost50","lost51"].entries()){
+        assert.deepEqual(await detail.locator("tr").nth(j+1).locator("td").allInnerTexts(),
+          review.map(v=>key==="size"?v.size.join("〜"):v[key]+"回"));
+      }
+    }
+    assert.deepEqual(await stats.locator(".stanceCards strong").allInnerTexts(),
+      [group.build.balanced,group.floors[56],group.floors[57]].map(v=>v.slice(0,2).join(" → ")));
+    for(const [j,rows] of [Object.values(group.build),Object.values(group.floors)].entries()){
+      await stats.locator(".stanceView button").nth(j).click();
+      await stats.locator("summary").first().click();
+      for(const [k,vals] of rows.entries()){
+        for(const t of [0,1]){
+          const cells=stats.locator("table").nth(t).locator("tr").nth(k+1).locator("td");
+          assert.deepEqual(await cells.allInnerTexts(),vals.slice(t*2,t*2+2).map(n=>n.toLocaleString("en-US")+"回"));
+        }
+      }
+      for(const width of [320,375,820]){
+        await page.setViewportSize({width,height:850});
+        assert(await stance.evaluate(el=>el.scrollWidth<=el.clientWidth));
+      }
+    }
+  }
+  await page.locator('[data-route="v1.14"]').click();
   const power=page.locator("#versions[open] #powerBench");
   await power.locator(".powerExample").waitFor();
   assert.equal(new URL(page.url()).hash,"#v1.14");
@@ -290,7 +325,7 @@ try{
   await page.goto(site+"/#v1.10");
   await chart.locator('[data-panel="horizon"][aria-pressed="true"]').waitFor();
   await page.keyboard.press("Escape");
-  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial),...Object.values(manifest.supplyTrial),...Object.values(manifest.deckTrial),...Object.values(manifest.bossTrial),...Object.values(manifest.powerTrial)]){
+  for(const {examples,version} of [...Object.values(manifest.doubleBoss),...Object.values(manifest.combinedTrial),...Object.values(manifest.searchTrial),...Object.values(manifest.supplyTrial),...Object.values(manifest.deckTrial),...Object.values(manifest.bossTrial),...Object.values(manifest.powerTrial),...Object.values(manifest.stanceTrial)]){
     for(const example of examples){
       const id=example.id??example.seed;
       await page.goto(site+"/#compare/"+id);
@@ -299,7 +334,8 @@ try{
       assert.equal(await page.locator("#matchFrom").inputValue(),version==="v1.12"&&example.from==="v1.10"?"v1.12-deck":version);
       assert.equal(await page.locator("#matchVersions").innerText(),example.from+" → "+version);
       assert.equal(await page.locator("#matchResult .matchMove b").count(),2);
-      if(version==="v1.14"){
+      if(version==="v1.14"||version==="v1.15"){
+        if(version==="v1.15")assert((await page.locator("#matchResult .matchMove").last().innerText()).includes("循環の準備"));
         const details=page.locator("#matchResult .deckPower");
         assert.equal(await details.count(),2);
         await details.last().locator("summary").click();

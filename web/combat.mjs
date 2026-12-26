@@ -4,6 +4,10 @@ const guideReasons={MAP:"体力と経路を評価",CAMPFIRE:"体力に応じて�
 export function recommendation(frame){
   if(frame.rescue)return "3通りの山札で即敗北を確認・別の手を推奨";
   if(frame.keyGuard)return keyReasons[frame.keyGuard.reason]??"鍵を優先";
+  if(frame.search?.stancePlan){
+    const why={rush:"憤怒に入るときのドローを確保",calm:"1コストで平静に入る手段を確保",wrath:"憤怒に入るコストを軽減",guard:"スタンス変更時の防御を確保",upgrade:"噴火を強化して往復コストを回収"};
+    return "循環の準備・"+why[frame.search.stancePlan];
+  }
   if(frame.search?.deckPower){
     const names={image:"残像の重ねがけ",discard:"捨て札の回転",redraw:"手札の引き直し",wrath:"憤怒のコスト",calm:"平静でエナジーを回収",draw:"憤怒でドロー",block:"スタンス変更時の防御",cycle:"循環中の防御"};
     return "デッキパワー・"+names[frame.search.deckPower];

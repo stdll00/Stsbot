@@ -1,6 +1,6 @@
 import {powerDetails} from "./power.mjs?v=10";
 import {simulate,parseSeed,formatSeed,finalFloor} from "./seed.mjs?v=10";
-import {decide} from "./combat.mjs?v=10";
+import {decide,recommendation} from "./combat.mjs?v=10";
 import {modelHash,modelSearch,modelVersion,comparisonsFor,exampleSeed,examples,versionStatus} from "./versions.mjs?v=10";
 
 // Only the last pair lives in memory. Comparisons never enter the random-run standings.
@@ -192,7 +192,9 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
     const {kind}=selected();
     const test=modelSearch(hero.value,trial());
     const budget=hero.value==="watcher"?test?.heart:test?.city;
-    status.textContent=kind==="power"?
+    status.textContent=kind==="stance"?
+      "猪突猛進や平静に入るカードを、組み合わせが完成する前から検討します。両版をネオーから計算します。":
+      kind==="power"?
       (hero.value==="silent"?"残像の2枚目と捨て札の組み合わせを優先。":"小さなデッキで平静と憤怒を往復できる組み合わせを優先。")+"ネオーから両版を計算します。":
       kind==="retrained"?
         "49階までの行動は共通です。v1.13 は50・51階のボス連戦で、追加学習したモデルを使います。"
@@ -212,7 +214,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
   }
   function show(){
     const [old,now]=pair.map(([run])=>run);
-    const enhanced=now.version==="v1.14";
+    const enhanced=["v1.14","v1.15"].includes(now.version);
     const actFour=enhanced||["v1.11","v1.12","v1.13"].includes(now.version);
     const at=firstDifference(old.frames,now.frames);
     el("matchVersions").textContent=old.version+" → "+now.version;
@@ -272,6 +274,7 @@ export function mountComparison(root,heroes,watch,lock,loadIron,combatLabel){
           label.textContent=fork.floor+"階 ・ "+(prep?(place[fork.kind]??"準備"):fork.turn+"ターン目の選択");
           name.textContent=combatLabel(move,fork);
           note.append(label,name);
+          if(fork.search?.stancePlan)note.append(document.createElement("br"),recommendation(fork));
           row.querySelector(".matchTools").before(note);
         }
       }

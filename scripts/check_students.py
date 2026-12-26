@@ -17,6 +17,7 @@ from scripts.model_versions import (
     double_release,
     power_release,
     search_release,
+    stance_release,
     supply_release,
 )
 from scripts.play_browser import NativeSearch
@@ -174,6 +175,7 @@ def sample_cases(releases):
             ("deckTrial", deck_release),
             ("bossTrial", boss_release),
             ("powerTrial", power_release),
+            ("stanceTrial", stance_release),
         ):
             for example in releases[key].get(hero, {}).get("examples", []):
                 yield index, hero, variant(releases, hero), example
@@ -212,7 +214,8 @@ def check_samples(out, meta, releases, module):
             )
             decision = bridge.predict(predict, obs)["search"]
             assert decision["prior"] == prior and decision["action"] == chosen
-            assert decision["deckPower"] == current["frames"][cut]["search"]["deckPower"]
+            rule = "stancePlan" if "stancePlan" in release["search"] else "deckPower"
+            assert decision[rule] == current["frames"][cut]["search"][rule]
         elif "double" in release["search"]:
             config = release["search"]
             path = out / (

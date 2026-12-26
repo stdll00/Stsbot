@@ -151,6 +151,8 @@ jobs:
       - *uv
       - name: Replay matched runs and regenerate the four Heart fights
         run: uv run --locked python -m scripts.check_power --full --infer
+      - name: Check all fixed and fresh stance choices and deck milestones
+        run: uv run --locked python -m scripts.check_stance --full
 
   double-audit:
     name: A20H • replay boss and Heart comparisons

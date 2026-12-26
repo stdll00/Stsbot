@@ -1,0 +1,27 @@
+{
+  "version": "v1.15",
+  "baseline": "v1.14",
+  "hero": "watcher",
+  "count": 2048,
+  "masters": {
+    "draw1": 2889127076312202505,
+    "draw2": 3207642525646569357
+  },
+  "development": {
+    "source": "power-v1.14/conditional",
+    "panel": "fixed",
+    "count": 1024
+  },
+  "protocol": "Pick on the fixed panel only. Freeze before comparing on both new draws. Include every start. Report cards, engine, F34, F50, F55, Heart and wins.",
+  "selection": {
+    "development": "fixed 1024",
+    "arms": [
+      "setup",
+      "trim",
+      "both"
+    ],
+    "selection": "Require at least 365 Act 3, 123 double boss, 10 Shield/Spear and 7 Heart on fixed. Among qualifying arms maximize Heart wins, Heart arrivals, Shield/Spear, energy-balanced decks with Rushdown at Act 3 entry, double boss, Act 3. No revision after opening fresh results.",
+    "comparison": "Evaluate one setting versus v1.14 on all starts. Public version remains opt-in."
+  },
+  "mode": "setup"
+}

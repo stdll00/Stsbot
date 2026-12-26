@@ -4,7 +4,7 @@ import {showPowerCases} from "./power.mjs?v=10";
 const statuses={live:"公開中",research:"検証中",past:"旧版"};
 const el=id=>document.getElementById(id);
 const number=new Intl.NumberFormat("ja-JP",{maximumFractionDigits:4});
-let current,previous,archive,latest,trials,doubles,combined,horizon,supplies,decks,bosses,power,wins;
+let current,previous,archive,latest,trials,doubles,combined,horizon,supplies,decks,bosses,power,stance,wins;
 
 export const isVersion=v=>typeof v==="string"&&/^v\d+(?:\.\d+){1,3}$/.test(v);
 function release(hero,old){
@@ -17,6 +17,7 @@ function release(hero,old){
   if(old===decks?.[hero]?.version)return decks[hero];
   if(old===bosses?.[hero]?.version)return bosses[hero];
   if(old===power?.[hero]?.version)return power[hero];
+  if(old===stance?.[hero]?.version)return stance[hero];
   if(old===true||old===previous?.[hero]?.version)return previous?.[hero];
   return archive?.[hero]?.find(model=>model.version===old);
 }
@@ -37,14 +38,15 @@ export function comparisonsFor(hero){
   add(decks?.[hero],supplies?.[hero]?.version,"balance","矛と盾");
   add(bosses?.[hero],decks?.[hero]?.version,"retrained","連戦の追加学習");
   add(power?.[hero],power?.[hero]?.from,"power","デッキパワー");
+  add(stance?.[hero],stance?.[hero]?.from,"stance","循環の準備");
   return choices;
 }
 export const modelVersion=(hero,old=false)=>release(hero,old)?.version??"";
 export const modelHash=(hero,old=false)=>release(hero,old)?.sha256??"";
 export const modelSearch=(hero,old=false)=>release(hero,old)?.search;
 export const exampleSeed=hero=>current?.[hero]?.example??"";
-export const examples=hero=>[...current?.[hero]?.examples??[],...trials?.[hero]?.examples??[],...doubles?.[hero]?.examples??[],...combined?.[hero]?.examples??[],...horizon?.[hero]?.examples??[],...supplies?.[hero]?.examples??[],...decks?.[hero]?.examples??[],...bosses?.[hero]?.examples??[],...power?.[hero]?.examples??[]];
-export const versionStatus=(hero,v)=>v&&[trials,doubles,combined,horizon,supplies,decks,bosses,power].some(set=>set?.[hero]?.version===v)?"検証版":v===modelVersion(hero)?"公開中":"旧版";
+export const examples=hero=>[...current?.[hero]?.examples??[],...trials?.[hero]?.examples??[],...doubles?.[hero]?.examples??[],...combined?.[hero]?.examples??[],...horizon?.[hero]?.examples??[],...supplies?.[hero]?.examples??[],...decks?.[hero]?.examples??[],...bosses?.[hero]?.examples??[],...power?.[hero]?.examples??[],...stance?.[hero]?.examples??[]];
+export const versionStatus=(hero,v)=>v&&[trials,doubles,combined,horizon,supplies,decks,bosses,power,stance].some(set=>set?.[hero]?.version===v)?"検証版":v===modelVersion(hero)?"公開中":"旧版";
 
 export function showWins(root,heroes){
   if(!wins)return;
@@ -513,10 +515,70 @@ function powerBench(panel,trial,jp){
   heroes.firstElementChild.click();
 }
 
-function setupRoutes(deck,boss,trial,jp){
+function stanceBench(panel,spec){
+  const {combined,draws,development,cycles}=spec.report;
+  const title=node("h3","猪突猛進を先に取るとどうなる？");
+  const story=node("p","平静と憤怒の往復が、噴火の強化などで実現できそうな時から準備します。戦闘の判断は v1.14 と共通です。");
+  const stats=node("div",null,"supplyStats stanceStats");
+  stats.setAttribute("aria-live","polite");
+  const sets=makeGroup(["新規合計","1組目","2組目","固定"],"循環の準備を調べるシード",i=>{
+    const data=[combined,...draws,development.setup][i];
+    const {build,floors}=data;
+    const tally=node("p",`${number.format(data.starts)}ランのうち、手順が変わったのは${data.changed}件です。`);
+    const cards=node("div",null,"stanceCards");
+    const phases=[["第3幕で循環候補",build.balanced],["心臓到達",floors[56]],["心臓撃破",floors[57]]];
+    for(const [label,[a,b]] of phases){
+      const item=node("div");
+      item.append(node("small",label),node("strong",`${a} → ${b}`));
+      cards.append(item);
+    }
+    const setup=[["猪突猛進を報酬・店で取得",build.tookRush],["第3幕入口で所持",build.rush],
+      ["同・循環候補",build.balanced],["同・防御手段も所持",build.defense],
+      ["50階で循環候補",build.engine50],["56階で循環候補",build.engine56]];
+    const route=[["第3幕",floors[34]],["ボス連戦",floors[50]],["矛と盾",floors[55]],["心臓到達",floors[56]],["心臓撃破",floors[57]]];
+    const body=node("div");
+    const view=makeGroup(["デッキ構築","到達と撃破"],"比較する指標",j=>{
+      const rows=j?route:setup;
+      const table=tableOf([spec.from,spec.version],rows.map(([label,values])=>[label,counts(values.slice(0,2))]));
+      const shifts=node("details");
+      shifts.append(node("summary","同じシードでの入れ替わり"),
+        tableOf(["新版のみ","旧版のみ"],rows.map(([label,values])=>[label,counts(values.slice(2))])));
+      const note=node("small",j?"ネオーから開始し、途中で敗れたランも集計に含めています。":
+        "猪突猛進のドローと、平静解除によるエナジー回収で往復できる構成を循環候補とします。敵の攻撃が必要な場合も含みます。防御は精神要塞か拒絶の手の所持を数えます。");
+      body.replaceChildren(table,note,shifts);
+    },"benchSets stanceView");
+    stats.replaceChildren(tally,cards,view,body);
+    if(i===0){
+      const [before,after]=cycles;
+        const [old,now]=spec.report.bossReview;
+        const review=node("details",null,"stanceReview");
+        const pair=label=>counts([old[label],now[label]]);
+        review.append(node("summary","50階で循環候補だったデッキの戦闘結果"),
+          tableOf([spec.from,spec.version],[["候補の数",pair("candidates")],
+            ["デッキ枚数",[old,now].map(v=>v.size.join("〜"))],
+            ["猪突猛進を発動",pair("active")],["同じ手順で2周",pair("repeated")],
+            ["50階で敗退",pair("lost50")],["51階で敗退",pair("lost51")]]),
+          node("small","50〜51階の戦闘を再生し、同じターン内で手札と構えが元に戻り、HPとエナジーを保ちながら敵のHPを減らす手順を2回続けたか調べました。"));
+        stats.append(review);
+      stats.append(node("p",`心臓戦でHPとエナジーを維持し、ダメージを与えながら2周以上できたのは、旧版${before[0]}戦、新版${after[0]}戦でした。`));
+    }
+    if(i===3)stats.append(node("small","方針を選ぶために使った固定シードです。新規合計には含めていません。"));
+    view.firstElementChild.click();
+  },"benchSets stanceSets");
+  const select=node("details",null,"supplyStats stanceArms");
+  select.append(node("summary","固定シードで比較した3つの方針"),
+    tableOf(["循環候補","ボス連戦","矛と盾"],[["v1.14",development.setup,0],["早めに準備",development.setup,1],
+      ["見送り・削除",development.trim,1],["両方を併用",development.both,1]].map(([label,r,i])=>[
+        label,counts([r.build.balanced[i],r.floors[50][i],r.floors[55][i]])])),
+    node("small","循環候補は第3幕入口で集計。早めに準備する案はボス連戦と矛と盾への到達数を維持しつつ、候補が最も増えたため、新規2組で試しました。"));
+  panel.replaceChildren(node("small","ウォッチャー　v1.15 検証版","supplyTag"),title,story,sets,stats,select,...routeLinks(spec,"stance-v1.15"));
+  sets.firstElementChild.click();
+}
+
+function setupRoutes(deck,boss,trial,early,jp){
   if(!deck?.report||!boss?.report)return;
   const panel=el("routeBench"),supply=el("supplyBench");
-  const labels=["v1.14 デッキパワー","v1.13 連戦","v1.12 デッキ","v1.11 温存"];
+  const labels=["v1.15 循環の準備","v1.14 デッキパワー","v1.13 連戦","v1.12 デッキ","v1.11 温存"];
   const tabs=makeGroup(labels,"検証するモデル",i=>{
     const dialog=el("versions");
     if(dialog.open){
@@ -524,38 +586,43 @@ function setupRoutes(deck,boss,trial,jp){
       if(location.hash!==hash)window.history.replaceState(null,"",hash);
       dialog.dataset.route=hash;
     }
-    const bench=el("powerBench");
-    bench.hidden=i!==0;
-    panel.hidden=i===0||i===3;
-    supply.hidden=i!==3;
+    const bench=el("powerBench"),first=el("stanceBench");
+    first.hidden=i!==0;
+    bench.hidden=i!==1;
+    panel.hidden=i!==2&&i!==3;
+    supply.hidden=i!==4;
     if(!i){
+      if(!first.childElementCount)stanceBench(first,early);
+      return;
+    }
+    if(i===1){
       if(!bench.childElementCount)powerBench(bench,trial,jp);
       return;
     }
-    if(i===3){
+    if(i===4){
       supply.querySelector("button").click();
       return;
     }
-    i--;
-    const spec=i?deck:boss;
-    const title=node("h3",i?"デッキ構築とHP温存の効果":"ボス2連戦を追加学習");
+    const isDeck=i===3;
+    const spec=isDeck?deck:boss;
+    const title=node("h3",isDeck?"デッキ構築とHP温存の効果":"ボス2連戦を追加学習");
     const badge=node("small","ウォッチャー　"+spec.version+" 検証版","supplyTag");
-    const lead=node("p",i?"v1.10 に休憩所と店の先読みを加えたのが v1.12 です。v1.11 と比べると、矛と盾でのHPとポーションの評価だけが変わります。":
+    const lead=node("p",isDeck?"v1.10 に休憩所と店の先読みを加えたのが v1.12 です。v1.11 と比べると、矛と盾でのHPとポーションの評価だけが変わります。":
       "50・51階で、どの手が連戦突破につながるかを予測するモデルを更新。休憩所や店、心臓戦の判断は v1.12 と共通です。");
     const stats=node("div",null,"supplyStats");
     stats.setAttribute("aria-live","polite");
     const group=makeGroup(["新規合計","1組目","2組目"],"新規シードの集計範囲",j=>{
       const data=j?spec.report.draws[j-1]:spec.report.combined;
-      if(i)deckStats(stats,data);
+      if(isDeck)deckStats(stats,data);
       else bossStats(stats,data,spec);
     },"benchSets routeSets");
-    panel.replaceChildren(badge,title,lead,group,stats,...routeLinks(spec,i?"deck-v1.12":"boss-v1.13"));
+    panel.replaceChildren(badge,title,lead,group,stats,...routeLinks(spec,isDeck?"deck-v1.12":"boss-v1.13"));
     group.firstElementChild.click();
   },"benchSets routeTabs");
   tabs.id="routeTabs";
-  for(const [i,btn] of Array.from(tabs.children).entries())btn.dataset.route=["v1.14",boss.version,deck.version,"v1.11"][i];
-  el("powerBench").before(tabs);
-  tabs.children[1].click();
+  for(const [i,btn] of Array.from(tabs.children).entries())btn.dataset.route=[early.version,"v1.14",boss.version,deck.version,"v1.11"][i];
+  el("stanceBench").before(tabs);
+  tabs.children[0].click();
 }
 
 function supplyBench(spec){
@@ -615,7 +682,7 @@ export function showVersions(){
   dialog.querySelector(".versionsBody").scrollTop=0;
   const route=Array.from(dialog.querySelectorAll("[data-route]")).find(b=>"#"+b.dataset.route===location.hash);
   if(!route&&location.hash==="#versions"){
-    dialog.querySelector('[data-route="v1.14"]')?.click();
+    dialog.querySelector('[data-route="v1.15"]')?.click();
     window.history.replaceState(null,"","#versions");
     dialog.dataset.route="#versions";
   }
@@ -634,11 +701,11 @@ export function showVersions(){
     }
   }
 }
-export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit,endgameAudit,doubleAudit,searchAudit,trial={},doubleBoss={},combinedTrial={},searchTrial={},supplyTrial={},deckTrial={},bossTrial={},powerTrial={},victories},heroes,jp){
+export function setupVersions({models,history,previous:prior,archive:older,revision,benchmark:measurements,comparisons,seedAudit,endgameAudit,doubleAudit,searchAudit,trial={},doubleBoss={},combinedTrial={},searchTrial={},supplyTrial={},deckTrial={},bossTrial={},powerTrial={},stanceTrial={},victories},heroes,jp){
   if(!Object.keys(heroes).every(k=>isVersion(models[k]?.version))||!history.length)return;
   el("publishedModels").replaceChildren(...Object.entries(heroes).map(([k,label])=>checkpoint(k,label,models[k])));
   supplyBench(supplyTrial.watcher);
-  setupRoutes(deckTrial.watcher,bossTrial.watcher,powerTrial,jp);
+  setupRoutes(deckTrial.watcher,bossTrial.watcher,powerTrial,stanceTrial.watcher,jp);
   benchmark(measurements,heroes,comparisons,seedAudit,endgameAudit,doubleAudit,combinedTrial,searchAudit,searchTrial);
   el("versionTimeline").replaceChildren(...history.map(entry=>changes(entry,heroes,models)));
   if(/^[a-f0-9]{40}$/.test(revision)){
@@ -691,6 +758,11 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
     const model=hero==="watcher"?bosses[hero]:horizon[hero];
     power[hero]={...model,...spec,search:{...model.search,deckPower:true}};
   }
+  stance={};
+  for(const [hero,spec] of Object.entries(stanceTrial)){
+    const model=power[hero];
+    stance[hero]={...model,...spec,search:{...model.search,stancePlan:spec.mode}};
+  }
   previous=prior;
   archive=older;
   latest=history.find(entry=>entry.status==="live");
@@ -701,7 +773,7 @@ export function setupVersions({models,history,previous:prior,archive:older,revis
   el("versions").onclose=()=>{
     const dialog=el("versions");
     if(dialog.open||location.hash!==dialog.dataset.route)return;
-    if(["#versions","#double","#v1.10","#v1.11","#v1.12","#v1.13","#v1.14"].includes(location.hash))window.history.replaceState(null,"","#home");
+    if(["#versions","#double","#v1.10","#v1.11","#v1.12","#v1.13","#v1.14","#v1.15"].includes(location.hash))window.history.replaceState(null,"","#home");
   };
 }
 export function releaseNote(button,heroes){
@@ -731,10 +803,10 @@ export function releaseNote(button,heroes){
     button.append(node("small",latest.sample,"releaseSample"));
   }
   button.onclick=showVersions;
-  if(power?.watcher){
+  if(stance?.watcher){
     const link=node("a",null,"experimentLink");
-    link.href="#v1.14";
-    link.append(node("strong",power.watcher.version),node("span","デッキパワー　心臓戦のループと残像を検証"),node("b","結果を見る →"));
+    link.href="#v1.15";
+    link.append(node("strong",stance.watcher.version),node("span","ウォッチャー　循環を見越したデッキ構築"),node("b","結果を見る →"));
     button.after(link);
   }
 }

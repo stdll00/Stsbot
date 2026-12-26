@@ -141,12 +141,13 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
   const double={defect:[[689,50,0]],watcher:[[519,50,0],[598,50,0]]};
   const combined={defect:[[740,55,0]],watcher:[[670,55,20],[640,55,0]]};
   const recordings={"v1.7":expected,"v1.8":extra,"v1.9":double,"v1.9.1":combined};
-  for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial,versions.searchTrial,versions.supplyTrial,versions.deckTrial,versions.bossTrial,versions.powerTrial].flatMap(Object.entries)){
+  for(const [hero,{examples,version}] of [versions.models,versions.trial,versions.doubleBoss,versions.combinedTrial,versions.searchTrial,versions.supplyTrial,versions.deckTrial,versions.bossTrial,versions.powerTrial,versions.stanceTrial].flatMap(Object.entries)){
     const trial=version!=="v1.7";
     const horizon=version==="v1.10";
     const supplies=version==="v1.11"||version==="v1.12";
     const trained=version==="v1.13";
-    const power=version==="v1.14";
+    const stance=version==="v1.15";
+    const power=version==="v1.14"||stance;
     const cases=power||horizon||supplies||trained?examples.map(e=>e.fork):recordings[version][hero];
     const index=["ironclad","silent","defect","watcher"].indexOf(hero);
     assert.equal(examples.length,cases.length);
@@ -163,8 +164,13 @@ const {instance:{exports:engine}}=await WebAssembly.instantiate(read("engine.was
         assert.deepEqual([old.endFloor,current.endFloor],[52,57]);
       }else if(power){
         assert.equal(shared,0);
-        assert(current.frames[at].search.deckPower);
-        assert.equal(old.version,versions.powerTrial[hero].from);
+        const result=current.frames[at].search;
+        if(stance){
+          assert(result.stancePlan);
+          assert.equal(result.prior,old.frames[at].chosen);
+          assert.match(recommendation(current.frames[at]),/^循環の準備・/);
+        }else assert(result.deckPower);
+        assert.equal(old.version,(stance?versions.stanceTrial:versions.powerTrial)[hero].from);
       }else{
         assert(shared>0&&shared<=at);
         const first=trained?50:supplies?(old.version==="v1.11"?55:53):horizon?(hero==="watcher"?56:33):version==="v1.9"?50:trial?versions.trial[hero].final.first:33;

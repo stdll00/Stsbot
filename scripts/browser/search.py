@@ -6,6 +6,7 @@ if "TurnFeatures" not in globals():
     from stsbot.a20.combat_value import TurnFeatures
     from stsbot.a20.cycles import EscapePlanGuard
     from stsbot.a20.deck_power import DeckPower
+    from stsbot.a20.stance_plan import StancePlan
     from stsbot.a20.tactics import SOURCE, VERB
 
 
@@ -13,6 +14,11 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
     strength = (
         DeckPower(meta, hero, VERB, SOURCE, require_cycle=config["deckPower"] != "broad")
         if config.get("deckPower")
+        else None
+    )
+    stance = (
+        StancePlan(meta, VERB, SOURCE, config["stancePlan"])
+        if hero == "watcher" and config.get("stancePlan")
         else None
     )
     features = TurnFeatures(schema)
@@ -158,6 +164,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             choice = strength.choose(obs, prior)
             if choice:
                 return choice
+            if stance and floor <= 52:
+                return stance.choose(obs, prior)
         boss = city and floor == 33 and state[s["turn"]] > 0
         elite = (
             act3

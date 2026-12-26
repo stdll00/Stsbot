@@ -308,7 +308,33 @@
 @media(max-width:480px){.winList a{padding:10px}.winList b{font-size:13px}.winList small{font-size:11px}.winList>a>span{font-size:12px}.winStats{flex-direction:column}.winList strong{font-size:20px}}
 
 /* Matched Heart evidence and deck context */
-#routeTabs{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr}
+#routeTabs{display:grid;grid-template-columns:1.3fr 1.5fr 1fr 1fr 1fr}
+#routeTabs button{padding-inline:2px}
+#stanceBench{padding:16px;border-radius:12px;border:1px solid var(--line);margin-bottom:18px}
+#stanceBench h3{font-size:18px;line-height:1.5;margin:8px 0}
+#stanceBench p{font-size:13px;line-height:1.65;margin:6px 0 10px}
+#stanceBench .supplyTag{font-size:12px}
+#stanceBench .benchSets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#stanceBench .stanceSets{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stanceCards{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin:12px 0}
+.stanceCards div{border-radius:9px;background:#f3f6f3;text-align:center;padding:12px 0;color:#28453a}
+.stanceCards div:first-child{background:#ebf7f1;color:#07563f}
+.stanceCards strong{font-size:19px;font-variant-numeric:tabular-nums}
+#stanceBench .stanceCards small{font-size:12px;margin:0 0 3px}
+#stanceBench td{white-space:nowrap}
+#stanceBench th{line-height:1.55}
+#stanceBench .supplyStats tr:nth-child(2) td{font-size:14px}
+#stanceBench .stanceArms{border-top:1px solid var(--line);margin:12px 0;padding-top:6px}
+@media(max-width:640px){
+  #routeTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #routeTabs button:first-child{grid-column:1/-1}
+  #stanceBench{padding:10px}
+  .stanceCards{gap:3px;grid-template-columns:1.2fr 1fr 1fr}
+  #stanceBench .stanceCards small{font-size:10px}
+  .stanceCards strong{font-size:14px}
+  #stanceBench .supplyStats :is(th,td){padding-inline:3px;font-size:11px}
+  #stanceBench .stanceArms tr:nth-child(2) td{font-size:11px}
+}
 #powerBench{padding:16px;border-radius:12px;border:1px solid var(--line);margin-bottom:18px}
 #powerBench h3{font-size:18px;margin:10px 0 5px}
 #powerBench p,#powerBench small{display:block;font-size:13px;line-height:1.6;margin:6px 0 10px}
@@ -342,7 +368,6 @@
 #equipment .deckPower{grid-column:1/-1;border-bottom:1px solid var(--line);width:100%}
 #matchResult .deckPower{border-block:1px solid #0d654226;margin:8px 0}
 @media(max-width:540px){
-  #routeTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
   #powerBench{padding:10px}
   #powerBench .supplyStats :is(td,th){padding-inline:3px;font-size:12px}
   #powerBench .supplyStats tr:nth-child(2) td{font-size:16px}
