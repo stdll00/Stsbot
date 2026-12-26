@@ -56,3 +56,21 @@ with open("experiments/ironclad/records.jsonl", encoding="utf-8") as stream:
             counts[label, r["heart_killed"], win] += 1
 print(counts)
 ```
+
+## 別の心臓戦294件で比べる
+
+[294件の判定に戻る](ironclad.md#心臓戦の救済処理を一手だけの探索に替える)
+
+上の例に `import gzip` を追加し、`with open(...)` とその次の `for r in map(...)` の2行だけを以下に置き換える。後続の `obs =` からは字下げをそのまま使う。`trigger` と `changed` のキーもそれぞれ `counts[name, "trigger"]`、`counts[name, "changed"]` にすると元の勝敗別に集計できる。
+
+```python
+for name in ("controls", "records"):
+    with gzip.open(f"experiments/ironclad/losses/{name}.jsonl.gz", "rt") as stream:
+        rows = [r for r in map(json.loads, stream) if r["last_encounter"] == "The Heart"]
+    assert len(rows) == 147
+    for r in rows:
+        # ここから上の例の obs = ... 以降を続ける
+        pass
+```
+
+勝敗が変わった index について [trial.csv](../../experiments/ironclad/losses/trial.csv) の `original` を反転し、それ以外は元の値を維持する。この列と `rescue` を同じ index で比べると、救済方法間の獲得と喪失を数えられる。
