@@ -21,15 +21,18 @@
 
 A0〜19 では心臓戦が55階、A20 では56階にある。記録側の判定だけを難度に合わせた。公開方策内部の固定階判定は初回評価で変更していない。
 
+アイアンクラッドは同じ評価シードの先頭16件で A5、A10、A15、A20 と難度を上げた。追加学習なしで心臓撃破は順に **16 / 16、16 / 16、16 / 16、15 / 16**。唯一の敗戦は A20 のインデックス1で、50階の第3幕ボス戦だった。各16件の小規模な確認なので、難度間の勝率差の推定には使わない。
+
 ```sh
 python -m scripts.ascension_live --output experiments/ascension/live --levels 0 1 --episodes 128
 python -m scripts.ascension_live --output experiments/ascension/live --heroes watcher --levels 5 10 15 20 --episodes 128
+python -m scripts.ascension_live --output experiments/ascension/live --heroes ironclad --levels 5 10 15 20 --episodes 16
 python -m scripts.ascension_replay
 ```
 
 ### ウォッチャーで難度を上げた場合
 
-学習前の v1.7 を固定し、同じ128シードの難度だけを変えた。低難度での心臓撃破は最も多い A1 でも4回。第3幕を越えられる頻度は A10 で大きく下がった。個々の難度差には標本のばらつきがある。全12ファイルの1,536ランについて合法手、最終結果、心臓の敵IDを再生検証した。鍵を欠いて第3幕で勝利終了したランはなかった。
+学習前の v1.7 を固定し、同じ128シードの難度だけを変えた。低難度での心臓撃破は最も多い A1 でも4回。第3幕を越えられる頻度は A10 で大きく下がった。個々の難度差には標本のばらつきがある。初回評価の4キャラとウォッチャーの難度別評価の計1,536ランについて合法手、最終結果、心臓の敵IDを再生検証した。この範囲では鍵を欠いて第3幕で勝利終了したランはなかった。
 
 | 難度 | 第3幕進出 | 第4幕進出 | 心臓戦 | 心臓撃破 |
 | --- | ---: | ---: | ---: | ---: |
@@ -114,8 +117,14 @@ done
 | A5 階数補正 | 46 | 46 | 33 | 2 |
 | A5 ボス評価器 | 56 | 55 | 38 | 0 |
 | A5 併用 | 56 | 55 | 39 | 0 |
+| A10 公開版 | 18 | 18 | 7 | 0 |
+| A10 ボス評価器 | 30 | 30 | 15 | 0 |
+| A20 公開版 | 1 | 1 | 1 | 0 |
+| A20 ボス評価器 | 1 | 1 | 1 | 0 |
 
-A5 のボス評価器で第3幕突破を得たのは18件、失ったのは8件（p = 0.0755）。A1 と同じ方向だが、差には不確かさが残る。A1 で両方とも心臓に到達した56組に限ると、心臓戦開始時の平均 HP は45.07 → 43.14、ポーション数は1.29 → 1.12だった。到達に成功した組の事後比較なので、勝率低下の原因とは断定できない。
+A5 のボス評価器で第3幕突破を得たのは18件、失ったのは8件（p = 0.0755）。A1 と同じ方向だが、差には不確かさが残る。追加で試した A10 では15件を得て3件を失った（p = 0.00754）。A20 では256回のうち第3幕に進んだのが95回、ボス戦に進んだのが24回で、ボス戦だけを変えても突破は1回のままだった。同じシードを使っているため、難度をまたいで独立した標本として合算していない。
+
+A1 で両方とも心臓に到達した56組に限ると、心臓戦開始時の平均 HP は45.07 → 43.14、ポーション数は1.29 → 1.12だった。到達に成功した組の事後比較なので、勝率低下の原因とは断定できない。
 
 また、開発用128シードで `double` を A0 / 1 / 5 / 10 / 15 / 20 と上げた場合、第3幕突破は **34 → 43、45 → 54、29 → 35、8 → 14、10 → 14、0 → 2**。心臓撃破数は全難度で公開版と同じ。A20 の第3幕突破はまだ2件だけで、安定したクリアには至っていない。
 
@@ -131,13 +140,16 @@ A5 のボス評価器で第3幕突破を得たのは18件、失ったのは8件�
 
 初回の比較は探索的で、複数条件の検定に対する補正はしていない。[分岐の行動列と集計](search/)、[追加の公開版ラン](holdout/)、[追加シードでの比較](confirmation/)を参照。
 
+ブラウザ版の記録は公開版2,624件と比較条件6,400件、PPO の評価は5,120件。分岐前に敗退したランの再利用と同一シードの繰り返しを含むため、件数は独立シード数とは異なる。
+
 ```sh
 python -m scripts.ascension_search --input experiments/ascension/live --output experiments/ascension/search --heroes watcher defect silent --levels 0 1 --arms aligned heart both
 python -m scripts.ascension_search --input experiments/ascension/live --output experiments/ascension/search --levels 0 1 --arms beam boss tower danger double
 python -m scripts.ascension_search --input experiments/ascension/live --output experiments/ascension/search --levels 5 10 15 20 --arms double
 python -m scripts.ascension_search --input experiments/ascension/live --output experiments/ascension/search --levels 1 --arms cycle trim
-python -m scripts.ascension_live --output experiments/ascension/holdout --heroes watcher --seed 473430 --levels 1 5 --episodes 256
+python -m scripts.ascension_live --output experiments/ascension/holdout --heroes watcher --seed 473430 --levels 1 5 10 20 --episodes 256
 python -m scripts.ascension_search --input experiments/ascension/holdout --output experiments/ascension/confirmation --levels 1 5 --arms aligned double combined
+python -m scripts.ascension_search --input experiments/ascension/holdout --output experiments/ascension/confirmation --levels 10 20 --arms double
 python -m scripts.ascension_report --replay
 ```
 
