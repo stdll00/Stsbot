@@ -8,22 +8,25 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sts_env import eval_seed, replay_episodes, train_seed, vocab_names
+from sts_env import eval_seed, replay_episodes, train_seed
 
 from stsbot.a20.defect_act1 import offers
+from stsbot.a20.defect_boss import BOSSES
 from stsbot.a20.environment import CONFIG, Runs, config_for
 from stsbot.a20.evaluate import SmallPolicy
 from stsbot.a20.student import Student
 from stsbot.cli import positive, seed_value
 
 MODEL = Path("models/a20/defect/keyed.npz")
-BOSSES = ("", *vocab_names()["encounter"])
 
 
 def finish(games, policy, rows, forced=None, target=1):
     """Stop at actual act transition or terminal result, never at boss entry."""
     active = np.ones(len(rows), dtype=bool)
     s = policy.encode.scalars
+    combat = games.schema.code("decision_kind", "COMBAT_TURN")
+    boss = games.schema.code("room_symbol", "BOSS")
+    boss_won = games.schema.col("events", "boss_won")
     for step in range(CONFIG["decision_cap"]):
         state = games.observe()["scalars"]
         actions = forced if step == 0 and forced is not None else policy.actions(active)[0]
@@ -31,6 +34,12 @@ def finish(games, policy, rows, forced=None, target=1):
         for i in np.flatnonzero(active):
             row = rows[i]
             row["actions"].append(int(actions[i]))
+            if state[i, s.act] == 1 and state[i, s.room_kind] == boss:
+                if state[i, s.decision_kind] == combat:
+                    row.setdefault("act1_boss", BOSSES[state[i, s.act_boss_id]])
+                    row.setdefault("act1_boss_hp", int(state[i, s.hp]))
+                if result["events"][i, boss_won]:
+                    row["act1_boss_won"] = True
             if result["terminated"][i]:
                 stats = games.result(i)
                 row.update(
@@ -144,6 +153,8 @@ def batch(task):
         return collect(games, policy, rows, args.level)
     if args.mode == "play":
         policy = SmallPolicy(games, model, "defect-act1")
+        if args.previous:
+            policy.defect.previous = True
         if args.no_credit:
             policy.defect.credit = {}
         if args.no_boss_search:
@@ -161,10 +172,11 @@ def main():
     parser.add_argument("--workers", type=positive, default=1)
     parser.add_argument("--target", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--previous", action="store_true", help="use the initial Act 1 policy")
     parser.add_argument("--no-credit", action="store_true")
     parser.add_argument("--no-boss-search", action="store_true")
     args = parser.parse_args()
-    if args.mode != "play" and (args.no_credit or args.no_boss_search):
+    if args.mode != "play" and (args.previous or args.no_credit or args.no_boss_search):
         parser.error("ablation flags require play")
     if args.mode == "collect" and args.target != 1:
         parser.error("collect only supports Act 1")
@@ -173,7 +185,7 @@ def main():
         (args, range(i, min(i + args.batch, args.episodes)))
         for i in range(0, args.episodes, args.batch)
     ]
-    wins = count = 0
+    wins = count = arrived = defeated = 0
     with (
         ProcessPoolExecutor(args.workers) as pool,
         gzip.open(args.output, "wt", encoding="utf8") as f,
@@ -183,7 +195,13 @@ def main():
                 f.write(json.dumps(row, separators=(",", ":")) + "\n")
                 wins += row.get("clear", False)
                 count += 1
+                arrived += "act1_boss" in row
+                defeated += row.get("act1_boss_won", False)
             score = "" if args.mode == "collect" else f", {wins} clears ({wins / count:.2%})"
+            if args.mode != "collect":
+                score += (
+                    f", Act 1 boss wins {defeated}/{arrived} ({defeated / count:.2%} of starts)"
+                )
             print(f"{args.mode} A{args.level} {count} records{score}", flush=True)
 
 

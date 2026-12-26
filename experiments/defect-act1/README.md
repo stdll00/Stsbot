@@ -1,4 +1,6 @@
-# ディフェクトの第1幕
+# ディフェクトの第1幕（初版）
+
+[現行のボス別デッキ構築と第3幕進出の評価](boss/README.md)も参照。以下は初版の記録。再現時は `play --previous` を使う。
 
 **A0 は 1,020 / 1,024（99.61%）、A20 は 921 / 1,024（89.94%）が第2幕に進出した。** 既存の `keyed.npz` も目標の 95% と 70% を超えている。新しい方策は Python の `defect-act1` で選べる。ブラウザ版と既定の方策は変更していない。
 
@@ -49,18 +51,18 @@ index 46 では33階のオートマトン戦で死亡を回避し、第3幕ま�
 リポジトリ直下で `uv sync --locked` 後に実行する。学習済みの表を同梱しているので、評価は単独で実行できる。
 
 ```sh
-uv run python -m scripts.defect_act1 play --level 0 --seed 98004 --episodes 1024 --workers 8 --output runs/act0.gz
-uv run python -m scripts.defect_act1 play --level 20 --seed 98004 --episodes 1024 --workers 8 --output runs/act20.gz
+uv run python -m scripts.defect_act1 play --previous --level 0 --seed 98004 --episodes 1024 --workers 8 --output runs/act0.gz
+uv run python -m scripts.defect_act1 play --previous --level 20 --seed 98004 --episodes 1024 --workers 8 --output runs/act20.gz
 uv run python -m scripts.defect_credit runs/act20.gz
-uv run python -m scripts.defect_act1 play --level 0 --seed 98007 --episodes 128 --batch 32 --workers 4 --target 3 --output runs/late-on.gz
+uv run python -m scripts.defect_act1 play --previous --level 0 --seed 98007 --episodes 128 --batch 32 --workers 4 --target 3 --output runs/late-on.gz
 uv run python -m scripts.defect_credit runs/late-on.gz --target 3
 ```
 
-比較元は `play` を `baseline` に変更する。カード補正を外す場合は `play --no-credit`、後半のボス探索を外す場合は `play --no-boss-search` を使い、出力先を分ける。学習データの生成と検証・再学習は次の2行で実行できる。
+比較元は `play --previous` を `baseline` に変更する。カード補正を外す場合は `play --previous --no-credit`、後半のボス探索を外す場合は `play --previous --no-boss-search` を使い、出力先を分ける。学習データの生成と検証・再学習は次の2行で実行できる。
 
 ```sh
 uv run python -m scripts.defect_act1 collect --level 20 --seed 98003 --episodes 4096 --workers 8 --output runs/credit.gz
 uv run python -m scripts.defect_credit runs/credit.gz --output models/a20/defect/act1.json
 ```
 
-通しプレイは `uv run python -m stsbot.a20 heart --character defect --strategy defect-act1 --episodes 1 --output runs/defect.jsonl` で実行できる。
+現行版での通しプレイは `uv run python -m stsbot.a20 heart --character defect --strategy defect-act1 --episodes 1 --output runs/defect.jsonl` で実行できる。

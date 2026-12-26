@@ -7,6 +7,7 @@ import numpy as np
 from sts_env import layout, vocab_names
 
 from .defect import DefectSearch
+from .defect_boss import BossDraft, FirstBossSearch
 from .tactics import CARDS, SOURCE, VERB
 from .turn import POTIONS, SETUP, SUSTAINED
 
@@ -172,6 +173,9 @@ class DefectAct1:
         self.games = games
         self.boss = BossSearch(games)
         self.search_boss = True
+        self.previous = False
+        self.draft = BossDraft(games.schema)
+        self.first = FirstBossSearch(games)
         self.credit = json.loads(CREDIT.read_text(encoding="utf8"))["gain"]
 
     def apply(self, obs, active, certain, actions):
@@ -183,8 +187,15 @@ class DefectAct1:
         schema = self.games.schema
         early = active & (act == 1) & (floor < 16)
         for i in np.flatnonzero(early & (kind == schema.code("decision_kind", "CARD_REWARD"))):
-            actions[i] = reward(obs, i, actions[i], self.credit)
-        for i in np.flatnonzero(early & (kind == schema.code("decision_kind", "MAP"))):
+            credit = self.credit
+            if not self.previous and credit:
+                credit = self.draft.scores(obs, i)
+            actions[i] = reward(obs, i, actions[i], credit)
+        # Keep the actor's elite routes (and their relics) when healthy.
+        # Use the safer path only if another elite could end a weakened run.
+        fragile = state[:, s["hp"]] * 2 < state[:, s["max_hp"]]
+        avoid = early if self.previous else early & fragile
+        for i in np.flatnonzero(avoid & (kind == schema.code("decision_kind", "MAP"))):
             paths = obs["paths"][i]
             options = [a for a in np.flatnonzero(obs["mask"][i]) if VERB[a] == "CHOOSE_OPTION"]
             if actions[i] not in options:
@@ -203,6 +214,16 @@ class DefectAct1:
             if risk(actions[i]) >= risk(best) + 3:
                 actions[i] = best
         boss = fight & ~certain & (state[:, s["room_kind"]] == self.boss.boss)
+        if not self.previous:
+            danger = boss & (act == 1) & self.first.danger(state)
+            # Before and after a slime split, avoid replacing a good burst
+            # with block unless the proposed action actually loses a sample.
+            slime = boss & (act == 1) & (state[:, s["act_boss_id"]] == self.first.slime)
+            if slime.any():
+                danger |= self.boss.threatened(slime, actions)
+            if danger.any():
+                plans = self.first.plan(danger)
+                actions[plans >= 0] = plans[plans >= 0]
         # Leave setup turns to the student. Frost, Buffer and passive
         # damage may make an apparently lethal pass safe.
         later = boss & (act >= 2)
