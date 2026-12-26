@@ -1,5 +1,7 @@
 # ディフェクトの第1幕ボス対策と第3幕進出
 
+[最新の通し評価とボスレリック比較](../relics/README.md)も参照。以下は `fc47cc2` の記録。
+
 第1幕のボスに合わせて報酬カードを選び、第2幕を勝ち抜けるかも学習に加えた。**A20 では第1幕突破が36件減り、第3幕進出が57件増えた。** 一方、ボス戦に入るまでの手を前版と揃えると、戦闘判断の変更だけで撃破が10件増えた。
 
 ## ネオーから第2幕ボス撃破まで
@@ -53,11 +55,11 @@ A20 の道中の敗退は10件から46件へ増え、ボス戦の敗退は両群
 
 ```sh
 uv run python -m scripts.defect_act1 play --previous --target 2 --level 20 --seed 98251 --episodes 1024 --workers 5 --output runs/prior20.gz
-uv run python -m scripts.defect_act1 play --target 2 --level 20 --seed 98251 --episodes 1024 --workers 8 --output runs/new20.gz
+uv run python -m scripts.defect_act1 play --boss-only --target 2 --level 20 --seed 98251 --episodes 1024 --workers 8 --output runs/new20.gz
 uv run python -m scripts.report_defect_boss runs/prior20.gz runs/new20.gz --refight 8
 ```
 
-A0 は `--level 0` とし出力名を分ける。既存の行動記録で検証する場合は比較スクリプトに表の2ファイルを渡す。`--refight` を省略すると通し評価だけを再生検証する。
+当時の戦闘だけの再試行（`--refight`）には `fc47cc2` のコードを使う。現行版では最新の戦闘判断が使われる。A0 は `--level 0` とし出力名を分ける。既存の行動記録で検証する場合は比較スクリプトに表の2ファイルを渡す。`--refight` を省略すると通し評価だけを再生検証する。
 
 ```sh
 uv run python -m scripts.defect_continuation --workers 8 --output runs/city.gz

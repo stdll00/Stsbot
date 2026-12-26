@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 from sts_env import layout, vocab_names
 
-from .defect import DefectSearch
+from .defect import DefectSearch, route
 from .defect_boss import BossDraft, FirstBossSearch
-from .tactics import CARDS, SOURCE, VERB
+from .tactics import CARDS, RELICS, SOURCE, VERB, Tactics
 from .turn import POTIONS, SETUP, SUSTAINED
 
 CREDIT = Path(__file__).resolve().parents[2] / "models/a20/defect/act1.json"
@@ -166,6 +166,81 @@ def reward(obs, i, prior, credit):
     return best if value(best) > value(prior) + 0.04 else prior
 
 
+class SplitSearch(DefectSearch):
+    """Try to interrupt Slam before committing energy to block."""
+
+    def __init__(self, games):
+        super().__init__(games)
+        self.width, self.hp_cost_scale, self.adaptive = 8, 0.8, True
+        self.block = games.schema.col("cards", "block")
+
+    def needed(self, obs, slime, actions):
+        state = obs["scalars"]
+        slam = slime & (state[:, self.s["incoming_max"]] >= 25)
+        slam &= obs["monsters"][:, 0, 0] == MONSTERS.index("SlimeBoss")
+        block = np.flatnonzero(slam & PLAY[actions])
+        search = slam & (VERB[actions] == "END_TURN")
+        search[block] = obs["cards"][block, SOURCE[actions[block]], self.block] > 0
+        return search
+
+    def _potential(self, out):
+        health = out["monsters"][:, :, self.hp_col].sum(1)
+        return 0.25 * super()._potential(out) - 5 * health
+
+
+BOSS_POTIONS = SETUP | SUSTAINED
+ORB_POTIONS = BOSS_POTIONS | {"FocusPotion", "Dexterity Potion", "PotionOfCapacity", "Regen Potion"}
+CAMP = ("", *vocab_names()["campfire_option"])
+UPGRADES = (
+    "Defragment",
+    "Buffer",
+    "Static Discharge",
+    "Loop",
+    "Seek",
+    "Zap",
+    "Sunder",
+    "Doom and Gloom",
+    "Biased Cognition",
+    "Dualcast",
+    "Coolheaded",
+    "Go for the Eyes",
+    "Beam Cell",
+    "Streamline",
+    "Glacier",
+)
+
+
+def campfire(obs, i, prior):
+    choices = {
+        CAMP[obs["options"][i, SOURCE[a], 1]]: a
+        for a in np.flatnonzero(obs["mask"][i])
+        if VERB[a] == "CHOOSE_OPTION"
+    }
+    if choices.get("RestOption") == prior:
+        return choices.get("SmithOption", prior)
+    return prior
+
+
+def upgrade(obs, i, prior):
+    if VERB[prior] != "SELECT_CARD":
+        return prior
+    cards = {name: a for a, name in offers(obs, i).items()}
+    return next((cards[c] for c in UPGRADES if c in cards), prior)
+
+
+def boss_relic(obs, i, prior, gain):
+    """Keep skips, potion use and near-ties with the student."""
+    if VERB[prior] != "CHOOSE_OPTION":
+        return prior
+    scores = {
+        a: gain.get(RELICS[obs["options"][i, SOURCE[a], 1]], 0.0)
+        for a in np.flatnonzero(obs["mask"][i])
+        if VERB[a] == "CHOOSE_OPTION"
+    }
+    best = max(scores, key=scores.get)
+    return best if scores[best] > scores[prior] + 0.025 else prior
+
+
 class DefectAct1:
     def __init__(self, games):
         if games.character != "defect":
@@ -174,9 +249,35 @@ class DefectAct1:
         self.boss = BossSearch(games)
         self.search_boss = True
         self.previous = False
+        self.expedition = True
+        self.split = None
+        self.rules = Tactics(games.schema, games.character)
+        # Optional comparison only. The held-out cohort did not improve.
+        self.relic_gain = {}
         self.draft = BossDraft(games.schema)
         self.first = FirstBossSearch(games)
         self.credit = json.loads(CREDIT.read_text(encoding="utf8"))["gain"]
+
+    def prepare(self, obs, active, actions):
+        state, s = obs["scalars"], self.boss.s
+        schema = self.games.schema
+        kind = state[:, s["decision_kind"]]
+        act = state[:, s["act"]]
+        relic = active & (act == 1) & (kind == schema.code("decision_kind", "BOSS_RELIC"))
+        for i in np.flatnonzero(relic & (state[:, s["ascension"]] == 20)):
+            actions[i] = boss_relic(obs, i, actions[i], self.relic_gain)
+        for i in np.flatnonzero(
+            active & (act == 2) & (kind == schema.code("decision_kind", "MAP"))
+        ):
+            actions[i] = route(self.rules, obs, i, "MAP", state[i], actions[i])
+        healthy = state[:, s["max_hp"]] - state[:, s["hp"]] <= 14
+        camp = active & (act <= 2) & (kind == schema.code("decision_kind", "CAMPFIRE"))
+        for i in np.flatnonzero(camp & healthy):
+            actions[i] = campfire(obs, i, actions[i])
+        select = active & (act <= 2) & (kind == schema.code("decision_kind", "DECK_SELECT"))
+        smith = state[:, s["select_purpose"]] == schema.code("select_purpose", "UPGRADE")
+        for i in np.flatnonzero(select & smith):
+            actions[i] = upgrade(obs, i, actions[i])
 
     def apply(self, obs, active, certain, actions):
         state, s = obs["scalars"], self.boss.s
@@ -195,6 +296,9 @@ class DefectAct1:
         # Use the safer path only if another elite could end a weakened run.
         fragile = state[:, s["hp"]] * 2 < state[:, s["max_hp"]]
         avoid = early if self.previous else early & fragile
+        expedition = self.expedition and not self.previous
+        if expedition:
+            self.prepare(obs, active, actions)
         for i in np.flatnonzero(avoid & (kind == schema.code("decision_kind", "MAP"))):
             paths = obs["paths"][i]
             options = [a for a in np.flatnonzero(obs["mask"][i]) if VERB[a] == "CHOOSE_OPTION"]
@@ -224,18 +328,25 @@ class DefectAct1:
             if danger.any():
                 plans = self.first.plan(danger)
                 actions[plans >= 0] = plans[plans >= 0]
+            if self.split and slime.any():
+                burst = self.split.needed(obs, slime, actions)
+                if burst.any():
+                    plans = self.split.plan(burst)
+                    actions[plans >= 0] = plans[plans >= 0]
         # Leave setup turns to the student. Frost, Buffer and passive
         # damage may make an apparently lethal pass safe.
         later = boss & (act >= 2)
         if self.search_boss and later.any():
             plans = self.boss.plan(self.boss.threatened(later, actions))
             actions[plans >= 0] = plans[plans >= 0]
+        if expedition:
+            self.boss.opening_potions(obs, fight & ~certain & ~boss, actions)
         for i in np.flatnonzero(boss & (state[:, s["turn"]] == 1)):
+            allowed = ORB_POTIONS if expedition and act[i] <= 2 else BOSS_POTIONS
             for a in np.flatnonzero(obs["mask"][i]):
                 if (
                     VERB[a] == "USE_POTION"
-                    and POTIONS[obs["potions"][i, SOURCE[a], self.boss.potion_col]]
-                    in SETUP | SUSTAINED
+                    and POTIONS[obs["potions"][i, SOURCE[a], self.boss.potion_col]] in allowed
                 ):
                     actions[i] = a
                     break

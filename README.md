@@ -10,7 +10,7 @@
 
 ## ディフェクトの第1幕
 
-[第1幕ボスに合わせたデッキ構築と戦闘の比較](experiments/defect-act1/boss/README.md)では、各1,024ランでボス撃破が A0 は1,022件、A20 は903件。A20 で前版より36件減った一方、第3幕進出は67件から124件に増えた。Python の `--strategy defect-act1` で選択できる。
+Python の `--strategy defect-act1` では、[第1幕ボスに合わせたデッキ構築](experiments/defect-act1/boss/README.md)に加え、HPに余裕がある焚き火で強化し、第2幕の経路を選ぶ。[各難度1,024ランの比較](experiments/defect-act1/relics/README.md)で第1幕ボス撃破は A0 が1,024件、A20 が913件。第3幕進出は A0 が856件から899件、A20 が123件から151件に増えた。
 
 ## 低アセンションの勝率と段階学習
 

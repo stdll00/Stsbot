@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from sts_env import eval_seed, replay_episodes, train_seed
 
-from stsbot.a20.defect_act1 import offers
+from stsbot.a20.defect_act1 import SplitSearch, offers
 from stsbot.a20.defect_boss import BOSSES
 from stsbot.a20.environment import CONFIG, Runs, config_for
 from stsbot.a20.evaluate import SmallPolicy
@@ -153,8 +153,15 @@ def batch(task):
         return collect(games, policy, rows, args.level)
     if args.mode == "play":
         policy = SmallPolicy(games, model, "defect-act1")
+        policy.defect.expedition = not args.boss_only
         if args.previous:
             policy.defect.previous = True
+        if args.split:
+            policy.defect.split = SplitSearch(games)
+        if args.learned_relics:
+            policy.defect.relic_gain = json.loads(
+                Path("models/a20/defect/act1-relics.json").read_text(encoding="utf8")
+            )
         if args.no_credit:
             policy.defect.credit = {}
         if args.no_boss_search:
@@ -172,12 +179,29 @@ def main():
     parser.add_argument("--workers", type=positive, default=1)
     parser.add_argument("--target", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--previous", action="store_true", help="use the initial Act 1 policy")
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument(
+        "--boss-only", action="store_true", help="use the first boss-aware policy"
+    )
+    versions.add_argument("--previous", action="store_true", help="use the initial Act 1 policy")
+    versions.add_argument(
+        "--learned-relics", action="store_true", help="try paired A20 boss relic scores"
+    )
+    parser.add_argument("--split", action="store_true", help="try forcing a split before Slam")
     parser.add_argument("--no-credit", action="store_true")
     parser.add_argument("--no-boss-search", action="store_true")
     args = parser.parse_args()
-    if args.mode != "play" and (args.previous or args.no_credit or args.no_boss_search):
+    if args.mode != "play" and (
+        args.previous
+        or args.boss_only
+        or args.split
+        or args.learned_relics
+        or args.no_credit
+        or args.no_boss_search
+    ):
         parser.error("ablation flags require play")
+    if args.split and (args.previous or args.boss_only):
+        parser.error("--split requires the current policy")
     if args.mode == "collect" and args.target != 1:
         parser.error("collect only supports Act 1")
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -17,7 +17,7 @@ from stsbot.a20.student import Student
 from stsbot.cli import positive
 
 
-def resume(batch, level, target, strategy):
+def resume(batch, level, target, strategy, *, start_act=None):
     torch.set_num_threads(1)
     games = Runs(len(batch), 0, character="defect", ascension=level)
     episodes, _ = replay_episodes(
@@ -28,12 +28,11 @@ def resume(batch, level, target, strategy):
         None,
         num_threads=1,
     )
+    expected = target if start_act is None else start_act
+    act = games.schema.col("scalars", "act")
     rows = []
     for i, (episode, r) in enumerate(zip(episodes, batch, strict=True)):
-        if (
-            episode is None
-            or episode.observation()["scalars"][0, games.schema.col("scalars", "act")] != target
-        ):
+        if episode is None or episode.observation()["scalars"][0, act] != expected:
             raise ValueError("Invalid prefix for continuation")
         games.env.load_episode(i, episode)
         for k, v in episode.observation().items():
