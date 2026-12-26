@@ -45,6 +45,7 @@ def draw_master():
         root / "box-v1.16/plan.json",
         root / "box-v1.16/early.json",
         root / "box-v1.16/holdout.json",
+        root / "box-v1.16/slime.json",
     ):
         data = json.loads(path.read_text(encoding="utf8"))
         masters = data["masters"]

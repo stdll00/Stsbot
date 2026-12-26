@@ -1,0 +1,14 @@
+{
+  "hero": "watcher",
+  "policy": "v1.16",
+  "protocol": "Fresh train_seed in two disjoint panels. Remove test fold before indexing. Include EVERY Pandora swap. No tuning. At the Heart entrance stratify by holding Tantrum + TalkToTheHand and by HP >= 50. Also record the presence of two total copies of MentalFortress and/or TalkToTheHand. Include deaths. Fixed sample, do not extend on results.",
+  "development": {
+    "masters": {
+      "hands1": 407634806849899966,
+      "hands2": 382264933621621080
+    },
+    "count": 8192
+  },
+  "masters": {},
+  "arms": []
+}

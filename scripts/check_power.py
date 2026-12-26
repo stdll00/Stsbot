@@ -99,7 +99,7 @@ def history(hero):
                 yield row["seed"], row["actions"][0]
 
 
-def breakdown(hero, runs, entrances=None, *, cycles=None):
+def breakdown(hero, runs, entrances=None, *, cycles=None, decks=None):
     """Descriptive counts only. Never feed results or future draws into the policy."""
     schema = Runs(1, 0, character=hero).schema
     stats = {key: [0, 0] for key in ("all", "hp50", "ready", "active", "hp50Ready")}
@@ -166,6 +166,8 @@ def breakdown(hero, runs, entrances=None, *, cycles=None):
             active = any(DeckPower.amount(obs["powers"][i], image) >= 2 for i in fight)
         high = states[first, 4] >= 50
         win = result["outcome"][0] == schema.code("outcome", "VICTORY")
+        if decks is not None:
+            decks.append((seed, deck, int(states[first, 4]), bool(win)))
         for key, present in zip(stats, (True, high, ready, active, high and ready), strict=True):
             if present:
                 stats[key][0] += 1

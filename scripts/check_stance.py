@@ -85,6 +85,10 @@ class Replay:
         )
         return rush, ready, ready and profile["guard"]
 
+    def matches(self, mode, current, prior, action):
+        decision = self.rules[mode].choose(current, prior)
+        return decision is not None and decision["action"] == action
+
     def measure(self, row, name=None, *, sizes=None):
         """Replay from Neow, checking the first different decision on the shared state."""
         actions = np.asarray(moves(row, name), dtype=np.int32)
@@ -120,8 +124,9 @@ class Replay:
             for mode, change in row["branches"].items():
                 at = change["at"]
                 current = {k: x[at] for k, x in obs.items()}
-                decision = self.rules[mode].choose(current, int(actions[at]))
-                if not decision or decision["action"] != change["suffix"][0] or floors[at] > 52:
+                if floors[at] > 52 or not self.matches(
+                    mode, current, int(actions[at]), change["suffix"][0]
+                ):
                     raise ValueError("Wrong stance branch")
         add = np.flatnonzero(self.pick[actions] & np.isin(states[:, 0], self.screens))
         acquired = (

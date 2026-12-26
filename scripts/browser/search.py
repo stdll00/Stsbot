@@ -18,7 +18,7 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         else None
     )
     box = (
-        BoxPlan(meta, VERB, SOURCE, config["boxPlan"])
+        BoxPlan(meta, VERB, SOURCE, config["boxPlan"], attack_ids=config.get("boxAttacks", ()))
         if hero == "watcher" and config.get("boxPlan")
         else None
     )

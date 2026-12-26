@@ -1,0 +1,492 @@
+{
+  "exploratory": {
+    "starts": 1207,
+    "hearts": {
+      "all": [
+        33,
+        5
+      ],
+      "hp50": [
+        16,
+        5
+      ],
+      "ready": [
+        6,
+        2
+      ],
+      "active": [
+        1,
+        1
+      ],
+      "hp50Ready": [
+        3,
+        2
+      ]
+    },
+    "strata": {
+      "withoutPair": {
+        "below50": [
+          9,
+          0
+        ],
+        "hp50": [
+          11,
+          0
+        ]
+      },
+      "withPair": {
+        "below50": [
+          8,
+          0
+        ],
+        "hp50": [
+          5,
+          5
+        ]
+      }
+    },
+    "details": [
+      {
+        "seed": "10087229495539465295",
+        "hp": 28,
+        "win": false,
+        "hand": 1,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "14875298579301452756",
+        "hp": 21,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "13568159430520081177",
+        "hp": 5,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 0
+      },
+      {
+        "seed": "12412872335598428855",
+        "hp": 1,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 0
+      },
+      {
+        "seed": "12014592123225233783",
+        "hp": 73,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "14203702120686606554",
+        "hp": 38,
+        "win": false,
+        "hand": 1,
+        "tantrum": 1,
+        "fortress": 0
+      },
+      {
+        "seed": "15403044066408683167",
+        "hp": 54,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "16865920994892706675",
+        "hp": 70,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 0
+      },
+      {
+        "seed": "10560653828290059533",
+        "hp": 61,
+        "win": false,
+        "hand": 1,
+        "tantrum": 0,
+        "fortress": 0
+      },
+      {
+        "seed": "12574804634610222159",
+        "hp": 50,
+        "win": true,
+        "hand": 1,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "13888412151924055329",
+        "hp": 50,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 0
+      },
+      {
+        "seed": "12467237994548624870",
+        "hp": 53,
+        "win": true,
+        "hand": 1,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "11357762199098202640",
+        "hp": 38,
+        "win": false,
+        "hand": 1,
+        "tantrum": 1,
+        "fortress": 0
+      },
+      {
+        "seed": "16078013083920640037",
+        "hp": 78,
+        "win": true,
+        "hand": 1,
+        "tantrum": 2,
+        "fortress": 1
+      },
+      {
+        "seed": "9509186014343402484",
+        "hp": 68,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 0
+      },
+      {
+        "seed": "12757973018404127879",
+        "hp": 6,
+        "win": false,
+        "hand": 1,
+        "tantrum": 1,
+        "fortress": 3
+      },
+      {
+        "seed": "16015924690539360348",
+        "hp": 44,
+        "win": false,
+        "hand": 2,
+        "tantrum": 2,
+        "fortress": 1
+      },
+      {
+        "seed": "11742009165798703808",
+        "hp": 12,
+        "win": false,
+        "hand": 1,
+        "tantrum": 0,
+        "fortress": 1
+      },
+      {
+        "seed": "13340104867196235440",
+        "hp": 25,
+        "win": false,
+        "hand": 1,
+        "tantrum": 1,
+        "fortress": 0
+      },
+      {
+        "seed": "13776298539220932863",
+        "hp": 10,
+        "win": false,
+        "hand": 1,
+        "tantrum": 0,
+        "fortress": 1
+      },
+      {
+        "seed": "18422648256203516300",
+        "hp": 59,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 1
+      },
+      {
+        "seed": "9647449969365808378",
+        "hp": 14,
+        "win": false,
+        "hand": 0,
+        "tantrum": 2,
+        "fortress": 2
+      },
+      {
+        "seed": "9278158810754449152",
+        "hp": 110,
+        "win": true,
+        "hand": 1,
+        "tantrum": 2,
+        "fortress": 1
+      },
+      {
+        "seed": "15106386549282552278",
+        "hp": 68,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "13186092583997320202",
+        "hp": 73,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "10354128331828162165",
+        "hp": 8,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 0
+      },
+      {
+        "seed": "16404141528312975688",
+        "hp": 59,
+        "win": true,
+        "hand": 2,
+        "tantrum": 2,
+        "fortress": 0
+      },
+      {
+        "seed": "9771130537124971543",
+        "hp": 61,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 1
+      },
+      {
+        "seed": "16234505095385217049",
+        "hp": 1,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "16531652951298083322",
+        "hp": 16,
+        "win": false,
+        "hand": 2,
+        "tantrum": 2,
+        "fortress": 1
+      },
+      {
+        "seed": "16519088300629523593",
+        "hp": 33,
+        "win": false,
+        "hand": 2,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "16136960191588558815",
+        "hp": 82,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 2
+      },
+      {
+        "seed": "12271247955654513138",
+        "hp": 13,
+        "win": false,
+        "hand": 0,
+        "tantrum": 2,
+        "fortress": 1
+      }
+    ]
+  },
+  "fresh": {
+    "starts": 725,
+    "hearts": {
+      "all": [
+        16,
+        0
+      ],
+      "hp50": [
+        9,
+        0
+      ],
+      "ready": [
+        4,
+        0
+      ],
+      "active": [
+        0,
+        0
+      ],
+      "hp50Ready": [
+        2,
+        0
+      ]
+    },
+    "strata": {
+      "withoutPair": {
+        "below50": [
+          6,
+          0
+        ],
+        "hp50": [
+          7,
+          0
+        ]
+      },
+      "withPair": {
+        "below50": [
+          1,
+          0
+        ],
+        "hp50": [
+          2,
+          0
+        ]
+      }
+    },
+    "details": [
+      {
+        "seed": "3918782851682030044",
+        "hp": 75,
+        "win": false,
+        "hand": 2,
+        "tantrum": 2,
+        "fortress": 0
+      },
+      {
+        "seed": "1940993867474732694",
+        "hp": 62,
+        "win": false,
+        "hand": 0,
+        "tantrum": 2,
+        "fortress": 1
+      },
+      {
+        "seed": "3404035068955742720",
+        "hp": 79,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 2
+      },
+      {
+        "seed": "6788013640547022168",
+        "hp": 5,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 1
+      },
+      {
+        "seed": "5879362920043617592",
+        "hp": 47,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 1
+      },
+      {
+        "seed": "5328614987378843629",
+        "hp": 68,
+        "win": false,
+        "hand": 1,
+        "tantrum": 0,
+        "fortress": 0
+      },
+      {
+        "seed": "4845875347394138054",
+        "hp": 12,
+        "win": false,
+        "hand": 1,
+        "tantrum": 0,
+        "fortress": 1
+      },
+      {
+        "seed": "1683041780377425971",
+        "hp": 27,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 1
+      },
+      {
+        "seed": "7828603995730437675",
+        "hp": 62,
+        "win": false,
+        "hand": 1,
+        "tantrum": 2,
+        "fortress": 0
+      },
+      {
+        "seed": "8463162638277831683",
+        "hp": 49,
+        "win": false,
+        "hand": 1,
+        "tantrum": 2,
+        "fortress": 1
+      },
+      {
+        "seed": "6603477765474781856",
+        "hp": 65,
+        "win": false,
+        "hand": 0,
+        "tantrum": 2,
+        "fortress": 1
+      },
+      {
+        "seed": "7762349150534323101",
+        "hp": 72,
+        "win": false,
+        "hand": 0,
+        "tantrum": 1,
+        "fortress": 1
+      },
+      {
+        "seed": "4493352027539245627",
+        "hp": 67,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 0
+      },
+      {
+        "seed": "4567034299331446745",
+        "hp": 84,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 0
+      },
+      {
+        "seed": "9105895893056999783",
+        "hp": 41,
+        "win": false,
+        "hand": 2,
+        "tantrum": 0,
+        "fortress": 0
+      },
+      {
+        "seed": "4935936997315018350",
+        "hp": 23,
+        "win": false,
+        "hand": 0,
+        "tantrum": 0,
+        "fortress": 0
+      }
+    ]
+  }
+}

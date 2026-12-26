@@ -1,0 +1,25 @@
+{
+  "hero": "watcher",
+  "baseline": "v1.16",
+  "arms": [
+    "slime"
+  ],
+  "open": [
+    207,
+    210
+  ],
+  "development": {
+    "count": 6144,
+    "masters": {
+      "train1": 1066614470748703770,
+      "train2": 777517209896360519
+    },
+    "condition": "train_seed, omit fold test before indexing; v1.16 versus first copies of ATTACK cards. Check Act I clearance, Act III and Heart arrivals."
+  },
+  "masters": {
+    "slime1": 3108298219075651029,
+    "slime2": 3617917969932712115
+  },
+  "count": 4096,
+  "protocol": "Fixed pilot versus v1.16. Include every Neow Pandora swap with a Slime Boss shown after the swap. Conditional on both, not a general win rate. Record boss clearance, Act III, bosses, Heart, wins and paired shifts. Use the simulator ATTACK type for both groups."
+}

@@ -1,19 +1,21 @@
 import numpy as np
 import pytest
 
-from scripts import check_box, check_power, check_stance
+from scripts import check_box, check_power, check_stance, seed_audit
 from scripts.model_versions import check_versions, power_release, stance_release
 from stsbot.a20.box_plan import BoxPlan
 from stsbot.a20.environment import Runs
 from stsbot.a20.review import V
 from stsbot.a20.stance_plan import StancePlan
+from stsbot.a20.tactics import SOURCE, VERB
 
 
 def setup(*deck, kind="CARD_REWARD", mode="setup", offered=("Adaptation", "Consecrate")):
     schema = Runs(1, 0, character="watcher").schema
     verbs = ["SKIP", "SELECT_CARD", "SELECT_CARD", "CHOOSE_OPTION"]
-    strategy = BoxPlan if mode in (*check_box.ARMS, "balanced") else StancePlan
-    policy = strategy({"v": V, "enums": schema.enums}, verbs, [0, 0, 1, 0], mode)
+    strategy = BoxPlan if mode in (*check_box.ARMS, "balanced", "slime") else StancePlan
+    extra = {"attack_ids": check_box.attack_ids()} if mode == "slime" else {}
+    policy = strategy({"v": V, "enums": schema.enums}, verbs, [0, 0, 1, 0], mode, **extra)
     obs = {
         "scalars": np.zeros(80, dtype=int),
         "mask": np.array([1, 1, 1, 0]),
@@ -181,6 +183,26 @@ def test_early_defense_and_damage_exceptions_count_cheap_sources(column, thresho
         assert p.choose(obs, 2) is None
 
 
+def test_slime_saves_only_the_first_copy_of_an_act_one_attack():
+    p, obs = setup(*(["Defend_P"] * 11), mode="slime", offered=("Wish", "JustLucky"))
+    obs["relics"][0, 0] = p.box
+    obs["scalars"][2] = 1
+    obs["scalars"][3] = 11
+    obs["scalars"][37] = V["encounter"].index("Slime Boss")
+    assert p.choose(obs, 2) is None
+    assert p.choose(obs, 0) is None
+    obs["cards"][0, 7] = 10  # A non-attack can have a positive damage field.
+    assert p.choose(obs, 1)["boxPlan"] == "skip"
+    obs["cards"][2, 0] = V["card"].index("JustLucky")
+    assert p.choose(obs, 2)["boxPlan"] == "skip"
+    obs["cards"][2, 0] = V["card"].index("Defend_P")
+    obs["scalars"][2] = 2
+    assert p.choose(obs, 2)["boxPlan"] == "skip"
+    obs["scalars"][2] = 1
+    obs["scalars"][37] = V["encounter"].index("Hexaghost")
+    assert p.choose(obs, 2)["boxPlan"] == "skip"
+
+
 def test_damage_cycles_count_disjoint_spans_and_stop_at_resource_loss():
     # The fourth return starts a different two-card sequence on the same turn.
     plays = ["calm", "erupt"] * 3 + ["calm", "tantrum"] * 4 + [""]
@@ -201,6 +223,22 @@ def test_box_evaluation_and_heart_replay():
     assert pool["starts"] == 418 + 376 + 413
     assert pool["floors"]["57"] == [2, 5, 4, 1]
     assert pool["pWin"] == 0.375
+    pilot = data["slime"]["combined"]
+    assert pilot["starts"] == 121 and pilot["changed"] == 108
+    assert pilot["floors"]["17"] == [94, 109, 19, 4]
+    assert pilot["floors"]["56"] == [2, 2, 1, 1]
+    assert pilot["floors"]["57"] == [0, 1, 1, 0]
+    exploratory = data["hands"]["exploratory"]
+    assert exploratory["starts"] == pool["starts"]
+    assert exploratory["strata"] == {
+        "withoutPair": {"below50": [9, 0], "hp50": [11, 0]},
+        "withPair": {"below50": [8, 0], "hp50": [5, 5]},
+    }
+    fresh = data["hands"]["fresh"]
+    assert fresh["starts"] == 357 + 368
+    assert fresh["strata"]["withPair"]["hp50"] == [2, 0]
+    assert len(fresh["details"]) == fresh["hearts"]["all"][0]
+    assert sum(row["win"] for row in fresh["details"]) == fresh["hearts"]["all"][1]
     report = data["first"]
     assert report["combined"]["starts"] == 418
     assert check_box.select(report["development"]) == "tight"
@@ -208,3 +246,37 @@ def test_box_evaluation_and_heart_replay():
     assert [x["laps"] for x in cycles] == [3, 11]
     assert cycles[0]["hp"] == cycles[1]["hp"] == [39, 39]
     assert cycles[0]["block"][0] == 10 and cycles[-1]["block"][-1] == 222
+
+
+def test_heart_turn_order():
+    # First turn-two play in 15KKVS1WI511Z. Never pass the seed to the policy.
+    seed = 3918782851682030044
+    archive = seed_audit.read_rows(check_box.ROOT / "hands.jsonl.gz")
+    actions = next(r["actions"] for r in archive if int(r["seed"]) == seed)
+    at, end = 713, 724
+
+    def turn(opening):
+        game = Runs(1, 2026, [seed], character="watcher")
+        for action in actions[:at]:
+            game.step([action])
+        moves = []
+        for action in opening + actions[at + 3 : end]:
+            obs = game.observe()
+            assert obs["scalars"][0, [3, 9]].tolist() == [56, 2]
+            assert obs["mask"][0, action]
+            verb = VERB[action]
+            if verb in ("PLAY", "SELECT_CARD"):
+                moves.append(check_power.card(obs["cards"][0, SOURCE[action]]))
+            else:
+                moves.append((verb, action))
+            game.step([action])
+        obs = game.observe()
+        assert obs["scalars"][0, [3, 9]].tolist() == [56, 3]
+        assert obs["monsters"][0, 0, 3] == 701
+        return moves, obs["scalars"][0, 4]
+
+    before, old_hp = turn(actions[at : at + 3])
+    after, new_hp = turn([16, 16, 30])
+    assert before[:3] == ["Tantrum", "FearNoEvil+", "TalkToTheHand+"]
+    assert after == [before[2], *before[:2], *before[3:]]
+    assert (old_hp, new_hp) == (20, 32)

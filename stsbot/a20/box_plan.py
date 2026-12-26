@@ -4,8 +4,8 @@ import numpy as np
 class BoxPlan:
     """Keep only high-impact pickups after a Neow Pandora's Box swap."""
 
-    def __init__(self, meta, verbs, sources, mode):
-        if mode not in ("mild", "tight", "purge", "balanced"):
+    def __init__(self, meta, verbs, sources, mode, *, attack_ids=()):
+        if mode not in ("mild", "tight", "purge", "balanced", "slime"):
             raise ValueError("Unknown opening preference")
         self.v = meta["v"]
         self.enums = meta["enums"]
@@ -13,6 +13,9 @@ class BoxPlan:
         self.sources = sources
         self.deck_loc = self.enums["loc"].index("DECK")
         self.mode = mode
+        self.attack_ids = frozenset(attack_ids)
+        if mode == "slime" and not self.attack_ids:
+            raise ValueError("Slime Boss trial requires simulator attack types")
         self.box = self.v["relic"].index("Pandora's Box")
 
     def choose(self, obs, prior):
@@ -129,6 +132,16 @@ class BoxPlan:
                 "SashWhip",
             )
             and not deck.get(old)
+        ):
+            return None
+        # Preserve the previous policy's first copy of an attack against Slime Boss.
+        # Never force an extra pickup or override a higher-priority stance card.
+        if (
+            self.mode == "slime"
+            and s[2] == 1
+            and self.v["encounter"][s[37]] == "Slime Boss"
+            and not deck.get(old)
+            and cards[self.sources[prior], 0] in self.attack_ids
         ):
             return None
         if self.mode == "balanced" and s[2] == 1 and not deck.get(old):
