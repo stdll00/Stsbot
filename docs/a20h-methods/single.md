@@ -74,3 +74,13 @@ for name in ("controls", "records"):
 ```
 
 勝敗が変わった index について [trial.csv](../../experiments/ironclad/losses/trial.csv) の `original` を反転し、それ以外は元の値を維持する。この列と `rescue` を同じ index で比べると、救済方法間の獲得と喪失を数えられる。
+
+## DAgger版での追試
+
+[重みを替えたときの判定](ironclad.md#一手だけの介入を別の重みでも共用する)には、最初の100件用の例に `import gzip` を追加し、`models/a20/transfer.npz` を `models/a20/dagger.npz` に替える。入力の `with open(...)` 行だけを次に替え、行動を照合する重みと記録の組をそろえる。
+
+```python
+with gzip.open("experiments/ironclad/comparison/dagger100.jsonl.gz", "rt", encoding="utf-8") as stream:
+    # この中で最初の例の for r in map(json.loads, stream): 以下を実行する
+    pass
+```
