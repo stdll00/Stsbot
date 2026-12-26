@@ -84,12 +84,11 @@ def main():
     with TemporaryDirectory() as tmp:
         published = Path(tmp) / "published"
         published.mkdir()
-        releases = seed_audit.freeze(published)
+        # These candidates only replace the city evaluator of the frozen v1.7 policy.
+        releases = seed_audit.freeze(published, archived=True)
         selections = candidates(args.root, releases)
         if args.resume or args.verify:
             plan = json.loads(path.read_text(encoding="utf8"))
-            if plan["releases"] != releases:
-                releases = seed_audit.freeze(published, archived=True)
             if plan["releases"] != releases or plan["candidates"] != selections:
                 raise ValueError("Policy changed since the draw")
         else:
