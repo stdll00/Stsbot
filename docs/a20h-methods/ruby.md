@@ -46,3 +46,45 @@ for model, path in [("transfer", "losses/changed.jsonl"),
             assert extra or q["actions"] == r["actions"]
             print(model, r["index"], bool(extra), q["floor"], q["hp"], q["keys"], q["heart_killed"])
 ```
+
+## 40階の情報だけで選ぶ追試
+
+[全開始での判定](ironclad.md#想起できる全ランで前倒しする)を再現する場合は、上の例の `guard = KeyGuard(schema)` まで実行し、以降を次で置き換える。元の勝敗は全100件から集計する。出力された行だけを変更後の勝敗に置き換え、それ以外の結果を維持する。
+
+```python
+for model, path in [("transfer", "records.jsonl"),
+                    ("dagger", "comparison/dagger100.jsonl.gz")]:
+    weights = Path(f"models/a20/{model}.npz")
+    heart._init(root, weights, "ironclad")
+    records = heart.read_records([Path("experiments/ironclad") / path],
+                                 weights, 2026, 0, 100, "ironclad")
+    for r in records:
+        obs = heart.trace_ironclad(r, schema, ["options"])
+        st = obs["scalars"]
+        steps = np.flatnonzero(
+            (st[:, guard.s["floor"]] == 40) &
+            (st[:, guard.s["decision_kind"]] == guard.choices["CAMPFIRE"])
+        )
+        if not len(steps):
+            continue
+        i = int(steps[0])
+        row = {k: v[i] for k, v in obs.items()}
+        options = guard._offers(row, "CAMPFIRE", guard.recall)
+        if not options or r["actions"][i] in options:
+            continue
+        prefix = iter(r["actions"][:i])
+
+        def play(o, screen):
+            a = next(prefix, None)
+            if a is not None:
+                return a
+            if o["scalars"][guard.s["floor"]] == 40 and screen == guard.choices["CAMPFIRE"]:
+                assert heart.select(o, screen) == r["actions"][i]
+                return int(options[0])
+            return heart.select(o, screen)
+
+        q = heart.run(r["seed"], r["index"], play)
+        heart.replay(q)
+        assert q["actions"][:i + 1] == r["actions"][:i] + [int(options[0])]
+        print(model, r["index"], r["heart_killed"], q["heart_killed"], q["floor"])
+```
