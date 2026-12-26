@@ -5,6 +5,8 @@ import importlib.util
 import json
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -30,17 +32,26 @@ MODEL_HASHES = {
 }
 
 
+def _download(name):
+    """Retry transient errors when several CI shards fetch the same pinned files."""
+    for delay in (2, 4, 8, 16, None):
+        try:
+            with urllib.request.urlopen(f"{BASE}/{name}", timeout=120) as response:
+                return response.read()
+        except urllib.error.HTTPError as exc:
+            if delay is None or exc.code not in (502, 503, 504):
+                raise
+            exc.close()
+            time.sleep(delay)
+
+
 def prepare(root: Path, character=DEFAULT):
     model_dir = PROFILES[character].teacher_dir()
     hashes = MODEL_HASHES[PROFILES[character].teacher]
     files = {**FILES, **{(model_dir / name).as_posix(): digest for name, digest in hashes.items()}}
     for name, expected in files.items():
         path = root / name
-        if path.is_file():
-            data = path.read_bytes()
-        else:
-            with urllib.request.urlopen(f"{BASE}/{name}", timeout=120) as response:
-                data = response.read()
+        data = path.read_bytes() if path.is_file() else _download(name)
         if hashlib.sha256(data).hexdigest() != expected:
             raise ValueError(f"Apotheosis SHA-256 mismatch for {name}")
         if not path.exists():
