@@ -8,17 +8,20 @@ from scripts import watcher_lines as study
 from scripts.verify_watcher_bounds import certify, check_attempts
 from scripts.verify_watcher_coverage import MODES, original_stats
 from scripts.verify_watcher_forks import summarize, verify_case
+from scripts.verify_watcher_frontier import check_attempts as check_frontier
+from scripts.verify_watcher_frontier import check_short
 from scripts.verify_watcher_lines import DATA, paired, records, replay
 from scripts.watcher_archive import primary as primary_cases
 from scripts.watcher_coverage import planner
-from scripts.watcher_exhaust import explore
+from scripts.watcher_exhaust import explore, select
 from scripts.watcher_forks import diagnose
 from scripts.watcher_fresh import PLAN
+from scripts.watcher_frontier import Frontier
 from scripts.watcher_interventions import one_move
 from scripts.watcher_misses import forks, losses
 from scripts.watcher_paths import PROFILES, AlternateLines
 from scripts.watcher_recorded_lines import RecordedLines
-from scripts.watcher_witness import catalog, initial_catalog
+from scripts.watcher_witness import bounds_catalog, catalog, initial_catalog
 from stsbot.a20.heart_beam import CoveredBeam
 from stsbot.a20.spear import DEATH, _review_end
 
@@ -39,7 +42,12 @@ def test_group_forks_by_step_and_action():
 
 def test_complete_death_tree_requires_every_legal_branch(entry):
     seed = "4183925888820745298"
-    source = next(row for row in primary_cases() if row["seed"] == seed)
+    ((panel, source, budget),) = select(209, [seed])
+    assert (panel, source["seed"], budget) == ("primary", seed, 209)
+    with pytest.raises(ValueError, match="Duplicate"):
+        select(209, [seed, seed])
+    with pytest.raises(ValueError, match="Missing"):
+        select(209, ["unknown"])
     ep = study.entrance(source)
     game = study.game
     result = explore(game, ep, budget=208)
@@ -70,7 +78,7 @@ def test_win_loss_and_unresolved_entrances_are_disjoint():
     assert initial.isdisjoint(trees)
     assert len(trees) + len(initial) == 676
     assert paths.keys() == {s for s, r in trees.items() if r["status"] == "open"}
-    wins = set(catalog())
+    wins = set(bounds_catalog())
     forced = {s for s, r in trees.items() if r["status"] == "death"}
     undecided = {s for s, r in paths.items() if not r["actions"]}
     assert wins | forced | undecided == initial | trees.keys()
@@ -80,6 +88,42 @@ def test_win_loss_and_unresolved_entrances_are_disjoint():
     assert counts["open"] == len(undecided)
     assert counts["death"] == len(forced)
     assert len(wins) + len(forced) + len(undecided) == 676
+    frontier = records(DATA / "frontier.jsonl.gz")
+    assert frontier.keys() == undecided
+    additions = {s for s, r in frontier.items() if r["actions"]}
+    assert set(catalog()) == wins | additions
+    report = load_report("frontier.json")
+    assert set(report["new"]) == additions
+    assert report["groups"]["all"]["wins"] == len(wins) + len(additions)
+    assert report["groups"]["all"]["open"] == len(undecided - additions)
+    assert report["groups"]["all"]["death"] == len(forced)
+    assert report["short"] == check_short(DATA, trees)
+    assert len(report["short"]["seeds"]) == 14
+
+
+def test_frontier_can_keep_a_defensive_line_and_requires_all_missed_passes(entry):
+    beam = Frontier(study.game)
+    scores = np.array([10, 9, 8, 7, 6])
+    keys = np.zeros((5, 9), dtype=np.int64)
+    keys[:, 0] = np.arange(5)
+    keys[:, 1] = [1, 1, 1, 2, 3]
+    keys[:, 2] = [1, 1, 1, 50, 1]
+    assert beam.distinct(scores, keys, 2).tolist() == [0, 3]
+    assert beam.distinct(scores, keys, 6).tolist() == [0, 1, 2, 3, 4]
+    with pytest.raises(ValueError, match="Unfinished"):
+        check_frontier({"attempts": [[250, 2]], "actions": []})
+
+
+def test_frontier_reproduces_a_newly_confirmed_win(entry):
+    seed = "1800265415598321838"
+    source = next(row for row in primary_cases() if row["seed"] == seed)
+    ep = study.entrance(source)
+    study.restore(study.game, ep)
+    beam = Frontier(study.game)
+    moves = beam.finish(turns=20)
+    assert moves == catalog()[seed]["frontier"]
+    assert not beam.invalid and not study.game.env.pool_live
+    assert replay(study.game, ep, moves, "frontier")[0] == 1
 
 
 def test_coverage_preserves_each_world_without_displacing_shared_paths(entry):
