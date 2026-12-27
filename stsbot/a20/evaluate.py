@@ -44,7 +44,7 @@ class SmallPolicy:
         if strategy == "defect-act1":
             from .defect_act1 import DefectAct1
 
-            self.defect = DefectAct1(games)
+            self.defect = DefectAct1(games, model)
             self.keys = KeyGuard(games.schema)
             self.rules = self.search = None
             return

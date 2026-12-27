@@ -20,11 +20,25 @@ PURGE = (
     "Strike_B",
 )
 FROST = ("Cold Snap", "Glacier", "Coolheaded", "Chill", "Rainbow")
+POWERS = (
+    "Echo Form",
+    "Static Discharge",
+    "Self Repair",
+    "Buffer",
+    "Loop",
+    "Biased Cognition",
+    "Defragment",
+    "Electrodynamics",
+    "Capacitor",
+    "Creative AI",
+    "Hello World",
+)
 
 
 class DeckBuilder:
     def __init__(self, schema):
         self.schema = schema
+        self.beyond_support = True
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.deck = schema.code("loc", "DECK")
         self.shop = schema.code("decision_kind", "SHOP")
@@ -74,6 +88,33 @@ class DeckBuilder:
             order.append("Core Surge")
         if not focus and not deck["Creative AI"]:
             order.append("Creative AI")
+        if self.beyond_support and state[self.s["act"]] == 3 and state[self.s["ascension"]] == 0:
+            # Preserve the student's extra copies of scaling cards before adding support.
+            if VERB[prior] == "SELECT_CARD":
+                name = CARDS[pool[SOURCE[prior], 0]]
+                if name in (
+                    "Echo Form",
+                    "Electrodynamics",
+                    "Chill",
+                    "Glacier",
+                    "Capacitor",
+                    "Core Surge",
+                    "Creative AI",
+                ):
+                    return prefer(order)
+            order.extend(("Seek", "Buffer"))
+            if focus and frost < 4:
+                order.extend(("Glacier", "Coolheaded"))
+            if frost < 2:
+                order.extend(("Coolheaded", "Cold Snap"))
+            if not deck["Self Repair"] and state[self.s["floor"]] < 44:
+                order.append("Self Repair")
+            if not deck["Loop"] and frost >= 2:
+                order.append("Loop")
+            if not deck["Storm"] and sum(deck[c] for c in POWERS) >= 5:
+                order.append("Storm")
+            if not deck["White Noise"]:
+                order.append("White Noise")
         return prefer(order)
 
     def apply(self, obs, active, actions):

@@ -9,6 +9,8 @@ from sts_env import layout, vocab_names
 from .defect import DefectSearch, route
 from .defect_boss import BossDraft, FirstBossSearch
 from .defect_deck import DeckBuilder
+from .defect_rollout import BossRollout
+from .defect_route import CAMP, KeyRoute
 from .tactics import CARDS, RELICS, SOURCE, VERB, Tactics
 from .turn import POTIONS, SETUP, SUSTAINED
 
@@ -191,7 +193,6 @@ class SplitSearch(DefectSearch):
 
 BOSS_POTIONS = SETUP | SUSTAINED
 ORB_POTIONS = BOSS_POTIONS | {"FocusPotion", "Dexterity Potion", "PotionOfCapacity", "Regen Potion"}
-CAMP = ("", *vocab_names()["campfire_option"])
 UPGRADES = (
     "Defragment",
     "Buffer",
@@ -243,7 +244,7 @@ def boss_relic(obs, i, prior, gain):
 
 
 class DefectAct1:
-    def __init__(self, games):
+    def __init__(self, games, student=None):
         if games.character != "defect":
             raise ValueError("defect-act1 requires Defect")
         self.games = games
@@ -253,6 +254,8 @@ class DefectAct1:
         self.expedition = True
         self.split = None
         self.rules = Tactics(games.schema, games.character)
+        self.key_route = KeyRoute(self.rules)
+        self.rollout = BossRollout(games, student) if student is not None else None
         # Optional comparison only. The held-out cohort did not improve.
         self.relic_gain = {}
         self.builder = DeckBuilder(games.schema)
@@ -263,8 +266,16 @@ class DefectAct1:
         self.first = FirstBossSearch(games)
         self.credit = json.loads(CREDIT.read_text(encoding="utf8"))["gain"]
 
+    def use_deck_policy(self):
+        """Keep the PR 5 deck choices without the new routes or lookahead."""
+        self.key_route = None
+        self.rollout = None
+        if self.builder:
+            self.builder.beyond_support = False
+
     def use_merged_policy(self):
         """Freeze deck choices at PR 3 for paired comparisons and training."""
+        self.use_deck_policy()
         self.builder = None
         self.rare_gain = {}
 
@@ -284,7 +295,10 @@ class DefectAct1:
         camp = active & (act <= 2) & (kind == schema.code("decision_kind", "CAMPFIRE"))
         for i in np.flatnonzero(camp & healthy):
             actions[i] = campfire(obs, i, actions[i])
-        select = active & (act <= 2) & (kind == schema.code("decision_kind", "DECK_SELECT"))
+        last_smith = 3 if self.key_route else 2
+        select = (
+            active & (act <= last_smith) & (kind == schema.code("decision_kind", "DECK_SELECT"))
+        )
         smith = state[:, s["select_purpose"]] == schema.code("select_purpose", "UPGRADE")
         for i in np.flatnonzero(select & smith):
             actions[i] = upgrade(obs, i, actions[i])
@@ -336,6 +350,8 @@ class DefectAct1:
             best = min(options, key=risk)
             if risk(actions[i]) >= risk(best) + 3:
                 actions[i] = best
+        if expedition and self.key_route:
+            self.key_route.apply(obs, active, actions)
         boss = fight & ~certain & (state[:, s["room_kind"]] == self.boss.boss)
         if not self.previous:
             danger = boss & (act == 1) & self.first.danger(state)
@@ -369,3 +385,5 @@ class DefectAct1:
                 ):
                     actions[i] = a
                     break
+        if self.search_boss and expedition and self.rollout and later.any():
+            self.rollout.apply(obs, later, actions)

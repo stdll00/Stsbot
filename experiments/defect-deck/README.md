@@ -44,7 +44,7 @@ Apotheosis 1.6.0 で `eval_seed(98721, i)` の i = 0〜1023 を各難度で使�
 
 ```sh
 uv run python -m scripts.defect_act1 play --merged --target 3 --level 20 --seed 98721 --episodes 1024 --workers 8 --output runs/base20.gz
-uv run python -m scripts.defect_act1 play --target 3 --level 20 --seed 98721 --episodes 1024 --workers 8 --output runs/scale20.gz
+uv run python -m scripts.defect_act1 play --deck-only --target 3 --level 20 --seed 98721 --episodes 1024 --workers 8 --output runs/scale20.gz
 uv run python -m scripts.report_defect_deck runs/base20.gz runs/scale20.gz
 ```
 

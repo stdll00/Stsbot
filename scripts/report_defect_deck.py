@@ -1,4 +1,4 @@
-"""Check paired runs through Act 3 and count decks with both Focus and Frost."""
+"""Replay paired runs through Act 3 and report decks, key routes and boss outcomes."""
 
 import argparse
 import gzip
@@ -10,6 +10,7 @@ import numpy as np
 from sts_env import eval_seed, replay_games
 
 from scripts.defect_credit import verify
+from stsbot.a20.defect_boss import BOSSES
 from stsbot.a20.defect_deck import FROST
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.tactics import CARDS
@@ -33,6 +34,8 @@ def load(path):
     schema = Runs(1, 0, character="defect", ascension=level).schema
     s = {c.name: c.offset for c in schema["scalars"].columns}
     boss = schema.code("room_symbol", "BOSS")
+    elite = schema.code("room_symbol", "ELITE")
+    keys = [s[f"{color}_key"] for color in ("emerald", "ruby", "sapphire")]
     combat = schema.code("decision_kind", "COMBAT_TURN")
     route = schema.code("decision_kind", "MAP")
     deck = schema.code("loc", "DECK")
@@ -69,6 +72,28 @@ def load(path):
             }
             results[level, r["game_seed"]] = (prefix, result)
             counts.update(result)
+            for stage in (2, 3):
+                entries = np.flatnonzero(act == stage)
+                if len(entries):
+                    counts[f"Act {stage} starts with green"] += int(
+                        st[entries[0], s["emerald_key"]]
+                    )
+                encounters = np.flatnonzero((act == stage) & fight)
+                if len(encounters):
+                    name = BOSSES[st[encounters[0], s["act_boss_id"]]]
+                    counts[f"{name} starts"] += 1
+                    counts[f"{name} act clears"] += int(result[f"Act {stage}"])
+                    if stage == 3:
+                        first_boss = st[encounters[0]]
+                        counts["Beyond boss with all keys"] += int(first_boss[keys].all())
+                        counts["Beyond boss HP"] += int(first_boss[s["hp"]])
+                        counts["Second boss"] += int((st[encounters, s["floor"]] == 51).any())
+            third = (act == 3) & (kind == combat)
+            elites = third & (st[:, s["room_kind"]] == elite)
+            counts["Beyond elites"] += len(set(st[elites, s["floor"]]))
+            counts["Beyond elite defeats"] += int(
+                not r["clear"] and elites.any() and st[elites, s["floor"]][-1] == st[-1, s["floor"]]
+            )
             for floor in (32, 49):
                 snapshots = np.flatnonzero((kind == route) & (st[:, s["floor"]] == floor))
                 if not len(snapshots):
@@ -87,14 +112,16 @@ def load(path):
     return results
 
 
-def compare(before, after):
+def compare(before, after, *, routes=False):
     if not before or before.keys() != after.keys():
         raise ValueError("Unpaired seeds")
     delta = Counter()
     for key, (prefix, result) in before.items():
         other, updated = after[key]
         if prefix != other:
-            raise ValueError("Different Act 1 approach")
+            if not routes:
+                raise ValueError("Different Act 1 approach")
+            delta["Act 1", "changed"] += 1
         for battle, clear in (("City boss", "Act 2"), ("Beyond boss", "Act 3")):
             if result.get(battle) and updated.get(battle):
                 delta[battle, "both entered"] += 1
@@ -110,5 +137,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
+    parser.add_argument(
+        "--routes",
+        action="store_true",
+        help="also allow and count changes before the first boss reward",
+    )
     args = parser.parse_args()
-    print(compare(load(args.before), load(args.after)))
+    print(compare(load(args.before), load(args.after), routes=args.routes))

@@ -106,7 +106,68 @@ def test_deck_comparison_rejects_different_prefix_or_cohort():
     )
     assert paired["City boss", "both entered"] == paired["City boss", "after wins"] == 1
     assert paired["City boss", "before wins"] == 0
+    changed = {(20, 111): ([1, 3], {"Act 2": True})}
     with pytest.raises(ValueError, match="approach"):
-        compare(before, {(20, 111): ([1, 3], {"Act 2": True})})
+        compare(before, changed)
+    assert compare(before, changed, routes=True)["Act 1", "changed"] == 1
+    with pytest.raises(ValueError, match="seeds"):
+        compare(before, {(20, 112): ([1, 3], {"Act 2": True})}, routes=True)
     with pytest.raises(ValueError, match="seeds"):
         compare(before, {(0, 111): ([1, 2], {"Act 2": True})})
+
+
+@pytest.mark.parametrize(
+    "card, owned, floor, expected",
+    [
+        ("Seek", (), 46, 122),
+        ("Self Repair", (), 43, 122),
+        ("Self Repair", (), 44, 121),
+        ("Loop", ("Glacier",), 42, 121),
+        ("Loop", ("Glacier", "Cold Snap"), 42, 122),
+        ("Coolheaded", ("Chill", "Glacier"), 42, 121),
+        ("Coolheaded", ("Chill", "Glacier", "Defragment"), 42, 122),
+        ("Storm", ("Buffer", "Loop", "Echo Form", "Chill", "Self Repair"), 42, 121),
+        ("Storm", ("Buffer", "Loop", "Echo Form", "Defragment", "Self Repair"), 42, 122),
+    ],
+)
+def test_beyond_support_uses_the_visible_deck_and_remaining_floors(card, owned, floor, expected):
+    policy, obs, state, s = setup_offer(["Rebound", card], owned)
+    state[s["floor"]] = floor
+    state[s["act"]] = 3
+    assert policy.builder.choose(obs, 0, 121) == 121  # A20
+    state[s["ascension"]] = 0
+    assert policy.builder.choose(obs, 0, 121) == expected
+    policy.use_deck_policy()
+    assert policy.builder.choose(obs, 0, 121) == 121
+
+
+def test_support_keeps_scaling_cards_and_respects_incomplete_or_forced_choices():
+    policy, obs, state, s = setup_offer(["Echo Form", "Seek"], ("Echo Form",))
+    state[s["act"]] = 3
+    state[s["ascension"]] = 0
+    assert policy.builder.choose(obs, 0, 121) == 121
+    assert policy.builder.choose(obs, 0, 240) == 122
+    state[s["deck_size"]] += 1
+    assert policy.builder.choose(obs, 0, 240) == 240
+    state[s["deck_size"]] -= 1
+    obs["mask"][0, 240] = 0
+    obs["cards"][0, SOURCE[121], 0] = CARDS.index("Rebound")
+    assert policy.builder.choose(obs, 0, 121) == 121
+
+
+def test_beyond_upgrade_extends_smithing_but_leaves_removals_to_builder():
+    policy, obs, state, s = setup_offer(["Zap", "Defragment", "Strike_B"])
+    state[s["act"]] = 3
+    state[s["decision_kind"]] = policy.builder.select
+    obs["mask"][0, 240] = 0
+
+    def choose(purpose):
+        state[s["select_purpose"]] = policy.games.schema.code("select_purpose", purpose)
+        actions = np.array([121])
+        policy.apply(obs, np.array([True]), np.array([False]), actions)
+        return actions[0]
+
+    assert choose("UPGRADE") == 122
+    assert choose("REMOVE") == 123
+    policy.use_deck_policy()
+    assert choose("UPGRADE") == 121

@@ -8,9 +8,9 @@
 
 [開発方針と次の課題](docs/strategy-ja.md)に、キャラごとの教師の選び方、採用した判断とその根拠、勝率の読み方、Act 3 の敗戦分析の進め方をまとめた。実行コマンドは[学習と検証の手順](docs/a20-ja.md)を参照。
 
-## ディフェクトの第1幕
+## ディフェクトのデッキ構築とボス戦
 
-Python の `--strategy defect-act1` では、[第1幕ボスに合わせたデッキ構築](experiments/defect-act1/boss/README.md)に加え、HPに余裕がある焚き火で強化し、第2幕の経路を選ぶ。[第1幕ボス撃破後のカード選択を変えた比較](experiments/defect-deck/README.md)では、各難度1,024ランで A0 の第3幕突破が265件から291件に、A20 の第3幕進出が175件から183件に増えた。A20 の第3幕突破は2件から1件に減った。
+Python の `--strategy defect-act1` では、[第1幕ボスに合わせたデッキ構築](experiments/defect-act1/boss/README.md)と[撃破後のカード選択](experiments/defect-deck/README.md)に加え、鍵を取る経路と焚き火での判断を調整し、特定のボス戦で1ターン先を読む。[各難度1,024ランの比較](experiments/defect-beyond/README.md)では、A0 の第3幕突破が287件から423件に、A20 の第2幕ボス撃破が175件から214件に増えた。A20 の第3幕突破は2件のままだった。
 
 ## 低アセンションの勝率と段階学習
 

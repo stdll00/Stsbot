@@ -156,6 +156,12 @@ def batch(task):
         policy.defect.expedition = not args.boss_only
         if args.merged or args.split or args.learned_relics:
             policy.defect.use_merged_policy()
+        if args.deck_only or args.rare_only:
+            policy.defect.use_deck_policy()
+        if args.routes_only or args.no_support:
+            policy.defect.builder.beyond_support = False
+        if args.routes_only:
+            policy.defect.rollout = None
         if args.rare_only:
             policy.defect.builder = None
         if args.previous:
@@ -191,6 +197,17 @@ def main():
     versions.add_argument(
         "--rare-only", action="store_true", help="only change the Act 1 boss reward from PR 3"
     )
+    versions.add_argument(
+        "--deck-only", action="store_true", help="use the initial PR 5 deck policy"
+    )
+    versions.add_argument(
+        "--routes-only",
+        action="store_true",
+        help="add only key routes and campfires to --deck-only",
+    )
+    versions.add_argument(
+        "--no-support", action="store_true", help="omit the additional Act 3 support cards at A0"
+    )
     versions.add_argument("--merged", action="store_true", help="use the merged PR 3 policy")
     versions.add_argument("--previous", action="store_true", help="use the initial Act 1 policy")
     versions.add_argument(
@@ -200,18 +217,24 @@ def main():
     parser.add_argument("--no-credit", action="store_true")
     parser.add_argument("--no-boss-search", action="store_true")
     args = parser.parse_args()
-    if args.mode != "play" and (
+    other_version = (
         args.previous
-        or args.rare_only
-        or args.merged
         or args.boss_only
+        or args.rare_only
+        or args.deck_only
+        or args.routes_only
+        or args.no_support
+    )
+    if args.mode != "play" and (
+        other_version
+        or args.merged
         or args.split
         or args.learned_relics
         or args.no_credit
         or args.no_boss_search
     ):
         parser.error("ablation flags require play")
-    if args.split and (args.previous or args.boss_only or args.rare_only):
+    if args.split and other_version:
         parser.error("--split requires the PR 3 policy")
     if args.mode == "collect" and args.target != 1:
         parser.error("collect only supports Act 1")
