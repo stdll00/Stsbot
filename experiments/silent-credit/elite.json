@@ -1,0 +1,189 @@
+{
+  "seed": 681205,
+  "screen": false,
+  "arms": {
+    "live": {
+      "n": 256,
+      "metrics": {
+        "act2": {
+          "count": 252,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "act3": {
+          "count": 148,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "floor50": {
+          "count": 70,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "clear": {
+          "count": 28,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "heart": {
+          "count": 16,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "kill": {
+          "count": 1,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        }
+      },
+      "gate": {
+        "clears": 28,
+        "episodes": 256,
+        "lower95": 0.076764,
+        "promote": false
+      },
+      "milestones": {
+        "emerald_key_by_act1": 37,
+        "emerald_key_by_act2": 46,
+        "ruby_key_by_act1": 0,
+        "ruby_key_by_act2": 0,
+        "first_act_skips": 8,
+        "act3_burning": 96,
+        "act3_elite_deaths": 42,
+        "act3_burning_deaths": 32,
+        "boss_fights": 70,
+        "hp_at_boss": 3185,
+        "deck_at_boss": 2335
+      },
+      "interventions": {}
+    },
+    "city": {
+      "n": 256,
+      "metrics": {
+        "act2": {
+          "count": 252,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "act3": {
+          "count": 162,
+          "gain": 27,
+          "loss": 13,
+          "p": 0.038477308
+        },
+        "floor50": {
+          "count": 74,
+          "gain": 10,
+          "loss": 6,
+          "p": 0.45449829
+        },
+        "clear": {
+          "count": 31,
+          "gain": 7,
+          "loss": 4,
+          "p": 0.54882812
+        },
+        "heart": {
+          "count": 16,
+          "gain": 3,
+          "loss": 3,
+          "p": 1.0
+        },
+        "kill": {
+          "count": 1,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        }
+      },
+      "gate": {
+        "clears": 31,
+        "episodes": 256,
+        "lower95": 0.086635,
+        "promote": false
+      },
+      "milestones": {
+        "emerald_key_by_act1": 37,
+        "emerald_key_by_act2": 46,
+        "ruby_key_by_act1": 0,
+        "ruby_key_by_act2": 0,
+        "first_act_skips": 8,
+        "act3_burning": 105,
+        "act3_elite_deaths": 43,
+        "act3_burning_deaths": 35,
+        "boss_fights": 74,
+        "hp_at_boss": 3670,
+        "deck_at_boss": 2480
+      },
+      "interventions": {}
+    },
+    "climb-elite": {
+      "n": 256,
+      "metrics": {
+        "act2": {
+          "count": 252,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "act3": {
+          "count": 162,
+          "gain": 27,
+          "loss": 13,
+          "p": 0.038477308
+        },
+        "floor50": {
+          "count": 80,
+          "gain": 20,
+          "loss": 10,
+          "p": 0.098737147
+        },
+        "clear": {
+          "count": 26,
+          "gain": 7,
+          "loss": 9,
+          "p": 0.80361938
+        },
+        "heart": {
+          "count": 16,
+          "gain": 6,
+          "loss": 6,
+          "p": 1.0
+        },
+        "kill": {
+          "count": 0,
+          "gain": 0,
+          "loss": 1,
+          "p": 1.0
+        }
+      },
+      "gate": {
+        "clears": 26,
+        "episodes": 256,
+        "lower95": 0.070255,
+        "promote": false
+      },
+      "milestones": {
+        "emerald_key_by_act1": 37,
+        "emerald_key_by_act2": 46,
+        "ruby_key_by_act1": 0,
+        "ruby_key_by_act2": 0,
+        "first_act_skips": 8,
+        "act3_burning": 102,
+        "act3_elite_deaths": 43,
+        "act3_burning_deaths": 31,
+        "boss_fights": 80,
+        "hp_at_boss": 3817,
+        "deck_at_boss": 2649
+      },
+      "interventions": {}
+    }
+  }
+}

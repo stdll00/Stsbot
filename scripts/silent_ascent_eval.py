@@ -100,8 +100,19 @@ def main():
     parser.add_argument("--seed", type=seed_value, default=681205)
     parser.add_argument("--episodes", type=positive, default=256)
     parser.add_argument("--workers", type=positive, default=8)
+    parser.add_argument(
+        "--ladder", action="store_true", help="Advance only after stable Act III clears"
+    )
     parser.add_argument("--output", type=Path, default=credit.ROOT)
     args = parser.parse_args()
+    if args.game is not None and args.ladder:
+        parser.error("A single game cannot qualify a policy for promotion")
+    parts = args.profile.split("_")
+    allowed = {"route", "rest", "key", "draft", "potion", "relic", "elite", "base"}
+    if not set(parts) <= allowed or len(parts) != len(set(parts)):
+        parser.error("Expected a combination of " + ", ".join(sorted(allowed)))
+    if len({"route", "rest", "key"} & set(parts)) > 1:
+        parser.error("Only one route policy can be active")
     arm = "climb-" + args.profile
     params = (
         json.loads((args.output / "relic_scores.json").read_text(encoding="utf8"))["values"]
@@ -129,22 +140,31 @@ def main():
         with ProcessPoolExecutor(
             max_workers=args.workers, initializer=setup, initargs=(folder, params)
         ) as pool:
-            rows = credit.evaluate(
-                pool,
-                args,
-                None,
-                0,
-                arm,
-                run_game=run,
-                parent="city" if args.profile == "elite" else None,
-            )
-    print(
-        arm,
-        credit.stable(rows),
-        sum(r["act"] >= 3 for r in rows),
-        sum(r["floor"] >= 50 for r in rows),
-        sum(r["heart_killed"] for r in rows),
-    )
+            for level in range(21):
+                rows = credit.evaluate(
+                    pool,
+                    args,
+                    None,
+                    level,
+                    arm,
+                    run_game=run,
+                    parent="city" if args.profile == "elite" else None,
+                )
+                gate = credit.stable(rows)
+                print(
+                    arm,
+                    f"A{level}",
+                    gate,
+                    "Act III",
+                    sum(r["act"] >= 3 for r in rows),
+                    "floor 50",
+                    sum(r["floor"] >= 50 for r in rows),
+                    "Heart kills",
+                    sum(r["heart_killed"] for r in rows),
+                    flush=True,
+                )
+                if not args.ladder or not gate["promote"]:
+                    break
 
 
 if __name__ == "__main__":
