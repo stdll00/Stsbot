@@ -53,6 +53,19 @@ class Choices:
                 from stsbot.a20.silent_draft import SilentDraft
 
                 add(SilentDraft(schema), "CARD_REWARD")
+            elif name == "scaling":
+                from stsbot.a20.silent_scaling import SilentScaling
+
+                add(SilentScaling(schema), "CARD_REWARD")
+            elif name == "craft":
+                from stsbot.a20.silent_craft import SilentCraft
+
+                craft = SilentCraft(schema)
+                add(craft, *craft.kinds)
+            elif name == "finisher":
+                from stsbot.a20.silent_finisher import SilentFinisher
+
+                add(SilentFinisher(schema), "COMBAT_TURN")
             elif name in ("route", "rest", "key"):
                 from stsbot.a20.silent_rest import SilentRest
 
@@ -97,6 +110,17 @@ def screen(args, profile):
         json.loads(args.values.read_text(encoding="utf8"))["values"] if "relic" in profile else None
     )
     rule = Choices(sim.game.schema, profile, values)
+    planners = []
+    if getattr(args, "boss_search", None):
+        from scripts.model_versions import CITY_VALUE, SILENT_VALUE
+        from stsbot.a20.silent_rollout import SilentRollout
+
+        if sim.game.schema.code("decision_kind", "COMBAT_TURN") in rule.policies:
+            raise ValueError("Use a profile without combat overrides for boss search")
+        planners = [
+            SilentRollout(sim, floor, CITY_VALUE if floor == 33 else SILENT_VALUE)
+            for floor in args.boss_search
+        ]
     active = np.ones(n, bool)
     plays = np.zeros((n, 3000), np.int32)
     changes = np.zeros(n, np.int32)
@@ -105,6 +129,10 @@ def screen(args, profile):
     with torch.inference_mode():
         for t in range(plays.shape[1]):
             moves = sim.moves(active)
+            for planner in planners:
+                prior = moves
+                moves = planner.choose(active, prior)
+                changes += (moves != prior).astype(np.int32)
             if rule.policies:
                 obs = sim.game.observe()
                 chosen = np.isin(obs["scalars"][:, rule.kind], list(rule.policies))
@@ -140,6 +168,8 @@ def screen(args, profile):
     if args.game is not None:
         run = rows[0]
         run.pop("index")
+        if planners:
+            run["boss_search"] = [p.floor for p in planners]
         if not args.actions:
             run.pop("actions")
         print(json.dumps({"profile": profile, **run}))
@@ -179,6 +209,13 @@ def main():
         "--game", type=parse_seed, help="Play one browser-format seed on A0 without saving results"
     )
     parser.add_argument("--actions", action="store_true", help="Print action IDs for --game")
+    parser.add_argument(
+        "--boss-search",
+        action="append",
+        type=int,
+        choices=(33, 50),
+        help="Add two-turn, two-sample boss planning to --game (repeat for both floors)",
+    )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--values", type=Path, default=ROOT / "relic_scores.json")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -189,6 +226,10 @@ def main():
         args.games = 1
     elif args.actions:
         parser.error("--actions requires --game")
+    if args.boss_search and (
+        args.game is None or len(set(args.boss_search)) != len(args.boss_search)
+    ):
+        parser.error("Use --boss-search once per floor with --game")
     if args.output is None:
         args.output = ROOT if args.evaluate else ROOT / "screen"
     torch.set_num_threads(1)
