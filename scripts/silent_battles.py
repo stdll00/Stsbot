@@ -1,0 +1,305 @@
+"""Paired Silent A0 training examples at boss entrances and combat turns.
+
+The map fork is a synthetic card experiment. The combat fork is offline
+credit assignment on training runs. Neither fork is a play-time policy.
+"""
+
+import argparse
+import gzip
+import itertools
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from sts_env import replay_episodes, replay_games, train_seed
+
+from scripts.silent_credit_train import Simulator
+from scripts.silent_summit import read
+from stsbot.a20.environment import config_for
+from stsbot.a20.refinement import RichEncoder
+from stsbot.a20.silent_plans import BOSSES, label
+from stsbot.a20.tactics import LAYOUT, SOURCE, VERB
+from stsbot.cli import positive, seed_value
+
+CARDS = (
+    "Noxious Fumes",
+    "After Image",
+    "Footwork",
+    "Caltrops",
+    "Leg Sweep",
+    "Malaise",
+    "Blade Dance",
+    "Wraith Form v2",
+)
+
+
+class BattleStudent:
+    """Run the frozen combat head on legal choices only, without padding.
+
+    Rollouts end immediately when combat is won. No out-of-combat guide
+    or card-reward head is used while following a branch.
+    """
+
+    def __init__(self, sim, floor):
+        self.actor = sim.actor
+        self.device = sim.device
+        if floor == 33:
+            self.head = self.actor.city
+        elif floor >= self.actor.endgame_floor:
+            self.head = self.actor.endgame
+        else:
+            self.head = self.actor.refine
+        self.encode = RichEncoder(sim.game.schema, "silent", self.actor.tactical)
+
+    @torch.inference_mode()
+    def scores(self, obs):
+        x = self.encode(obs)
+        actor, head = self.actor, self.head
+        row, col = torch.where(x.actions >= 0)
+        ids = x.ids[row, col].to(self.device)
+        moves = x.moves[row, col].to(self.device)
+        states = x.state.to(self.device)
+        ix = row.to(self.device)
+        count = (x.actions >= 0).sum(1, keepdim=True).to(self.device)
+
+        def pool(v):
+            return v.new_zeros((len(count), v.shape[1])).index_add_(0, ix, v) / count
+
+        choices = actor.move(torch.cat((moves, actor.embedding(ids).flatten(1)), 1))
+        context = actor.context(torch.cat((states[:, : actor.dims[0]], pool(choices)), 1))
+        logits = actor.policy(choices + context.index_select(0, ix)).flatten()
+        best = logits.new_full((len(count),), -torch.inf)
+        best.scatter_reduce_(0, ix, logits, reduce="amax")
+        prior = (0.70 * (logits - best.index_select(0, ix))).clamp_min(-8)
+        options = head.options(torch.cat((moves, head.emb(ids).flatten(1), choices / 10), 1))
+        common = head.common(states)
+        state = head.actor(torch.cat((common, context / 10, pool(options)), 1))
+        delta = head.delta(torch.cat((options, options * state.index_select(0, ix)), 1))
+        scores = np.full(x.actions.shape, -np.inf, np.float32)
+        scores[row.numpy(), col.numpy()] = (prior + delta.flatten()).cpu().numpy()
+        return x.actions.numpy(), scores
+
+    def __call__(self, obs):
+        actions, scores = self.scores(obs)
+        return actions[np.arange(len(actions)), scores.argmax(1)]
+
+
+def training_runs(source, seed, games, profile="rest_draft_craft"):
+    rows = read(source / f"{profile}-{seed}-{games}.jsonl.gz")
+    if len(rows) != games or any(
+        int(r["game_seed"]) != train_seed(seed, i, 0) for i, r in enumerate(rows)
+    ):
+        raise ValueError("Expected the requested training seeds in order")
+    return rows
+
+
+def entrances(schema, rows, floor):
+    """Restore the final map decision before the battle, before drawing a hand."""
+    cfg = config_for("silent", ascension=0)
+    levels = schema.col("scalars", "floor")
+    boss = schema.col("scalars", "act_boss_id")
+    kind = schema.col("scalars", "decision_kind")
+    entrants = [r for r in rows if r["floor"] >= floor]
+    for first in range(0, len(entrants), 16):
+        group = entrants[first : first + 16]
+        offsets = np.cumsum([0] + [len(r["actions"]) for r in group])
+        args = (
+            cfg,
+            [int(r["game_seed"]) for r in group],
+            [a for r in group for a in r["actions"]],
+            offsets,
+        )
+        obs = schema.alloc_rows(int(offsets[-1]), tables=("scalars", "mask"))
+        result = replay_games(*args, None, obs, num_threads=2)
+        if (
+            result["status"].any()
+            or not result["terminated"].all()
+            or not np.array_equal(result["t"], np.diff(offsets))
+        ):
+            raise ValueError("Incomplete training replay")
+        points = []
+        names = []
+        for lo, hi in itertools.pairwise(offsets):
+            st = obs["scalars"][lo:hi]
+            at = np.flatnonzero(st[:, levels] == floor)
+            if (
+                not len(at)
+                or not at[0]
+                or st[at[0] - 1, kind] != schema.code("decision_kind", "MAP")
+            ):
+                raise ValueError("Missing map decision before the battle")
+            points.append(int(at[0] - 1))
+            names.append(BOSSES[st[at[0], boss]] if floor <= 50 else str(floor))
+        episodes, _ = replay_episodes(*args, points, num_threads=2)
+        for ep, row, step, name in zip(episodes, group, points, names, strict=True):
+            if ep is None:
+                raise ValueError("Cannot restore map")
+            yield ep, row, step, name
+
+
+def additions(parent, action, record, world):
+    """Every edit gets the same pre-combat RNG. The parent is never stepped."""
+    record.update(world=world, results={})
+    for name in ("", *CARDS):
+        sample = parent.copy()
+        if name:
+            sample.add_card(name, 0)
+        sample.determinize(world)
+        slot = record["results"][name or "skip"] = []
+        yield sample, action, slot
+
+
+def candidates(obs, prior, energy, played):
+    """One action per distinct card, upgrade, cost and target at the first decision."""
+
+    def key(move):
+        target = int(LAYOUT["tgt_row"][move])
+        card = obs["cards"][0, SOURCE[move]] if VERB[move] == "PLAY" else None
+        return label(obs, move), target, (int(card[4]), int(card[6])) if card is not None else ()
+
+    seen = {key(prior)}
+    choices = []
+    for move in np.flatnonzero(obs["mask"][0]):
+        if VERB[move] not in ("PLAY", "USE_POTION", "END_TURN"):
+            continue
+        # Do not spend a branch idling a full hand with two or more energy.
+        if VERB[move] == "END_TURN" and energy > 1 and not played:
+            continue
+        signature = key(move)
+        if signature not in seen:
+            choices.append(int(move))
+            seen.add(signature)
+    return choices
+
+
+def substitutions(schema, parent, row, step, info, records):
+    """Substitute just one action, then restore the original policy for all later turns.
+
+    The unmodified result is the archived control. The actual hidden state
+    is shared only for offline labels, never as an input to an action score.
+    """
+    s = {c.name: c.offset for c in schema["scalars"].columns}
+    combat = schema.code("decision_kind", "COMBAT_TURN")
+    if parent.step(row["actions"][step]):
+        raise ValueError("Unexpected terminal map")
+    seen = set()
+    for t in range(step + 1, len(row["actions"])):
+        obs = parent.observation()
+        state = obs["scalars"][0]
+        turn = int(state[s["turn"]])
+        if state[s["floor"]] != info["floor"] or turn <= 0:
+            break
+        prior = row["actions"][t]
+        if (
+            state[s["decision_kind"]] == combat
+            and turn not in seen
+            and not state[s["obs_overflow"]]
+            and obs["mask"][0].sum() > 1
+        ):
+            seen.add(turn)
+            moves = candidates(obs, prior, state[s["energy"]], state[s["cards_played_this_turn"]])
+            if moves:
+                record = dict(
+                    info,
+                    step=t,
+                    turn=turn,
+                    prior=prior,
+                    old=label(obs, prior),
+                    moves=moves,
+                    names=[label(obs, a) for a in moves],
+                    outcomes=[[] for _ in moves],
+                )
+                records.append(record)
+                for move, slot in zip(moves, record["outcomes"], strict=True):
+                    yield parent, move, slot
+        if parent.step(prior):
+            break
+
+
+def jobs(args, schema, records):
+    for seed in args.seeds:
+        rows = training_runs(args.source, seed, args.games, args.profile)
+        for parent, row, t, name in entrances(schema, rows, args.floor):
+            won = row["floor"] > args.floor or row["outcome"] == "VICTORY"
+            info = {
+                "seed": seed,
+                "i": row["index"],
+                "floor": args.floor,
+                "name": name,
+                "won": int(won),
+            }
+            if args.task == "cards":
+                info.update(t=t, deck=sorted(c["id"] for c in parent.deck()))
+                records.append(info)
+                yield from additions(parent, row["actions"][t], info, 1031 + args.floor * 7919)
+            else:
+                yield from substitutions(schema, parent, row, t, info, records)
+
+
+@torch.inference_mode()
+def simulate(sim, floor, pending):
+    game = sim.game
+    actor = BattleStudent(sim, floor)
+    active = np.zeros(len(game.observe()["mask"]), bool)
+    slots = [None] * len(active)
+    victory = game.schema.col("events", "combat_won")
+    steps = 0
+    finished = 0
+    while True:
+        obs = game.observe()
+        moves = obs["mask"].argmax(1)
+        choose = active & (obs["mask"].sum(1) > 1)
+        if choose.any():
+            moves[choose] = actor({k: v[choose] for k, v in obs.items()})
+        for i in np.flatnonzero(~active):
+            job = next(pending, None)
+            if job is None:
+                break
+            parent, moves[i], slots[i] = job
+            # load_episode copies the whole state before the generator advances.
+            game.env.load_episode(i, parent)
+            active[i] = True
+        if not active.any():
+            break
+        out = game.step(moves)
+        won = out["events"][:, victory] > 0
+        for i in np.flatnonzero(active & (won | out["terminated"].astype(bool))):
+            slots[i].append(int(won[i]))
+            active[i] = False
+            finished += 1
+        steps += 1
+        if steps % 500 == 0:
+            print("completed battles", finished, flush=True)
+    return finished
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("task", choices=("cards", "moves"))
+    parser.add_argument("--floor", type=int, choices=(16, 33, 50, 54, 55), required=True)
+    parser.add_argument("--profile", choices=("rest_draft_craft", "a0"), default="rest_draft_craft")
+    parser.add_argument("--seeds", type=seed_value, nargs="+", required=True)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--games", type=positive, default=1024)
+    parser.add_argument("--batch", type=positive, default=256)
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if len(set(args.seeds)) != len(args.seeds):
+        parser.error("Duplicate training seed")
+    args.seed = args.seeds[0]
+    torch.set_num_threads(1)
+    sim = Simulator(args)
+    records = []
+    count = simulate(sim, args.floor, jobs(args, sim.game.schema, records))
+    if not records:
+        raise ValueError("No matching decisions")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    raw = "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in records)
+    args.output.write_bytes(gzip.compress(raw.encode(), mtime=0))
+    print("decisions", len(records), "battles", count)
+
+
+if __name__ == "__main__":
+    main()
