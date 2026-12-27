@@ -17,7 +17,7 @@ from stsbot.a20.student import Student
 from stsbot.cli import positive
 
 
-def resume(batch, level, target, strategy, *, start_act=None):
+def resume(batch, level, target, strategy, *, start_act=None, merged=False):
     torch.set_num_threads(1)
     games = Runs(len(batch), 0, character="defect", ascension=level)
     episodes, _ = replay_episodes(
@@ -39,7 +39,10 @@ def resume(batch, level, target, strategy, *, start_act=None):
             games.observe()[k][i] = v
         rows.append({"game_seed": r["game_seed"], "actions": []})
     model = Student.load(MODEL, "defect")
-    return finish(games, SmallPolicy(games, model, strategy), rows, target=target)
+    policy = SmallPolicy(games, model, strategy)
+    if merged:
+        policy.defect.use_merged_policy()
+    return finish(games, policy, rows, target=target)
 
 
 def run(batch):

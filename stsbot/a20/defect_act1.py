@@ -8,6 +8,7 @@ from sts_env import layout, vocab_names
 
 from .defect import DefectSearch, route
 from .defect_boss import BossDraft, FirstBossSearch
+from .defect_deck import DeckBuilder
 from .tactics import CARDS, RELICS, SOURCE, VERB, Tactics
 from .turn import POTIONS, SETUP, SUSTAINED
 
@@ -254,9 +255,18 @@ class DefectAct1:
         self.rules = Tactics(games.schema, games.character)
         # Optional comparison only. The held-out cohort did not improve.
         self.relic_gain = {}
+        self.builder = DeckBuilder(games.schema)
+        self.rare_gain = json.loads(CREDIT.with_name("act1-rare.json").read_text(encoding="utf8"))[
+            "gain"
+        ]
         self.draft = BossDraft(games.schema)
         self.first = FirstBossSearch(games)
         self.credit = json.loads(CREDIT.read_text(encoding="utf8"))["gain"]
+
+    def use_merged_policy(self):
+        """Freeze deck choices at PR 3 for paired comparisons and training."""
+        self.builder = None
+        self.rare_gain = {}
 
     def prepare(self, obs, active, actions):
         state, s = obs["scalars"], self.boss.s
@@ -299,6 +309,15 @@ class DefectAct1:
         expedition = self.expedition and not self.previous
         if expedition:
             self.prepare(obs, active, actions)
+            # Only the post-boss offer was trained against skipping through Act 2.
+            rare = active & (act == 1) & (floor == 16)
+            if self.rare_gain:
+                for i in np.flatnonzero(
+                    rare & (kind == schema.code("decision_kind", "CARD_REWARD"))
+                ):
+                    actions[i] = reward(obs, i, actions[i], self.rare_gain)
+            if self.builder:
+                self.builder.apply(obs, active, actions)
         for i in np.flatnonzero(avoid & (kind == schema.code("decision_kind", "MAP"))):
             paths = obs["paths"][i]
             options = [a for a in np.flatnonzero(obs["mask"][i]) if VERB[a] == "CHOOSE_OPTION"]

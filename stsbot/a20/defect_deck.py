@@ -1,0 +1,86 @@
+"""Protect scaling cards and fill gaps in an orb engine after Act 1."""
+
+from collections import Counter
+
+import numpy as np
+
+from .tactics import CARDS, SOURCE, VERB
+
+PURGE = (
+    "Normality",
+    "Regret",
+    "Pain",
+    "Doubt",
+    "Shame",
+    "Decay",
+    "Writhe",
+    "Injury",
+    "Clumsy",
+    "Parasite",
+    "Strike_B",
+)
+FROST = ("Cold Snap", "Glacier", "Coolheaded", "Chill", "Rainbow")
+
+
+class DeckBuilder:
+    def __init__(self, schema):
+        self.schema = schema
+        self.s = {c.name: c.offset for c in schema["scalars"].columns}
+        self.deck = schema.code("loc", "DECK")
+        self.shop = schema.code("decision_kind", "SHOP")
+        self.select = schema.code("decision_kind", "DECK_SELECT")
+        self.reward = schema.code("decision_kind", "CARD_REWARD")
+
+    def choose(self, obs, i, prior):
+        state = obs["scalars"][i]
+        kind = state[self.s["decision_kind"]]
+        pool = obs["cards"][i]
+        legal = np.flatnonzero(obs["mask"][i])
+        cards = {CARDS[pool[SOURCE[a], 0]]: a for a in legal if VERB[a] == "SELECT_CARD"}
+        if not cards:
+            return prior
+
+        def prefer(order):
+            return next((cards[x] for x in order if x in cards), prior)
+
+        if kind == self.select:
+            purpose = self.schema.enums["select_purpose"][state[self.s["select_purpose"]]]
+            if VERB[prior] == "SELECT_CARD" and purpose in ("REMOVE", "TRANSFORM"):
+                return prefer(PURGE)
+            return prior
+        if kind == self.reward and (
+            VERB[prior] not in ("SELECT_CARD", "SKIP") or not (VERB[legal] == "SKIP").any()
+        ):
+            return prior
+        deck = Counter()
+        for c in pool[pool[:, 1] == self.deck]:
+            deck[CARDS[c[0]]] += int(c[3])
+        if deck.total() != state[self.s["deck_size"]]:
+            return prior
+        frost = sum(deck[c] for c in FROST)
+        focus = deck["Biased Cognition"] + deck["Defragment"]
+        order = ["Defragment", "Biased Cognition"]
+        if not deck["Echo Form"]:
+            order.append("Echo Form")
+        if not deck["Electrodynamics"]:
+            order.append("Electrodynamics")
+        if not deck["Chill"]:
+            order.append("Chill")
+        if frost < 2:
+            order.append("Glacier")
+        if not deck["Capacitor"] and (focus or frost >= 2):
+            order.append("Capacitor")
+        if deck["Biased Cognition"] and not deck["Core Surge"]:
+            order.append("Core Surge")
+        if not focus and not deck["Creative AI"]:
+            order.append("Creative AI")
+        return prefer(order)
+
+    def apply(self, obs, active, actions):
+        state = obs["scalars"]
+        kind = state[:, self.s["decision_kind"]]
+        eligible = active & (state[:, self.s["act"]] >= 2) & (state[:, self.s["act"]] <= 3)
+        for i in np.flatnonzero(
+            eligible & ((kind == self.reward) | (kind == self.shop) | (kind == self.select))
+        ):
+            actions[i] = self.choose(obs, i, actions[i])

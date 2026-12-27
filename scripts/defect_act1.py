@@ -154,6 +154,10 @@ def batch(task):
     if args.mode == "play":
         policy = SmallPolicy(games, model, "defect-act1")
         policy.defect.expedition = not args.boss_only
+        if args.merged or args.split or args.learned_relics:
+            policy.defect.use_merged_policy()
+        if args.rare_only:
+            policy.defect.builder = None
         if args.previous:
             policy.defect.previous = True
         if args.split:
@@ -164,6 +168,7 @@ def batch(task):
             )
         if args.no_credit:
             policy.defect.credit = {}
+            policy.defect.rare_gain = {}
         if args.no_boss_search:
             policy.defect.search_boss = False
     return finish(games, policy, rows, target=args.target)
@@ -183,6 +188,10 @@ def main():
     versions.add_argument(
         "--boss-only", action="store_true", help="use the first boss-aware policy"
     )
+    versions.add_argument(
+        "--rare-only", action="store_true", help="only change the Act 1 boss reward from PR 3"
+    )
+    versions.add_argument("--merged", action="store_true", help="use the merged PR 3 policy")
     versions.add_argument("--previous", action="store_true", help="use the initial Act 1 policy")
     versions.add_argument(
         "--learned-relics", action="store_true", help="try paired A20 boss relic scores"
@@ -193,6 +202,8 @@ def main():
     args = parser.parse_args()
     if args.mode != "play" and (
         args.previous
+        or args.rare_only
+        or args.merged
         or args.boss_only
         or args.split
         or args.learned_relics
@@ -200,8 +211,8 @@ def main():
         or args.no_boss_search
     ):
         parser.error("ablation flags require play")
-    if args.split and (args.previous or args.boss_only):
-        parser.error("--split requires the current policy")
+    if args.split and (args.previous or args.boss_only or args.rare_only):
+        parser.error("--split requires the PR 3 policy")
     if args.mode == "collect" and args.target != 1:
         parser.error("collect only supports Act 1")
     args.output.parent.mkdir(parents=True, exist_ok=True)
