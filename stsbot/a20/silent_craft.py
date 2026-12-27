@@ -13,7 +13,8 @@ BASIC = ("Strike_G", "Defend_G")
 class SilentCraft:
     kinds = ("SHOP", "DECK_SELECT")
 
-    def __init__(self, schema, *, early_veto=()):
+    def __init__(self, schema, *, early_veto=(), lean=False):
+        self.lean = lean
         self.early_veto = frozenset(early_veto)
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.shop, self.select = (schema.code("decision_kind", k) for k in self.kinds)
@@ -45,7 +46,7 @@ class SilentCraft:
         state = obs["scalars"]
         kind = state[self.s["decision_kind"]]
         floor = state[self.s["floor"]]
-        if floor >= 50 or state[self.s["obs_overflow"]]:
+        if (floor >= 50 and not self.lean) or state[self.s["obs_overflow"]]:
             return prior
         if kind == self.shop:
             if VERB[prior] not in ("SELECT_CARD", "CHOOSE_OPTION", "SKIP"):
@@ -75,6 +76,13 @@ class SilentCraft:
                     return by_name[name]
             if purge is not None and held.intersection(CURSES):
                 return purge
+            if self.lean and floor > 5:
+                # Once past the first few fights, spend spare gold thinning
+                # the deck before buying marginal attacks or consumables.
+                if purge is not None and "Strike_G" in held:
+                    return purge
+                if prior in choices:
+                    return next((int(a) for a in moves if VERB[a] == "SKIP"), prior)
             if prior in options and options[prior][0] == self.relic:
                 return prior
             if prior in choices and CARDS[choices[prior][0]] in (

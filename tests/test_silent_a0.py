@@ -1,0 +1,139 @@
+import sys
+
+import numpy as np
+import pytest
+
+from scripts import silent_ascent, silent_ascent_eval
+from scripts.silent_ascent import Choices
+from stsbot.a20.environment import Runs
+from stsbot.a20.silent_a0 import BASE, OPENING, pick_reward
+from stsbot.a20.tactics import CARDS, SOURCE, VERB
+
+
+def offer(*names, floor=20, deck=None):
+    return {
+        "floor": floor,
+        "names": [*names, ""],
+        "counts": deck or {},
+        "choices": list(range(1, len(names) + 2)),
+        "up": [0] * (len(names) + 1),
+    }
+
+
+def test_damage_window_ends_at_three_sources_or_first_boss():
+    row = offer("Dagger Spray", "Blur", floor=5, deck={"Strike_G": 5, "Deadly Poison": 2})
+    assert pick_reward(row, 1) == 2
+    row["names"][0] = "Bouncing Flask"
+    assert pick_reward(row, 2) == 1
+    row["counts"]["Dash"] = 1
+    assert pick_reward(row, 1) == 2
+    row.update(counts={}, floor=16)
+    assert pick_reward(row, 1) == 2
+    assert pick_reward(offer("Flying Knee", "Slice", floor=5), 2) == 1
+    assert pick_reward(offer("Flying Knee", "Slice"), 1) == 3
+
+
+def test_offers_use_poison_sources_duplicates_and_upgrades():
+    row = offer("Catalyst", "Backflip")
+    assert pick_reward(row, 1) == 2
+    row["counts"]["Noxious Fumes"] = 1
+    assert pick_reward(row, 2) == 1
+    row["up"][1] = 1
+    assert pick_reward(row, 2) == 2  # Same score, preserve the prior.
+    assert pick_reward(row, 1) == 1
+    assert pick_reward(row, 99) == 99
+    assert pick_reward(offer("Corpse Explosion", deck={"Corpse Explosion": 1}), 1) == 2
+    assert pick_reward(offer("Accuracy", deck={"Blade Dance": 2}), 2) == 1
+    assert pick_reward(offer("Accuracy", deck={"Blade Dance": 1}), 1) == 2
+    assert (BASE.keys() | OPENING.keys()) <= set(CARDS)
+
+
+def test_shop_prefers_removal_after_first_fights_and_protects_final_deck():
+    game = Runs(1, 0, character="silent", ascension=0)
+    obs = {k: v[0].copy() for k, v in game.observe().items()}
+    schema = game.schema
+    policy = Choices(schema, "a0")
+    shop = schema.code("decision_kind", "SHOP")
+    craft = policy.policies[shop]
+    state = obs["scalars"]
+    state[policy.kind] = shop
+    cards = obs["cards"]
+    cards.fill(0)
+    buy, second = np.flatnonzero(VERB == "SELECT_CARD")[:2]
+    purge = np.flatnonzero(VERB == "CHOOSE_OPTION")[0]
+    skip = np.flatnonzero(VERB == "SKIP")[0]
+    obs["mask"][:] = 0
+    obs["mask"][[buy, purge, skip]] = 1
+    obs["options"][SOURCE[purge], 0] = craft.purge
+    cards[SOURCE[buy], 0] = CARDS.index("Flying Knee")
+    cards[SOURCE[second], :2] = CARDS.index("Strike_G"), craft.deck
+    state[craft.s["floor"]] = 5
+    assert policy.choose(obs, buy) == buy
+    state[craft.s["floor"]] = 6
+    assert policy.choose(obs, skip) == purge
+    obs["mask"][purge] = 0
+    assert policy.choose(obs, buy) == skip
+    cards[SOURCE[buy], 0] = CARDS.index("Footwork")
+    assert policy.choose(obs, skip) == buy
+    state[craft.s["floor"]] = 53
+    state[policy.kind] = craft.select
+    state[craft.s["select_purpose"]] = schema.code("select_purpose", "REMOVE")
+    obs["mask"][:] = 0
+    obs["mask"][[buy, second]] = 1
+    assert policy.choose(obs, buy) == second
+    assert Choices(schema, "rest_draft_craft").choose(obs, buy) == buy
+    state[craft.s["obs_overflow"]] = 1
+    assert policy.choose(obs, buy) == buy
+    state[craft.s["obs_overflow"]] = 0
+    state[craft.s["ascension"]] = 20
+    assert policy.choose(obs, buy) == buy
+
+
+def test_one_seed_uses_a0_without_a_profile(monkeypatch):
+    calls = []
+    monkeypatch.setattr(sys, "argv", ["silent_ascent", "--game", "123"])
+    monkeypatch.setattr(
+        silent_ascent, "screen", lambda args, profile: calls.append((profile, args.games))
+    )
+    silent_ascent.main()
+    assert calls == [("a0", 1)]
+
+
+@pytest.mark.parametrize("args", [["a0", "--ladder"], ["a0_craft"], ["a0_spear_draft"]])
+def test_browser_rejects_incompatible_presets(monkeypatch, args):
+    monkeypatch.setattr(sys, "argv", ["silent_ascent_eval", *args])
+    with pytest.raises(SystemExit) as exc:
+        silent_ascent_eval.main()
+    assert exc.value.code == 2
+
+
+@pytest.mark.parametrize(
+    ("variant", "seed", "count"),
+    [("fast-a0", 761992, 512), ("climb-a0_spear", 681205, 256)],
+)
+def test_recorded_heart_win_and_public_choices_replay(variant, seed, count):
+    from scripts.silent_a0_report import ARCHIVES
+    from scripts.silent_ascent_report import replay
+    from scripts.silent_credit_eval import panel
+
+    rows = panel(ARCHIVES, variant, 0, seed, count, None)
+    example = next(row for row in rows if row["heart_killed"])
+    schema = Runs(1, 0, character="silent", ascension=0).schema
+    stats = replay([example], Choices(schema, "a0"))
+    assert stats["interventions"]["CARD_REWARD"] > 0
+    assert sum(stats["interventions"].values()) == len(example["interventions"]["moves"])
+
+
+def test_paired_evaluation_and_independent_sample():
+    from scripts.silent_a0_report import FAST, SEARCH, summary
+
+    results = summary()
+    original, new = (results["fast_total"][arm] for arm in FAST)
+    assert original["n"] == new["n"] == 1024
+    for key, measures in new["metrics"].items():
+        assert measures["count"] == (
+            original["metrics"][key]["count"] + measures["gain"] - measures["loss"]
+        )
+    assert new["metrics"]["clear"]["count"] > original["metrics"]["clear"]["count"]
+    assert new["metrics"]["kill"]["count"] > original["metrics"]["kill"]["count"]
+    assert set(results["761994"][SEARCH]["metrics"]["clear"]) == {"count"}

@@ -53,6 +53,11 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         if hero == "silent" and config.get("spearSearch")
         else None
     )
+    heart_id = (
+        meta["v"]["monster"].index("CorruptHeart")
+        if hero == "silent" and config.get("a0Heart")
+        else None
+    )
     enemy = schema.col("monsters", "monster_id")
     encounter = config.get("encounter")
     # A manual fork inside the double boss must reuse the decision made at entry.
@@ -256,6 +261,17 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
     def search(obs, prior, floor, state, *, spear=False):
         if state[s["decision_kind"]] != combat:
             return None
+        # On A0 the Heart is on floor 55. The A20 evaluator was trained
+        # with 55 = Shield and Spear, 56 = Heart. Use its encounter index
+        # for scoring only, leaving the real observation and game intact.
+        a0_heart = (
+            heart_id is not None
+            and state[s["ascension"]] == 0
+            and floor == 55
+            and heart_id in obs["monsters"][:, enemy]
+        )
+        if a0_heart:
+            floor = 56
         boss, elite = floor == 33, 35 <= floor < 49
         budget = city if boss else act3 if elite else config
         single = floor == 50 and config.get("singleBoss") and state[s["ascension"]] < 20
@@ -342,7 +358,11 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
                 scores[ids[win]] += utility(1, h, both)
             cut = np.flatnonzero(~done & stop)
             if len(cut) and (hero == "silent" or floor < 55):
-                p, h, both = evaluate(features(out, cut), value).T
+                view = out
+                if a0_heart:
+                    view = dict(out, scalars=out["scalars"].copy())
+                    view["scalars"][cut, s["floor"]] = floor
+                p, h, both = evaluate(features(view, cut), value).T
                 scores[ids[cut]] += utility(p, h, both)
             if progress:
                 bonuses[ids] = np.maximum(bonuses[ids], progress(out, ~done))
@@ -373,6 +393,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             result["powerSamples"] = int((bonuses.reshape(-1, trials)[actions == chosen] > 0).sum())
         if floor == 55 and config.get("reserve"):
             result["reserve"] = True
+        if a0_heart:
+            result["a0Heart"] = True
         if spear:
             result["spearSearch"] = True
         if single:

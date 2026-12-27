@@ -1,4 +1,4 @@
-"""Screen Silent policies on training seeds before evaluation with the live search."""
+"""Play Silent A0 or compare policies on training and evaluation seeds."""
 
 import argparse
 import gzip
@@ -9,7 +9,7 @@ import numpy as np
 from sts_env import eval_seed, train_seed
 
 from scripts.play_browser import parse_seed
-from scripts.silent_credit_eval import ROOT, VERSION, archive
+from scripts.silent_credit_eval import ROOT, VERSION, archive, cleared
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
@@ -37,6 +37,7 @@ class Choices:
     def __init__(self, schema, profile, values=None):
         self.kind = schema.col("scalars", "decision_kind")
         self.guard = KeyGuard(schema)
+        self.a0 = profile == "a0"
         self.policies = {}
 
         def add(policy, *kinds):
@@ -45,6 +46,18 @@ class Choices:
                 if code in self.policies:
                     raise ValueError(f"Overlapping rules for {k}")
                 self.policies[code] = policy
+
+        if self.a0:
+            from stsbot.a20.silent_a0 import SilentA0Draft
+            from stsbot.a20.silent_craft import SilentCraft
+            from stsbot.a20.silent_route import SilentRoute
+
+            route = SilentRoute(schema)
+            craft = SilentCraft(schema, lean=True)
+            add(route, *route.kinds)
+            add(craft, *craft.kinds)
+            add(SilentA0Draft(schema), "CARD_REWARD")
+            return
 
         for name in profile.split("_"):
             if name == "base":
@@ -90,6 +103,8 @@ class Choices:
                 raise ValueError(name)
 
     def choose(self, obs, prior):
+        if self.a0 and obs["scalars"][self.guard.s["ascension"]] != 0:
+            return prior
         policy = self.policies.get(obs["scalars"][self.kind])
         if not policy:
             return prior
@@ -203,6 +218,8 @@ def screen(args, profile):
             run["time_eater_only"] = args.time_eater
         if not args.actions:
             run.pop("actions")
+        if profile == "a0":
+            run["act3_clear"] = cleared(run)
         print(json.dumps({"profile": profile, **run}))
         return
     dest = args.output / f"{profile}-{args.seed}-{n}.jsonl.gz"
@@ -213,6 +230,23 @@ def screen(args, profile):
             "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows).encode(), mtime=0
         )
     )
+    if profile == "a0":
+        print(
+            json.dumps(
+                {
+                    "profile": profile,
+                    "seed": args.seed,
+                    "evaluation": args.evaluate,
+                    "act3_clear": sum(map(cleared, rows)),
+                    "heart_reached": sum(r["floor"] >= 55 for r in rows),
+                    "heart_killed": sum(r["heart_killed"] for r in rows),
+                    "games": n,
+                    "archive": str(dest),
+                }
+            ),
+            flush=True,
+        )
+        return
     print(
         profile,
         n,
@@ -228,7 +262,9 @@ def main():
     import torch
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("profiles", nargs="+")
+    parser.add_argument(
+        "profiles", nargs="*", default=["a0"], help="Default: a0 (Silent A0 preset)"
+    )
     parser.add_argument("--seed", type=seed_value, default=681211)
     parser.add_argument("--games", type=positive, default=256)
     parser.add_argument(
@@ -281,7 +317,8 @@ def main():
     if args.time_eater and 50 not in (args.boss_search or []):
         parser.error("Use --time-eater with --boss-search 50")
     if args.output is None:
-        args.output = ROOT if args.evaluate else ROOT / "screen"
+        root = Path("runs/silent-a0") if "a0" in args.profiles else ROOT
+        args.output = root if args.evaluate else root / "screen"
     torch.set_num_threads(1)
     if args.game is None:
         args.output.mkdir(parents=True, exist_ok=True)

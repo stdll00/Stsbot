@@ -36,8 +36,12 @@ def training(root, name, seed, n):
     return rows
 
 
-def compare(rows, baseline):
-    if not rows or [r["game_seed"] for r in rows] != [r["game_seed"] for r in baseline]:
+def compare(rows, baseline=None):
+    """Report counts only when no paired control is available."""
+    if not rows or (
+        baseline is not None
+        and [r["game_seed"] for r in rows] != [r["game_seed"] for r in baseline]
+    ):
         raise ValueError("Unpaired games")
     metrics = {
         "act2": lambda r: r["act"] >= 2,
@@ -51,6 +55,9 @@ def compare(rows, baseline):
     }
     data = {}
     for k, flag in metrics.items():
+        if baseline is None:
+            data[k] = {"count": sum(map(flag, rows))}
+            continue
         pairs = [(flag(a), flag(b)) for a, b in zip(baseline, rows, strict=True)]
         g = pairs.count((False, True))
         l = pairs.count((True, False))
@@ -150,7 +157,9 @@ def report(root, profiles, seed, n, *, screen=False, verify=False):
             )
             profile = name.split("-", 1)[1] if name.startswith(("climb-", "fast-")) else "base"
             rule = Choices(
-                schema, "_".join(p for p in profile.split("_") if p != "elite") or "base", values
+                schema,
+                "_".join(p for p in profile.split("_") if p not in ("elite", "spear")) or "base",
+                values,
             )
             record.update(replay(rows, rule))
         result["arms"][name] = record

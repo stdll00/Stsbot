@@ -31,6 +31,8 @@ def run(job):
 def play_candidate(arm, level, seed, index, game_seed, before=None):
     profile = arm.removeprefix("climb-").split("_")
     release = boss_release(credit.control, (2,))
+    if "a0" in profile:
+        release["search"]["a0Heart"] = True
     if "elite" in profile:
         release["search"]["eliteSearch"] = {"threshold": 1.01, "turns": 2, "trials": 2}
         profile.remove("elite")
@@ -93,7 +95,10 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "profile", help="For example, route enables early emerald, safe Act III and City search"
+        "profile",
+        nargs="?",
+        default="a0_spear",
+        help="Default: a0_spear (A0 with Shield and Spear search)",
     )
     parser.add_argument(
         "--game",
@@ -106,12 +111,19 @@ def main():
     parser.add_argument(
         "--ladder", action="store_true", help="Advance only after stable Act III clears"
     )
-    parser.add_argument("--output", type=Path, default=credit.ROOT)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.game is not None and args.ladder:
         parser.error("A single game cannot qualify a policy for promotion")
     parts = args.profile.split("_")
+    if args.output is None:
+        args.output = Path("runs/silent-a0") if "a0" in parts else credit.ROOT
+    if "a0" in parts and args.profile not in ("a0", "a0_spear"):
+        parser.error("Use a0 alone or a0_spear")
+    if "a0" in parts and args.ladder:
+        parser.error("The a0 preset is only evaluated on A0")
     allowed = {
+        "a0",
         "route",
         "rest",
         "key",
@@ -151,6 +163,9 @@ def main():
                 args.game, credit.control, folder, credit.load, "silent", ascension=0
             )
             candidate = play_candidate(arm, 0, None, None, args.game)
+            if "a0" in parts:
+                for stats in (candidate, baseline):
+                    stats["act3_clear"] = credit.cleared(stats)
             for key in ("index", "seed", "character", "game_seed", "actions"):
                 candidate.pop(key)
             print(

@@ -92,3 +92,49 @@ def test_matched_changes_and_replay_rejection(source_row):
     assert stats["mean_hp_change_on_both"] == -13
     with pytest.raises(ValueError, match="Mismatched Spear entry"):
         verify([source_row], [dict(source_row, gate=1)])
+
+
+def test_a0_heart_scoring_uses_the_heart_features_and_preserves_real_floor(source_row, monkeypatch):
+    import numpy as np
+
+    from stsbot.a20.combat_value import TurnFeatures
+
+    game = game_at(source_row, 55)
+    schema = game.schema
+    meta = metadata(game)
+    obs = {k: v[0].copy() for k, v in game.observe().items()}
+    floor = schema.col("scalars", "floor")
+    turn = schema.col("scalars", "turn")
+    ascension = schema.col("scalars", "ascension")
+    enemy = schema.col("monsters", "monster_id")
+    seen = []
+
+    def features(self, batch, rows):
+        seen.extend(batch["scalars"][rows, floor].tolist())
+        return np.zeros((len(rows), 3))
+
+    monkeypatch.setattr(TurnFeatures, "__call__", features)
+
+    def next_turn(request):
+        batch = {k: np.repeat(v[None], len(request), axis=0) for k, v in obs.items()}
+        batch["scalars"][:, turn] += 1
+        batch["events"] = np.zeros((len(request), len(meta["columns"]["events"])), np.int32)
+        batch["terminated"] = np.zeros(len(request), np.uint8)
+        return b"".join(value.tobytes() for value in batch.values())
+
+    for enabled, level, monster, expected in [
+        (False, 0, "CorruptHeart", 55),
+        (True, 0, "CorruptHeart", 56),
+        (True, 20, "CorruptHeart", 55),
+        (True, 0, "SpireSpear", 55),
+    ]:
+        seen.clear()
+        obs["scalars"][ascension] = level
+        obs["monsters"][0, enemy] = meta["v"]["monster"].index(monster)
+        settings = {"assist": True, "a0Heart": enabled, "trials": 1, "turns": 1}
+        plan = make_search(meta, schema, settings, next_turn, None, lambda x, prefix: x)
+        result = plan(obs, int(obs["mask"].argmax()))
+        assert set(seen) == {expected}
+        assert result.get("a0Heart", False) == (expected == 56)
+        assert obs["scalars"][floor] == 55
+        assert obs["mask"][result["action"]]
