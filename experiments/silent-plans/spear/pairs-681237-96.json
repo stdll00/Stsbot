@@ -1,0 +1,20 @@
+{
+  "seed": 681237,
+  "pairs": 96,
+  "heart": {
+    "base": 59,
+    "spear": 77,
+    "gain": 22,
+    "loss": 4,
+    "p": 0.00053352118
+  },
+  "kill": {
+    "base": 3,
+    "spear": 5,
+    "gain": 2,
+    "loss": 0,
+    "p": 0.5
+  },
+  "both_reached": 55,
+  "mean_hp_change_on_both": 6.673
+}

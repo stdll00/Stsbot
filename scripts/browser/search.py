@@ -48,6 +48,11 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
     elite_ids = {
         meta["v"]["monster"].index(name) for name in ("GiantHead", "Nemesis", "Reptomancer")
     }
+    spear_ids = (
+        {meta["v"]["monster"].index(name) for name in ("SpireShield", "SpireSpear")}
+        if hero == "silent" and config.get("spearSearch")
+        else None
+    )
     enemy = schema.col("monsters", "monster_id")
     encounter = config.get("encounter")
     # A manual fork inside the double boss must reuse the decision made at entry.
@@ -154,11 +159,22 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         nonlocal pair, encounter
         state = obs["scalars"]
         floor = int(state[s["floor"]])
+        # A0 reaches the Shield and Spear a floor earlier than A20. Either
+        # enemy may already be dead. Leave the subsequent Heart policy intact.
+        if (
+            spear_ids
+            and state[s["ascension"]] == 0
+            and state[s["decision_kind"]] == combat
+            and not spear_ids.isdisjoint(obs["monsters"][:, enemy])
+        ):
+            return search(obs, prior, floor, state, spear=True)
         if floor == 50 and config.get("singleBoss") and state[s["ascension"]] < 20:
             return search(obs, prior, floor, state)
         city_retry = floor == 33 and city and city.get("retry") and state[s["turn"]] > 0
-        if config.get("assist") and not city_retry and not (
-            config.get("eliteSearch") and 35 <= floor < 49
+        if (
+            config.get("assist")
+            and not city_retry
+            and not (config.get("eliteSearch") and 35 <= floor < 49)
         ):
             return search(obs, prior, floor, state) if floor in (50, 51, 55, 56) else None
         if (
@@ -237,7 +253,7 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             return None
         return search(obs, prior, floor, state)
 
-    def search(obs, prior, floor, state):
+    def search(obs, prior, floor, state, *, spear=False):
         if state[s["decision_kind"]] != combat:
             return None
         boss, elite = floor == 33, 35 <= floor < 49
@@ -322,7 +338,7 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
                 scores[ids[~done & stop]] += 1.5
             elif win.any():
                 h = hp[win].clip(0, 80) / 80
-                both = h if floor in (50, 55) else 1
+                both = h if spear or floor in (50, 55) else 1
                 scores[ids[win]] += utility(1, h, both)
             cut = np.flatnonzero(~done & stop)
             if len(cut) and (hero == "silent" or floor < 55):
@@ -357,6 +373,8 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             result["powerSamples"] = int((bonuses.reshape(-1, trials)[actions == chosen] > 0).sum())
         if floor == 55 and config.get("reserve"):
             result["reserve"] = True
+        if spear:
+            result["spearSearch"] = True
         if single:
             result["singleBoss"] = True
         elif floor in (50, 51):
