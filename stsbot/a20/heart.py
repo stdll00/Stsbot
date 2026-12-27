@@ -80,13 +80,30 @@ def run(seed, index, policy, character=DEFAULT):
     return _run(seed, index, character, lambda _game: policy)
 
 
+def terminal_result(game, slot, state, step):
+    """Read keys before the engine resets the slot, and outcome from the terminal step."""
+    schema = game.schema
+    keys = [schema.col("scalars", f"{color}_key") for color in ("ruby", "emerald", "sapphire")]
+    result = game.result(slot)
+    encounter = int(step["ep_stats"][slot, schema.col("ep_stats", "last_encounter_id")])
+    last = vocab_names()["encounter"][encounter - 1] if encounter else ""
+    key_count = int(state[keys].sum())
+    if result["heart_killed"] and not (
+        result["act"] == 4
+        and result["outcome"] == "VICTORY"
+        and key_count == 3
+        and last == "The Heart"
+    ):
+        raise RuntimeError(f"Inconsistent Heart result in slot {slot}")
+    return dict(**result, keys=key_count, last_encounter=last)
+
+
 def _run(seed, index, character, bind):
     game_seed = int(eval_seed(seed, index))
     game = Runs(1, seed, [game_seed], character)
     policy = bind(game)
     schema = game.schema
     screen = schema.col("scalars", "decision_kind")
-    keys = [schema.col("scalars", f"{color}_key") for color in ("ruby", "emerald", "sapphire")]
     actions = []
     for _ in range(CONFIG["decision_cap"]):
         obs = {k: v[0] for k, v in game.observe().items()}
@@ -98,25 +115,12 @@ def _run(seed, index, character, bind):
         step = game.step([action])
         if not step["terminated"][0]:
             continue
-        result = game.result(0)
-        encounter = int(step["ep_stats"][0, schema.col("ep_stats", "last_encounter_id")])
-        last = vocab_names()["encounter"][encounter - 1] if encounter else ""
-        key_count = int(state[keys].sum())
-        if result["heart_killed"] and not (
-            result["act"] == 4
-            and result["outcome"] == "VICTORY"
-            and key_count == 3
-            and last == "The Heart"
-        ):
-            raise RuntimeError(f"Inconsistent Heart result for index {index}")
         return dict(
             character=character,
             seed=seed,
             index=index,
             game_seed=game_seed,
-            **result,
-            keys=key_count,
-            last_encounter=last,
+            **terminal_result(game, 0, state, step),
             actions=actions,
         )
     raise RuntimeError("Run exceeded the configured decision limit")

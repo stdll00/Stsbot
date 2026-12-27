@@ -2,6 +2,7 @@
 
 import argparse
 import gzip
+import hashlib
 import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -14,6 +15,7 @@ from stsbot.a20.defect_act1 import SplitSearch, offers
 from stsbot.a20.defect_boss import BOSSES
 from stsbot.a20.environment import CONFIG, Runs, config_for
 from stsbot.a20.evaluate import SmallPolicy
+from stsbot.a20.heart import terminal_result
 from stsbot.a20.student import Student
 from stsbot.cli import positive, seed_value
 
@@ -41,12 +43,16 @@ def finish(games, policy, rows, forced=None, target=1):
                 if result["events"][i, boss_won]:
                     row["act1_boss_won"] = True
             if result["terminated"][i]:
-                stats = games.result(i)
-                row.update(
-                    floor=stats["floor"],
-                    outcome=stats["outcome"],
-                    clear=stats["outcome"] == "VICTORY" and stats["act"] >= target,
-                )
+                if target == 4:
+                    row.update(terminal_result(games, i, state[i], result))
+                    row["clear"] = bool(row["heart_killed"])
+                else:
+                    stats = games.result(i)
+                    row.update(
+                        floor=stats["floor"],
+                        outcome=stats["outcome"],
+                        clear=stats["outcome"] == "VICTORY" and stats["act"] >= target,
+                    )
             elif result["scalars"][i, s.act] > target:
                 row.update(floor=int(state[i, s.floor]), outcome="ADVANCE", clear=True)
             else:
@@ -187,6 +193,14 @@ def batch(task):
             policy.defect.rare_gain = {}
         if args.no_boss_search:
             policy.defect.search_boss = False
+    if args.target == 4:
+        fingerprint = hashlib.sha256(MODEL.read_bytes()).hexdigest()
+        for row in rows:
+            row.update(
+                character="defect",
+                strategy="defect-act1" if args.mode == "play" else "keys",
+                model_sha256=fingerprint,
+            )
     return finish(games, policy, rows, target=args.target)
 
 
@@ -198,7 +212,13 @@ def main():
     parser.add_argument("--episodes", type=positive, default=256)
     parser.add_argument("--batch", type=positive, default=64)
     parser.add_argument("--workers", type=positive, default=1)
-    parser.add_argument("--target", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument(
+        "--target",
+        type=int,
+        choices=(1, 2, 3, 4),
+        default=1,
+        help="stop after this act (4 plays to the end and counts Heart kills only)",
+    )
     parser.add_argument("--output", type=Path, required=True)
     versions = parser.add_mutually_exclusive_group()
     versions.add_argument(
@@ -267,7 +287,7 @@ def main():
         (args, range(i, min(i + args.batch, args.episodes)))
         for i in range(0, args.episodes, args.batch)
     ]
-    wins = count = arrived = defeated = 0
+    wins = count = arrived = defeated = act4 = hearts = 0
     with (
         ProcessPoolExecutor(args.workers) as pool,
         gzip.open(args.output, "wt", encoding="utf8") as f,
@@ -279,11 +299,18 @@ def main():
                 count += 1
                 arrived += "act1_boss" in row
                 defeated += row.get("act1_boss_won", False)
-            score = "" if args.mode == "collect" else f", {wins} clears ({wins / count:.2%})"
+                if args.target == 4:
+                    act4 += row["act"] == 4
+                    hearts += row["last_encounter"] == "The Heart"
+            score = ""
             if args.mode != "collect":
-                score += (
+                label = "Heart kills" if args.target == 4 else "clears"
+                score = (
+                    f", {wins} {label} ({wins / count:.2%})"
                     f", Act 1 boss wins {defeated}/{arrived} ({defeated / count:.2%} of starts)"
                 )
+            if args.target == 4:
+                score += f", Act 4 entries {act4}, Heart fights {hearts}"
             print(f"{args.mode} A{args.level} {count} records{score}", flush=True)
 
 
