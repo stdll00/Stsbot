@@ -6,8 +6,8 @@ import pytest
 from sts_env import train_seed
 
 from scripts.silent_ascent import Choices
-from scripts.silent_ascent_report import compare, replay, training
-from scripts.silent_credit_eval import ROOT
+from scripts.silent_ascent_report import compare, replay, report, training
+from scripts.silent_credit_eval import ROOT, panel
 from scripts.silent_relics import fit, offers
 from stsbot.a20.environment import Runs
 
@@ -76,3 +76,26 @@ def test_relic_rule_uses_legal_options_and_retains_prior_on_ties():
     assert rule.choose(obs, prior) == alternative
     with pytest.raises(ValueError, match="Overlapping"):
         Choices(schema, "key_route")
+
+
+@pytest.mark.parametrize(
+    ("name", "arms"), [("route", ["climb-route"]), ("fast", ["fast-base", "fast-rest_draft"])]
+)
+def test_held_out_comparisons_match_saved_metrics(name, arms):
+    expected = json.loads((ROOT / f"{name}.json").read_text(encoding="utf8"))
+    actual = report(ROOT, arms, 681221, 512)
+    for arm, record in actual["arms"].items():
+        assert record["metrics"] == expected["arms"][arm]["metrics"]
+        assert record["gate"] == expected["arms"][arm]["gate"]
+
+
+def test_replay_checks_each_logged_change_against_the_public_state():
+    rows = panel(ROOT, "fast-rest_draft", 0, 681221, 512, None)
+    row = next(r for r in rows if r["interventions"]["moves"])
+    rule = Choices(Runs(1, 0, character="silent", ascension=0).schema, "rest_draft")
+    result = replay([row], rule)
+    assert sum(result["interventions"].values()) == row["changes"]
+    change = row["interventions"]["moves"][0]
+    change[1] = change[2]
+    with pytest.raises(ValueError, match="Incorrect intervention"):
+        replay([row], rule)

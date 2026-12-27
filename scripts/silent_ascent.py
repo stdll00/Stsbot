@@ -6,9 +6,10 @@ import json
 from pathlib import Path
 
 import numpy as np
-from sts_env import train_seed
+from sts_env import eval_seed, train_seed
 
-from scripts.silent_credit_eval import ROOT
+from scripts.play_browser import parse_seed
+from scripts.silent_credit_eval import ROOT, VERSION, archive
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
@@ -85,7 +86,12 @@ def screen(args, profile):
     from scripts.silent_credit_train import Simulator
 
     n = args.games
-    seeds = [int(train_seed(args.seed, i, 0)) for i in range(n)]
+    if args.game is not None:
+        seeds = [args.game]
+    elif args.evaluate:
+        seeds = [int(eval_seed(args.seed, i)) for i in range(n)]
+    else:
+        seeds = [int(train_seed(args.seed, i, 0)) for i in range(n)]
     sim = Simulator(args, seeds, current=True)
     values = (
         json.loads(args.values.read_text(encoding="utf8"))["values"] if "relic" in profile else None
@@ -95,6 +101,7 @@ def screen(args, profile):
     plays = np.zeros((n, 3000), np.int32)
     changes = np.zeros(n, np.int32)
     rows = [None] * n
+    replacements = [[] for _ in range(n)]
     with torch.inference_mode():
         for t in range(plays.shape[1]):
             moves = sim.moves(active)
@@ -105,6 +112,8 @@ def screen(args, profile):
                     old = moves[i]
                     moves[i] = rule.choose({k: v[i] for k, v in obs.items()}, old)
                     changes[i] += int(old != moves[i])
+                    if args.evaluate and old != moves[i]:
+                        replacements[i].append([t, int(old), int(moves[i])])
             plays[:, t] = moves
             ended = sim.game.step(moves)["terminated"].astype(bool)
             for i in np.flatnonzero(active & ended):
@@ -115,12 +124,29 @@ def screen(args, profile):
                     actions=plays[i, : t + 1].tolist(),
                     **sim.game.result(i),
                 )
+                if args.evaluate:
+                    rows[i].update(
+                        character="silent",
+                        variant="fast-" + profile,
+                        version=VERSION,
+                        seed=args.seed,
+                        interventions={"moves": replacements[i]},
+                    )
                 active[i] = False
             if not active.any():
                 break
     if active.any():
         raise ValueError("Unfinished pilot")
+    if args.game is not None:
+        run = rows[0]
+        run.pop("index")
+        if not args.actions:
+            run.pop("actions")
+        print(json.dumps({"profile": profile, **run}))
+        return
     dest = args.output / f"{profile}-{args.seed}-{n}.jsonl.gz"
+    if args.evaluate:
+        dest = archive(args.output, "fast-" + profile, 0, args.seed, n)
     dest.write_bytes(
         gzip.compress(
             "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows).encode(), mtime=0
@@ -144,12 +170,30 @@ def main():
     parser.add_argument("profiles", nargs="+")
     parser.add_argument("--seed", type=seed_value, default=681211)
     parser.add_argument("--games", type=positive, default=256)
-    parser.add_argument("--output", type=Path, default=ROOT / "screen")
+    parser.add_argument(
+        "--evaluate",
+        action="store_true",
+        help="Use eval_seed for a separate evaluation without search",
+    )
+    parser.add_argument(
+        "--game", type=parse_seed, help="Play one browser-format seed on A0 without saving results"
+    )
+    parser.add_argument("--actions", action="store_true", help="Print action IDs for --game")
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--values", type=Path, default=ROOT / "relic_scores.json")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
+    if args.game is not None:
+        if args.evaluate:
+            parser.error("Use --evaluate for panels or --game for a single seed")
+        args.games = 1
+    elif args.actions:
+        parser.error("--actions requires --game")
+    if args.output is None:
+        args.output = ROOT if args.evaluate else ROOT / "screen"
     torch.set_num_threads(1)
-    args.output.mkdir(parents=True, exist_ok=True)
+    if args.game is None:
+        args.output.mkdir(parents=True, exist_ok=True)
     for profile in args.profiles:
         screen(args, profile)
 

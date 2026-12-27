@@ -148,7 +148,7 @@ def report(root, profiles, seed, n, *, screen=False, verify=False):
                 if "relic" in name
                 else None
             )
-            profile = name.removeprefix("climb-") if name.startswith("climb-") else "base"
+            profile = name.split("-", 1)[1] if name.startswith(("climb-", "fast-")) else "base"
             rule = Choices(
                 schema, "_".join(p for p in profile.split("_") if p != "elite") or "base", values
             )
