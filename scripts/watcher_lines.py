@@ -72,12 +72,12 @@ def entrance(row):
     return ep
 
 
-def play(ep, *, public=False, prefix=(), later=False):
+def play(ep, *, public=False, prefix=(), later=False, planner=None):
     """Evaluate from the same entrance. Only offline witness checks supply a prefix."""
     restore(game, ep)
     started = time.perf_counter()
     actions = []
-    beam = HeartBeam(game, "deep") if public or later else None
+    beam = planner or (HeartBeam(game, "deep") if public or later else None)
     hp4 = boss4 = None
     calls = fallback = 0
     while True:

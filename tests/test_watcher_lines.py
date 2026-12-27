@@ -5,12 +5,83 @@ import pytest
 import torch
 
 from scripts import watcher_lines as study
+from scripts.verify_watcher_coverage import MODES, original_stats
+from scripts.verify_watcher_forks import summarize, verify_case
 from scripts.verify_watcher_lines import DATA, paired, records, replay
 from scripts.watcher_archive import primary as primary_cases
+from scripts.watcher_forks import diagnose
+from scripts.watcher_interventions import one_move
+from scripts.watcher_misses import forks, losses
 from scripts.watcher_recorded_lines import RecordedLines
+from scripts.watcher_witness import catalog
+from stsbot.a20.heart_beam import CoveredBeam
 from stsbot.a20.spear import DEATH, _review_end
 
 SEED = "8580896726076867358"
+
+
+def load_report(name):
+    return json.loads((DATA / name).read_text(encoding="utf8"))
+
+
+def test_group_forks_by_step_and_action():
+    prior = [1, 4, 5]
+    paths = {"a": [1, 2], "b": [1, 2, 6], "c": [1, 3], "d": [1, 4, 2]}
+    assert forks(prior, paths) == {(1, 2): ["a", "b"], (1, 3): ["c"], (2, 2): ["d"]}
+    with pytest.raises(ValueError, match="terminal"):
+        forks(prior, {"a": [1, 4]})
+
+
+def test_coverage_preserves_each_world_without_displacing_shared_paths(entry):
+    beam = CoveredBeam(study.game)
+    beam.width = beam.carry_width = 1
+    samples = np.array([0, 1, 0, 1, 0, 1])
+    scores = np.array([9, 8, 7, 6, 7, 7])
+    keys = np.array([1, 2, 1, 3, 4, 4])
+    actions = np.array([0, 1, 1, 0, 1, 0])
+    args = samples, scores, keys, actions
+    assert beam._prune(*args, carry=False).tolist() == [0, 1]
+    assert beam._prune(*args, carry=True).tolist() == [0, 1, 2, 5]
+    beam.within_turn = True
+    assert beam._prune(*args, carry=False).tolist() == [0, 1, 2, 5]
+
+
+def test_single_override_and_missing_branch(entry):
+    seed = "6976835985045142377"
+    case = next(row for row in losses(study.game.schema) if row["seed"] == seed)
+    (observed,) = diagnose(case)
+    assert observed["shared"]["status"] == ["missing"] * 3
+    assert observed["isolated"]["status"] == ["live"] * 3
+    ep = study.entrance(case["source"])
+    win = one_move(ep, case["played"], 0, 121)
+    assert win["win"] == 1 and win["alternative"] == "Apotheosis"
+    assert [121, *win["tail"]] == catalog()[seed]["step-1-121"]
+    assert study.game.env.pool_live == 0
+    with pytest.raises(ValueError, match="Incomplete"):
+        verify_case((case, [], False))
+
+
+def test_diagnosis_and_coverage_are_distinct_from_policy_results():
+    branches = load_report("forks.json")
+    d = load_report("diagnosis.json")
+    assert summarize(d["cases"], branches) == d
+    assert (d["forks"], d["rescued"], d["wins"], d["legal"]) == (15, 13, 123, 2144)
+    assert d["shared"]["samples"] == {"live": 12, "missing": 26, "loss_only": 7}
+    before = records(DATA / "continued.jsonl.gz") | records(DATA / "repeat.jsonl.gz")
+    primary = records(DATA / "rows.jsonl.gz")
+    control = {s for s, r in before.items() if r["stats"]["continued"]["win"]}
+    report = load_report("coverage.json")["all"]
+    assert report["reference_nodes"] == sum(
+        original_stats(primary, r, s)[1] for s, r in before.items()
+    )
+    for name in MODES:
+        variant = records(DATA / (name + ".jsonl.gz"))
+        assert variant.keys() == before.keys()
+        winners = {s for s, r in variant.items() if r["stats"]["win"]}
+        assert paired(control, winners).items() <= report[name].items()
+    prior = {r["seed"] for panel in load_report("report.json").values() for r in panel["examples"]}
+    assert set(catalog()) == prior | set(report["new"])
+    assert len(prior) == 53 and report["any"] == 108
 
 
 @pytest.fixture

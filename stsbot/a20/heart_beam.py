@@ -127,8 +127,9 @@ class HeartBeam:
             + 31 * s[:, 0]
         )
 
-    def _prune(self, sample, scores, bucket, width):
+    def _prune(self, sample, scores, bucket, opening, *, carry):
         """Keep the best distinct paths in each world independently."""
+        width = self.carry_width if carry else self.width
         order = np.lexsort((-scores, sample))
         _, first = np.unique(bucket[order] * self.trials + sample[order], return_index=True)
         order = order[np.sort(first)]
@@ -137,7 +138,7 @@ class HeartBeam:
         return order[rank < width]
 
     @staticmethod
-    def _select(best, legal):
+    def _regrets(best, legal):
         # Compare each move against the best finished line in the same world.
         # A pruned move is uncertain. Cap the influence of a single lucky sample.
         values = best[:, legal]
@@ -145,8 +146,15 @@ class HeartBeam:
         if not np.isfinite(top).all():
             return None
         filled = np.where(np.isfinite(values), values, top - 175)
-        regret = np.clip(top - filled, 0, 220)
-        return int(legal[np.argmin(regret.mean(0))])
+        return np.clip(top - filled, 0, 220)
+
+    def _select(self, best, legal):
+        regret = self._regrets(best, legal)
+        return None if regret is None else int(legal[np.argmin(regret.mean(0))])
+
+    def _record(self, best, samples, first, scores, finished, dead):
+        """Completed losses also have finite scores. Keep that distinction for diagnostics."""
+        np.maximum.at(best, (samples[finished], first[finished]), scores[finished])
 
     def _search(self, turn, mask, legal):
         env = self.game.env
@@ -195,7 +203,7 @@ class HeartBeam:
             if final:
                 scores[boundary & ~done & ~won] -= 0.23 * incoming[boundary & ~done & ~won]
             finished = valid & (won | done | (boundary & final))
-            np.maximum.at(best, (samples[finished], first[finished]), scores[finished])
+            self._record(best, samples, first, scores, finished, dead)
 
             # Save completed turns separately so short lines do not crowd out longer ones.
             carry = valid & boundary & ~(done | won) & (not final)
@@ -208,7 +216,9 @@ class HeartBeam:
             if depth + 1 == self.depth or not len(live):
                 env.pool_release(batch[~carry])
                 break
-            keep = live[self._prune(samples[live], partial[live], bucket[live], self.width)]
+            keep = live[
+                self._prune(samples[live], partial[live], bucket[live], first[live], carry=False)
+            ]
             release = ~carry
             release[keep] = False
             env.pool_release(batch[release])
@@ -224,6 +234,30 @@ class HeartBeam:
         parents, samples, first, masks, scores, keys = (
             np.concatenate(column) for column in zip(*boundaries, strict=True)
         )
-        keep = self._prune(samples, scores, keys, self.carry_width)
+        keep = self._prune(samples, scores, keys, first, carry=True)
         env.pool_release(np.delete(parents, keep))
         return parents[keep], samples[keep], first[keep], masks[keep]
+
+
+class CoveredBeam(HeartBeam):
+    """Reserve the strongest surviving path per opening in addition to the shared beam."""
+
+    def __init__(self, game, *, within_turn=False):
+        super().__init__(game, "deep")
+        self.within_turn = within_turn
+
+    def _prune(self, sample, scores, bucket, opening, *, carry):
+        keep = super()._prune(sample, scores, bucket, opening, carry=carry)
+        if not (carry or self.within_turn) or len(keep) == len(scores):
+            return keep
+        # Deduplication can merge positions reached by different first actions.
+        # Preserve the high-scoring shared paths in their original order, including ties.
+        group = sample * len(self.allowed) + opening
+        seen = np.zeros(self.trials * len(self.allowed), dtype=bool)
+        seen[group[keep]] = True
+        missing = np.flatnonzero(~seen[group])
+        if not len(missing):
+            return keep
+        order = missing[np.argsort(-scores[missing], kind="stable")]
+        _, first = np.unique(group[order], return_index=True)
+        return np.concatenate([keep, order[np.sort(first)]])
