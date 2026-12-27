@@ -1,0 +1,442 @@
+{
+  "A Thousand Cuts": {
+    "gained": 1,
+    "tied": 18,
+    "lost": 1
+  },
+  "Accuracy": {
+    "gained": 2,
+    "tied": 45,
+    "lost": 1
+  },
+  "Acrobatics": {
+    "gained": 4,
+    "tied": 94,
+    "lost": 9
+  },
+  "Adrenaline": {
+    "gained": 1,
+    "tied": 28,
+    "lost": 2
+  },
+  "After Image": {
+    "gained": 5,
+    "tied": 10,
+    "lost": 0
+  },
+  "All Out Attack": {
+    "gained": 1,
+    "tied": 37,
+    "lost": 3
+  },
+  "Apotheosis": {
+    "gained": 0,
+    "tied": 0,
+    "lost": 1
+  },
+  "Backflip": {
+    "gained": 8,
+    "tied": 108,
+    "lost": 2
+  },
+  "Backstab": {
+    "gained": 1,
+    "tied": 25,
+    "lost": 1
+  },
+  "Bandage Up": {
+    "gained": 0,
+    "tied": 1,
+    "lost": 0
+  },
+  "Bane": {
+    "gained": 7,
+    "tied": 96,
+    "lost": 5
+  },
+  "Blade Dance": {
+    "gained": 6,
+    "tied": 105,
+    "lost": 3
+  },
+  "Blur": {
+    "gained": 1,
+    "tied": 32,
+    "lost": 1
+  },
+  "Bouncing Flask": {
+    "gained": 1,
+    "tied": 44,
+    "lost": 1
+  },
+  "Bullet Time": {
+    "gained": 0,
+    "tied": 22,
+    "lost": 2
+  },
+  "Burst": {
+    "gained": 2,
+    "tied": 14,
+    "lost": 0
+  },
+  "Calculated Gamble": {
+    "gained": 1,
+    "tied": 48,
+    "lost": 1
+  },
+  "Caltrops": {
+    "gained": 1,
+    "tied": 34,
+    "lost": 1
+  },
+  "Catalyst": {
+    "gained": 0,
+    "tied": 33,
+    "lost": 2
+  },
+  "Choke": {
+    "gained": 1,
+    "tied": 51,
+    "lost": 2
+  },
+  "Cloak And Dagger": {
+    "gained": 8,
+    "tied": 100,
+    "lost": 4
+  },
+  "Concentrate": {
+    "gained": 2,
+    "tied": 38,
+    "lost": 1
+  },
+  "Corpse Explosion": {
+    "gained": 1,
+    "tied": 24,
+    "lost": 1
+  },
+  "Crippling Poison": {
+    "gained": 1,
+    "tied": 41,
+    "lost": 1
+  },
+  "Dagger Spray": {
+    "gained": 3,
+    "tied": 95,
+    "lost": 2
+  },
+  "Dagger Throw": {
+    "gained": 4,
+    "tied": 96,
+    "lost": 0
+  },
+  "Dark Shackles": {
+    "gained": 1,
+    "tied": 1,
+    "lost": 0
+  },
+  "Dash": {
+    "gained": 5,
+    "tied": 33,
+    "lost": 0
+  },
+  "Deadly Poison": {
+    "gained": 4,
+    "tied": 101,
+    "lost": 5
+  },
+  "Deflect": {
+    "gained": 5,
+    "tied": 90,
+    "lost": 3
+  },
+  "Die Die Die": {
+    "gained": 1,
+    "tied": 24,
+    "lost": 2
+  },
+  "Discovery": {
+    "gained": 0,
+    "tied": 2,
+    "lost": 0
+  },
+  "Distraction": {
+    "gained": 3,
+    "tied": 35,
+    "lost": 1
+  },
+  "Dodge and Roll": {
+    "gained": 4,
+    "tied": 104,
+    "lost": 3
+  },
+  "Doppelganger": {
+    "gained": 1,
+    "tied": 25,
+    "lost": 2
+  },
+  "Endless Agony": {
+    "gained": 3,
+    "tied": 28,
+    "lost": 2
+  },
+  "Enlightenment": {
+    "gained": 0,
+    "tied": 0,
+    "lost": 1
+  },
+  "Envenom": {
+    "gained": 1,
+    "tied": 26,
+    "lost": 1
+  },
+  "Escape Plan": {
+    "gained": 2,
+    "tied": 37,
+    "lost": 0
+  },
+  "Eviscerate": {
+    "gained": 1,
+    "tied": 30,
+    "lost": 3
+  },
+  "Expertise": {
+    "gained": 2,
+    "tied": 36,
+    "lost": 1
+  },
+  "Finisher": {
+    "gained": 2,
+    "tied": 42,
+    "lost": 2
+  },
+  "Flash of Steel": {
+    "gained": 0,
+    "tied": 0,
+    "lost": 1
+  },
+  "Flechettes": {
+    "gained": 0,
+    "tied": 41,
+    "lost": 2
+  },
+  "Flying Knee": {
+    "gained": 0,
+    "tied": 103,
+    "lost": 6
+  },
+  "Footwork": {
+    "gained": 2,
+    "tied": 29,
+    "lost": 2
+  },
+  "Glass Knife": {
+    "gained": 0,
+    "tied": 26,
+    "lost": 0
+  },
+  "Grand Finale": {
+    "gained": 1,
+    "tied": 24,
+    "lost": 4
+  },
+  "Heel Hook": {
+    "gained": 1,
+    "tied": 39,
+    "lost": 0
+  },
+  "Infinite Blades": {
+    "gained": 2,
+    "tied": 35,
+    "lost": 2
+  },
+  "Jack Of All Trades": {
+    "gained": 0,
+    "tied": 1,
+    "lost": 0
+  },
+  "Leg Sweep": {
+    "gained": 2,
+    "tied": 39,
+    "lost": 0
+  },
+  "Madness": {
+    "gained": 0,
+    "tied": 1,
+    "lost": 0
+  },
+  "Magnetism": {
+    "gained": 0,
+    "tied": 0,
+    "lost": 1
+  },
+  "Malaise": {
+    "gained": 0,
+    "tied": 19,
+    "lost": 0
+  },
+  "Masterful Stab": {
+    "gained": 2,
+    "tied": 31,
+    "lost": 3
+  },
+  "Metamorphosis": {
+    "gained": 0,
+    "tied": 0,
+    "lost": 1
+  },
+  "Mind Blast": {
+    "gained": 0,
+    "tied": 3,
+    "lost": 0
+  },
+  "Night Terror": {
+    "gained": 0,
+    "tied": 20,
+    "lost": 1
+  },
+  "Noxious Fumes": {
+    "gained": 1,
+    "tied": 38,
+    "lost": 2
+  },
+  "Outmaneuver": {
+    "gained": 3,
+    "tied": 116,
+    "lost": 2
+  },
+  "Panacea": {
+    "gained": 0,
+    "tied": 1,
+    "lost": 0
+  },
+  "PanicButton": {
+    "gained": 0,
+    "tied": 0,
+    "lost": 1
+  },
+  "Phantasmal Killer": {
+    "gained": 0,
+    "tied": 19,
+    "lost": 0
+  },
+  "PiercingWail": {
+    "gained": 5,
+    "tied": 108,
+    "lost": 4
+  },
+  "Poisoned Stab": {
+    "gained": 2,
+    "tied": 114,
+    "lost": 10
+  },
+  "Predator": {
+    "gained": 1,
+    "tied": 31,
+    "lost": 2
+  },
+  "Prepared": {
+    "gained": 5,
+    "tied": 114,
+    "lost": 8
+  },
+  "Purity": {
+    "gained": 0,
+    "tied": 1,
+    "lost": 0
+  },
+  "Quick Slash": {
+    "gained": 4,
+    "tied": 116,
+    "lost": 6
+  },
+  "Reflex": {
+    "gained": 4,
+    "tied": 29,
+    "lost": 1
+  },
+  "Riddle With Holes": {
+    "gained": 1,
+    "tied": 50,
+    "lost": 2
+  },
+  "Secret Technique": {
+    "gained": 0,
+    "tied": 0,
+    "lost": 1
+  },
+  "Setup": {
+    "gained": 6,
+    "tied": 27,
+    "lost": 2
+  },
+  "Skewer": {
+    "gained": 2,
+    "tied": 37,
+    "lost": 0
+  },
+  "Slice": {
+    "gained": 6,
+    "tied": 96,
+    "lost": 5
+  },
+  "Storm of Steel": {
+    "gained": 0,
+    "tied": 20,
+    "lost": 4
+  },
+  "Sucker Punch": {
+    "gained": 5,
+    "tied": 101,
+    "lost": 9
+  },
+  "Tactician": {
+    "gained": 1,
+    "tied": 44,
+    "lost": 1
+  },
+  "Terror": {
+    "gained": 3,
+    "tied": 36,
+    "lost": 1
+  },
+  "The Bomb": {
+    "gained": 0,
+    "tied": 0,
+    "lost": 1
+  },
+  "Tools of the Trade": {
+    "gained": 1,
+    "tied": 24,
+    "lost": 0
+  },
+  "Underhanded Strike": {
+    "gained": 4,
+    "tied": 106,
+    "lost": 3
+  },
+  "Unload": {
+    "gained": 0,
+    "tied": 13,
+    "lost": 2
+  },
+  "Venomology": {
+    "gained": 1,
+    "tied": 26,
+    "lost": 2
+  },
+  "Violence": {
+    "gained": 0,
+    "tied": 1,
+    "lost": 1
+  },
+  "Well Laid Plans": {
+    "gained": 3,
+    "tied": 34,
+    "lost": 1
+  },
+  "Wraith Form v2": {
+    "gained": 3,
+    "tied": 17,
+    "lost": 1
+  }
+}
