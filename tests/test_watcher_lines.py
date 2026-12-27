@@ -5,15 +5,18 @@ import pytest
 import torch
 
 from scripts import watcher_lines as study
+from scripts.verify_watcher_bounds import certify, check_attempts
 from scripts.verify_watcher_coverage import MODES, original_stats
 from scripts.verify_watcher_forks import summarize, verify_case
 from scripts.verify_watcher_lines import DATA, paired, records, replay
 from scripts.watcher_archive import primary as primary_cases
+from scripts.watcher_exhaust import explore
 from scripts.watcher_forks import diagnose
 from scripts.watcher_interventions import one_move
 from scripts.watcher_misses import forks, losses
+from scripts.watcher_paths import PROFILES, AlternateLines
 from scripts.watcher_recorded_lines import RecordedLines
-from scripts.watcher_witness import catalog
+from scripts.watcher_witness import catalog, initial_catalog
 from stsbot.a20.heart_beam import CoveredBeam
 from stsbot.a20.spear import DEATH, _review_end
 
@@ -30,6 +33,51 @@ def test_group_forks_by_step_and_action():
     assert forks(prior, paths) == {(1, 2): ["a", "b"], (1, 3): ["c"], (2, 2): ["d"]}
     with pytest.raises(ValueError, match="terminal"):
         forks(prior, {"a": [1, 4]})
+
+
+def test_complete_death_tree_requires_every_legal_branch(entry):
+    seed = "4183925888820745298"
+    source = next(row for row in primary_cases() if row["seed"] == seed)
+    ep = study.entrance(source)
+    game = study.game
+    result = explore(game, ep, budget=208)
+    assert (result["status"], result["reason"]) == ("open", "budget")
+    assert game.env.pool_live == 0
+    result = explore(game, ep, budget=209)
+    assert result == {"status": "death", "actions": [], "nodes": 209, "leaves": 159, "depth": 6}
+    assert game.env.pool_live == 0
+    certify(ep, result, study.s["obs_overflow"])
+    with pytest.raises(ValueError, match="More legal"):
+        certify(ep, dict(result, nodes=208), study.s["obs_overflow"])
+
+
+def test_alternate_search_preserves_the_top_half_and_different_hands():
+    scores = np.array([10, 8, 7, 6, 4, 3, 2])
+    keys = np.column_stack((np.arange(7), [0, 0, 0, 1, 0, 1, 2]))
+    assert AlternateLines.distinct(scores, keys, 4).tolist() == [0, 1, 3, 6]
+    assert AlternateLines.distinct(scores, keys[:, 0], 4).tolist() == [0, 1, 2, 3]
+    first = next(iter(PROFILES))
+    with pytest.raises(ValueError, match="Incomplete"):
+        check_attempts({"attempts": [[first, 22, 2]], "actions": []})
+
+
+def test_win_loss_and_unresolved_entrances_are_disjoint():
+    trees = records(DATA / "trees.jsonl.gz")
+    paths = records(DATA / "paths.jsonl.gz")
+    initial = set(initial_catalog())
+    assert initial.isdisjoint(trees)
+    assert len(trees) + len(initial) == 676
+    assert paths.keys() == {s for s, r in trees.items() if r["status"] == "open"}
+    wins = set(catalog())
+    forced = {s for s, r in trees.items() if r["status"] == "death"}
+    undecided = {s for s, r in paths.items() if not r["actions"]}
+    assert wins | forced | undecided == initial | trees.keys()
+    report = load_report("bounds.json")
+    counts = report["groups"]["all"]
+    assert counts["wins"] == len(wins)
+    assert counts["open"] == len(undecided)
+    assert counts["death"] == len(forced)
+    assert len(wins) + len(forced) + len(undecided) == 676
 
 
 def test_coverage_preserves_each_world_without_displacing_shared_paths(entry):
@@ -80,7 +128,7 @@ def test_diagnosis_and_coverage_are_distinct_from_policy_results():
         winners = {s for s, r in variant.items() if r["stats"]["win"]}
         assert paired(control, winners).items() <= report[name].items()
     prior = {r["seed"] for panel in load_report("report.json").values() for r in panel["examples"]}
-    assert set(catalog()) == prior | set(report["new"])
+    assert set(initial_catalog()) == prior | set(report["new"])
     assert len(prior) == 53 and report["any"] == 108
 
 

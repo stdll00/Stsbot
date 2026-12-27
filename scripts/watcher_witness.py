@@ -14,7 +14,8 @@ from scripts.watcher_coverage import sources
 from stsbot.a20.environment import Runs, config_for
 
 
-def catalog():
+def initial_catalog():
+    """Freeze the 108 solved entrances before exhaustive and alternate searches."""
     wins = defaultdict(dict)
     report = json.loads((DATA / "report.json").read_text(encoding="utf8"))
     for panel in report.values():
@@ -44,6 +45,17 @@ def catalog():
             key = f"step-{step}-{action}"
             wins[seed][key] = [*continued[seed][: step - 1], action, *row["tail"]]
     return dict(wins)
+
+
+def catalog(root=DATA):
+    wins = initial_catalog()
+    for method in ("trees", "paths"):
+        for seed, row in records(root / (method + ".jsonl.gz")).items():
+            if row["actions"]:
+                if seed in wins:
+                    raise ValueError("A new witness duplicated a solved entrance")
+                wins[seed] = {method: row["actions"]}
+    return wins
 
 
 def show(source, paths, method):
