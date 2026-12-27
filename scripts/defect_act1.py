@@ -162,6 +162,8 @@ def batch(task):
             policy.defect.use_beyond_policy()
         if args.routes_only or args.no_support:
             policy.defect.builder.beyond_support = False
+        if args.pre_summit or args.city_only or args.shop_only:
+            policy.defect.use_city_policy()
         if args.city_only:
             policy.defect.builder.shop_ascension = None
         if args.shop_only:
@@ -216,6 +218,7 @@ def main():
     versions.add_argument(
         "--no-support", action="store_true", help="omit the additional Act 3 support cards at A0"
     )
+    versions.add_argument("--pre-summit", action="store_true", help="freeze the policy at c36e8d9")
     versions.add_argument("--beyond-only", action="store_true", help="freeze the policy at 5b14f0c")
     versions.add_argument(
         "--city-only", action="store_true", help="add only the learned City boss reward"
@@ -242,6 +245,7 @@ def main():
         or args.routes_only
         or args.no_support
         or args.beyond_only
+        or args.pre_summit
         or args.city_only
         or args.shop_only
     )

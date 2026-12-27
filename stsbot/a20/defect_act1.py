@@ -259,8 +259,14 @@ class DefectAct1:
         self.first = FirstBossSearch(games)
         self.credit = json.loads(CREDIT.read_text(encoding="utf8"))["gain"]
 
+    def use_city_policy(self):
+        """Keep the City reward and shop improvements with the previous boss policy."""
+        if self.rollout:
+            self.rollout.summit = False
+
     def use_beyond_policy(self):
         """Restore the original Act 3 policy for comparison and training."""
+        self.use_city_policy()
         if self.builder:
             self.builder.city_draft = False
             self.builder.shop_ascension = None

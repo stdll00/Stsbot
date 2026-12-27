@@ -8,6 +8,7 @@ import pytest
 from scripts.defect_city import batches, validate, weights
 from scripts.defect_credit import fit
 from scripts.report_defect_deck import first_changes
+from scripts.train_defect_summit import collect
 from stsbot.a20 import defect_deck
 from stsbot.a20.defect_act1 import DefectAct1
 from stsbot.a20.defect_city import features, recommend
@@ -47,6 +48,18 @@ def test_city_branches_are_complete_matching_train_offers_through_the_last_boss(
         batches(parents)
 
 
+def test_summit_data_tracks_the_same_parent_for_all_its_branches():
+    groups = validate(sample("parents"), sample("trials"))
+    states, labels = collect(groups)
+    assert len(states) == len(labels)
+    seeds, won, hp = labels.T
+    assert set(seeds) == {g["game_seed"] for g in groups}
+    assert won[seeds == groups[0]["game_seed"]].all()
+    assert set(won[seeds == groups[1]["game_seed"]]) == {0, 1}
+    assert (hp[won == 0] == 0).all()
+    assert (hp[won == 1] > 0).all()
+
+
 def test_first_change_identifies_the_intervention_and_detects_unrelated_differences():
     parent, trial = sample("parents")[1], sample("trials")[1]
     prefix = parent["actions"][: trial["step"]]
@@ -59,6 +72,8 @@ def test_first_change_identifies_the_intervention_and_detects_unrelated_differen
     left, right = [child(b) for b in trial["branches"][::2]]
     assert first_changes([left], [right]) == {"City / Rainbow": [1, 0, 0]}
     assert first_changes([left], [left]) == {}
+    with pytest.raises(ValueError, match="A0 Act 3 boss"):
+        first_changes([left], [right], summit=True)
     with pytest.raises(ValueError, match="Truncated"):
         first_changes([left], [dict(left, actions=prefix)])
     with pytest.raises(ValueError, match="Unpaired"):

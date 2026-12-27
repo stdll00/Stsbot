@@ -1,4 +1,4 @@
-"""Batched one-turn lookahead using the Defect's published A20 boss evaluators."""
+"""Batched one-turn lookahead using encounter-specific Defect boss evaluators."""
 
 import numpy as np
 import torch
@@ -24,6 +24,7 @@ class BossRollout:
         self.features = TurnFeatures(games.schema)
         self.s = self.features.s
         self.models = {}
+        self.summit = True
         self.events = [
             games.schema.col("events", k)
             for k in ("hp_healed", "hp_lost", "dmg_dealt", "combat_won", "potions_used")
@@ -33,13 +34,21 @@ class BossRollout:
     def apply(self, obs, bosses, chosen):
         state, s = obs["scalars"], self.s
         level = state[:, s["ascension"]]
-        # The A20 evaluator also helped Time Eater at A0 but hurt Awakened One.
-        time_eater = (level == 0) & (state[:, s["act_boss_id"]] == self.time_eater)
-        eligible = bosses & ((level == 20) | time_eater) & (obs["mask"].sum(1) > 1)
+        eligible = bosses & (obs["mask"].sum(1) > 1)
         if not eligible.any():
             return
-        for name, floors in (("city", (33,)), ("double", (50, 51))):
-            slots = np.flatnonzero(eligible & np.isin(state[:, s["floor"]], floors))
+        floor = state[:, s["floor"]]
+        single = (level == 0) & (floor == 50)
+        double = (level == 20) & np.isin(floor, (50, 51))
+        if not self.summit:
+            # The previous version only used the A20 model against Time Eater at A0.
+            double |= single & (state[:, s["act_boss_id"]] == self.time_eater)
+        for name, scope in (
+            ("city", (level == 20) & (floor == 33)),
+            ("double", double),
+            ("summit", self.summit & single),
+        ):
+            slots = np.flatnonzero(eligible & scope)
             if len(slots):
                 if name not in self.models:
                     self.models[name] = TurnValue.load(MODELS / "planner" / (name + ".npz"))
@@ -81,6 +90,9 @@ class BossRollout:
 
     @staticmethod
     def utility(name, win, hp, progress):
+        if name == "summit":
+            # A0 ends after one fight. The healthy-win head is only a training target.
+            return 2 * win + 0.4 * hp
         if name == "city":
             # The third output estimates the fraction of boss HP depleted.
             return 1.8 * win + 0.35 * hp + 0.42 * progress

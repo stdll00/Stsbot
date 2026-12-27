@@ -55,7 +55,7 @@ uv run python -m scripts.defect_city collect --parents runs/parents.gz --episode
 uv run python -m scripts.defect_city branch --parents runs/parents.gz --trials runs/trials.gz
 uv run python -m scripts.defect_city fit --parents runs/parents.gz --trials runs/trials.gz --output runs/act2-rare.json
 uv run python -m scripts.defect_act1 play --beyond-only --target 3 --level 0 --seed 618277 --episodes 1024 --workers 8 --output runs/before0.gz
-uv run python -m scripts.defect_act1 play --target 3 --level 0 --seed 618277 --episodes 1024 --workers 8 --output runs/after0.gz
+uv run python -m scripts.defect_act1 play --pre-summit --target 3 --level 0 --seed 618277 --episodes 1024 --workers 8 --output runs/after0.gz
 uv run python -m scripts.report_defect_deck runs/before0.gz runs/after0.gz --city
 ```
 

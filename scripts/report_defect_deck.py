@@ -10,10 +10,13 @@ import numpy as np
 from sts_env import eval_seed, replay_episodes, replay_games
 
 from scripts.defect_credit import verify
+from stsbot.a20.defect_act1 import MONSTERS
 from stsbot.a20.defect_boss import BOSSES
 from stsbot.a20.defect_deck import FROST
 from stsbot.a20.environment import Runs, config_for
+from stsbot.a20.student import LAYOUT
 from stsbot.a20.tactics import CARDS, RELICS, SOURCE, VERB
+from stsbot.a20.turn import POTIONS
 
 
 def load(path):
@@ -133,7 +136,26 @@ def compare(before, after, *, routes=False):
     return delta
 
 
-def first_changes(before, after):
+def combat_action(obs, schema, action):
+    """Distinguish the first card, potion and target that the new strategy changed."""
+    verb = VERB[action]
+    if verb == "PLAY":
+        card = obs["cards"][0, SOURCE[action]]
+        name = CARDS[card[schema.col("cards", "card_id")]]
+        if card[schema.col("cards", "upgrades")]:
+            name += "+"
+    elif verb == "USE_POTION":
+        name = POTIONS[obs["potions"][0, SOURCE[action], schema.col("potions", "potion_id")]]
+    else:
+        return verb
+    target = LAYOUT["tgt_row"][action]
+    if target >= 0:
+        enemy = MONSTERS[obs["monsters"][0, target, schema.col("monsters", "monster_id")]]
+        name += f" at {enemy} ({target + 1})"
+    return name
+
+
+def first_changes(before, after, *, summit=False):
     """Name the new action at the first differing decision on each shared trajectory."""
     changed = []
     for left, right in zip(before, after, strict=True):
@@ -170,7 +192,19 @@ def first_changes(before, after):
             kind = state[schema.col("scalars", "decision_kind")]
             floor = state[schema.col("scalars", "floor")]
             a = right["actions"][step]
-            if kind == schema.code("decision_kind", "CARD_REWARD") and floor == 33:
+            if summit:
+                if not (
+                    kind == schema.code("decision_kind", "COMBAT_TURN")
+                    and state[schema.col("scalars", "room_kind")]
+                    == schema.code("room_symbol", "BOSS")
+                    and floor == 50
+                    and level == 0
+                ):
+                    raise ValueError(
+                        f"Expected first change in the A0 Act 3 boss fight, got floor {floor}"
+                    )
+                screen = BOSSES[state[schema.col("scalars", "act_boss_id")]]
+            elif kind == schema.code("decision_kind", "CARD_REWARD") and floor == 33:
                 screen = "City"
             elif (
                 kind == schema.code("decision_kind", "SHOP")
@@ -180,7 +214,10 @@ def first_changes(before, after):
             else:
                 raise ValueError(f"Unexpected first change on floor {floor}")
             name = VERB[a]
-            if name == "SELECT_CARD":
+            if summit:
+                prior = combat_action(obs, schema, left["actions"][step])
+                name = f"{prior} -> {combat_action(obs, schema, a)}"
+            elif name == "SELECT_CARD":
                 name = CARDS[obs["cards"][0, SOURCE[a], 0]]
             elif name == "CHOOSE_OPTION":
                 code, item = obs["options"][0, SOURCE[a], :2]
@@ -203,13 +240,20 @@ if __name__ == "__main__":
         help="check that only the City boss reward or Act 3 shop changes the approach",
     )
     scope.add_argument(
+        "--summit",
+        action="store_true",
+        help="require each changed run to match up to the A0 Act 3 boss fight",
+    )
+    scope.add_argument(
         "--routes",
         action="store_true",
         help="also allow and count changes before the first boss reward",
     )
     args = parser.parse_args()
     print(compare(load(args.before), load(args.after), routes=args.routes))
-    if args.city:
+    if args.city or args.summit:
         with gzip.open(args.before, "rt") as left, gzip.open(args.after, "rt") as right:
-            changes = first_changes(list(map(json.loads, left)), list(map(json.loads, right)))
+            changes = first_changes(
+                list(map(json.loads, left)), list(map(json.loads, right)), summit=args.summit
+            )
         print("First change (gained / same / lost)", changes)

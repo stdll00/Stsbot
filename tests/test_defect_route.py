@@ -5,11 +5,14 @@ import numpy as np
 import pytest
 
 from scripts.defect_act1 import MODEL
-from stsbot.a20.defect_act1 import DefectAct1
+from scripts.report_defect_deck import combat_action
+from stsbot.a20.defect_act1 import MONSTERS, DefectAct1
+from stsbot.a20.defect_boss import BOSSES
 from stsbot.a20.defect_route import CAMP
 from stsbot.a20.environment import Runs
-from stsbot.a20.student import Student
-from stsbot.a20.tactics import MARK_OF_THE_BLOOM, SOURCE
+from stsbot.a20.student import LAYOUT, Student
+from stsbot.a20.tactics import CARDS, MARK_OF_THE_BLOOM, SOURCE, VERB
+from stsbot.a20.turn import POTIONS
 
 
 def test_early_key_needs_health_and_reachability_and_keeps_existing_route():
@@ -86,10 +89,19 @@ def test_beyond_fires_save_recall_for_healthy_fire_or_last_chance():
     assert actions.tolist() == [207, 209, 209, 207, 208, 208]
 
 
-def test_late_lookahead_respects_certain_wins_and_leaves_real_boss_fights_untouched():
-    with gzip.open("experiments/defect-deck/scale20.jsonl.gz", "rt") as f:
+@pytest.mark.parametrize(
+    ("level", "trace", "expected"),
+    [
+        (0, "defect-city/after0", {50: "summit"}),
+        (20, "defect-deck/scale20", {33: "city", 50: "double", 51: "double"}),
+    ],
+)
+def test_late_lookahead_respects_certain_wins_and_leaves_real_boss_fights_untouched(
+    level, trace, expected
+):
+    with gzip.open(f"experiments/{trace}.jsonl.gz", "rt") as f:
         row = next(r for r in map(json.loads, f) if r["floor"] >= 51)
-    game = Runs(1, 0, [row["game_seed"]], "defect")
+    game = Runs(1, 0, [row["game_seed"]], "defect", ascension=level)
     policy = DefectAct1(game, Student.load(MODEL, "defect"))
     s = policy.rules.s
     active = np.array([True])
@@ -99,7 +111,7 @@ def test_late_lookahead_respects_certain_wins_and_leaves_real_boss_fights_untouc
         state = obs["scalars"][0]
         floor = state[s["floor"]]
         if (
-            floor in (33, 50, 51)
+            floor in expected
             and floor not in floors
             and state[s["decision_kind"]] == policy.boss.combat
             and obs["mask"].sum() > 1
@@ -111,18 +123,32 @@ def test_late_lookahead_respects_certain_wins_and_leaves_real_boss_fights_untouc
             assert choices[0] == action
             assert set(policy.rollout.models) == models
             policy.rollout.apply(obs, active, choices)
-            assert ("city" if floor == 33 else "double") in policy.rollout.models
+            assert expected[floor] in policy.rollout.models
             assert obs["mask"][0, choices[0]]
             assert game.env.pool_live == 0
             for k, v in game.observe().items():
                 np.testing.assert_array_equal(v, before[k])
             floors.add(floor)
-        if len(floors) == 3:
+        if floors == expected.keys():
             break
         game.step([action])
-    assert floors == {33, 50, 51}
+    assert floors == expected.keys()
     policy.use_deck_policy()
     assert policy.rollout is None
+
+
+def test_first_combat_change_distinguishes_targets_and_potions():
+    game = Runs(1, 0, character="defect", ascension=0)
+    obs = game.observe()
+    obs["cards"][0, 0, 0] = CARDS.index("Cold Snap")
+    obs["cards"][0, 0, game.schema.col("cards", "upgrades")] = 1
+    obs["monsters"][0, :2, 0] = [MONSTERS.index("Deca"), MONSTERS.index("Donu")]
+    assert combat_action(obs, game.schema, 2) == "Cold Snap+ at Deca (1)"
+    assert combat_action(obs, game.schema, 3) == "Cold Snap+ at Donu (2)"
+    potion = np.flatnonzero((VERB == "USE_POTION") & (LAYOUT["tgt_row"] < 0))[0]
+    obs["potions"][0, SOURCE[potion], 1] = POTIONS.index("FocusPotion")
+    assert combat_action(obs, game.schema, potion) == "FocusPotion"
+    assert combat_action(obs, game.schema, 0) == "END_TURN"
 
 
 def test_rollout_releases_roots_even_if_scoring_raises(monkeypatch):
@@ -155,17 +181,22 @@ def test_equivalent_rollouts_tie_break_by_action_and_keep_close_prior(monkeypatc
     assert choices[0] == 209
 
 
-def test_a0_rollout_only_targets_time_eater(monkeypatch):
-    game = Runs(5, 0, character="defect", ascension=0)
-    planner = DefectAct1(game, Student.load(MODEL, "defect")).rollout
+def test_single_boss_rollout_is_limited_to_a0_and_preserves_previous_policy(monkeypatch):
+    game = Runs(8, 0, character="defect", ascension=0)
+    policy = DefectAct1(game, Student.load(MODEL, "defect"))
+    planner = policy.rollout
     obs = game.observe()
-    obs["scalars"][:, planner.s["floor"]] = [50, 50, 50, 50, 33]
+    obs["scalars"][:, planner.s["floor"]] = [50, 50, 50, 50, 33, 50, 50, 50]
+    obs["scalars"][:, planner.s["ascension"]] = [0, 0, 0, 0, 0, 0, 20, 1]
     obs["scalars"][:, planner.s["act_boss_id"]] = [
         planner.time_eater,
-        0,
+        BOSSES.index("Awakened One"),
         planner.time_eater,
         planner.time_eater,
         0,
+        BOSSES.index("Donu and Deca"),
+        planner.time_eater,
+        planner.time_eater,
     ]
     obs["mask"][:] = 0
     obs["mask"][:, 207:209] = 1
@@ -174,5 +205,10 @@ def test_a0_rollout_only_targets_time_eater(monkeypatch):
     monkeypatch.setattr(
         planner, "_compare", lambda obs, slots, chosen, name: calls.append((name, slots.tolist()))
     )
-    planner.apply(obs, np.array([True, True, True, False, True]), np.full(5, 207))
-    assert calls == [("double", [0])]
+    active = np.arange(8) != 3
+    planner.apply(obs, active, np.full(8, 207))
+    assert calls == [("double", [6]), ("summit", [0, 1, 5])]
+    calls.clear()
+    policy.use_city_policy()
+    planner.apply(obs, active, np.full(8, 207))
+    assert calls == [("double", [0, 6])]
