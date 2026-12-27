@@ -47,15 +47,22 @@ def initial_catalog():
     return dict(wins)
 
 
-def catalog(root=DATA):
-    wins = initial_catalog()
-    for method in ("trees", "paths"):
+def add_witnesses(wins, root, methods):
+    for method in methods:
         for seed, row in records(root / (method + ".jsonl.gz")).items():
             if row["actions"]:
                 if seed in wins:
                     raise ValueError("A new witness duplicated a solved entrance")
                 wins[seed] = {method: row["actions"]}
     return wins
+
+
+def bounds_catalog(root=DATA):
+    return add_witnesses(initial_catalog(), root, ("trees", "paths"))
+
+
+def catalog(root=DATA):
+    return add_witnesses(bounds_catalog(root), root, ("frontier",))
 
 
 def show(source, paths, method):

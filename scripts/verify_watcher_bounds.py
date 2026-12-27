@@ -11,7 +11,7 @@ from scripts import watcher_lines as study
 from scripts.verify_watcher_lines import DATA, records, replay
 from scripts.watcher_coverage import sources
 from scripts.watcher_paths import PROFILES
-from scripts.watcher_witness import catalog, initial_catalog
+from scripts.watcher_witness import bounds_catalog, initial_catalog
 
 
 def certify(entry, expected, overflow):
@@ -67,7 +67,7 @@ def hp_band(hp):
 def verify(root):
     study.setup()
     prior = initial_catalog()
-    catalogued = catalog(root)
+    catalogued = bounds_catalog(root)
     trees = records(root / "trees.jsonl.gz")
     paths = records(root / "paths.jsonl.gz")
     counts = defaultdict(Counter)

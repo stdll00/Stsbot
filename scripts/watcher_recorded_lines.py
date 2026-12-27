@@ -12,6 +12,8 @@ class RecordedLines:
     observation of turn four. finish() separately searches for a terminal witness.
     """
 
+    max_children = 2048
+
     def __init__(self, game, *, width=24, carry=12, depth=16):
         self.game = game
         self.width, self.carry, self.depth = width, carry, depth
@@ -67,7 +69,7 @@ class RecordedLines:
             if not len(rows):
                 env.pool_release(parents)
                 break
-            if len(rows) > 2048:
+            if len(rows) > self.max_children:
                 raise RuntimeError("Too many simultaneous branches")
             out = env.alloc_pool_block(len(rows))
             kids = env.pool_expand(parents[rows], moves, out)
