@@ -1,0 +1,23 @@
+{
+  "continued": 28,
+  "nodes": {
+    "continued": 21609512,
+    "spread12": 21825713,
+    "spread24": 43590327
+  },
+  "paired": {
+    "spread12": {
+      "wins": 23,
+      "gained": 9,
+      "lost": 14,
+      "p": 0.404873
+    },
+    "spread24": {
+      "wins": 33,
+      "gained": 17,
+      "lost": 12,
+      "p": 0.458258
+    }
+  },
+  "new_since_bounds": []
+}
