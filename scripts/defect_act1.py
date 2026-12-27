@@ -168,6 +168,8 @@ def batch(task):
             policy.defect.use_beyond_policy()
         if args.routes_only or args.no_support:
             policy.defect.builder.beyond_support = False
+        if args.fight_cost:
+            policy.defect.fight_search = True
         if args.heart_draft:
             policy.defect.builder.heart_draft = True
         if args.heart_bloom or args.heart_elites:
@@ -249,6 +251,9 @@ def main():
         "--no-support", action="store_true", help="omit the additional Act 3 support cards at A0"
     )
     versions.add_argument(
+        "--fight-cost", action="store_true", help="look ahead in A20 Act 2 and 3 non-boss fights"
+    )
+    versions.add_argument(
         "--heart-draft", action="store_true", help="try the experimental A20 City reward scores"
     )
     versions.add_argument(
@@ -288,6 +293,7 @@ def main():
         or args.routes_only
         or args.no_support
         or args.beyond_only
+        or args.fight_cost
         or args.heart_draft
         or args.heart_elites
         or args.heart_bloom

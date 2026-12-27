@@ -249,6 +249,7 @@ class DefectAct1:
         self.rules = Tactics(games.schema, games.character)
         self.endgame = True
         self.heart_search = True
+        self.fight_search = False
         # More Act 3 boss entries did not yield more Heart attempts.
         self.elite_search = False
         self.key_route = KeyRoute(self.rules)
@@ -266,6 +267,7 @@ class DefectAct1:
     def use_pre_heart_policy(self):
         """Freeze the policy at 66023fb for paired A20H data collection and evaluation."""
         self.endgame = False
+        self.fight_search = False
         if self.builder:
             self.builder.heart_draft = False
         if self.key_route:
@@ -412,6 +414,11 @@ class DefectAct1:
                     actions[i] = a
                     break
         if self.search_boss and expedition and self.rollout:
+            if self.fight_search:
+                encounters = (
+                    fight & ~boss & ~certain & (act >= 2) & (state[:, s["ascension"]] == 20)
+                )
+                self.rollout.encounters(obs, encounters, actions)
             if later.any():
                 self.rollout.apply(obs, later, actions)
             if self.endgame:
