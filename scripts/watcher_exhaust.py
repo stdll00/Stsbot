@@ -96,19 +96,33 @@ def solve(job):
     return dict(seed=source["seed"], panel=name, hp=hp, budget=budget, **result)
 
 
+def select(budget, seeds=None):
+    if seeds:
+        wanted = set(seeds)
+        if len(wanted) != len(seeds):
+            raise ValueError("Duplicate seed")
+        jobs = [(name, row, budget) for name, row in sources() if row["seed"] in wanted]
+        if len(jobs) != len(wanted):
+            raise ValueError("Missing archived Heart entrance")
+        return jobs
+    known = initial_catalog()
+    jobs = [(name, row, budget) for name, row in sources() if row["seed"] not in known]
+    if len(jobs) != 568 or len(known) != 108:
+        raise ValueError("Changed initial set")
+    return jobs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--budget", type=int, default=DEFAULT)
-    parser.add_argument("--output", type=Path, default=study.ROOT / "trees.jsonl.gz")
+    parser.add_argument("--seed", nargs="+", help="Only these archived Watcher Heart starts")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    known = initial_catalog()
     if args.budget < 1:
         parser.error("Expected a positive transition budget")
-    jobs = [(name, r, args.budget) for name, r in sources() if r["seed"] not in known]
-    if len(jobs) != 568 or len(known) != 108:
-        raise ValueError("Changed initial set")
-    path = args.output
+    jobs = select(args.budget, args.seed)
+    path = args.output or study.ROOT / ("selected.jsonl.gz" if args.seed else "trees.jsonl.gz")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".partial")
     counts = {"win": 0, "death": 0, "open": 0}
@@ -118,6 +132,8 @@ def main():
     ):
         for i, row in enumerate(pool.map(solve, jobs), 1):
             print(json.dumps(row, separators=(",", ":")), file=f)
+            if args.seed:
+                print(json.dumps(row), flush=True)
             counts[row["status"]] += 1
             if i % 32 == 0 or i == len(jobs):
                 print(i, counts, flush=True)
