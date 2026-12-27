@@ -1,10 +1,9 @@
 """Protect scaling cards and fill gaps in an orb engine after Act 1."""
 
-from collections import Counter
-
 import numpy as np
 
-from .tactics import CARDS, SOURCE, VERB
+from .defect_city import FROST, deck_counts, features, learned_weights, offers, recommend
+from .tactics import CARDS, RELICS, SOURCE, VERB
 
 PURGE = (
     "Normality",
@@ -19,7 +18,6 @@ PURGE = (
     "Parasite",
     "Strike_B",
 )
-FROST = ("Cold Snap", "Glacier", "Coolheaded", "Chill", "Rainbow")
 POWERS = (
     "Echo Form",
     "Static Discharge",
@@ -33,17 +31,57 @@ POWERS = (
     "Creative AI",
     "Hello World",
 )
+SHOP_RELICS = (
+    "DataDisk",
+    "Runic Capacitor",
+    "Mummified Hand",
+    "FossilizedHelix",
+    "Incense Burner",
+    "Torii",
+    "TungstenRod",
+    "Bird Faced Urn",
+    "Pantograph",
+    "Emotion Chip",
+)
 
 
 class DeckBuilder:
     def __init__(self, schema):
         self.schema = schema
         self.beyond_support = True
+        self.city_draft = True
+        self.shop_ascension = 0
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.deck = schema.code("loc", "DECK")
         self.shop = schema.code("decision_kind", "SHOP")
         self.select = schema.code("decision_kind", "DECK_SELECT")
         self.reward = schema.code("decision_kind", "CARD_REWARD")
+
+    def purchase(self, obs, i, legal, cards, deck, prior):
+        """Spend late gold on scaling, defense and removing weak draws."""
+        if prior in (cards.get("Defragment"), cards.get("Biased Cognition")):
+            return prior
+        items = {}
+        purge = None
+        for a in legal:
+            if VERB[a] != "CHOOSE_OPTION":
+                continue
+            kind, content = obs["options"][i, SOURCE[a], :2]
+            if kind == self.schema.code("option_kind", "SHOP_RELIC"):
+                items[RELICS[content]] = a
+            if kind == self.schema.code("option_kind", "SHOP_PURGE"):
+                purge = a
+        want = SHOP_RELICS
+        if deck["Biased Cognition"]:
+            want += ("OrangePellets", "ClockworkSouvenir")
+        for name in want:
+            if name in items:
+                return items[name]
+        if "Apotheosis" in cards:
+            return cards["Apotheosis"]
+        if purge is not None and any(deck[c] for c in PURGE):
+            return purge
+        return prior
 
     def choose(self, obs, i, prior):
         state = obs["scalars"][i]
@@ -51,7 +89,12 @@ class DeckBuilder:
         pool = obs["cards"][i]
         legal = np.flatnonzero(obs["mask"][i])
         cards = {CARDS[pool[SOURCE[a], 0]]: a for a in legal if VERB[a] == "SELECT_CARD"}
-        if not cards:
+        third_shop = (
+            kind == self.shop
+            and state[self.s["act"]] == 3
+            and state[self.s["ascension"]] == self.shop_ascension
+        )
+        if not cards and not third_shop:
             return prior
 
         def prefer(order):
@@ -66,9 +109,7 @@ class DeckBuilder:
             VERB[prior] not in ("SELECT_CARD", "SKIP") or not (VERB[legal] == "SKIP").any()
         ):
             return prior
-        deck = Counter()
-        for c in pool[pool[:, 1] == self.deck]:
-            deck[CARDS[c[0]]] += int(c[3])
+        deck = deck_counts(pool, self.deck)
         if deck.total() != state[self.s["deck_size"]]:
             return prior
         frost = sum(deck[c] for c in FROST)
@@ -88,20 +129,23 @@ class DeckBuilder:
             order.append("Core Surge")
         if not focus and not deck["Creative AI"]:
             order.append("Creative AI")
-        if self.beyond_support and state[self.s["act"]] == 3 and state[self.s["ascension"]] == 0:
-            # Preserve the student's extra copies of scaling cards before adding support.
-            if VERB[prior] == "SELECT_CARD":
-                name = CARDS[pool[SOURCE[prior], 0]]
-                if name in (
-                    "Echo Form",
-                    "Electrodynamics",
-                    "Chill",
-                    "Glacier",
-                    "Capacitor",
-                    "Core Surge",
-                    "Creative AI",
-                ):
-                    return prefer(order)
+        # Preserve the student's extra copies of scaling cards before adding support.
+        protected = (
+            "Echo Form",
+            "Electrodynamics",
+            "Chill",
+            "Glacier",
+            "Capacitor",
+            "Core Surge",
+            "Creative AI",
+        )
+        original = CARDS[pool[SOURCE[prior], 0]] if VERB[prior] == "SELECT_CARD" else None
+        if (
+            self.beyond_support
+            and state[self.s["act"]] == 3
+            and state[self.s["ascension"]] == 0
+            and original not in protected
+        ):
             order.extend(("Seek", "Buffer"))
             if focus and frost < 4:
                 order.extend(("Glacier", "Coolheaded"))
@@ -115,7 +159,19 @@ class DeckBuilder:
                 order.append("Storm")
             if not deck["White Noise"]:
                 order.append("White Noise")
-        return prefer(order)
+        chosen = prefer(order)
+        if third_shop:
+            return self.purchase(obs, i, legal, cards, deck, chosen)
+        if (
+            self.city_draft
+            and kind == self.reward
+            and state[self.s["floor"]] == 33
+            and state[self.s["act"]] == 2
+            and state[self.s["ascension"]] == 0
+        ):
+            design = features(offers(obs, i), chosen, deck, state[self.s["energy_master"]])
+            return recommend(design, chosen, learned_weights())
+        return chosen
 
     def apply(self, obs, active, actions):
         state = obs["scalars"]

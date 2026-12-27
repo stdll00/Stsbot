@@ -16,12 +16,13 @@ from stsbot.a20.environment import Runs, config_for
 from stsbot.cli import positive
 
 
-def forks(batch):
-    schema = Runs(1, 0, character="defect").schema
+def reward_positions(batch, level, floor):
+    """Yield the first optional card offer on the requested boss floor."""
+    schema = Runs(1, 0, character="defect", ascension=level).schema
     offsets = np.cumsum([0] + [len(r["actions"]) for r in batch])
     obs = schema.alloc_rows(int(offsets[-1]), ("scalars", "cards", "mask"))
     replay_games(
-        config_for("defect", ascension=20),
+        config_for("defect", ascension=level),
         [r["game_seed"] for r in batch],
         [a for r in batch for a in r["actions"]],
         offsets,
@@ -30,36 +31,47 @@ def forks(batch):
         num_threads=1,
     )
     state = obs["scalars"]
-    reward = (state[:, schema.col("scalars", "floor")] == 16) & (
+    reward = (state[:, schema.col("scalars", "floor")] == floor) & (
         state[:, schema.col("scalars", "decision_kind")]
         == schema.code("decision_kind", "CARD_REWARD")
     )
-    groups = []
     for i, r in enumerate(batch):
         for k in np.flatnonzero(reward[offsets[i] : offsets[i + 1]]):
             choices = offers(obs, offsets[i] + k)
             if "SKIP" not in choices.values() or len(choices) < 2:
                 continue
-            groups.append(
-                dict(
-                    r,
-                    actions=r["actions"][:k],
-                    branches=[{"action": a, "card": name} for a, name in choices.items()],
-                )
-            )
+            yield r, int(k), choices, obs, offsets[i] + k, schema
             break
-    return groups
+
+
+def forks(batch):
+    return [
+        dict(
+            r,
+            actions=r["actions"][:k],
+            branches=[{"action": a, "card": name} for a, name in choices.items()],
+        )
+        for r, k, choices, *_ in reward_positions(batch, 20, 16)
+    ]
 
 
 def run(batch):
     groups = forks(batch)
+    continue_offers(groups, level=20, act=1, merged=True)
+    return groups
+
+
+def continue_offers(groups, *, level, act, merged=False):
+    """Apply each candidate to the same prefix, then finish the following act."""
     children = [
         {"game_seed": g["game_seed"], "actions": g["actions"] + [b["action"]]}
         for g in groups
         for b in g["branches"]
     ]
     if children:
-        rows = resume(children, 20, 2, "defect-act1", start_act=1, merged=True)
+        rows = resume(
+            children, level, act + 1, "defect-act1", start_act=act, merged=merged, beyond=act == 2
+        )
         for b, row in zip((b for g in groups for b in g["branches"]), rows, strict=True):
             b.update(
                 actions=row["actions"],
@@ -67,7 +79,6 @@ def run(batch):
                 floor=row["floor"],
                 outcome=row["outcome"],
             )
-    return groups
 
 
 def main():

@@ -8,10 +8,11 @@ from sts_env import layout, vocab_names
 
 from .defect import DefectSearch, route
 from .defect_boss import BossDraft, FirstBossSearch
+from .defect_city import offers
 from .defect_deck import DeckBuilder
 from .defect_rollout import BossRollout
 from .defect_route import CAMP, KeyRoute
-from .tactics import CARDS, RELICS, SOURCE, VERB, Tactics
+from .tactics import RELICS, SOURCE, VERB, Tactics
 from .turn import POTIONS, SETUP, SUSTAINED
 
 CREDIT = Path(__file__).resolve().parents[2] / "models/a20/defect/act1.json"
@@ -148,14 +149,6 @@ class BossSearch(DefectSearch):
         return value
 
 
-def offers(obs, i):
-    return {
-        int(a): "SKIP" if VERB[a] == "SKIP" else CARDS[obs["cards"][i, SOURCE[a], 0]]
-        for a in np.flatnonzero(obs["mask"][i])
-        if VERB[a] in ("SELECT_CARD", "SKIP")
-    }
-
-
 def reward(obs, i, prior, credit):
     """Prefer a supported paired gain over the actor's pick, including skip."""
     options = offers(obs, i)
@@ -266,8 +259,15 @@ class DefectAct1:
         self.first = FirstBossSearch(games)
         self.credit = json.loads(CREDIT.read_text(encoding="utf8"))["gain"]
 
+    def use_beyond_policy(self):
+        """Restore the original Act 3 policy for comparison and training."""
+        if self.builder:
+            self.builder.city_draft = False
+            self.builder.shop_ascension = None
+
     def use_deck_policy(self):
         """Keep the PR 5 deck choices without the new routes or lookahead."""
+        self.use_beyond_policy()
         self.key_route = None
         self.rollout = None
         if self.builder:

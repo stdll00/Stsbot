@@ -1,0 +1,187 @@
+{
+  "ascension": 0,
+  "gain": {
+    "All For One": 0.009036,
+    "Amplify": -0.05298,
+    "Biased Cognition": 0.070288,
+    "Buffer": 0.02994,
+    "Core Surge": -0.022082,
+    "Creative AI": 0.008721,
+    "Echo Form": 0.044872,
+    "Electrodynamics": 0.0,
+    "Fission": -0.030201,
+    "Hyperbeam": -0.0375,
+    "Machine Learning": 0.022801,
+    "Meteor Strike": -0.059561,
+    "Multi-Cast": -0.02,
+    "Rainbow": -0.012658,
+    "Reboot": -0.026846,
+    "Seek": 0.002924,
+    "Thunder Strike": -0.044218
+  },
+  "groups": 1609,
+  "pairs": {
+    "All For One": [
+      35,
+      225,
+      32
+    ],
+    "Amplify": [
+      24,
+      198,
+      40
+    ],
+    "Biased Cognition": [
+      52,
+      191,
+      30
+    ],
+    "Buffer": [
+      43,
+      218,
+      33
+    ],
+    "Core Surge": [
+      38,
+      194,
+      45
+    ],
+    "Creative AI": [
+      42,
+      223,
+      39
+    ],
+    "Echo Form": [
+      35,
+      216,
+      21
+    ],
+    "Electrodynamics": [
+      30,
+      212,
+      30
+    ],
+    "Fission": [
+      25,
+      199,
+      34
+    ],
+    "Hyperbeam": [
+      28,
+      212,
+      40
+    ],
+    "Machine Learning": [
+      38,
+      198,
+      31
+    ],
+    "Meteor Strike": [
+      22,
+      216,
+      41
+    ],
+    "Multi-Cast": [
+      31,
+      192,
+      37
+    ],
+    "Rainbow": [
+      35,
+      202,
+      39
+    ],
+    "Reboot": [
+      25,
+      200,
+      33
+    ],
+    "Seek": [
+      35,
+      233,
+      34
+    ],
+    "Thunder Strike": [
+      25,
+      191,
+      38
+    ]
+  },
+  "weights": {
+    "bias/All For One": -0.04412671,
+    "bias/Amplify": 0.04358659,
+    "bias/Biased Cognition": -0.07642203,
+    "bias/Buffer": -0.01184215,
+    "bias/Core Surge": 0.08453866,
+    "bias/Creative AI": -0.01580046,
+    "bias/Echo Form": -0.01011014,
+    "bias/Electrodynamics": 0.05686479,
+    "bias/Fission": -0.00175768,
+    "bias/Hyperbeam": 0.01113799,
+    "bias/Machine Learning": -0.04738389,
+    "bias/Meteor Strike": -0.0300318,
+    "bias/Multi-Cast": 0.00849418,
+    "bias/Rainbow": -0.01593033,
+    "bias/Reboot": -0.0077908,
+    "bias/SKIP": 0.04522896,
+    "bias/Seek": 0.03017129,
+    "bias/Thunder Strike": -0.01882646,
+    "card/All For One": 0.0231097,
+    "card/Amplify": -0.03643052,
+    "card/Biased Cognition": 0.08214358,
+    "card/Buffer": 0.02828482,
+    "card/Core Surge": -0.04769289,
+    "card/Creative AI": -0.00018422,
+    "card/Echo Form": 0.03795835,
+    "card/Electrodynamics": -0.01759699,
+    "card/Fission": -0.01361325,
+    "card/Hyperbeam": 0.01521883,
+    "card/Machine Learning": 0.06039114,
+    "card/Meteor Strike": -0.03104862,
+    "card/Multi-Cast": -0.04426808,
+    "card/Rainbow": 0.00440208,
+    "card/Reboot": -0.01870268,
+    "card/Seek": -0.01743586,
+    "card/Thunder Strike": -0.02264202,
+    "duplicate": -0.0262993,
+    "duplicate/All For One": 0.00421836,
+    "duplicate/Amplify": -0.01726527,
+    "duplicate/Biased Cognition": -0.05458717,
+    "duplicate/Buffer": 0.06943254,
+    "duplicate/Core Surge": -0.0141185,
+    "duplicate/Creative AI": 0.02496397,
+    "duplicate/Echo Form": -0.00863482,
+    "duplicate/Electrodynamics": -0.01169225,
+    "duplicate/Fission": 0.00175481,
+    "duplicate/Hyperbeam": -0.05187633,
+    "duplicate/Machine Learning": 0.01262865,
+    "duplicate/Meteor Strike": 0.00582588,
+    "duplicate/Multi-Cast": 0.00267566,
+    "duplicate/Rainbow": 0.00299613,
+    "duplicate/Reboot": -0.023168,
+    "duplicate/Seek": 0.02871455,
+    "duplicate/Thunder Strike": 0.0018325,
+    "energy": -0.01448797,
+    "focus": -0.02460019,
+    "large": -0.03335173,
+    "orbs/All For One": -0.03955133,
+    "orbs/Amplify": -0.00205231,
+    "orbs/Biased Cognition": -0.00419686,
+    "orbs/Buffer": 0.03375624,
+    "orbs/Core Surge": 0.06629324,
+    "orbs/Creative AI": 0.00709668,
+    "orbs/Echo Form": -0.0006452,
+    "orbs/Electrodynamics": 0.04531008,
+    "orbs/Fission": -0.02074676,
+    "orbs/Hyperbeam": -0.06775789,
+    "orbs/Machine Learning": -0.01262004,
+    "orbs/Meteor Strike": -0.04614895,
+    "orbs/Multi-Cast": 0.07975223,
+    "orbs/Rainbow": -0.00636992,
+    "orbs/Reboot": 0.01441525,
+    "orbs/SKIP": -0.06088102,
+    "orbs/Seek": 0.02639602,
+    "orbs/Thunder Strike": -0.01204946,
+    "prior": 0.03176944
+  }
+}

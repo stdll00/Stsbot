@@ -158,8 +158,16 @@ def batch(task):
             policy.defect.use_merged_policy()
         if args.deck_only or args.rare_only:
             policy.defect.use_deck_policy()
+        if args.beyond_only or args.routes_only or args.no_support:
+            policy.defect.use_beyond_policy()
         if args.routes_only or args.no_support:
             policy.defect.builder.beyond_support = False
+        if args.city_only:
+            policy.defect.builder.shop_ascension = None
+        if args.shop_only:
+            policy.defect.builder.shop_ascension = args.level
+        if (args.shop_only or args.no_credit) and policy.defect.builder:
+            policy.defect.builder.city_draft = False
         if args.routes_only:
             policy.defect.rollout = None
         if args.rare_only:
@@ -208,6 +216,15 @@ def main():
     versions.add_argument(
         "--no-support", action="store_true", help="omit the additional Act 3 support cards at A0"
     )
+    versions.add_argument("--beyond-only", action="store_true", help="freeze the policy at 5b14f0c")
+    versions.add_argument(
+        "--city-only", action="store_true", help="add only the learned City boss reward"
+    )
+    versions.add_argument(
+        "--shop-only",
+        action="store_true",
+        help="try the Act 3 shop priorities alone at the selected level",
+    )
     versions.add_argument("--merged", action="store_true", help="use the merged PR 3 policy")
     versions.add_argument("--previous", action="store_true", help="use the initial Act 1 policy")
     versions.add_argument(
@@ -224,6 +241,9 @@ def main():
         or args.deck_only
         or args.routes_only
         or args.no_support
+        or args.beyond_only
+        or args.city_only
+        or args.shop_only
     )
     if args.mode != "play" and (
         other_version

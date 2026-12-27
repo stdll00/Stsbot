@@ -7,13 +7,13 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-from sts_env import eval_seed, replay_games
+from sts_env import eval_seed, replay_episodes, replay_games
 
 from scripts.defect_credit import verify
 from stsbot.a20.defect_boss import BOSSES
 from stsbot.a20.defect_deck import FROST
 from stsbot.a20.environment import Runs, config_for
-from stsbot.a20.tactics import CARDS
+from stsbot.a20.tactics import CARDS, RELICS, SOURCE, VERB
 
 
 def load(path):
@@ -133,14 +133,83 @@ def compare(before, after, *, routes=False):
     return delta
 
 
+def first_changes(before, after):
+    """Name the new action at the first differing decision on each shared trajectory."""
+    changed = []
+    for left, right in zip(before, after, strict=True):
+        if (left["game_seed"], left["ascension"]) != (right["game_seed"], right["ascension"]):
+            raise ValueError("Unpaired seeds")
+        if left["actions"] == right["actions"]:
+            continue
+        step = next(
+            (j for j, (a, b) in enumerate(zip(left["actions"], right["actions"])) if a != b), None
+        )
+        if step is None:
+            raise ValueError("Truncated comparison")
+        changed.append((left, right, step))
+    if not changed:
+        return {}
+    level = before[0]["ascension"]
+    schema = Runs(1, 0, character="defect", ascension=level).schema
+    counts = {}
+    for start in range(0, len(changed), 64):
+        batch = changed[start : start + 64]
+        episodes, _ = replay_episodes(
+            config_for("defect", ascension=level),
+            [r["game_seed"] for r, _, _ in batch],
+            [a for r, _, step in batch for a in r["actions"][:step]],
+            np.cumsum([0] + [step for _, _, step in batch]),
+            None,
+            num_threads=4,
+        )
+        for episode, (left, right, step) in zip(episodes, batch, strict=True):
+            if episode is None:
+                raise ValueError("Invalid decision prefix")
+            obs = episode.observation()
+            state = obs["scalars"][0]
+            kind = state[schema.col("scalars", "decision_kind")]
+            floor = state[schema.col("scalars", "floor")]
+            a = right["actions"][step]
+            if kind == schema.code("decision_kind", "CARD_REWARD") and floor == 33:
+                screen = "City"
+            elif (
+                kind == schema.code("decision_kind", "SHOP")
+                and state[schema.col("scalars", "act")] == 3
+            ):
+                screen = "Shop"
+            else:
+                raise ValueError(f"Unexpected first change on floor {floor}")
+            name = VERB[a]
+            if name == "SELECT_CARD":
+                name = CARDS[obs["cards"][0, SOURCE[a], 0]]
+            elif name == "CHOOSE_OPTION":
+                code, item = obs["options"][0, SOURCE[a], :2]
+                name = schema.enums["option_kind"][code]
+                if name == "SHOP_RELIC":
+                    name = RELICS[item]
+            row = counts.setdefault(f"{screen} / {name}", [0, 0, 0])
+            row[1 + int(left["clear"]) - int(right["clear"])] += 1
+    return counts
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
-    parser.add_argument(
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument(
+        "--city",
+        action="store_true",
+        help="check that only the City boss reward or Act 3 shop changes the approach",
+    )
+    scope.add_argument(
         "--routes",
         action="store_true",
         help="also allow and count changes before the first boss reward",
     )
     args = parser.parse_args()
     print(compare(load(args.before), load(args.after), routes=args.routes))
+    if args.city:
+        with gzip.open(args.before, "rt") as left, gzip.open(args.after, "rt") as right:
+            changes = first_changes(list(map(json.loads, left)), list(map(json.loads, right)))
+        print("First change (gained / same / lost)", changes)

@@ -25,7 +25,7 @@ Apotheosis 1.6.0 で各難度とも `eval_seed(99173, i)` の i = 0〜1023 を�
 | 前版のデッキ構築 `--deck-only` | 287 | — |
 | 鍵の経路と焚き火 `--routes-only` | 410 | +123 |
 | タイムイーターの先読み `--no-support` | 419 | +9 |
-| 第3幕で不足するカードを補う（既定） | 423 | +4 |
+| 第3幕で不足するカードを補う `--beyond-only` | 423 | +4 |
 
 タイムイーターの戦闘開始時点を固定した245組では、先読みで116勝から125勝になった。最後に第3幕の報酬と店で、集中力やフロストの不足を確認しつつ、シークやバッファーを優先するようにした。フロストが2枚以上あればループ、パワーが5枚以上あればストームも候補にする。自己修復は残り戦闘が見込める43階まで優先する。行動が変わった324件で新たに34勝し、30勝を失った。差は小さく、この順序で変更を加えた際の結果に限られる。
 
@@ -53,7 +53,7 @@ Apotheosis 1.6.0 で各難度とも `eval_seed(99173, i)` の i = 0〜1023 を�
 
 ```sh
 uv run python -m scripts.defect_act1 play --deck-only --target 3 --level 20 --seed 99173 --episodes 1024 --workers 8 --output runs/before20.gz
-uv run python -m scripts.defect_act1 play --target 3 --level 20 --seed 99173 --episodes 1024 --workers 8 --output runs/after20.gz
+uv run python -m scripts.defect_act1 play --beyond-only --target 3 --level 20 --seed 99173 --episodes 1024 --workers 8 --output runs/after20.gz
 uv run python -m scripts.report_defect_deck runs/before20.gz runs/after20.gz
 uv run python -m scripts.report_defect_deck experiments/defect-beyond/before0.jsonl.gz experiments/defect-beyond/after0.jsonl.gz --routes
 ```
