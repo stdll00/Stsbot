@@ -34,11 +34,12 @@ def seeds_for(plan):
 
 
 def check_terminal(reached, floor, outcome, killed):
-    """The last decision is on floor 56. A Heart victory ends on floor 57."""
+    """A victory on floor 52 can end Act III without killing the Heart."""
     if (
         bool(reached) != (floor in (56, 57))
         or bool(killed) != (floor == 57)
-        or bool(killed) != (outcome == "VICTORY")
+        or (killed and outcome != "VICTORY")
+        or (outcome == "VICTORY" and floor not in (52, 57))
     ):
         raise ValueError(f"Inconsistent terminal floor: {reached=} {floor=} {outcome=} {killed=}")
 
@@ -90,6 +91,9 @@ def generate(plan, device, seeds, start):
             }
             if reached[i]:
                 row.update(seed=str(seeds[index]), baseline=moves[i, : lengths[i]].tolist())
+            elif result["outcome"] == "VICTORY":
+                # Retain the non-Heart victory for an independent replay of the distinction.
+                row["act3"] = moves[i, : lengths[i]].tolist()
             yield row
             n += 1
             positions[i] += width

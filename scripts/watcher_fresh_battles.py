@@ -46,10 +46,15 @@ def cohort(path, plan):
         ):
             raise ValueError("Invalid terminal outcome")
         if (row["floor"] >= 56) != ("baseline" in row) or (
-            row["floor"] < 56 and row["outcome"] == "VICTORY"
+            row["floor"] != 52 and row["floor"] < 56 and row["outcome"] == "VICTORY"
         ):
             raise ValueError("Inconsistent cohort membership")
-        check_terminal("baseline" in row, row["floor"], row["outcome"], row["outcome"] == "VICTORY")
+        check_terminal("baseline" in row, row["floor"], row["outcome"], row["floor"] == 57)
+        if row["floor"] == 52 and row["outcome"] == "VICTORY":
+            if len(row.get("act3", [])) != row["steps"]:
+                raise ValueError("Missing Act III actions")
+        elif "act3" in row:
+            raise ValueError("Incorrect Act III record")
         if row["floor"] >= 56:
             if row.get("seed") != str(seed) or len(row.get("baseline", [])) != row["steps"]:
                 raise ValueError("Different Heart source")
