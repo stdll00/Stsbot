@@ -117,7 +117,7 @@ def screen(args, profile):
     planners = []
     if getattr(args, "boss_search", None):
         from scripts.model_versions import CITY_VALUE, SILENT_VALUE
-        from stsbot.a20.silent_rollout import SilentRollout
+        from stsbot.a20.silent_rollout import SilentRollout, time_eater
 
         if sim.game.schema.code("decision_kind", "COMBAT_TURN") in rule.policies:
             raise ValueError("Use a profile without combat overrides for boss search")
@@ -139,6 +139,8 @@ def screen(args, profile):
                 search = active
                 if planner.floor == 50 and args.change_limit is not None:
                     search = active & (final_changes < args.change_limit)
+                if planner.floor == 50 and args.time_eater:
+                    search = search & time_eater(sim.game.schema, sim.game.observe())
                 moves = planner.choose(search, prior)
                 changes += moves != prior
                 if planner.floor == 50:
@@ -181,6 +183,7 @@ def screen(args, profile):
         if planners:
             run["boss_search"] = [p.floor for p in planners]
             run["final_changes"] = int(final_changes[0])
+            run["time_eater_only"] = args.time_eater
         if not args.actions:
             run.pop("actions")
         print(json.dumps({"profile": profile, **run}))
@@ -232,6 +235,9 @@ def main():
         type=int,
         help="After this many changes on floor 50, hand play back to the student",
     )
+    parser.add_argument(
+        "--time-eater", action="store_true", help="Restrict floor 50 search to Time Eater"
+    )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--values", type=Path, default=ROOT / "relic_scores.json")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -250,6 +256,8 @@ def main():
         args.change_limit < 0 or 50 not in (args.boss_search or [])
     ):
         parser.error("Use a nonnegative --change-limit with --boss-search 50")
+    if args.time_eater and 50 not in (args.boss_search or []):
+        parser.error("Use --time-eater with --boss-search 50")
     if args.output is None:
         args.output = ROOT if args.evaluate else ROOT / "screen"
     torch.set_num_threads(1)

@@ -2,8 +2,15 @@
 
 import numpy as np
 import torch
+from sts_env import vocab_names
 
 from .combat_value import TurnFeatures, TurnValue
+
+TIME_EATER = vocab_names()["encounter"].index("Time Eater") + 1
+
+
+def time_eater(schema, obs):
+    return obs["scalars"][:, schema.col("scalars", "act_boss_id")] == TIME_EATER
 
 
 class SilentRollout:

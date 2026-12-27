@@ -16,7 +16,7 @@ from scripts.silent_ascent import Choices
 from scripts.silent_credit_eval import cleared
 from scripts.silent_credit_train import Simulator
 from stsbot.a20.environment import config_for
-from stsbot.a20.silent_rollout import SilentRollout
+from stsbot.a20.silent_rollout import SilentRollout, time_eater
 from stsbot.cli import positive
 
 
@@ -80,7 +80,7 @@ def starts(game, rows, floor):
 
 
 @torch.inference_mode()
-def branch(rows, profile, floor, plan, trials, turns, device):
+def branch(rows, profile, floor, plan, trials, turns, device, *, time_only=False):
     sim = Simulator(SimpleNamespace(batch=len(rows), seed=2026, device=device))
     game = sim.game
     rule = Choices(game.schema, profile)
@@ -105,6 +105,14 @@ def branch(rows, profile, floor, plan, trials, turns, device):
         raise ValueError("Unknown plan")
     live = np.ones(len(rows), bool)
     output = [None] * len(rows)
+    if time_only:
+        if floor != 50:
+            raise ValueError("Time Eater can only be selected on floor 50")
+        live = time_eater(game.schema, game.observe())
+        for i in np.flatnonzero(~live):
+            output[i] = {**rows[i], "fork": stops[i]}
+        if not live.any():
+            return output
     for tick in range(3000):
         obs = game.observe()
         level = obs["scalars"][:, col]
@@ -161,13 +169,16 @@ def main():
     parser.add_argument("--floor", type=int, choices=(33, 50), default=50)
     parser.add_argument("--plan", choices=("rollout", "finisher", "none"), default="rollout")
     parser.add_argument("--profile", default="rest_draft")
+    parser.add_argument(
+        "--time-eater", action="store_true", help="Only branch against Time Eater on floor 50"
+    )
     parser.add_argument("--trials", type=positive, default=2)
     parser.add_argument("--turns", type=positive, default=2)
     parser.add_argument("--batch", type=positive, default=512)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
-    if args.plan == "finisher" and args.floor != 50:
-        parser.error("The finisher targets Act III bosses only")
+    if (args.plan == "finisher" or args.time_eater) and args.floor != 50:
+        parser.error("This option targets Act III bosses only")
     torch.set_num_threads(1)
     base = read(args.source)
     if args.dest.resolve() == args.source.resolve():
@@ -177,7 +188,14 @@ def main():
     for start in range(0, len(entrants), args.batch):
         batch = entrants[start : start + args.batch]
         for r in branch(
-            batch, args.profile, args.floor, args.plan, args.trials, args.turns, args.device
+            batch,
+            args.profile,
+            args.floor,
+            args.plan,
+            args.trials,
+            args.turns,
+            args.device,
+            time_only=args.time_eater,
         ):
             out[r["index"]] = r
     for row in out:

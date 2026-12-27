@@ -32,6 +32,23 @@ def test_measured_gains_match_the_paired_archive(pair):
     assert not actual["gate"]["promote"]
 
 
+def test_repeated_panel_matches_all_recorded_metrics(pair):
+    combined = json.loads((SUMMIT / "pooled.json").read_text(encoding="utf8"))
+    before, after = [
+        initial
+        + [
+            row
+            for seed in combined["seeds"][1:]
+            for row in read(SUMMIT / f"fast-{profile}-a0-{seed}-1024.jsonl.gz")
+        ]
+        for initial, profile in zip(pair, ("rest_draft", "rest_draft_craft"), strict=True)
+    ]
+    assert combined["seeds"] == [681235, 681236, 681237]
+    assert len({r["game_seed"] for r in before}) == 3072
+    assert compare(before, before) == combined["reference"]
+    assert compare(after, before) == combined["candidate"]
+
+
 def test_craft_credits_record_real_changes_and_reject_wrong_control(pair):
     schema = Runs(1, 0, character="silent", ascension=0).schema
     before, after = (rows[1] for rows in pair)

@@ -13,7 +13,7 @@ from scripts.silent_credit_train import Simulator
 from scripts.silent_summit import branch, starts
 from scripts.silent_summit_report import verify_runs
 from stsbot.a20.environment import Runs
-from stsbot.a20.silent_rollout import SilentRollout
+from stsbot.a20.silent_rollout import SilentRollout, time_eater
 
 
 @pytest.fixture(scope="module")
@@ -68,6 +68,15 @@ def test_reject_incomplete_control_or_absent_floor(archived):
         starts(game, [dict(row, actions=row["actions"][:-1])], 50)
     with pytest.raises(ValueError, match="Missing boss"):
         starts(game, [row], 55)
+
+
+def test_time_eater_filter_keeps_all_other_actions(archived):
+    rows = [archived[18], archived[43]]
+    game = Runs(2, 0, character="silent", ascension=0)
+    stops = starts(game, rows, 50)
+    assert time_eater(game.schema, game.observe()).tolist() == [True, False]
+    untouched = branch(rows[1:], "rest_draft", 50, "rollout", 2, 2, "cpu", time_only=True)
+    assert untouched == [{**rows[1], "fork": stops[1]}]
 
 
 def test_search_is_legal_and_preserves_the_real_episode(archived):
