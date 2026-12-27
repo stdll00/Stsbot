@@ -1,0 +1,708 @@
+{
+  "primary": {
+    "n": 408,
+    "at_least_one_win_including_archive": 36,
+    "relative_to_control": {
+      "baseline": {
+        "wins": 10,
+        "gained": 7,
+        "lost": 2,
+        "p": 0.179688
+      },
+      "control": {
+        "wins": 5,
+        "gained": 0,
+        "lost": 0,
+        "p": 1.0
+      },
+      "policy": {
+        "wins": 12,
+        "gained": 10,
+        "lost": 3,
+        "p": 0.092285
+      },
+      "continued": {
+        "wins": 14,
+        "gained": 11,
+        "lost": 2,
+        "p": 0.022461
+      },
+      "best": {
+        "wins": 25,
+        "gained": 20,
+        "lost": 0
+      },
+      "extended": {
+        "wins": 27,
+        "gained": 24,
+        "lost": 2
+      },
+      "through12": {
+        "wins": 33,
+        "gained": 28,
+        "lost": 0
+      },
+      "any_experiment": {
+        "wins": 34,
+        "gained": 29,
+        "lost": 0
+      }
+    },
+    "relative_to_baseline": {
+      "baseline": {
+        "wins": 10,
+        "gained": 0,
+        "lost": 0,
+        "p": 1.0
+      },
+      "control": {
+        "wins": 5,
+        "gained": 2,
+        "lost": 7,
+        "p": 0.179688
+      },
+      "policy": {
+        "wins": 12,
+        "gained": 7,
+        "lost": 5,
+        "p": 0.774414
+      },
+      "continued": {
+        "wins": 14,
+        "gained": 8,
+        "lost": 4,
+        "p": 0.387695
+      },
+      "best": {
+        "wins": 25,
+        "gained": 18,
+        "lost": 3
+      },
+      "extended": {
+        "wins": 27,
+        "gained": 19,
+        "lost": 2
+      },
+      "through12": {
+        "wins": 33,
+        "gained": 25,
+        "lost": 2
+      },
+      "any_experiment": {
+        "wins": 34,
+        "gained": 26,
+        "lost": 2
+      }
+    },
+    "continued_vs_policy": {
+      "wins": 14,
+      "gained": 6,
+      "lost": 4,
+      "p": 0.753906
+    },
+    "turn4": {
+      "control": {
+        "n": 150,
+        "mean_hp": 24.55,
+        "mean_heart_hp": 649.68
+      },
+      "policy": {
+        "n": 182,
+        "mean_hp": 30.84,
+        "mean_heart_hp": 617.98
+      }
+    },
+    "recorded_continuations": 927,
+    "examples": [
+      {
+        "seed": "4352260766136987417",
+        "hp": 43,
+        "won": [
+          "policy",
+          "continued",
+          "best",
+          "extended"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "117314634581096997",
+        "hp": 80,
+        "won": [
+          "best",
+          "extended"
+        ],
+        "source": "recorded-2"
+      },
+      {
+        "seed": "4336814044846751918",
+        "hp": 53,
+        "won": [
+          "policy",
+          "best",
+          "extended"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "5427037173755867477",
+        "hp": 79,
+        "won": [
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "6976835985045142377",
+        "hp": 75,
+        "won": [
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "8580896726076867358",
+        "hp": 11,
+        "won": [
+          "policy",
+          "continued",
+          "best",
+          "extended"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "8289173813042898338",
+        "hp": 64,
+        "won": [
+          "baseline",
+          "policy",
+          "continued",
+          "best",
+          "extended"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "8790190048380725539",
+        "hp": 39,
+        "won": [
+          "best"
+        ],
+        "source": "recorded-3"
+      },
+      {
+        "seed": "9146242301329427537",
+        "hp": 67,
+        "won": [
+          "best",
+          "extended"
+        ],
+        "source": "recorded-1"
+      },
+      {
+        "seed": "7246484548821093199",
+        "hp": 21,
+        "won": [
+          "policy",
+          "best"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "7731392679677047397",
+        "hp": 35,
+        "won": [
+          "continued",
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "1531121323181037058",
+        "hp": 78,
+        "won": [
+          "baseline",
+          "control",
+          "continued",
+          "best",
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "8258858059920753877",
+        "hp": 73,
+        "won": [
+          "baseline"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "8507276011230178818",
+        "hp": 23,
+        "won": [
+          "control",
+          "best"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "4756738430581946519",
+        "hp": 69,
+        "won": [
+          "baseline",
+          "continued",
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "2286867748737346739",
+        "hp": 68,
+        "won": [
+          "continued",
+          "best",
+          "extended"
+        ],
+        "source": "recorded-4"
+      },
+      {
+        "seed": "5969056645905401039",
+        "hp": 68,
+        "won": [
+          "best",
+          "extended"
+        ],
+        "source": "recorded-1"
+      },
+      {
+        "seed": "8519391634300372379",
+        "hp": 66,
+        "won": [
+          "baseline",
+          "best",
+          "extended"
+        ],
+        "source": "recorded-1"
+      },
+      {
+        "seed": "69862199694312317",
+        "hp": 65,
+        "won": [
+          "control",
+          "best"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "8426400405750249419",
+        "hp": 78,
+        "won": [
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "6481333219517269159",
+        "hp": 82,
+        "won": [
+          "continued"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "9087206004357046078",
+        "hp": 46,
+        "won": [
+          "policy",
+          "best",
+          "extended"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "6636950495635266658",
+        "hp": 50,
+        "won": [
+          "baseline"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "1206922373885743117",
+        "hp": 67,
+        "won": [
+          "continued",
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "2274347069284179958",
+        "hp": 55,
+        "won": [
+          "policy",
+          "continued",
+          "best",
+          "extended"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "557296498453418979",
+        "hp": 61,
+        "won": [
+          "best"
+        ],
+        "source": "recorded-1"
+      },
+      {
+        "seed": "2651047511365265238",
+        "hp": 33,
+        "won": [
+          "baseline",
+          "policy",
+          "best",
+          "extended"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "5902725818896155219",
+        "hp": 61,
+        "won": [
+          "best",
+          "extended"
+        ],
+        "source": "recorded-1"
+      },
+      {
+        "seed": "1124779559745199698",
+        "hp": 75,
+        "won": [
+          "best",
+          "extended"
+        ],
+        "source": "recorded-1"
+      },
+      {
+        "seed": "7065110904832394758",
+        "hp": 68,
+        "won": [
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "8361232371734785077",
+        "hp": 48,
+        "won": [
+          "policy",
+          "continued",
+          "best"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "1516160632855289578",
+        "hp": 61,
+        "won": [
+          "baseline",
+          "control",
+          "policy",
+          "continued",
+          "best",
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "5371822433687001339",
+        "hp": 55,
+        "won": [
+          "baseline",
+          "policy",
+          "continued",
+          "best",
+          "extended"
+        ],
+        "source": "policy"
+      },
+      {
+        "seed": "2481154625195753358",
+        "hp": 30,
+        "won": [
+          "best",
+          "extended"
+        ],
+        "source": "recorded-2"
+      },
+      {
+        "seed": "9034873231754699678",
+        "hp": 32,
+        "won": [
+          "extended"
+        ],
+        "source": "control"
+      },
+      {
+        "seed": "554148956770910918",
+        "hp": 88,
+        "won": [
+          "baseline",
+          "control",
+          "policy",
+          "continued",
+          "best",
+          "extended"
+        ],
+        "source": "control"
+      }
+    ],
+    "sources": {
+      "policy": 10,
+      "recorded-2": 2,
+      "recorded-3": 1,
+      "recorded-1": 6,
+      "control": 5,
+      "recorded-4": 1
+    }
+  },
+  "repeat": {
+    "n": 268,
+    "at_least_one_win_including_archive": 17,
+    "relative_to_control": {
+      "baseline": {
+        "wins": 7,
+        "gained": 5,
+        "lost": 0,
+        "p": 0.0625
+      },
+      "control": {
+        "wins": 2,
+        "gained": 0,
+        "lost": 0,
+        "p": 1.0
+      },
+      "policy": {
+        "wins": 7,
+        "gained": 6,
+        "lost": 1,
+        "p": 0.125
+      },
+      "continued": {
+        "wins": 14,
+        "gained": 13,
+        "lost": 1,
+        "p": 0.001831
+      },
+      "any_experiment": {
+        "wins": 16,
+        "gained": 14,
+        "lost": 0
+      }
+    },
+    "relative_to_baseline": {
+      "baseline": {
+        "wins": 7,
+        "gained": 0,
+        "lost": 0,
+        "p": 1.0
+      },
+      "control": {
+        "wins": 2,
+        "gained": 0,
+        "lost": 5,
+        "p": 0.0625
+      },
+      "policy": {
+        "wins": 7,
+        "gained": 4,
+        "lost": 4,
+        "p": 1.0
+      },
+      "continued": {
+        "wins": 14,
+        "gained": 9,
+        "lost": 2,
+        "p": 0.06543
+      },
+      "any_experiment": {
+        "wins": 16,
+        "gained": 10,
+        "lost": 1
+      }
+    },
+    "continued_vs_policy": {
+      "wins": 14,
+      "gained": 8,
+      "lost": 1,
+      "p": 0.039062
+    },
+    "turn4": {
+      "control": {
+        "n": 90,
+        "mean_hp": 27.17,
+        "mean_heart_hp": 653.29
+      },
+      "policy": {
+        "n": 112,
+        "mean_hp": 31.48,
+        "mean_heart_hp": 617.13
+      }
+    },
+    "recorded_continuations": 0,
+    "examples": [
+      {
+        "seed": "9476686379092406573",
+        "hp": 75,
+        "won": [
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "10144718016445148354",
+        "hp": 39,
+        "won": [
+          "baseline",
+          "policy",
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "14684705368235100364",
+        "hp": 92,
+        "won": [
+          "baseline",
+          "control",
+          "policy",
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "9518690992953438346",
+        "hp": 84,
+        "won": [
+          "policy",
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "16289221680718149284",
+        "hp": 63,
+        "won": [
+          "baseline"
+        ],
+        "source": null
+      },
+      {
+        "seed": "12050024792340223032",
+        "hp": 78,
+        "won": [
+          "baseline",
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "12070744706225258416",
+        "hp": 38,
+        "won": [
+          "baseline",
+          "policy",
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "10007194372517346732",
+        "hp": 78,
+        "won": [
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "15659228473018996650",
+        "hp": 45,
+        "won": [
+          "baseline",
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "10002515494617918607",
+        "hp": 88,
+        "won": [
+          "baseline",
+          "control"
+        ],
+        "source": null
+      },
+      {
+        "seed": "12472440443508027242",
+        "hp": 29,
+        "won": [
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "14952364912399337315",
+        "hp": 55,
+        "won": [
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "10974538360522515718",
+        "hp": 55,
+        "won": [
+          "policy",
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "15448815398293615124",
+        "hp": 64,
+        "won": [
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "12466630702072330701",
+        "hp": 89,
+        "won": [
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "13446458776628528275",
+        "hp": 21,
+        "won": [
+          "policy",
+          "continued"
+        ],
+        "source": null
+      },
+      {
+        "seed": "17735668641119951994",
+        "hp": 31,
+        "won": [
+          "policy"
+        ],
+        "source": null
+      }
+    ]
+  }
+}
