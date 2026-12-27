@@ -34,6 +34,9 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
     if "elite" in profile:
         release["search"]["eliteSearch"] = {"threshold": 1.01, "turns": 2, "trials": 2}
         profile.remove("elite")
+    if "spear" in profile:
+        release["search"]["spearSearch"] = True
+        profile.remove("spear")
     counts = {"moves": [], "elite_searches": 0}
     prefix = []
     if before is not None:
@@ -113,6 +116,8 @@ def main():
         "rest",
         "key",
         "draft",
+        "planned",
+        "spear",
         "potion",
         "relic",
         "elite",
@@ -126,7 +131,9 @@ def main():
         parser.error("Expected a combination of " + ", ".join(sorted(allowed)))
     if len({"route", "rest", "key"} & set(parts)) > 1:
         parser.error("Only one route policy can be active")
-    for first, second in (("draft", "scaling"), ("craft", "fitted"), ("potion", "finisher")):
+    if len({"draft", "scaling", "planned"} & set(parts)) > 1:
+        parser.error("Choose only one card reward policy")
+    for first, second in (("craft", "fitted"), ("potion", "finisher")):
         if {first, second} <= set(parts):
             parser.error(f"Choose only one of {first} and {second}")
     arm = "climb-" + args.profile

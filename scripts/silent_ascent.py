@@ -53,6 +53,10 @@ class Choices:
                 from stsbot.a20.silent_draft import SilentDraft
 
                 add(SilentDraft(schema), "CARD_REWARD")
+            elif name == "planned":
+                from stsbot.a20.silent_plan_draft import PlanDraft
+
+                add(PlanDraft(schema), "CARD_REWARD")
             elif name == "scaling":
                 from stsbot.a20.silent_scaling import SilentScaling
 
@@ -114,6 +118,13 @@ def screen(args, profile):
         json.loads(args.values.read_text(encoding="utf8"))["values"] if "relic" in profile else None
     )
     rule = Choices(sim.game.schema, profile, values)
+    learned = None
+    if getattr(args, "boss_plan", None):
+        from scripts.silent_plans import LivePlans
+
+        if sim.game.schema.code("decision_kind", "COMBAT_TURN") in rule.policies:
+            raise ValueError("Use a profile without combat overrides for learned planning")
+        learned = LivePlans(sim.game.schema, args.boss_plan, sim.device)
     planners = []
     if getattr(args, "boss_search", None):
         from scripts.model_versions import CITY_VALUE, SILENT_VALUE
@@ -134,6 +145,10 @@ def screen(args, profile):
     with torch.inference_mode():
         for t in range(plays.shape[1]):
             moves = sim.moves(active)
+            if learned:
+                old = int(moves[0])
+                moves[0] = learned.choose(sim.game.observe(), old, seeds[0], plays[0, :t])
+                changes[0] += int(moves[0] != old)
             for planner in planners:
                 prior = moves
                 search = active
@@ -180,6 +195,8 @@ def screen(args, profile):
     if args.game is not None:
         run = rows[0]
         run.pop("index")
+        if learned:
+            run["boss_plan"] = learned.log
         if planners:
             run["boss_search"] = [p.floor for p in planners]
             run["final_changes"] = int(final_changes[0])
@@ -224,6 +241,9 @@ def main():
     )
     parser.add_argument("--actions", action="store_true", help="Print action IDs for --game")
     parser.add_argument(
+        "--boss-plan", type=Path, help="Use a fitted Silent boss policy for one --game"
+    )
+    parser.add_argument(
         "--boss-search",
         action="append",
         type=int,
@@ -248,6 +268,8 @@ def main():
         args.games = 1
     elif args.actions:
         parser.error("--actions requires --game")
+    if args.boss_plan and (args.game is None or args.boss_search):
+        parser.error("Use --boss-plan with --game and without --boss-search")
     if args.boss_search and (
         args.game is None or len(set(args.boss_search)) != len(args.boss_search)
     ):

@@ -1,0 +1,251 @@
+{
+  "seed": 681262,
+  "screen": false,
+  "verified": true,
+  "fork": null,
+  "arms": {
+    "fast-rest_draft_craft-a0-681262-512": {
+      "n": 512,
+      "metrics": {
+        "act2": {
+          "count": 483,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "act3": {
+          "count": 316,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "floor50": {
+          "count": 265,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "clear": {
+          "count": 126,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "heart": {
+          "count": 94,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "kill": {
+          "count": 4,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        }
+      },
+      "gate": {
+        "clears": 126,
+        "episodes": 512,
+        "lower95": 0.210765,
+        "promote": false
+      },
+      "bosses": {
+        "33": {
+          "Automaton": {
+            "arrivals": 156,
+            "wins": 119
+          },
+          "Champ": {
+            "arrivals": 150,
+            "wins": 95
+          },
+          "Collector": {
+            "arrivals": 144,
+            "wins": 102
+          }
+        },
+        "50": {
+          "Awakened One": {
+            "arrivals": 89,
+            "wins": 49
+          },
+          "Donu and Deca": {
+            "arrivals": 82,
+            "wins": 42
+          },
+          "Time Eater": {
+            "arrivals": 94,
+            "wins": 35
+          }
+        }
+      },
+      "logged_interventions": {
+        "moves": 5439,
+        "combat": 0
+      }
+    },
+    "plans-681262": {
+      "n": 512,
+      "metrics": {
+        "act2": {
+          "count": 483,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "act3": {
+          "count": 315,
+          "gain": 4,
+          "loss": 5,
+          "p": 1.0
+        },
+        "floor50": {
+          "count": 263,
+          "gain": 2,
+          "loss": 4,
+          "p": 0.6875
+        },
+        "clear": {
+          "count": 124,
+          "gain": 1,
+          "loss": 3,
+          "p": 0.625
+        },
+        "heart": {
+          "count": 93,
+          "gain": 0,
+          "loss": 1,
+          "p": 1.0
+        },
+        "kill": {
+          "count": 4,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        }
+      },
+      "gate": {
+        "clears": 124,
+        "episodes": 512,
+        "lower95": 0.207087,
+        "promote": false
+      },
+      "bosses": {
+        "33": {
+          "Automaton": {
+            "arrivals": 156,
+            "wins": 119
+          },
+          "Champ": {
+            "arrivals": 150,
+            "wins": 94
+          },
+          "Collector": {
+            "arrivals": 144,
+            "wins": 102
+          }
+        },
+        "50": {
+          "Awakened One": {
+            "arrivals": 88,
+            "wins": 48
+          },
+          "Donu and Deca": {
+            "arrivals": 82,
+            "wins": 42
+          },
+          "Time Eater": {
+            "arrivals": 93,
+            "wins": 34
+          }
+        }
+      },
+      "logged_interventions": {
+        "moves": 5436,
+        "combat": 41
+      }
+    },
+    "unique-plans-681262": {
+      "n": 512,
+      "metrics": {
+        "act2": {
+          "count": 483,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "act3": {
+          "count": 316,
+          "gain": 3,
+          "loss": 3,
+          "p": 1.0
+        },
+        "floor50": {
+          "count": 264,
+          "gain": 1,
+          "loss": 2,
+          "p": 1.0
+        },
+        "clear": {
+          "count": 126,
+          "gain": 1,
+          "loss": 1,
+          "p": 1.0
+        },
+        "heart": {
+          "count": 93,
+          "gain": 0,
+          "loss": 1,
+          "p": 1.0
+        },
+        "kill": {
+          "count": 4,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        }
+      },
+      "gate": {
+        "clears": 126,
+        "episodes": 512,
+        "lower95": 0.210765,
+        "promote": false
+      },
+      "bosses": {
+        "33": {
+          "Automaton": {
+            "arrivals": 156,
+            "wins": 119
+          },
+          "Champ": {
+            "arrivals": 150,
+            "wins": 95
+          },
+          "Collector": {
+            "arrivals": 144,
+            "wins": 102
+          }
+        },
+        "50": {
+          "Awakened One": {
+            "arrivals": 89,
+            "wins": 49
+          },
+          "Donu and Deca": {
+            "arrivals": 82,
+            "wins": 42
+          },
+          "Time Eater": {
+            "arrivals": 93,
+            "wins": 35
+          }
+        }
+      },
+      "logged_interventions": {
+        "moves": 5439,
+        "combat": 23
+      }
+    }
+  }
+}

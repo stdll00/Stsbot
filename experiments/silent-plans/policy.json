@@ -1,0 +1,94 @@
+{
+  "seed": 681235,
+  "games": 1024,
+  "trials": 3,
+  "policy": {
+    "Champ": {
+      "minimum": 1,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 58,
+          "gain": 5,
+          "loss": 3
+        },
+        {
+          "minimum": 2,
+          "changes": 8,
+          "gain": 1,
+          "loss": 1
+        },
+        {
+          "minimum": 3,
+          "changes": 1,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 4,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    },
+    "Automaton": {
+      "minimum": 4,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 81,
+          "gain": 12,
+          "loss": 16
+        },
+        {
+          "minimum": 2,
+          "changes": 16,
+          "gain": 3,
+          "loss": 6
+        },
+        {
+          "minimum": 3,
+          "changes": 2,
+          "gain": 1,
+          "loss": 1
+        },
+        {
+          "minimum": 4,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    },
+    "Time Eater": {
+      "minimum": 2,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 43,
+          "gain": 4,
+          "loss": 4
+        },
+        {
+          "minimum": 2,
+          "changes": 8,
+          "gain": 2,
+          "loss": 1
+        },
+        {
+          "minimum": 3,
+          "changes": 2,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 4,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "seed": 681235,
+  "games": 1024,
+  "trials": 3,
+  "policy": {
+    "Champ": {
+      "minimum": 4,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 17,
+          "gain": 0,
+          "loss": 2
+        },
+        {
+          "minimum": 2,
+          "changes": 1,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 3,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 4,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    },
+    "Automaton": {
+      "minimum": 1,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 29,
+          "gain": 7,
+          "loss": 3
+        },
+        {
+          "minimum": 2,
+          "changes": 13,
+          "gain": 4,
+          "loss": 3
+        },
+        {
+          "minimum": 3,
+          "changes": 2,
+          "gain": 1,
+          "loss": 0
+        },
+        {
+          "minimum": 4,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    },
+    "Time Eater": {
+      "minimum": 1,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 20,
+          "gain": 3,
+          "loss": 2
+        },
+        {
+          "minimum": 2,
+          "changes": 6,
+          "gain": 1,
+          "loss": 2
+        },
+        {
+          "minimum": 3,
+          "changes": 1,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 4,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    },
+    "Collector": {
+      "minimum": 3,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 41,
+          "gain": 8,
+          "loss": 8
+        },
+        {
+          "minimum": 2,
+          "changes": 14,
+          "gain": 5,
+          "loss": 3
+        },
+        {
+          "minimum": 3,
+          "changes": 4,
+          "gain": 4,
+          "loss": 0
+        },
+        {
+          "minimum": 4,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    },
+    "Donu and Deca": {
+      "minimum": 4,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 21,
+          "gain": 3,
+          "loss": 3
+        },
+        {
+          "minimum": 2,
+          "changes": 5,
+          "gain": 2,
+          "loss": 2
+        },
+        {
+          "minimum": 3,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 4,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    },
+    "Awakened One": {
+      "minimum": 4,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 29,
+          "gain": 4,
+          "loss": 4
+        },
+        {
+          "minimum": 2,
+          "changes": 3,
+          "gain": 1,
+          "loss": 2
+        },
+        {
+          "minimum": 3,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 4,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    }
+  },
+  "threat": true
+}
