@@ -20,7 +20,7 @@ from stsbot.a20.student import Student
 from stsbot.cli import positive, seed_value
 
 
-def parents(task):
+def parents(task, *, level=0):
     seed, indices = task
     torch.set_num_threads(1)
     rows = [
@@ -28,20 +28,23 @@ def parents(task):
             "seed": seed,
             "index": i,
             "game_seed": int(train_seed(seed, 0, i)),
-            "ascension": 0,
+            "ascension": level,
             "actions": [],
         }
         for i in indices
     ]
-    games = Runs(len(rows), seed, [r["game_seed"] for r in rows], "defect", ascension=0)
+    games = Runs(len(rows), seed, [r["game_seed"] for r in rows], "defect", ascension=level)
     policy = SmallPolicy(games, Student.load(MODEL, "defect"), "defect-act1")
-    policy.defect.use_beyond_policy()
+    if level == 20:
+        policy.defect.use_pre_heart_policy()
+    else:
+        policy.defect.use_beyond_policy()
     return finish(games, policy, rows, target=2)
 
 
-def offers(batch):
+def offers(batch, *, level=0):
     groups = []
-    for parent, step, choices, obs, i, schema in reward_positions(batch, 0, 33):
+    for parent, step, choices, obs, i, schema in reward_positions(batch, level, 33):
         prior = parent["actions"][step]
         if prior not in choices:
             continue  # e.g. Singing Bowl
@@ -63,9 +66,9 @@ def offers(batch):
     return groups
 
 
-def branch(batch):
-    groups = offers(batch)
-    continue_offers(groups, level=0, act=2)
+def branch(batch, *, level=0):
+    groups = offers(batch, level=level)
+    continue_offers(groups, level=level, act=2, target=4 if level == 20 else None)
     # The parent file already holds the prefix.
     return [
         {"game_seed": g["game_seed"], "step": len(g["actions"]), "branches": g["branches"]}
@@ -78,27 +81,27 @@ def read(path):
         return list(map(json.loads, f))
 
 
-def batches(rows):
+def batches(rows, *, level=0):
     if not rows:
         raise ValueError("No training parents")
     for i, r in enumerate(rows):
         if (
-            r["ascension"] != 0
+            r["ascension"] != level
             or r["index"] != i
             or r["seed"] != rows[0]["seed"]
             or r["game_seed"] != train_seed(r["seed"], 0, i)
         ):
-            raise ValueError("Invalid A0 training cohort")
+            raise ValueError(f"Invalid A{level} training cohort")
     winners = [r for r in rows if r["clear"]]
     return [winners[i : i + 40] for i in range(0, len(winners), 40)]
 
 
-def validate(rows, trials):
-    """Replay the parents and every forced alternative before fitting any score."""
-    tasks = batches(rows)
-    verify(rows, 0, 2)
+def match_offers(rows, trials, level):
+    """Verify training prefixes and match trials to every legal card and skip."""
+    tasks = batches(rows, level=level)
+    verify(rows, level, 2)
     groups = []
-    expected = (g for batch in tasks for g in offers(batch))
+    expected = (g for batch in tasks for g in offers(batch, level=level))
     for g, trial in zip(expected, trials, strict=True):
         if (
             g["game_seed"] != trial["game_seed"]
@@ -107,9 +110,15 @@ def validate(rows, trials):
             != [(b["action"], b["card"]) for b in trial["branches"]]
         ):
             raise ValueError("Mismatched prefix, card or skip")
-        groups.append(dict(g, branches=trial["branches"], ascension=0))
+        groups.append(dict(g, branches=trial["branches"], ascension=level))
     if not groups:
         raise ValueError("No matched offers")
+    return groups
+
+
+def validate(rows, trials):
+    """Replay the parents and every forced alternative before fitting any score."""
+    groups = match_offers(rows, trials, 0)
     for i in range(0, len(groups), 32):
         verify(
             [
@@ -125,7 +134,7 @@ def validate(rows, trials):
     return groups
 
 
-def weights(groups):
+def weights(groups, *, label="clear"):
     """Fit within-offer differences so a strong parent cannot inflate all its cards."""
     keys = sorted({k for g in groups for row in g["design"].values() for k in row})
     columns = {k: i for i, k in enumerate(keys)}
@@ -138,7 +147,7 @@ def weights(groups):
         for b in group["branches"]:
             for k, value in group["design"][b["action"]].items():
                 x[i, columns[k]] = value
-            y[i] = b["clear"]
+            y[i] = b[label]
             i += 1
         x[start:i] -= x[start:i].mean(axis=0)
         y[start:i] -= y[start:i].mean()

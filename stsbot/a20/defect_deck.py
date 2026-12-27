@@ -2,7 +2,15 @@
 
 import numpy as np
 
-from .defect_city import FROST, deck_counts, features, learned_weights, offers, recommend
+from .defect_city import (
+    FROST,
+    deck_counts,
+    endgame_weights,
+    features,
+    learned_weights,
+    offers,
+    recommend,
+)
 from .tactics import CARDS, RELICS, SOURCE, VERB
 
 PURGE = (
@@ -50,6 +58,8 @@ class DeckBuilder:
         self.schema = schema
         self.beyond_support = True
         self.city_draft = True
+        # The A20 fit did not increase Heart kills out of fold. Keep it opt-in.
+        self.heart_draft = False
         self.shop_ascension = 0
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.deck = schema.code("loc", "DECK")
@@ -162,15 +172,16 @@ class DeckBuilder:
         chosen = prefer(order)
         if third_shop:
             return self.purchase(obs, i, legal, cards, deck, chosen)
-        if (
-            self.city_draft
-            and kind == self.reward
-            and state[self.s["floor"]] == 33
-            and state[self.s["act"]] == 2
-            and state[self.s["ascension"]] == 0
-        ):
+        if kind == self.reward and state[self.s["floor"]] == 33 and state[self.s["act"]] == 2:
+            level = state[self.s["ascension"]]
+            if self.city_draft and level == 0:
+                weights = learned_weights()
+            elif self.heart_draft and level == 20:
+                weights = endgame_weights()
+            else:
+                return chosen
             design = features(offers(obs, i), chosen, deck, state[self.s["energy_master"]])
-            return recommend(design, chosen, learned_weights())
+            return recommend(design, chosen, weights)
         return chosen
 
     def apply(self, obs, active, actions):

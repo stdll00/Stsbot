@@ -17,7 +17,18 @@ from stsbot.a20.student import Student
 from stsbot.cli import positive
 
 
-def resume(batch, level, target, strategy, *, start_act=None, merged=False, beyond=False):
+def resume(
+    batch,
+    level,
+    target,
+    strategy,
+    *,
+    start_act=None,
+    merged=False,
+    beyond=False,
+    pre_heart=False,
+    spire_only=False,
+):
     torch.set_num_threads(1)
     games = Runs(len(batch), 0, character="defect", ascension=level)
     episodes, _ = replay_episodes(
@@ -44,6 +55,10 @@ def resume(batch, level, target, strategy, *, start_act=None, merged=False, beyo
         policy.defect.use_merged_policy()
     elif beyond:
         policy.defect.use_beyond_policy()
+    elif pre_heart:
+        policy.defect.use_pre_heart_policy()
+    elif spire_only:
+        policy.defect.use_spire_policy()
     return finish(games, policy, rows, target=target)
 
 

@@ -67,7 +67,7 @@ def collect(groups):
     return np.concatenate(examples), np.asarray(outcomes, dtype=np.int64)
 
 
-def fit(x, outcomes, device, output):
+def fit(x, outcomes, device, output, *, reference=True):
     """Split and weight by Neow start so siblings and long fights stay together."""
     seed, clear, hp = outcomes.T
     targets = np.column_stack([clear, hp.clip(0, 80) / 80, (hp >= 35) * clear])
@@ -119,6 +119,9 @@ def fit(x, outcomes, device, output):
             print(f"Epoch {epoch + 1}, dev Brier {best:.6f}", flush=True)
     test = samples("test")
     score = brier(TurnValue.load(output).to(device), test)
+    if not reference:
+        print(f"Test Brier: {score:.6f}")
+        return
     previous = TurnValue.load(MODELS / "planner" / "double.npz")
     reference = samples("test", previous.columns.numpy())
     print(f"Test Brier: A0 {score:.6f}, A20 {brier(previous.to(device), reference):.6f}")
