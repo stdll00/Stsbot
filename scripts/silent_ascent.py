@@ -14,6 +14,8 @@ from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
+A0_PRESETS = ("a0", "wave")
+
 
 class Relics:
     def __init__(self, schema, values):
@@ -37,7 +39,8 @@ class Choices:
     def __init__(self, schema, profile, values=None):
         self.kind = schema.col("scalars", "decision_kind")
         self.guard = KeyGuard(schema)
-        self.a0 = profile == "a0"
+        self.a0 = profile in A0_PRESETS
+        self.reserve = None
         self.policies = {}
 
         def add(policy, *kinds):
@@ -52,7 +55,11 @@ class Choices:
             from stsbot.a20.silent_craft import SilentCraft
             from stsbot.a20.silent_route import SilentRoute
 
-            route = SilentRoute(schema)
+            if profile == "wave":
+                from stsbot.a20.silent_potions import SilentReserve
+
+                self.reserve = SilentReserve(schema)
+            route = SilentRoute(schema, decline_ghosts=profile == "wave")
             craft = SilentCraft(schema, lean=True)
             add(route, *route.kinds)
             add(craft, *craft.kinds)
@@ -157,9 +164,19 @@ def screen(args, profile):
     final_changes = np.zeros(n, np.int32)
     rows = [None] * n
     replacements = [[] for _ in range(n)]
+    combat = [[] for _ in range(n)]
     with torch.inference_mode():
         for t in range(plays.shape[1]):
             moves = sim.moves(active)
+            if rule.reserve:
+                obs = sim.game.observe()
+                prior = moves.copy()
+                rule.reserve.retry(obs, active, moves, sim.infer)
+                sim.guard.correct(obs, active, moves, sim.infer)
+                changes += moves != prior
+                if args.evaluate:
+                    for i in np.flatnonzero(moves != prior):
+                        combat[i].append([t, int(prior[i]), int(moves[i])])
             if learned:
                 old = int(moves[0])
                 moves[0] = learned.choose(sim.game.observe(), old, seeds[0], plays[0, :t])
@@ -202,6 +219,8 @@ def screen(args, profile):
                         seed=args.seed,
                         interventions={"moves": replacements[i]},
                     )
+                    if rule.reserve:
+                        rows[i]["interventions"]["combat"] = combat[i]
                 active[i] = False
             if not active.any():
                 break
@@ -218,7 +237,7 @@ def screen(args, profile):
             run["time_eater_only"] = args.time_eater
         if not args.actions:
             run.pop("actions")
-        if profile == "a0":
+        if rule.a0:
             run["act3_clear"] = cleared(run)
         print(json.dumps({"profile": profile, **run}))
         return
@@ -230,7 +249,7 @@ def screen(args, profile):
             "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows).encode(), mtime=0
         )
     )
-    if profile == "a0":
+    if rule.a0:
         print(
             json.dumps(
                 {
@@ -263,7 +282,7 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "profiles", nargs="*", default=["a0"], help="Default: a0 (Silent A0 preset)"
+        "profiles", nargs="*", default=["a0"], help="A0 presets: a0 (default), wave"
     )
     parser.add_argument("--seed", type=seed_value, default=681211)
     parser.add_argument("--games", type=positive, default=256)
@@ -317,7 +336,7 @@ def main():
     if args.time_eater and 50 not in (args.boss_search or []):
         parser.error("Use --time-eater with --boss-search 50")
     if args.output is None:
-        root = Path("runs/silent-a0") if "a0" in args.profiles else ROOT
+        root = Path("runs/silent-a0") if set(A0_PRESETS) & set(args.profiles) else ROOT
         args.output = root if args.evaluate else root / "screen"
     torch.set_num_threads(1)
     if args.game is None:

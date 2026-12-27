@@ -85,8 +85,9 @@ def replay(rows, rule):
         n = len(actions)
         args = config_for("silent", ascension=0), [int(row["game_seed"])], actions, [0, n]
         log = row.get("interventions", {}).get("moves", [])
+        saved = row.get("interventions", {}).get("combat", []) if rule.reserve else []
         obs = schema.alloc_rows(
-            n, tables=schema.obs_tables if log else ("scalars", "mask", "paths")
+            n, tables=schema.obs_tables if log or saved else ("scalars", "mask", "paths")
         )
         result = replay_games(*args, None, obs, num_threads=1)
         st = obs["scalars"]
@@ -115,6 +116,23 @@ def replay(rows, rule):
                 raise ValueError("Rule does not reproduce the intervention")
             moves[schema.enums["decision_kind"][st[t, s["decision_kind"]]]] += 1
             prev = t
+        # A retry uses the same actor on a smaller legal set. Check the trigger
+        # and the admissible set here independently of its floating-point scores.
+        prev = -1
+        for t, old, new in saved:
+            if not prev < t < n or actions[t] != new or not 0 <= old < obs["mask"].shape[1]:
+                raise ValueError("Incorrect potion intervention")
+            view = {k: v[t] for k, v in obs.items()}
+            mask = rule.reserve.restrict(view, old)
+            if (
+                not view["mask"][old]
+                or mask is None
+                or not mask[new]
+                or rule.guard.restrict(view, new)
+            ):
+                raise ValueError("Potion retry does not match the visible state")
+            moves["USE_POTION"] += 1
+            prev = t
         for name in ("emerald_key", "ruby_key"):
             f = st[st[:, s[name]] > 0, s["floor"]]
             if len(f):
@@ -132,7 +150,7 @@ def replay(rows, rule):
             counts["boss_fights"] += 1
             counts["hp_at_boss"] += int(st[at[0], s["hp"]])
             counts["deck_at_boss"] += int(st[at[0], s["deck_size"]])
-        if log:
+        if log or saved:
             counts["games_changed"] += 1
     return {"milestones": dict(counts), "interventions": dict(moves)}
 

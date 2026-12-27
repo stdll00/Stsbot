@@ -12,7 +12,7 @@ from scripts import silent_credit_eval as credit
 from scripts.ascension_search import entry
 from scripts.play_browser import parse_seed, play
 from scripts.seed_pages import bundle_students
-from scripts.silent_ascent import Choices
+from scripts.silent_ascent import A0_PRESETS, Choices
 from stsbot.a20.silent_boss import boss_release
 from stsbot.cli import positive, seed_value
 
@@ -31,7 +31,7 @@ def run(job):
 def play_candidate(arm, level, seed, index, game_seed, before=None):
     profile = arm.removeprefix("climb-").split("_")
     release = boss_release(credit.control, (2,))
-    if "a0" in profile:
+    if set(A0_PRESETS) & set(profile):
         release["search"]["a0Heart"] = True
     if "elite" in profile:
         release["search"]["eliteSearch"] = {"threshold": 1.01, "turns": 2, "trials": 2}
@@ -40,6 +40,8 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
         release["search"]["spearSearch"] = True
         profile.remove("spear")
     counts = {"moves": [], "elite_searches": 0}
+    if "wave" in profile:
+        counts["combat"] = []
     prefix = []
     if before is not None:
         if before["floor"] < 34:
@@ -61,6 +63,16 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
             if "keyGuard" in answer:
                 return answer
             old = credit.selected(obs, answer)
+            if rule.reserve:
+                mask = rule.reserve.restrict(obs, old)
+                if mask is not None:
+                    view = dict(obs, mask=mask)
+                    retry = policy(view)
+                    move = credit.selected(view, retry)
+                    if not mask[move] or rule.guard.restrict(obs, move):
+                        raise ValueError("Invalid potion replacement")
+                    counts["combat"].append([t, old, move])
+                    return {"guide": move}
             move = rule.choose(obs, old)
             if move != old:
                 counts["moves"].append([t, old, move])
@@ -98,7 +110,7 @@ def main():
         "profile",
         nargs="?",
         default="a0_spear",
-        help="Default: a0_spear (A0 with Shield and Spear search)",
+        help="A0 presets: a0, wave. Append _spear for Shield and Spear search (default: a0_spear)",
     )
     parser.add_argument(
         "--game",
@@ -116,14 +128,15 @@ def main():
     if args.game is not None and args.ladder:
         parser.error("A single game cannot qualify a policy for promotion")
     parts = args.profile.split("_")
+    preset = bool(set(parts) & set(A0_PRESETS))
     if args.output is None:
-        args.output = Path("runs/silent-a0") if "a0" in parts else credit.ROOT
-    if "a0" in parts and args.profile not in ("a0", "a0_spear"):
-        parser.error("Use a0 alone or a0_spear")
-    if "a0" in parts and args.ladder:
-        parser.error("The a0 preset is only evaluated on A0")
+        args.output = Path("runs/silent-a0") if preset else credit.ROOT
+    if preset and args.profile.removesuffix("_spear") not in A0_PRESETS:
+        parser.error("Use a single A0 preset with optional _spear")
+    if preset and args.ladder:
+        parser.error("A0 presets are only evaluated on A0")
     allowed = {
-        "a0",
+        *A0_PRESETS,
         "route",
         "rest",
         "key",
@@ -163,7 +176,7 @@ def main():
                 args.game, credit.control, folder, credit.load, "silent", ascension=0
             )
             candidate = play_candidate(arm, 0, None, None, args.game)
-            if "a0" in parts:
+            if preset:
                 for stats in (candidate, baseline):
                     stats["act3_clear"] = credit.cleared(stats)
             for key in ("index", "seed", "character", "game_seed", "actions"):
