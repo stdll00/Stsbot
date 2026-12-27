@@ -14,6 +14,7 @@ from scripts.watcher_archive import primary, trace
 from scripts.watcher_repeat import archives
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.review import describe
+from stsbot.a20.tactics import VERB
 
 DATA = Path("experiments/watcher-lines")
 
@@ -40,7 +41,7 @@ def replay(game, entry, moves, label, stats=None, *, show=False):
             hp4 = int(state[hp])
             boss4 = int(obs["monsters"][0, :, enemy].sum())
         if show:
-            name = describe({k: v[0] for k, v in obs.items()}, action)
+            name = f"[{VERB[action]}] " + describe({k: v[0] for k, v in obs.items()}, action)
             print(
                 f"{i + 1:3d}  T{t:2d}  HP {state[hp]:3d}  Heart {obs['monsters'][0, :, enemy].sum():3d}  {name}"
             )

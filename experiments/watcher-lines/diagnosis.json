@@ -1,0 +1,179 @@
+{
+  "legal": 2144,
+  "wins": 123,
+  "rescued": 13,
+  "forks": 15,
+  "won_at_fork": 2,
+  "picked_wide": 2,
+  "picked_if_rescored": 7,
+  "shared": {
+    "samples": {
+      "live": 12,
+      "loss_only": 7,
+      "missing": 26
+    },
+    "live_in_at_least_one": 9,
+    "live_in_all": 1
+  },
+  "wide": {
+    "samples": {
+      "live": 19,
+      "loss_only": 8,
+      "missing": 18
+    },
+    "live_in_at_least_one": 11,
+    "live_in_all": 2
+  },
+  "isolated": {
+    "samples": {
+      "live": 40,
+      "loss_only": 5
+    },
+    "live_in_at_least_one": 15,
+    "live_in_all": 12
+  },
+  "cases": [
+    {
+      "seed": "117314634581096997",
+      "legal": 167,
+      "wins": 23,
+      "turns": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "5427037173755867477",
+      "legal": 192,
+      "wins": 7,
+      "turns": [
+        1,
+        2,
+        6
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "6976835985045142377",
+      "legal": 280,
+      "wins": 2,
+      "turns": [
+        1
+      ],
+      "won_at_fork": 1
+    },
+    {
+      "seed": "9146242301329427537",
+      "legal": 173,
+      "wins": 5,
+      "turns": [
+        1,
+        2
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "8258858059920753877",
+      "legal": 207,
+      "wins": 5,
+      "turns": [
+        1,
+        4
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "5969056645905401039",
+      "legal": 68,
+      "wins": 3,
+      "turns": [
+        1,
+        2
+      ],
+      "won_at_fork": 1
+    },
+    {
+      "seed": "8519391634300372379",
+      "legal": 184,
+      "wins": 25,
+      "turns": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "69862199694312317",
+      "legal": 106,
+      "wins": 3,
+      "turns": [
+        1
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "8426400405750249419",
+      "legal": 165,
+      "wins": 2,
+      "turns": [
+        3
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "557296498453418979",
+      "legal": 68,
+      "wins": 1,
+      "turns": [
+        1
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "5902725818896155219",
+      "legal": 72,
+      "wins": 2,
+      "turns": [
+        1
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "1124779559745199698",
+      "legal": 151,
+      "wins": 21,
+      "turns": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "7065110904832394758",
+      "legal": 311,
+      "wins": 24,
+      "turns": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "won_at_fork": 0
+    }
+  ]
+}
