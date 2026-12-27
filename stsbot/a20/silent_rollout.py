@@ -113,7 +113,7 @@ class SilentRollout:
         starts = np.flatnonzero(np.r_[True, owners[1:] != owners[:-1]])
         high = np.maximum.reduceat(expected, starts)
         best = np.minimum.reduceat(
-            np.where(expected >= high[owners] - 1e-6, actions, 10000), starts
+            np.where(expected >= high[owners] - 1e-6, actions, obs["mask"].shape[1]), starts
         )
         result = prior.copy()
         result[slots] = best

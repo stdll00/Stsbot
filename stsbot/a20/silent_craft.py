@@ -13,7 +13,8 @@ BASIC = ("Strike_G", "Defend_G")
 class SilentCraft:
     kinds = ("SHOP", "DECK_SELECT")
 
-    def __init__(self, schema):
+    def __init__(self, schema, *, early_veto=()):
+        self.early_veto = frozenset(early_veto)
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.shop, self.select = (schema.code("decision_kind", k) for k in self.kinds)
         self.purpose = schema.enums["select_purpose"]
@@ -22,6 +23,25 @@ class SilentCraft:
         self.relic = schema.code("option_kind", "SHOP_RELIC")
 
     def choose(self, obs, prior):
+        move = self.propose(obs, prior)
+        state = obs["scalars"]
+        if (
+            self.early_veto
+            and move != prior
+            and state[self.s["decision_kind"]] == self.shop
+            and state[self.s["floor"]] < 17
+        ):
+            # The only non-card proposal made by the shop rule is removal.
+            name = (
+                CARDS[obs["cards"][SOURCE[move], 0]]
+                if VERB[move] == "SELECT_CARD"
+                else "SHOP_PURGE"
+            )
+            if name in self.early_veto:
+                return prior
+        return move
+
+    def propose(self, obs, prior):
         state = obs["scalars"]
         kind = state[self.s["decision_kind"]]
         floor = state[self.s["floor"]]

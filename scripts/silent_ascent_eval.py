@@ -108,11 +108,27 @@ def main():
     if args.game is not None and args.ladder:
         parser.error("A single game cannot qualify a policy for promotion")
     parts = args.profile.split("_")
-    allowed = {"route", "rest", "key", "draft", "potion", "relic", "elite", "base"}
+    allowed = {
+        "route",
+        "rest",
+        "key",
+        "draft",
+        "potion",
+        "relic",
+        "elite",
+        "base",
+        "craft",
+        "fitted",
+        "scaling",
+        "finisher",
+    }
     if not set(parts) <= allowed or len(parts) != len(set(parts)):
         parser.error("Expected a combination of " + ", ".join(sorted(allowed)))
     if len({"route", "rest", "key"} & set(parts)) > 1:
         parser.error("Only one route policy can be active")
+    for first, second in (("draft", "scaling"), ("craft", "fitted"), ("potion", "finisher")):
+        if {first, second} <= set(parts):
+            parser.error(f"Choose only one of {first} and {second}")
     arm = "climb-" + args.profile
     params = (
         json.loads((args.output / "relic_scores.json").read_text(encoding="utf8"))["values"]

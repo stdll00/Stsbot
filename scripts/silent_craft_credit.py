@@ -44,7 +44,11 @@ def changes(schema, before, after, cases):
         actions = row["actions"]
         if source["actions"] == actions:
             continue
-        first = next(i for i, (a, b) in enumerate(zip(source["actions"], actions)) if a != b)
+        first = next(
+            (i for i, (a, b) in enumerate(zip(source["actions"], actions)) if a != b), None
+        )
+        if first is None:
+            raise ValueError("Incomplete paired action sequence")
         ep = replay_episodes(
             cfg, [int(row["game_seed"])], actions, [0, len(actions)], [first], num_threads=1
         )[0][0]
@@ -66,6 +70,7 @@ def changes(schema, before, after, cases):
             if (
                 old == new
                 or new != actions[t]
+                or not 0 <= old < len(view["mask"])
                 or not view["mask"][old]
                 or policy.choose(view, old) != new
             ):
@@ -101,18 +106,49 @@ def summarize(cases):
     return by_kind
 
 
+def fit_early(cases):
+    """Learn when to leave an Act I shop choice to the original policy.
+
+    Count distinct runs for support, including changes whose outcome did not
+    flip. Keep the heuristic on rare proposals and ties.
+    """
+    groups = {}
+    for row in cases:
+        for (_, floor, kind, _, new), (a, b) in zip(
+            row["steps"], pairwise(row["outcomes"]), strict=True
+        ):
+            if kind != "SHOP" or floor >= 17:
+                continue
+            ids, gain = groups.setdefault(new, (set(), np.zeros(3, dtype=int)))
+            ids.add(row["index"])
+            gain += np.subtract(b, a)
+    stats = {}
+    for name, (ids, gain) in sorted(groups.items()):
+        score = int(gain @ [2, 3, 10])
+        stats[name] = {"runs": len(ids), "net": gain.tolist(), "score": score}
+    veto = [name for name, d in stats.items() if d["runs"] >= 50 and d["score"] < 0]
+    return {"stats": stats, "veto": veto}
+
+
 @torch.inference_mode()
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("dest", type=Path)
+    parser.add_argument("--fit", type=Path, help="Save the early shop policy learned on this panel")
     parser.add_argument("--seed", type=seed_value, required=True)
     parser.add_argument("--batch", type=positive, default=768)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
     if args.dest.resolve() in (args.source.resolve(), args.candidate.resolve()):
         parser.error("Choose a separate attribution archive")
+    if args.fit and args.fit.resolve() in {
+        args.source.resolve(),
+        args.candidate.resolve(),
+        args.dest.resolve(),
+    }:
+        parser.error("Choose a separate policy file")
     torch.set_num_threads(1)
     before, after = read(args.source), read(args.candidate)
     if any(eval_seed(args.seed, i) != int(r["game_seed"]) for i, r in enumerate(before)):
@@ -122,7 +158,9 @@ def main():
     pending = changes(sim.game.schema, before, after, cases)
     simulate(sim, pending, rule=Choices(sim.game.schema, "rest_draft"), outcome=milestones)
     totals = summarize(cases)
-    difference = np.sum([np.subtract(v["gain"], v["loss"]) for v in totals.values()], axis=0)
+    difference = sum(
+        (np.subtract(v["gain"], v["loss"]) for v in totals.values()), np.zeros(3, dtype=int)
+    )
     if not np.array_equal(
         difference,
         np.sum(list(map(milestones, after)), 0) - np.sum(list(map(milestones, before)), 0),
@@ -131,6 +169,10 @@ def main():
     args.dest.parent.mkdir(exist_ok=True, parents=True)
     body = json.dumps({"by_kind": totals, "cases": cases}, separators=(",", ":")).encode()
     args.dest.write_bytes(gzip.compress(body, mtime=0))
+    if args.fit:
+        policy = {"panel_seed": args.seed, **fit_early(cases)}
+        args.fit.parent.mkdir(exist_ok=True, parents=True)
+        args.fit.write_text(json.dumps(policy, indent=2) + "\n", encoding="utf8")
     print(len(cases), totals)
 
 

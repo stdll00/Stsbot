@@ -11,6 +11,7 @@ from scripts.model_versions import SILENT_VALUE
 from scripts.silent_credit_eval import ROOT
 from scripts.silent_credit_train import Simulator
 from scripts.silent_summit import branch, starts
+from scripts.silent_summit_report import verify_runs
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_rollout import SilentRollout
 
@@ -29,23 +30,35 @@ def archived():
         torch.set_num_threads(threads)
 
 
-def test_control_restores_boss_and_reproduces_both_runs(archived):
+def test_control_preserves_prefix_and_replays_the_local_policy(archived):
     rows = [archived[11], archived[43]]
     control = branch(rows, "rest_draft", 50, "none", 2, 1, "cpu")
     assert [r["fork"] for r in control] == [917, 995]
+    # Different devices can break a tie between legal plays differently.
+    # Replaying these newly inferred moves must reproduce every terminal field.
+    verify_runs(control, rows, 50)
     for source, replay in zip(rows, control, strict=True):
-        for key in (
-            "index",
-            "actions",
-            "decisions",
-            "changes",
-            "floor",
-            "outcome",
-            "hp",
-            "illegal_actions",
-        ):
-            assert replay[key] == source[key]
+        assert replay["index"] == source["index"]
+        assert replay["changes"] == source["changes"]
         assert replay["interventions"] == {**source["interventions"], "combat": []}
+
+
+def test_restored_episodes_reproduce_archived_endings_with_recorded_moves(archived):
+    rows = [archived[11], archived[43]]
+    game = Runs(2, 0, character="silent", ascension=0)
+    stops = starts(game, rows, 50)
+    lengths = [r["decisions"] - t for r, t in zip(rows, stops, strict=True)]
+    for step in range(max(lengths)):
+        moves = game.observe()["mask"].argmax(1)
+        for i, length in enumerate(lengths):
+            if step < length:
+                moves[i] = rows[i]["actions"][stops[i] + step]
+        ended = game.step(moves)["terminated"]
+        for i, length in enumerate(lengths):
+            if step < length:
+                assert bool(ended[i]) == (step + 1 == length)
+                if ended[i]:
+                    assert all(rows[i][k] == v for k, v in game.result(i).items())
 
 
 def test_reject_incomplete_control_or_absent_floor(archived):

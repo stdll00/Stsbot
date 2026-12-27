@@ -64,15 +64,17 @@ def continuations(schema, before, after, cases):
         cases.append(record)
         pos = t
         for j, (t, old, new) in enumerate(log):
+            if (j and t <= pos) or not 0 <= t < len(actions):
+                raise ValueError("Invalid combat step")
             for move in actions[pos:t]:
                 if episode.step(move):
                     raise ValueError("Past final action")
             obs = episode.observation()
             state = obs["scalars"][0]
             if (
-                t < pos
-                or actions[t] != new
+                actions[t] != new
                 or old == new
+                or not 0 <= old < obs["mask"].shape[1]
                 or not obs["mask"][0, old]
                 or state[s["floor"]] != 50
                 or state[s["decision_kind"]] != combat
@@ -190,7 +192,7 @@ def main():
             raise ValueError("Unexpected panel or seed")
     if args.eval is not None:
         cap = json.loads(args.policy.read_text(encoding="utf8"))["cap"]
-        if cap not in CAPS:
+        if cap is not None and (type(cap) is not int or cap not in CAPS):
             raise ValueError("Unsupported change limit")
     cases = attribute(args, before, after)
     totals = summarize(cases)

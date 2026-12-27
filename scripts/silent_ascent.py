@@ -57,10 +57,14 @@ class Choices:
                 from stsbot.a20.silent_scaling import SilentScaling
 
                 add(SilentScaling(schema), "CARD_REWARD")
-            elif name == "craft":
+            elif name in ("craft", "fitted"):
                 from stsbot.a20.silent_craft import SilentCraft
 
-                craft = SilentCraft(schema)
+                veto = ()
+                if name == "fitted":
+                    path = ROOT.parent / "silent-summit" / "early.json"
+                    veto = json.loads(path.read_text(encoding="utf8"))["veto"]
+                craft = SilentCraft(schema, early_veto=veto)
                 add(craft, *craft.kinds)
             elif name == "finisher":
                 from stsbot.a20.silent_finisher import SilentFinisher
