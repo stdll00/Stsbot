@@ -1,5 +1,7 @@
 # ディフェクトの焚き火、経路とボスレリック
 
+[現在のデッキ構築の評価](../../defect-deck/README.md)も参照。以下はPR #3の記録。
+
 ## 通し評価
 
 前版は `fc47cc2`、今回は Python の `--strategy defect-act1`。Apotheosis 1.6.0 で `eval_seed(98501, i)` の i = 0〜1023 を各難度でネオーから実行した。ボス到達前の敗退を含め、分母はすべて1,024件。前回の評価に使った98251は今回の開発用に回した。98501で分裂前の攻撃案を取り下げたため、この比較には方策の選択も含む。
@@ -58,11 +60,11 @@ A20で分裂案を有効にした同一条件で比較すると、[レリック�
 
 ```sh
 uv run python -m scripts.defect_act1 play --boss-only --target 2 --level 20 --seed 98501 --episodes 1024 --workers 8 --output runs/b20.gz
-uv run python -m scripts.defect_act1 play --target 2 --level 20 --seed 98501 --episodes 1024 --workers 8 --output runs/f20.gz
+uv run python -m scripts.defect_act1 play --merged --target 2 --level 20 --seed 98501 --episodes 1024 --workers 8 --output runs/f20.gz
 uv run python -m scripts.report_defect_boss runs/b20.gz runs/f20.gz --refight 6 --act3 8
 ```
 
-A0では `--level 0` に変更して出力名を分ける。同梱の行動記録を比較するには上の表の2ファイルを指定する。`--refight` は前版の第1幕ボス突入時点から戦闘だけを再試行し、`--act3` は両版で第3幕を続行する。どちらも省略できる。比較用の実験は2行目に `--split` または `--split --learned-relics` を追加して別名で保存する。
+A0では `--level 0` に変更して出力名を分ける。同梱の行動記録を比較するには上の表の2ファイルを指定する。`--refight` は前版の第1幕ボス突入時点から戦闘だけを再試行し、`--act3` は両版で第3幕を続行する。どちらも省略できる。比較用の実験は2行目の `--merged` を外し、 `--split` または `--split --learned-relics` を追加して別名で保存する。
 
 ```sh
 uv run python -m scripts.defect_relics --output runs/relics.gz

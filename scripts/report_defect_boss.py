@@ -113,12 +113,12 @@ def load(path, workers=None, act3=None):
         verify(joined, level)
         print("Combat alone", sum(r["clear"] for r in joined), "/", len(joined), dict(delta))
     if act3:
-        # Both policies are identical from Act 3 onward. Continue only survivors
+        # Use the same PR 3 continuation for historical comparisons. Continue survivors
         # but count each earlier loss against the original cohort.
         survivors = [r for r in rows if r["clear"]]
         with ProcessPoolExecutor(act3) as pool:
             jobs = [
-                pool.submit(resume, survivors[i : i + 64], level, 3, "defect-act1")
+                pool.submit(resume, survivors[i : i + 64], level, 3, "defect-act1", merged=True)
                 for i in range(0, len(survivors), 64)
             ]
             continuations = [row for job in jobs for row in job.result()]

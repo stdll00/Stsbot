@@ -57,7 +57,7 @@ def forks(batch):
 
 def run(batch):
     children = forks(batch)
-    results = resume(children, 20, 2, "defect-act1", start_act=1)
+    results = resume(children, 20, 2, "defect-act1", start_act=1, merged=True)
     return [
         dict(
             r,

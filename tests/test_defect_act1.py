@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import torch
 
-from scripts.defect_act1 import batch
+from scripts.defect_act1 import MODEL, batch, finish
 from scripts.defect_credit import fit, validate
 from stsbot.a20.defect_act1 import MONSTERS, BossSearch, confirmed_wins, reward
 from stsbot.a20.environment import Runs
@@ -19,6 +19,23 @@ def position(seed, actions):
     for a in actions:
         assert not game.step([a])["terminated"][0]
     return game
+
+
+@pytest.mark.parametrize(("suffix", "won"), [("heart", False), ("win", True)])
+def test_heart_target_counts_a_kill_and_rejects_a_loss_on_the_same_seed(suffix, won):
+    with open(f"experiments/characters/adaptive/defect-{suffix}.jsonl") as f:
+        record = json.loads(next(f))
+    actions = record["actions"]
+    game = position(record["game_seed"], actions[:-1])
+    policy = SmallPolicy(game, Student.load(MODEL, "defect"), "keys")
+    (row,) = finish(
+        game, policy, [{"actions": actions[:-1]}], np.array(actions[-1:], dtype=np.int32), target=4
+    )
+    assert row["last_encounter"] == "The Heart"
+    assert row["act"] == 4 and row["keys"] == 3
+    assert row["clear"] is won
+    assert row["heart_killed"] == record["heart_killed"] == int(won)
+    assert row["actions"] == actions and row["outcome"] == record["outcome"]
 
 
 def test_two_lightning_hits_overcome_block_but_one_strike_cannot():
