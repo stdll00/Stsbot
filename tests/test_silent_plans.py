@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 import torch
 
+from scripts.silent_credit_eval import cleared
 from scripts.silent_credit_train import Simulator
 from scripts.silent_plans import LivePlans, alternatives, play_changes, points, restore
 from scripts.silent_summit_report import verify_runs
@@ -60,6 +61,25 @@ def test_poison_can_trigger_execute_setup_early(sample):
     assert policy.window(obs, 0) is None
 
 
+def test_threat_uses_visible_damage_after_block_only(sample):
+    schema, rows = sample
+    policy = BossPlans(schema, threat=True)
+    obs = restore(rows[9], 439).observation()
+    state, s = obs["scalars"][0], policy.s
+    state[s["hp"]], state[s["block"]] = 12, 8
+    state[s["runic_dome"]] = 0
+    state[s["incoming_max"]] = 19
+    assert policy.window(obs, 23) is None
+    state[s["incoming_max"]] = 20
+    assert policy.window(obs, 23) == "threat"
+    state[s["runic_dome"]] = 1
+    assert policy.window(obs, 23) is None
+    state[s["runic_dome"]] = 0
+    state[s["obs_overflow"]] = 1
+    assert policy.window(obs, 23) is None
+    assert fit([], 3, threat=True)["Collector"]["minimum"] == 4
+
+
 def test_incomplete_determinization_leaves_no_jobs():
     class Refusal:
         def copy(self):
@@ -96,6 +116,39 @@ def test_minimum_is_fitted_per_boss_and_abstains_if_net_gain_is_zero():
     rule = fit(train, 3)
     assert rule["Champ"]["minimum"] == 2
     assert rule["Automaton"]["minimum"] == rule["Time Eater"]["minimum"] == 4
+
+
+def test_recorded_decisions_reconstruct_fitted_policy_and_paired_outcomes():
+    root = Path("experiments/silent-plans")
+
+    def read(filename):
+        with gzip.open(root / filename) as stream:
+            return list(map(json.loads, stream))
+
+    info = json.loads((root / "policy.json").read_text(encoding="utf8"))
+    train = read(f"decisions-{info['seed']}.jsonl.gz")
+    assert fit(train, info["trials"]) == info["policy"]
+    for seed, n in [(681236, 1024), (681261, 512)]:
+        assert seed != info["seed"]
+        parent = "../silent-summit/" if seed == 681236 else ""
+        old = read(f"{parent}fast-rest_draft_craft-a0-{seed}-{n}.jsonl.gz")
+        new = read(f"plans-{seed}.jsonl.gz")
+        changes = [[] for _ in range(n)]
+        credits = [0] * n
+        for case in read(f"decisions-{seed}.jsonl.gz"):
+            index, step = case["index"], case["step"]
+            minimum = info["policy"][case["boss"]]["minimum"]
+            assert recommend(case, minimum) == (case["action"], case["margin"])
+            assert new[index]["actions"][step] == case["action"]
+            if case["prior"] != case["action"]:
+                changes[index].append([step, case["prior"], case["action"]])
+            credits[index] += case["clear_delta"]
+        for i, (a, b) in enumerate(zip(old, new, strict=True)):
+            assert a["game_seed"] == b["game_seed"]
+            assert changes[i] == b["interventions"].get("combat", [])
+            first = changes[i][0][0] if changes[i] else len(a["actions"])
+            assert a["actions"][:first] == b["actions"][:first]
+            assert credits[i] == int(cleared(b)) - int(cleared(a))
 
 
 @torch.inference_mode()

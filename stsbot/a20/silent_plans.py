@@ -10,6 +10,7 @@ BOSSES = ("", *vocab_names()["encounter"])
 POTIONS = ("", *vocab_names()["potion"])
 KEYS = {"Wraith Form v2", "PiercingWail", "Malaise", "Catalyst", "Burst", "Blur"}
 FLOORS = {"Champ": 33, "Automaton": 33, "Time Eater": 50}
+ALL_BOSSES = {**FLOORS, "Collector": 33, "Donu and Deca": 50, "Awakened One": 50}
 
 
 def label(obs, action):
@@ -24,7 +25,9 @@ def label(obs, action):
 class BossPlans:
     """Spend one full-fight comparison at the first critical choice per encounter."""
 
-    def __init__(self, schema):
+    def __init__(self, schema, *, threat=False):
+        self.threat = threat
+        self.floors = ALL_BOSSES if threat else FLOORS
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.combat = schema.code("decision_kind", "COMBAT_TURN")
         self.retain = schema.code("select_purpose", "RETAIN")
@@ -33,11 +36,20 @@ class BossPlans:
         state, s = obs["scalars"][0], self.s
         boss = BOSSES[state[s["act_boss_id"]]]
         if (
-            FLOORS.get(boss) != state[s["floor"]]
+            self.floors.get(boss) != state[s["floor"]]
             or state[s["ascension"]]
             or state[s["obs_overflow"]]
             or obs["mask"][0].sum() < 2
         ):
+            return None
+        if self.threat:
+            # Spend the same budget later, when the immediate hit could be fatal.
+            if (
+                state[s["decision_kind"]] == self.combat
+                and not state[s["runic_dome"]]
+                and state[s["incoming_max"]] >= state[s["hp"]] + state[s["block"]]
+            ):
+                return "threat"
             return None
         if state[s["decision_kind"]] != self.combat:
             if state[s["select_purpose"]] == self.retain and any(
@@ -99,14 +111,14 @@ def recommend(case, minimum=1):
     return case["moves"][best], gain
 
 
-def fit(cases, trials):
+def fit(cases, trials, *, threat=False):
     """Select a minimum simulated advantage per boss, then freeze for other seeds.
 
     Real outcomes are needed only for the best challenger. A stricter threshold
     either makes the identical one-step change or follows the paired control.
     """
     policy = {}
-    for boss in FLOORS:
+    for boss in ALL_BOSSES if threat else FLOORS:
         pairs = [c for c in cases if c["boss"] == boss and c["margin"] > 0]
         grid = []
         for cutoff in range(1, trials + 2):

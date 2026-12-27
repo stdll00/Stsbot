@@ -15,7 +15,7 @@ from scripts.silent_credit_eval import cleared, panel
 from scripts.silent_credit_train import Simulator
 from scripts.silent_summit_credit import simulate
 from stsbot.a20.environment import config_for
-from stsbot.a20.silent_plans import BOSSES, FLOORS, BossPlans, fit, recommend
+from stsbot.a20.silent_plans import ALL_BOSSES, BOSSES, FLOORS, BossPlans, fit, recommend
 from stsbot.cli import positive, seed_value
 
 ROOT = Path("experiments/silent-plans")
@@ -27,9 +27,9 @@ def restore(row, t):
     return replay_episodes(*args, [0, len(args[2])], [t], num_threads=1)[0][0]
 
 
-def points(schema, rows, floor, allowed, trials):
+def points(schema, rows, floor, allowed, trials, *, threat=False):
     """Replay baseline moves only up to the first public trigger in each battle."""
-    plan = BossPlans(schema)
+    plan = BossPlans(schema, threat=threat)
     s = plan.s
     for row in rows:
         if row["floor"] < floor:
@@ -93,7 +93,7 @@ class LivePlans:
         from types import SimpleNamespace
 
         self.info = json.loads(path.read_text(encoding="utf8"))
-        self.plan = BossPlans(schema)
+        self.plan = BossPlans(schema, threat=self.info.get("threat", False))
         self.used = set()
         self.log = []
         self.sim = Simulator(SimpleNamespace(batch=64, seed=2026, device=device))
@@ -101,7 +101,7 @@ class LivePlans:
     def choose(self, obs, prior, seed, prefix):
         trials = self.info["trials"]
         boss = BOSSES[obs["scalars"][0, self.plan.s["act_boss_id"]]]
-        if boss not in FLOORS or boss in self.used:
+        if boss not in self.plan.floors or boss in self.used:
             return prior
         minimum = self.info["policy"][boss]["minimum"]
         if minimum > trials:
@@ -176,11 +176,12 @@ def dump(path, rows):
 
 
 def evaluate(sim, source, floor, args, policy):
-    minimum = {b: policy[b]["minimum"] if policy else 1 for b, f in FLOORS.items() if f == floor}
+    floors = ALL_BOSSES if args.threat else FLOORS
+    minimum = {b: policy[b]["minimum"] if policy else 1 for b, f in floors.items() if f == floor}
     allowed = {b for b, n in minimum.items() if n <= args.trials}
     cases = []
     if allowed:
-        stream = points(sim.game.schema, source, floor, allowed, args.trials)
+        stream = points(sim.game.schema, source, floor, allowed, args.trials, threat=args.threat)
         simulate(sim, alternatives(stream, cases))
     for case in cases:
         case["action"], case["margin"] = recommend(case, minimum[case["boss"]])
@@ -232,15 +233,26 @@ def main():
     parser.add_argument("--games", type=positive, default=1024)
     parser.add_argument("--batch", type=positive, default=256)
     parser.add_argument("--trials", type=positive, default=3)
+    parser.add_argument(
+        "--threat",
+        action="store_true",
+        help="Wait for a potentially lethal hit in any Act II or III boss fight",
+    )
     parser.add_argument("--device", default="cpu")
     args = parser.parse_args()
+    if args.threat:
+        args.output = args.output / "threat"
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=True)
     trained = args.output / "policy.json"
     policy = None
     if args.task == "test":
         info = json.loads(trained.read_text(encoding="utf8"))
-        if args.seed == info["seed"] or args.trials != info["trials"]:
+        if (
+            args.seed == info["seed"]
+            or args.trials != info["trials"]
+            or args.threat != info.get("threat", False)
+        ):
             parser.error("Need a separate test seed and the fitted trial budget")
         policy = info["policy"]
     base = panel(args.source, "fast-" + PROFILE, 0, args.seed, args.games, None)
@@ -258,8 +270,10 @@ def main():
             "seed": args.seed,
             "games": len(base),
             "trials": args.trials,
-            "policy": fit(data, args.trials),
+            "policy": fit(data, args.trials, threat=args.threat),
         }
+        if args.threat:
+            result["threat"] = True
         trained.write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
     else:
         for row in current:
