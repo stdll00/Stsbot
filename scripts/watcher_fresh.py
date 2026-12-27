@@ -33,6 +33,16 @@ def seeds_for(plan):
     return seeds
 
 
+def check_terminal(reached, floor, outcome, killed):
+    """The last decision is on floor 56. A Heart victory ends on floor 57."""
+    if (
+        bool(reached) != (floor in (56, 57))
+        or bool(killed) != (floor == 57)
+        or bool(killed) != (outcome == "VICTORY")
+    ):
+        raise ValueError(f"Inconsistent terminal floor: {reached=} {floor=} {outcome=} {killed=}")
+
+
 @torch.inference_mode()
 def generate(plan, device, seeds, start):
     """No search or selection on this panel. Keep full sequences for every Heart entrance."""
@@ -71,8 +81,7 @@ def generate(plan, device, seeds, start):
         for i in np.flatnonzero(active & done):
             index = int(positions[i])
             result = game.result(i)
-            if bool(reached[i]) != (result["floor"] == 56):
-                raise ValueError("Inconsistent terminal floor")
+            check_terminal(reached[i], result["floor"], result["outcome"], result["heart_killed"])
             row = {
                 "index": start + index,
                 "floor": result["floor"],
@@ -81,8 +90,6 @@ def generate(plan, device, seeds, start):
             }
             if reached[i]:
                 row.update(seed=str(seeds[index]), baseline=moves[i, : lengths[i]].tolist())
-            elif result["heart_killed"]:
-                raise ValueError("Heart win outside cohort")
             yield row
             n += 1
             positions[i] += width
