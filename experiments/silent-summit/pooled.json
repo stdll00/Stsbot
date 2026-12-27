@@ -1,0 +1,108 @@
+{
+  "seeds": [
+    681235,
+    681236,
+    681237
+  ],
+  "reference": {
+    "n": 3072,
+    "metrics": {
+      "act2": {
+        "count": 2904,
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "act3": {
+        "count": 1742,
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "floor50": {
+        "count": 1448,
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "clear": {
+        "count": 618,
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "heart": {
+        "count": 390,
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "kill": {
+        "count": 22,
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "gate": {
+      "clears": 618,
+      "episodes": 3072,
+      "lower95": 0.187373,
+      "promote": false
+    }
+  },
+  "candidate": {
+    "n": 3072,
+    "metrics": {
+      "act2": {
+        "count": 2892,
+        "gain": 41,
+        "loss": 53,
+        "p": 0.25644235
+      },
+      "act3": {
+        "count": 1912,
+        "gain": 439,
+        "loss": 269,
+        "p": 1.7542873e-10
+      },
+      "floor50": {
+        "count": 1610,
+        "gain": 444,
+        "loss": 282,
+        "p": 1.9791875e-09
+      },
+      "clear": {
+        "count": 761,
+        "gain": 365,
+        "loss": 222,
+        "p": 3.8778523e-09
+      },
+      "heart": {
+        "count": 512,
+        "gain": 291,
+        "loss": 169,
+        "p": 1.3951921e-08
+      },
+      "kill": {
+        "count": 26,
+        "gain": 15,
+        "loss": 11,
+        "p": 0.55719709
+      }
+    },
+    "gate": {
+      "clears": 761,
+      "episodes": 3072,
+      "lower95": 0.232777,
+      "promote": false
+    }
+  },
+  "clear_delta": {
+    "estimate": 0.046549479166666664,
+    "paired_95": [
+      0.031176852100649424,
+      0.061922106232683904
+    ]
+  }
+}
