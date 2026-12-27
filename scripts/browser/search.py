@@ -42,7 +42,7 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
     ]
     layout = [(name, np.dtype(dt), tuple(shape), int(np.prod(shape))) for name, dt, shape in tables]
     city = config.get("city")
-    act3 = config.get("act3")
+    act3 = config.get("act3") or config.get("eliteSearch")
     elite_kind = schema.code("room_symbol", "ELITE")
     # Only the three trained encounters. Event fights can also occur on Act III floors.
     elite_ids = {
@@ -157,7 +157,9 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         if floor == 50 and config.get("singleBoss") and state[s["ascension"]] < 20:
             return search(obs, prior, floor, state)
         city_retry = floor == 33 and city and city.get("retry") and state[s["turn"]] > 0
-        if config.get("assist") and not city_retry:
+        if config.get("assist") and not city_retry and not (
+            config.get("eliteSearch") and 35 <= floor < 49
+        ):
             return search(obs, prior, floor, state) if floor in (50, 51, 55, 56) else None
         if (
             supplies

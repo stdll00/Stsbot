@@ -91,7 +91,7 @@ def load_policy(meta, hero, directory=".", *, previous=False, search=None, advan
         if search.get("city"):
             with np.load(Path(directory) / f"{hero}-city.npz") as value:
                 params.update({"boss." + k: value[k] for k in value.files})
-        if act3:
+        if act3 or search.get("eliteSearch"):
             with np.load(Path(directory) / "act3.npz") as value:
                 rules = json.loads(str(value["rules"]))
                 params.update({"act3." + k: value[k] for k in value.files if k != "rules"})

@@ -26,7 +26,7 @@ ROOT = Path("experiments/silent-credit")
 class Simulator:
     """The shipped student plus its guide and key restrictions, without online search."""
 
-    def __init__(self, args, seeds=None):
+    def __init__(self, args, seeds=None, *, current=False):
         self.game = Runs(
             len(seeds) if seeds is not None else args.batch,
             args.seed,
@@ -37,8 +37,9 @@ class Simulator:
         )
         self.guard = KeyGuard(self.game.schema)
         self.device = args.device
-        self.assist = SilentAssist(self.game.schema) if seeds is None else None
-        models = MODELS if seeds is None else V1_7_MODELS
+        current = current or seeds is None
+        self.assist = SilentAssist(self.game.schema) if current else None
+        models = MODELS if current else V1_7_MODELS
         self.actor = Student.load(models["silent"], "silent").to(self.device)
         self.encode = self.actor.encoder(self.game.schema)
 
@@ -195,8 +196,16 @@ def branches(args):
     else:
         stream = forks(args, game.schema, view)
         path = args.output / f"branches-{args.shard}.jsonl.gz"
-    slots = [None] * args.batch
-    active = np.zeros(args.batch, bool)
+    simulate(sim, stream, path)
+
+
+@torch.inference_mode()
+def simulate(sim, stream, path):
+    """Play a stream of matched alternatives, recycling slots as runs finish."""
+    game = sim.game
+    batch = len(game.observe()["mask"])
+    slots = [None] * batch
+    active = np.zeros(batch, bool)
     start = monotonic()
     rows = {}
     finished = steps = 0

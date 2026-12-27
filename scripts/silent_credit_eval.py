@@ -229,15 +229,15 @@ def panel(root, arm, level, seed, n, weights):
     return read_shard(archive(root, arm, level, seed, n), jobs, weights)
 
 
-def evaluate(pool, args, weights, level, arm):
+def evaluate(pool, args, weights, level, arm, *, run_game=run, parent=None):
     dest = archive(args.output, arm, level, args.seed, args.episodes)
     if dest.exists():
         return panel(args.output, arm, level, args.seed, args.episodes, weights)
     live = None
-    if (arm in FORK or arm == "credit") and archive(
-        args.output, "live", level, args.seed, args.episodes
-    ).exists():
-        live = panel(args.output, "live", level, args.seed, args.episodes, None)
+    if arm in FORK or arm == "credit":
+        parent = "live"
+    if parent and archive(args.output, parent, level, args.seed, args.episodes).exists():
+        live = panel(args.output, parent, level, args.seed, args.episodes, None)
     out = args.output / arm
     out.mkdir(exist_ok=True, parents=True)
     records = []
@@ -249,7 +249,9 @@ def evaluate(pool, args, weights, level, arm):
             controls = live[start:end] if live else [None] * len(jobs)
             temp = path.with_suffix(".tmp")
             with gzip.open(temp, "wt", encoding="utf8") as f:
-                for row in pool.map(run, [(*j, r) for j, r in zip(jobs, controls, strict=True)]):
+                for row in pool.map(
+                    run_game, [(*j, r) for j, r in zip(jobs, controls, strict=True)]
+                ):
                     print(json.dumps(row, separators=(",", ":")), file=f)
             temp.replace(path)
             print(arm, level, end, flush=True)
