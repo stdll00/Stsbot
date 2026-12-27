@@ -710,6 +710,35 @@ def test_all_character_comparison_charts_match_the_release():
                 assert (before, after) == (metric["before"], metric["after"])
 
 
+def test_readme_heart_badges_match_the_release():
+    from scripts.heart_badges import render
+
+    block, images = render(check_versions()["comparisons"])
+    assert block in Path("README.md").read_text(encoding="utf8"), (
+        "Run python -m scripts.heart_badges"
+    )
+    assert len(images) == 4
+    for path, svg in images.items():
+        assert path.read_text(encoding="utf8") == svg, "Run python -m scripts.heart_badges"
+
+
+def test_heart_badge_counts_kills_over_all_starts_even_for_rare_wins():
+    from scripts.heart_badges import VERSION, badge
+
+    chart = {
+        "hero": "silent",
+        "versions": ["prior", VERSION],
+        "count": 200000,
+        "stages": [
+            {"floor": 56, "rows": [[17, 0, 0], [17, 0, 0]]},
+            {"floor": 57, "rows": [[0, 0, 0], [1, 1, 0]]},
+        ],
+    }
+    alt, svg = badge(chart)
+    assert alt == "サイレント 0.0005%（1 / 200,000）"
+    assert ">0.0005%</text>" in svg
+
+
 def test_watcher_replay_keeps_identical_card_copies_in_legal_order(tmp_path):
     import gzip
     import runpy

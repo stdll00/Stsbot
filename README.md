@@ -1,6 +1,15 @@
 # Stsbot
 
-[AIの戦績](https://stdll00.github.io/Stsbot/) ・ [モデルの更新履歴](https://stdll00.github.io/Stsbot/#versions) ・ [新旧モデルを比較](https://stdll00.github.io/Stsbot/#compare) ・ [ブラウザ版 v1.7 の4キャラ比較](experiments/browser-v1.7/README.md) ・ [自動公開の手順](docs/model-versions-ja.md)
+<!-- heart-badges -->
+**A20H 心臓撃破率**（撃破数 / ネオーからの全ラン数）・ [ブラウザ版 v1.7 の4キャラ比較](experiments/browser-v1.7/README.md)
+
+[![アイアンクラッド 92.5%（925 / 1,000）](docs/badges/ironclad.svg)](experiments/browser-v1.7/README.md)
+[![サイレント 0%（0 / 200,000）](docs/badges/silent.svg)](experiments/browser-v1.7/README.md)
+[![ディフェクト 0%（0 / 3,072）](docs/badges/defect.svg)](experiments/browser-v1.7/README.md)
+[![ウォッチャー 0%（0 / 3,072）](docs/badges/watcher.svg)](experiments/browser-v1.7/README.md)
+<!-- /heart-badges -->
+
+[AIの戦績](https://stdll00.github.io/Stsbot/) ・ [モデルの更新履歴](https://stdll00.github.io/Stsbot/#versions) ・ [新旧モデルを比較](https://stdll00.github.io/Stsbot/#compare) ・ [自動公開の手順](docs/model-versions-ja.md)
 
 [ネオーを比較](https://stdll00.github.io/Stsbot/) ・ [カード報酬](https://stdll00.github.io/Stsbot/#card) ・ [ボスレリック](https://stdll00.github.io/Stsbot/#boss) ・ [強化](https://stdll00.github.io/Stsbot/#upgrade) ・ [削除](https://stdll00.github.io/Stsbot/#remove) ・ [ランデモ](https://stdll00.github.io/Stsbot/#demo)
 

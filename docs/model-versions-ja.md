@@ -72,6 +72,12 @@ node scripts/check_mobile.mjs
 
 PC では例として `uv run --locked python -m scripts.play_browser 3H74TA5CJIS4R --character defect --compare v1.2` を実行する。公開した旧版の比較を再現する場合は `--version` で比較先も指定する。
 
+## README の心臓撃破率バッジを更新する
+
+[バッジ](../README.md)には `web/versions.json` の `comparisons` から、各キャラの心臓撃破数（57階）をネオー開始の全ラン数（`count`）で割った値を表示する。4キャラを同じ版で比較するため、現在は v1.7 に固定している。別の版に切り替えるときは、4キャラ分の比較結果と実験記録をそろえ、[生成スクリプト](../scripts/heart_badges.py)の `VERSION` を変更する。
+
+`python -m scripts.heart_badges` で `docs/badges/` の SVG と README の該当部分を再生成する。CI では `tests/test_model_versions.py` が集計と表示の一致を検証する。
+
 ## PC での検証結果だけを追加する
 
 `models` は変えず、`history` に `research` の項目を追加する。画面・データ更新だけで学習済みモデルの版を上げない。検証中の版は公開版と区別して管理する。掲載時は評価対象、比較する戦術、標本数、単位を明記する。同一のシード群を使った比較は合算しない。途中局面からの勝率とネオー開始の通し勝率は別々に扱う。

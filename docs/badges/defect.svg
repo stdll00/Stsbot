@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="177" height="28" role="img"
+     aria-label="A20H v1.7 ディフェクト 0%（0 / 3,072）">
+  <title>A20H v1.7 ディフェクト 0%（0 / 3,072）</title>
+  <g transform="translate(0 2)" font-family="Arial,sans-serif" font-size="11" fill="white">
+    <rect width="177" height="24" rx="5" fill="#30363d"/>
+    <path fill="#066b99" d="M5 0H96V24H5Q0 24 0 19V5Q0 0 5 0Z"/>
+    <path d="M14 18 8 12C4 7 11 3 14 8 17 3 24 7 20 12Z"/>
+    <text x="24" y="16">ディフェクト</text>
+    <text x="104" y="16" font-size="12" font-weight="bold">0%</text>
+    <text x="126" y="16" fill="#d7dee6">0 / 3,072</text>
+  </g>
+</svg>
