@@ -28,6 +28,8 @@ python -m scripts.silent_ascent_eval --game 2X35EV6090LZK
 python -m scripts.silent_ascent --game 4Z8883R2KZSYF --device cpu
 ```
 
+さらに[通常戦のポーション温存と幽霊議会の選択を変えた `wave`](experiments/silent-wave/README.md)では、先読みなしの新規2,048ランで第3幕突破が677回から801回（39.1%）に増えた。試すには上の1行目の `--game` の前に `wave_spear`、2行目では `wave` を指定する。心臓撃破は49回から58回で、差はまだ不確か。
+
 ## ウォッチャーの心臓戦に勝ち筋はあるか
 
 [同じデッキ・HP・初手で手順を探した結果](experiments/watcher-lines/README.md)、保存した408戦のうち元の10勝に加えて26敗で勝ち筋を再現できた。記録の山札順も使った事後探索を含む。公開情報だけで毎手先読みした場合は14勝、別の268戦でも14勝だった。いずれも心臓に到達した後の比較。

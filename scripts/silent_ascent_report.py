@@ -85,7 +85,11 @@ def replay(rows, rule):
         n = len(actions)
         args = config_for("silent", ascension=0), [int(row["game_seed"])], actions, [0, n]
         log = row.get("interventions", {}).get("moves", [])
-        saved = row.get("interventions", {}).get("combat", []) if rule.reserve else []
+        saved = (
+            row.get("interventions", {}).get("combat", [])
+            if rule is not None and rule.reserve
+            else []
+        )
         obs = schema.alloc_rows(
             n, tables=schema.obs_tables if log or saved else ("scalars", "mask", "paths")
         )

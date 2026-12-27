@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -107,3 +108,27 @@ def test_browser_disallows_mixed_or_non_a0_presets(monkeypatch, args):
     with pytest.raises(SystemExit) as exc:
         silent_ascent_eval.main()
     assert exc.value.code == 2
+
+
+def test_paired_archive_counts_and_replay_a_potion_change():
+    from scripts.silent_ascent_report import replay
+    from scripts.silent_credit_eval import panel
+    from scripts.silent_wave_report import paired
+
+    root = Path("experiments/silent-wave")
+    total = paired(root, [681300, 681301], 1024)["total"]
+    assert total["wave"]["n"] == 2048
+    assert not total["wave"]["gate"]["promote"]
+    for k, outcome in total["wave"]["metrics"].items():
+        before = total["a0"]["metrics"][k]["count"]
+        assert outcome["count"] == before + outcome["gain"] - outcome["loss"]
+    assert total["wave"]["metrics"]["clear"]["count"] == 801
+    runs = panel(root, "fast-wave", 0, 681300, 1024, None)
+    row = next(r for r in runs if r["interventions"]["combat"])
+    rule = Choices(Runs(1, 0, character="silent", ascension=0).schema, "wave")
+    checks = replay([row], rule)
+    assert checks["interventions"]["USE_POTION"] == len(row["interventions"]["combat"])
+    change = row["interventions"]["combat"][0]
+    change[1] = change[2]
+    with pytest.raises(ValueError, match="Potion retry"):
+        replay([row], rule)

@@ -143,6 +143,12 @@ def branch(rows, profile, floor, plan, trials, turns, device, *, time_only=False
         elif plan == "finisher":
             for i in np.flatnonzero(live & (level == floor)):
                 moves[i] = finisher.choose({k: v[i] for k, v in obs.items()}, prior[i])
+        # A floor 33 fork can still encounter ordinary Act III fights. Keep
+        # the same potion policy in both arms after leaving the boss room.
+        if rule.reserve:
+            moves = moves.copy()
+            rule.reserve.retry(obs, live, moves, sim.infer)
+            sim.guard.correct(obs, live, moves, sim.infer)
         for i in np.flatnonzero(live & (prior != moves)):
             logs[i]["combat"].append([len(actions[i]), int(prior[i]), int(moves[i])])
         for i in np.flatnonzero(live & np.isin(obs["scalars"][:, rule.kind], list(rule.policies))):

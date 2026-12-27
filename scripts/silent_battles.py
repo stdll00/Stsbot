@@ -14,6 +14,7 @@ import numpy as np
 import torch
 from sts_env import replay_episodes, replay_games, train_seed
 
+from scripts.silent_ascent import A0_PRESETS
 from scripts.silent_credit_train import Simulator
 from scripts.silent_summit import read
 from stsbot.a20.environment import config_for
@@ -278,7 +279,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", choices=("cards", "moves"))
     parser.add_argument("--floor", type=int, choices=(16, 33, 50, 54, 55), required=True)
-    parser.add_argument("--profile", choices=("rest_draft_craft", "a0"), default="rest_draft_craft")
+    parser.add_argument(
+        "--profile", choices=("rest_draft_craft", *A0_PRESETS), default="rest_draft_craft"
+    )
     parser.add_argument("--seeds", type=seed_value, nargs="+", required=True)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--games", type=positive, default=1024)
