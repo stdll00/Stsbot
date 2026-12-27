@@ -146,7 +146,7 @@ def play(
     heart_hp = heart_potions = None
     # These encounters have no persistent search state carried from earlier rooms.
     if prefix:
-        if hero == "ironclad" or start_floor not in (33, 50, 53, 54, 55, 56):
+        if hero == "ironclad" or start_floor not in (33, 34, 50, 53, 54, 55, 56):
             raise ValueError("Expected a supported student encounter")
         for action in prefix:
             stage = int(game.observe()["scalars"][0, floor])

@@ -1,0 +1,202 @@
+"""Screen Silent policies on training seeds before evaluation with the live search."""
+
+import argparse
+import gzip
+import json
+from pathlib import Path
+
+import numpy as np
+from sts_env import eval_seed, train_seed
+
+from scripts.play_browser import parse_seed
+from scripts.silent_credit_eval import ROOT, VERSION, archive
+from stsbot.a20.keys import KeyGuard
+from stsbot.a20.tactics import RELICS, SOURCE, VERB
+from stsbot.cli import positive, seed_value
+
+
+class Relics:
+    def __init__(self, schema, values):
+        self.values = values
+        self.floor = schema.col("scalars", "floor")
+
+    def choose(self, obs, prior):
+        table = self.values.get(str(int(obs["scalars"][self.floor])))
+        if not table or VERB[prior] != "CHOOSE_OPTION":
+            return prior
+        options = {
+            int(a): table.get(RELICS[obs["options"][SOURCE[a], 1]], 0.0)
+            for a in np.flatnonzero(obs["mask"])
+            if VERB[a] == "CHOOSE_OPTION"
+        }
+        best = max(options, key=options.get)
+        return best if options[best] > options[prior] + 0.04 else prior
+
+
+class Choices:
+    def __init__(self, schema, profile, values=None):
+        self.kind = schema.col("scalars", "decision_kind")
+        self.guard = KeyGuard(schema)
+        self.policies = {}
+
+        def add(policy, *kinds):
+            for k in kinds:
+                code = schema.code("decision_kind", k)
+                if code in self.policies:
+                    raise ValueError(f"Overlapping rules for {k}")
+                self.policies[code] = policy
+
+        for name in profile.split("_"):
+            if name == "base":
+                continue
+            if name == "draft":
+                from stsbot.a20.silent_draft import SilentDraft
+
+                add(SilentDraft(schema), "CARD_REWARD")
+            elif name in ("route", "rest", "key"):
+                from stsbot.a20.silent_rest import SilentRest
+
+                add(SilentRest(schema, ruby=name == "rest", safe=name != "key"), "MAP", "CAMPFIRE")
+            elif name == "potion":
+                from stsbot.a20.silent_potions import SilentPotions
+
+                add(SilentPotions(schema), "COMBAT_TURN")
+            elif name == "relic":
+                if values is None:
+                    raise ValueError("Relic scores required")
+                add(Relics(schema, values), "BOSS_RELIC")
+            else:
+                raise ValueError(name)
+
+    def choose(self, obs, prior):
+        policy = self.policies.get(obs["scalars"][self.kind])
+        if not policy:
+            return prior
+        move = policy.choose(obs, prior)
+        if not obs["mask"][move]:
+            raise ValueError("Illegal move")
+        if move != prior and self.guard.restrict(obs, move):
+            return prior
+        return int(move)
+
+
+def screen(args, profile):
+    import torch
+
+    from scripts.silent_credit_train import Simulator
+
+    n = args.games
+    if args.game is not None:
+        seeds = [args.game]
+    elif args.evaluate:
+        seeds = [int(eval_seed(args.seed, i)) for i in range(n)]
+    else:
+        seeds = [int(train_seed(args.seed, i, 0)) for i in range(n)]
+    sim = Simulator(args, seeds, current=True)
+    values = (
+        json.loads(args.values.read_text(encoding="utf8"))["values"] if "relic" in profile else None
+    )
+    rule = Choices(sim.game.schema, profile, values)
+    active = np.ones(n, bool)
+    plays = np.zeros((n, 3000), np.int32)
+    changes = np.zeros(n, np.int32)
+    rows = [None] * n
+    replacements = [[] for _ in range(n)]
+    with torch.inference_mode():
+        for t in range(plays.shape[1]):
+            moves = sim.moves(active)
+            if rule.policies:
+                obs = sim.game.observe()
+                chosen = np.isin(obs["scalars"][:, rule.kind], list(rule.policies))
+                for i in np.flatnonzero(chosen & active):
+                    old = moves[i]
+                    moves[i] = rule.choose({k: v[i] for k, v in obs.items()}, old)
+                    changes[i] += int(old != moves[i])
+                    if args.evaluate and old != moves[i]:
+                        replacements[i].append([t, int(old), int(moves[i])])
+            plays[:, t] = moves
+            ended = sim.game.step(moves)["terminated"].astype(bool)
+            for i in np.flatnonzero(active & ended):
+                rows[i] = dict(
+                    game_seed=str(seeds[i]),
+                    index=int(i),
+                    changes=int(changes[i]),
+                    actions=plays[i, : t + 1].tolist(),
+                    **sim.game.result(i),
+                )
+                if args.evaluate:
+                    rows[i].update(
+                        character="silent",
+                        variant="fast-" + profile,
+                        version=VERSION,
+                        seed=args.seed,
+                        interventions={"moves": replacements[i]},
+                    )
+                active[i] = False
+            if not active.any():
+                break
+    if active.any():
+        raise ValueError("Unfinished pilot")
+    if args.game is not None:
+        run = rows[0]
+        run.pop("index")
+        if not args.actions:
+            run.pop("actions")
+        print(json.dumps({"profile": profile, **run}))
+        return
+    dest = args.output / f"{profile}-{args.seed}-{n}.jsonl.gz"
+    if args.evaluate:
+        dest = archive(args.output, "fast-" + profile, 0, args.seed, n)
+    dest.write_bytes(
+        gzip.compress(
+            "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows).encode(), mtime=0
+        )
+    )
+    print(
+        profile,
+        n,
+        [sum(r["floor"] >= f for r in rows) for f in [17, 33, 34, 50]],
+        sum(r["act"] == 4 or r["outcome"] == "VICTORY" for r in rows),
+        sum(r["heart_killed"] for r in rows),
+        sum(r["changes"] for r in rows),
+        flush=True,
+    )
+
+
+def main():
+    import torch
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("profiles", nargs="+")
+    parser.add_argument("--seed", type=seed_value, default=681211)
+    parser.add_argument("--games", type=positive, default=256)
+    parser.add_argument(
+        "--evaluate",
+        action="store_true",
+        help="Use eval_seed for a separate evaluation without search",
+    )
+    parser.add_argument(
+        "--game", type=parse_seed, help="Play one browser-format seed on A0 without saving results"
+    )
+    parser.add_argument("--actions", action="store_true", help="Print action IDs for --game")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--values", type=Path, default=ROOT / "relic_scores.json")
+    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    args = parser.parse_args()
+    if args.game is not None:
+        if args.evaluate:
+            parser.error("Use --evaluate for panels or --game for a single seed")
+        args.games = 1
+    elif args.actions:
+        parser.error("--actions requires --game")
+    if args.output is None:
+        args.output = ROOT if args.evaluate else ROOT / "screen"
+    torch.set_num_threads(1)
+    if args.game is None:
+        args.output.mkdir(parents=True, exist_ok=True)
+    for profile in args.profiles:
+        screen(args, profile)
+
+
+if __name__ == "__main__":
+    main()

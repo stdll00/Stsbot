@@ -1,0 +1,140 @@
+{
+  "seed": 681201,
+  "sha256": {
+    "parents": "6301f622ffc5dcbe042ca3e76f2541686c7dffb82acd004a5a2ed28b9ccaff62",
+    "continuation": "c9eb4a56307e283c442b40efa7ceb980f71f5dd51200f6f6452ec70ac712412f"
+  },
+  "importance": {
+    "act3": 0.15,
+    "boss": 0.2,
+    "clear": 0.55,
+    "heart_killed": 0.1
+  },
+  "ridge": 32,
+  "train": 1365,
+  "dev": 348,
+  "branches": 6626,
+  "paired_differences": 246,
+  "trials": [
+    {
+      "first_floor": 1,
+      "margin": 2,
+      "changed": 80,
+      "delta": {
+        "act3": -3.0,
+        "boss": -2.0,
+        "clear": 0.0,
+        "heart_killed": 0.0
+      },
+      "utility": -0.85
+    },
+    {
+      "first_floor": 1,
+      "margin": 4,
+      "changed": 17,
+      "delta": {
+        "act3": 0.0,
+        "boss": -1.0,
+        "clear": -2.0,
+        "heart_killed": 0.0
+      },
+      "utility": -1.3
+    },
+    {
+      "first_floor": 1,
+      "margin": 6,
+      "changed": 2,
+      "delta": {
+        "act3": 1.0,
+        "boss": 0.0,
+        "clear": 0.0,
+        "heart_killed": 0.0
+      },
+      "utility": 0.15
+    },
+    {
+      "first_floor": 16,
+      "margin": 2,
+      "changed": 57,
+      "delta": {
+        "act3": 0.0,
+        "boss": -4.0,
+        "clear": 0.0,
+        "heart_killed": 0.0
+      },
+      "utility": -0.8
+    },
+    {
+      "first_floor": 16,
+      "margin": 4,
+      "changed": 15,
+      "delta": {
+        "act3": 0.0,
+        "boss": -1.0,
+        "clear": -2.0,
+        "heart_killed": 0.0
+      },
+      "utility": -1.3
+    },
+    {
+      "first_floor": 16,
+      "margin": 6,
+      "changed": 1,
+      "delta": {
+        "act3": 0.0,
+        "boss": 0.0,
+        "clear": 0.0,
+        "heart_killed": 0.0
+      },
+      "utility": 0.0
+    },
+    {
+      "first_floor": 34,
+      "margin": 2,
+      "changed": 16,
+      "delta": {
+        "act3": 0.0,
+        "boss": -1.0,
+        "clear": -1.0,
+        "heart_killed": 0.0
+      },
+      "utility": -0.75
+    },
+    {
+      "first_floor": 34,
+      "margin": 4,
+      "changed": 5,
+      "delta": {
+        "act3": 0.0,
+        "boss": -1.0,
+        "clear": -1.0,
+        "heart_killed": 0.0
+      },
+      "utility": -0.75
+    },
+    {
+      "first_floor": 34,
+      "margin": 6,
+      "changed": 0,
+      "delta": {
+        "act3": 0.0,
+        "boss": 0.0,
+        "clear": 0.0,
+        "heart_killed": 0.0
+      },
+      "utility": 0.0
+    }
+  ],
+  "selected": {
+    "first_floor": 1,
+    "margin": 6,
+    "changed": 2,
+    "delta": {
+      "act3": 1.0,
+      "boss": 0.0,
+      "clear": 0.0,
+      "heart_killed": 0.0
+    },
+    "utility": 0.15
+  }
+}

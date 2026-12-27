@@ -1,0 +1,171 @@
+"""Evaluate the new Silent route policies with the same online search as the browser."""
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from sts_env import eval_seed
+
+from scripts import silent_credit_eval as credit
+from scripts.ascension_search import entry
+from scripts.play_browser import parse_seed, play
+from scripts.seed_pages import bundle_students
+from scripts.silent_ascent import Choices
+from stsbot.a20.silent_boss import boss_release
+from stsbot.cli import positive, seed_value
+
+
+def setup(folder, params):
+    credit.initialize(folder, None)
+    global gains
+    gains = params
+
+
+def run(job):
+    arm, level, seed, index, before = job
+    return play_candidate(arm, level, seed, index, int(eval_seed(seed, index)), before)
+
+
+def play_candidate(arm, level, seed, index, game_seed, before=None):
+    profile = arm.removeprefix("climb-").split("_")
+    release = boss_release(credit.control, (2,))
+    if "elite" in profile:
+        release["search"]["eliteSearch"] = {"threshold": 1.01, "turns": 2, "trials": 2}
+        profile.remove("elite")
+    counts = {"moves": [], "elite_searches": 0}
+    prefix = []
+    if before is not None:
+        if before["floor"] < 34:
+            return dict(before, variant=arm, interventions=counts)
+        prefix = before["actions"][: entry(before, 34, credit.schema)]
+
+    def wrap(game, policy):
+        rule = Choices(game.schema, "_".join(profile) or "base", gains)
+        step = len(prefix)
+        floor = game.schema.col("scalars", "floor")
+
+        def choose(obs):
+            nonlocal step
+            t = step
+            step += 1
+            answer = policy(obs)
+            if "trials" in answer.get("search", {}) and 35 <= obs["scalars"][floor] < 49:
+                counts["elite_searches"] += 1
+            if "keyGuard" in answer:
+                return answer
+            old = credit.selected(obs, answer)
+            move = rule.choose(obs, old)
+            if move != old:
+                counts["moves"].append([t, old, move])
+                return {"guide": move}
+            return answer
+
+        return choose
+
+    stats, moves = play(
+        game_seed,
+        release,
+        credit.directory,
+        credit.load,
+        "silent",
+        ascension=level,
+        prefix=prefix,
+        start_floor=34,
+        wrap=wrap,
+    )
+    return dict(
+        character="silent",
+        seed=seed,
+        index=index,
+        game_seed=str(game_seed),
+        variant=arm,
+        interventions=counts,
+        actions=[a for _, a in moves],
+        **stats,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "profile", help="For example, route enables early emerald, safe Act III and City search"
+    )
+    parser.add_argument(
+        "--game",
+        type=parse_seed,
+        help="Compare a single browser seed on A0 without writing evaluation data",
+    )
+    parser.add_argument("--seed", type=seed_value, default=681205)
+    parser.add_argument("--episodes", type=positive, default=256)
+    parser.add_argument("--workers", type=positive, default=8)
+    parser.add_argument(
+        "--ladder", action="store_true", help="Advance only after stable Act III clears"
+    )
+    parser.add_argument("--output", type=Path, default=credit.ROOT)
+    args = parser.parse_args()
+    if args.game is not None and args.ladder:
+        parser.error("A single game cannot qualify a policy for promotion")
+    parts = args.profile.split("_")
+    allowed = {"route", "rest", "key", "draft", "potion", "relic", "elite", "base"}
+    if not set(parts) <= allowed or len(parts) != len(set(parts)):
+        parser.error("Expected a combination of " + ", ".join(sorted(allowed)))
+    if len({"route", "rest", "key"} & set(parts)) > 1:
+        parser.error("Only one route policy can be active")
+    arm = "climb-" + args.profile
+    params = (
+        json.loads((args.output / "relic_scores.json").read_text(encoding="utf8"))["values"]
+        if "relic" in args.profile
+        else None
+    )
+    with TemporaryDirectory() as temp:
+        folder = Path(temp)
+        bundle_students(folder)
+        if args.game is not None:
+            setup(folder, params)
+            baseline, _ = play(
+                args.game, credit.control, folder, credit.load, "silent", ascension=0
+            )
+            candidate = play_candidate(arm, 0, None, None, args.game)
+            for key in ("index", "seed", "character", "game_seed", "actions"):
+                candidate.pop(key)
+            print(
+                json.dumps(
+                    {"game_seed": str(args.game), "live": baseline, "candidate": candidate},
+                    indent=2,
+                )
+            )
+            return
+        with ProcessPoolExecutor(
+            max_workers=args.workers, initializer=setup, initargs=(folder, params)
+        ) as pool:
+            for level in range(21):
+                rows = credit.evaluate(
+                    pool,
+                    args,
+                    None,
+                    level,
+                    arm,
+                    run_game=run,
+                    parent="city" if args.profile == "elite" else None,
+                )
+                gate = credit.stable(rows)
+                print(
+                    arm,
+                    f"A{level}",
+                    gate,
+                    "Act III",
+                    sum(r["act"] >= 3 for r in rows),
+                    "floor 50",
+                    sum(r["floor"] >= 50 for r in rows),
+                    "Heart kills",
+                    sum(r["heart_killed"] for r in rows),
+                    flush=True,
+                )
+                if not args.ladder or not gate["promote"]:
+                    break
+
+
+if __name__ == "__main__":
+    main()

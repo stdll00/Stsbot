@@ -42,7 +42,7 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
     ]
     layout = [(name, np.dtype(dt), tuple(shape), int(np.prod(shape))) for name, dt, shape in tables]
     city = config.get("city")
-    act3 = config.get("act3")
+    act3 = config.get("act3") or config.get("eliteSearch")
     elite_kind = schema.code("room_symbol", "ELITE")
     # Only the three trained encounters. Event fights can also occur on Act III floors.
     elite_ids = {
@@ -154,7 +154,12 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
         nonlocal pair, encounter
         state = obs["scalars"]
         floor = int(state[s["floor"]])
-        if config.get("assist"):
+        if floor == 50 and config.get("singleBoss") and state[s["ascension"]] < 20:
+            return search(obs, prior, floor, state)
+        city_retry = floor == 33 and city and city.get("retry") and state[s["turn"]] > 0
+        if config.get("assist") and not city_retry and not (
+            config.get("eliteSearch") and 35 <= floor < 49
+        ):
             return search(obs, prior, floor, state) if floor in (50, 51, 55, 56) else None
         if (
             supplies
@@ -193,7 +198,13 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
                 score = float(evaluate(entry, "boss." if boss else "act3.")[0, 0])
                 active = rule.get("minimum", 0) <= score < rule["threshold"]
                 encounter = {"floor": floor, "active": active}
-            result = search(obs, prior, floor, state) if encounter["active"] else None
+            retry = (
+                city_retry
+                and not encounter["active"]
+                and not state[s["runic_dome"]]
+                and state[s["incoming_max"]] >= state[s["hp"]] + state[s["block"]]
+            )
+            result = search(obs, prior, floor, state) if encounter["active"] or retry else None
             return {"encounter": encounter, **(result or {})}
         if config.get("double") and floor in (50, 51):
             return search(obs, prior, floor, state)
@@ -231,6 +242,9 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             return None
         boss, elite = floor == 33, 35 <= floor < 49
         budget = city if boss else act3 if elite else config
+        single = floor == 50 and config.get("singleBoss") and state[s["ascension"]] < 20
+        if single:
+            budget = config["singleBoss"]
         if config.get("final") and config["final"]["first"] <= floor <= 56:
             budget = config["final"]
         if floor == 56 and config.get("heart"):
@@ -273,6 +287,9 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             if elite:
                 # The third target here is the fraction of the main enemy's HP removed.
                 return 1.3 * win + 1.45 * hp + 0.5 * third
+            if single and config.get("assist"):
+                # The third target predicts a second boss that is absent below A20.
+                return 2.0 * win + 0.35 * hp
             return win + 0.8 * hp * (not heart) + 1.2 * third
 
         request = np.empty((len(ids), 3), dtype=np.int32)
@@ -340,7 +357,9 @@ def make_search(meta, schema, config, advance, batch_scores, evaluate, hero="sil
             result["powerSamples"] = int((bonuses.reshape(-1, trials)[actions == chosen] > 0).sum())
         if floor == 55 and config.get("reserve"):
             result["reserve"] = True
-        if floor in (50, 51):
+        if single:
+            result["singleBoss"] = True
+        elif floor in (50, 51):
             result["pair"] = True
         return result
 

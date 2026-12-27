@@ -1,0 +1,4 @@
+# Local 32-run checkpoints. Complete runs are archived at the top level.
+*/*.jsonl.gz
+!screen/*.jsonl.gz
+*.jsonl.tmp

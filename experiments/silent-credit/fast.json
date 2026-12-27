@@ -1,0 +1,194 @@
+{
+  "seed": 681221,
+  "screen": false,
+  "arms": {
+    "live": {
+      "n": 512,
+      "metrics": {
+        "act2": {
+          "count": 508,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "act3": {
+          "count": 287,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "floor50": {
+          "count": 126,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "clear": {
+          "count": 52,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "heart": {
+          "count": 37,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "kill": {
+          "count": 3,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        }
+      },
+      "gate": {
+        "clears": 52,
+        "episodes": 512,
+        "lower95": 0.078293,
+        "promote": false
+      },
+      "milestones": {
+        "ruby_key_by_act1": 0,
+        "ruby_key_by_act2": 0,
+        "first_act_skips": 7,
+        "act3_burning": 212,
+        "act3_elite_deaths": 94,
+        "act3_burning_deaths": 79,
+        "emerald_key_by_act1": 54,
+        "emerald_key_by_act2": 69,
+        "boss_fights": 126,
+        "hp_at_boss": 6365,
+        "deck_at_boss": 4154
+      },
+      "interventions": {}
+    },
+    "fast-base": {
+      "n": 512,
+      "metrics": {
+        "act2": {
+          "count": 508,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "act3": {
+          "count": 287,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "floor50": {
+          "count": 126,
+          "gain": 0,
+          "loss": 0,
+          "p": 1.0
+        },
+        "clear": {
+          "count": 39,
+          "gain": 4,
+          "loss": 17,
+          "p": 0.0071973801
+        },
+        "heart": {
+          "count": 25,
+          "gain": 2,
+          "loss": 14,
+          "p": 0.0041809082
+        },
+        "kill": {
+          "count": 2,
+          "gain": 0,
+          "loss": 1,
+          "p": 1.0
+        }
+      },
+      "gate": {
+        "clears": 39,
+        "episodes": 512,
+        "lower95": 0.056219,
+        "promote": false
+      },
+      "milestones": {
+        "ruby_key_by_act1": 0,
+        "ruby_key_by_act2": 0,
+        "first_act_skips": 7,
+        "act3_burning": 212,
+        "act3_elite_deaths": 94,
+        "act3_burning_deaths": 79,
+        "emerald_key_by_act1": 54,
+        "emerald_key_by_act2": 69,
+        "boss_fights": 126,
+        "hp_at_boss": 6365,
+        "deck_at_boss": 4154
+      },
+      "interventions": {}
+    },
+    "fast-rest_draft": {
+      "n": 512,
+      "metrics": {
+        "act2": {
+          "count": 490,
+          "gain": 3,
+          "loss": 21,
+          "p": 0.0002771616
+        },
+        "act3": {
+          "count": 299,
+          "gain": 107,
+          "loss": 95,
+          "p": 0.43903311
+        },
+        "floor50": {
+          "count": 238,
+          "gain": 159,
+          "loss": 47,
+          "p": 2.0141548e-15
+        },
+        "clear": {
+          "count": 82,
+          "gain": 63,
+          "loss": 33,
+          "p": 0.0028786101
+        },
+        "heart": {
+          "count": 59,
+          "gain": 49,
+          "loss": 27,
+          "p": 0.015440262
+        },
+        "kill": {
+          "count": 4,
+          "gain": 4,
+          "loss": 3,
+          "p": 1.0
+        }
+      },
+      "gate": {
+        "clears": 82,
+        "episodes": 512,
+        "lower95": 0.130936,
+        "promote": false
+      },
+      "milestones": {
+        "emerald_key_by_act1": 488,
+        "emerald_key_by_act2": 488,
+        "ruby_key_by_act1": 247,
+        "ruby_key_by_act2": 371,
+        "first_act_skips": 522,
+        "act3_burning": 9,
+        "act3_elite_deaths": 9,
+        "act3_burning_deaths": 4,
+        "games_changed": 512,
+        "boss_fights": 238,
+        "hp_at_boss": 14229,
+        "deck_at_boss": 7697
+      },
+      "interventions": {
+        "MAP": 905,
+        "CARD_REWARD": 2723,
+        "CAMPFIRE": 437
+      }
+    }
+  }
+}
