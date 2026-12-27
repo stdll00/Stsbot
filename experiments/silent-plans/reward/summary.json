@@ -1,0 +1,24 @@
+{
+  "offers": 48,
+  "branches": 597,
+  "rates": {
+    "prior": {
+      "next_boss": 0.5208333333333334,
+      "act3_clear": 0.20833333333333334,
+      "heart_killed": 0.03472222222222222
+    },
+    "chosen": {
+      "next_boss": 0.5624999999999999,
+      "act3_clear": 0.2222222222222222,
+      "heart_killed": 0.027777777777777776
+    },
+    "skip": {
+      "next_boss": 0.5138888888888888,
+      "act3_clear": 0.2222222222222222,
+      "heart_killed": 0.041666666666666664
+    }
+  },
+  "panel_seed": 681235,
+  "seed": 721991,
+  "repeats": 3
+}
