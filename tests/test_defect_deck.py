@@ -9,7 +9,7 @@ from scripts.defect_rare import forks
 from scripts.report_defect_deck import compare
 from stsbot.a20.defect_act1 import DefectAct1
 from stsbot.a20.environment import Runs
-from stsbot.a20.tactics import CARDS, SOURCE
+from stsbot.a20.tactics import CARDS, RELICS, SOURCE
 
 
 def setup_offer(names, owned=()):
@@ -30,6 +30,52 @@ def setup_offer(names, owned=()):
     for i, name in enumerate(owned):
         obs["cards"][0, -1 - i, :4] = [CARDS.index(name), policy.builder.deck, 0, 1]
     return policy, obs, state, s
+
+
+def test_heart_relics_preserve_potions_skips_and_incomplete_decks():
+    policy, obs, st, s = setup_offer([], ["Strike_B"] * 3 + ["Defend_B"] * 2)
+    st[s["act"]] = 1
+    st[s["decision_kind"]] = policy.builder.boss_relic
+    obs["mask"][0, [207, 208, 71]] = 1
+    obs["options"][0, :2, 1] = [RELICS.index("Fusion Hammer"), RELICS.index("Pandora's Box")]
+
+    def choose(prior=207):
+        chosen = np.array([prior])
+        policy.apply(obs, np.array([True]), np.array([False]), chosen)
+        return chosen[0]
+
+    policy.builder.heart_relics = True
+    assert choose() == 208
+    assert choose(240) == 240
+    assert choose(71) == 71
+    obs["mask"][0, 208] = 0
+    assert choose() == 207
+    obs["mask"][0, 208] = 1
+    st[s["ascension"]] = 0
+    assert choose() == 207
+    st[s["ascension"]] = 20
+    obs["cards"][0, -1] = 0
+    assert choose() == 207
+    st[s["deck_size"]] = 4
+    assert choose() == 207
+
+
+def test_city_relics_respect_energy_and_focus():
+    policy, obs, st, s = setup_offer([], ["Defragment"])
+    st[s["decision_kind"]] = policy.builder.boss_relic
+    obs["mask"][0, 207:210] = 1
+    obs["options"][0, :3, 1] = [RELICS.index(n) for n in ("Snecko Eye", "Inserter", "Cursed Key")]
+    st[s["energy_master"]] = 3
+    assert policy.builder.relic(obs, 0, 207) == 208
+    obs["cards"][0, -1, 0] = CARDS.index("Cold Snap")
+    assert policy.builder.relic(obs, 0, 207) == 207
+    obs["relics"][0, 0, 0] = RELICS.index("Runic Pyramid")
+    assert policy.builder.relic(obs, 0, 207) == 209
+    st[s["energy_master"]] = 4
+    assert policy.builder.relic(obs, 0, 207) == 207
+    policy.builder.heart_relics = True
+    policy.use_pre_heart_policy()
+    assert not policy.builder.heart_relics
 
 
 def test_boss_reward_only_changes_post_boss_and_preserves_non_card_actions():

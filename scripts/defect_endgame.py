@@ -247,33 +247,43 @@ def check_draft(groups):
     return dict(totals)
 
 
-def example(path):
-    """Run the training example from Neow without feeding stored moves to the player."""
-    (saved,) = read(path)
-    seed, index = saved["seed"], saved["index"]
-    game_seed = int(train_seed(seed, 0, index))
-    if saved["seed_type"] != "train" or game_seed != saved["game_seed"]:
-        raise ValueError("Not a training example")
+def example(path, *, relics=False):
+    """Start training examples at Neow. Compare recorded actions only afterwards."""
+    saved = read(path)
+    seed = saved[0]["seed"]
+    seeds = [int(train_seed(seed, 0, r["index"])) for r in saved]
+    for r, game_seed in zip(saved, seeds, strict=True):
+        if r["seed_type"] != "train" or r["seed"] != seed or game_seed != r["game_seed"]:
+            raise ValueError("Not a training example")
     torch.set_num_threads(1)
-    game = Runs(1, seed, [game_seed], "defect")
+    game = Runs(len(saved), seed, seeds, "defect")
     policy = SmallPolicy(game, Student.load(MODEL, "defect"), "defect-act1")
-    (result,) = finish(game, policy, [{"actions": []}], target=4)
-    print(json.dumps({k: v for k, v in result.items() if k != "actions"}))
-    print("Matches saved actions:", result["actions"] == saved["actions"])
+    policy.defect.builder.heart_relics = relics
+    results = finish(game, policy, [{"actions": []} for _ in saved], target=4)
+    for result, r in zip(results, saved, strict=True):
+        stats = {k: v for k, v in result.items() if k != "actions"}
+        print(json.dumps({"index": r["index"], **stats}))
+        print("Matches saved actions:", result["actions"] == r["actions"])
+    if any(not result["heart_killed"] for result in results):
+        raise ValueError("Training example did not defeat the Heart")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=("collect", "branch", "spire", "fit", "example"))
     p.add_argument("--directory", type=Path, default=SOURCE)
+    p.add_argument("--heart-relics", action="store_true", help="run the A20 relic examples")
     p.add_argument("--output", type=Path)
     p.add_argument("--workers", type=positive, default=8)
     p.add_argument("--seed", type=seed_value, default=8201147)
     p.add_argument("--episodes", type=positive, default=4608)
     p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     args = p.parse_args()
+    if args.heart_relics and args.mode != "example":
+        p.error("--heart-relics requires example")
     if args.mode == "example":
-        example(args.directory / "training-win.jsonl.gz")
+        name = "relic-wins.jsonl.gz" if args.heart_relics else "training-win.jsonl.gz"
+        example(args.directory / name, relics=args.heart_relics)
         return
     inputs = args.directory / "parents.jsonl.gz"
     trials = args.directory / "trials.jsonl.gz"

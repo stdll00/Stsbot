@@ -270,6 +270,7 @@ class DefectAct1:
         self.fight_search = False
         if self.builder:
             self.builder.heart_draft = False
+            self.builder.heart_relics = False
         if self.key_route:
             self.key_route.keep_healing = False
 
