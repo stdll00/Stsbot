@@ -124,6 +124,7 @@ def screen(args, profile):
     active = np.ones(n, bool)
     plays = np.zeros((n, 3000), np.int32)
     changes = np.zeros(n, np.int32)
+    final_changes = np.zeros(n, np.int32)
     rows = [None] * n
     replacements = [[] for _ in range(n)]
     with torch.inference_mode():
@@ -131,8 +132,13 @@ def screen(args, profile):
             moves = sim.moves(active)
             for planner in planners:
                 prior = moves
-                moves = planner.choose(active, prior)
-                changes += (moves != prior).astype(np.int32)
+                search = active
+                if planner.floor == 50 and args.change_limit is not None:
+                    search = active & (final_changes < args.change_limit)
+                moves = planner.choose(search, prior)
+                changes += moves != prior
+                if planner.floor == 50:
+                    final_changes += moves != prior
             if rule.policies:
                 obs = sim.game.observe()
                 chosen = np.isin(obs["scalars"][:, rule.kind], list(rule.policies))
@@ -170,6 +176,7 @@ def screen(args, profile):
         run.pop("index")
         if planners:
             run["boss_search"] = [p.floor for p in planners]
+            run["final_changes"] = int(final_changes[0])
         if not args.actions:
             run.pop("actions")
         print(json.dumps({"profile": profile, **run}))
@@ -216,6 +223,11 @@ def main():
         choices=(33, 50),
         help="Add two-turn, two-sample boss planning to --game (repeat for both floors)",
     )
+    parser.add_argument(
+        "--change-limit",
+        type=int,
+        help="After this many changes on floor 50, hand play back to the student",
+    )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--values", type=Path, default=ROOT / "relic_scores.json")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -230,6 +242,10 @@ def main():
         args.game is None or len(set(args.boss_search)) != len(args.boss_search)
     ):
         parser.error("Use --boss-search once per floor with --game")
+    if args.change_limit is not None and (
+        args.change_limit < 0 or 50 not in (args.boss_search or [])
+    ):
+        parser.error("Use a nonnegative --change-limit with --boss-search 50")
     if args.output is None:
         args.output = ROOT if args.evaluate else ROOT / "screen"
     torch.set_num_threads(1)
