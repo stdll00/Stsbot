@@ -99,8 +99,12 @@ def test_no_future_information_and_no_switch_on_ties():
     assert recommend(case) == (15, 0)
     case["won"][1][0] = 1
     assert recommend(case) == (8, 1)
+    assert recommend(case, unique=True) == (8, 1)
     case["delta"] = 1
     assert recommend(case, 2) == (15, 1)
+    case["won"][0][1] = 1
+    assert recommend(case) == (0, 1)
+    assert recommend(case, unique=True) == (15, 1)
     case["won"][0][0] = None
     with pytest.raises(ValueError):
         recommend(case)
@@ -118,27 +122,36 @@ def test_minimum_is_fitted_per_boss_and_abstains_if_net_gain_is_zero():
     assert rule["Automaton"]["minimum"] == rule["Time Eater"]["minimum"] == 4
 
 
-def test_recorded_decisions_reconstruct_fitted_policy_and_paired_outcomes():
-    root = Path("experiments/silent-plans")
+@pytest.mark.parametrize(
+    "mode, panels",
+    [
+        ("", [(681236, 1024), (681261, 512), (681262, 512)]),
+        ("threat", [(681237, 1024), (681262, 512)]),
+        ("unique", [(681262, 512)]),
+    ],
+)
+def test_recorded_decisions_reconstruct_fitted_policy_and_paired_outcomes(mode, panels):
+    root = Path("experiments/silent-plans") / mode
+    unique = mode == "unique"
 
     def read(filename):
         with gzip.open(root / filename) as stream:
             return list(map(json.loads, stream))
 
     info = json.loads((root / "policy.json").read_text(encoding="utf8"))
-    train = read(f"decisions-{info['seed']}.jsonl.gz")
-    assert fit(train, info["trials"]) == info["policy"]
-    for seed, n in [(681236, 1024), (681261, 512)]:
+    train = read(("../" if unique else "") + f"decisions-{info['seed']}.jsonl.gz")
+    assert fit(train, info["trials"], threat=mode == "threat") == info["policy"]
+    for seed, n in panels:
         assert seed != info["seed"]
-        parent = "../silent-summit/" if seed == 681236 else ""
+        parent = ("../" if mode else "") + ("../silent-summit/" if n == 1024 else "")
         old = read(f"{parent}fast-rest_draft_craft-a0-{seed}-{n}.jsonl.gz")
-        new = read(f"plans-{seed}.jsonl.gz")
+        new = read(("unique-" if unique else "") + f"plans-{seed}.jsonl.gz")
         changes = [[] for _ in range(n)]
         credits = [0] * n
         for case in read(f"decisions-{seed}.jsonl.gz"):
             index, step = case["index"], case["step"]
             minimum = info["policy"][case["boss"]]["minimum"]
-            assert recommend(case, minimum) == (case["action"], case["margin"])
+            assert recommend(case, minimum, unique=unique) == (case["action"], case["margin"])
             assert new[index]["actions"][step] == case["action"]
             if case["prior"] != case["action"]:
                 changes[index].append([step, case["prior"], case["action"]])

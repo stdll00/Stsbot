@@ -118,7 +118,9 @@ class LivePlans:
         simulate(self.sim, alternatives([(episode, case)], cases))
         if not cases:
             return prior
-        case["action"], case["margin"] = recommend(case, minimum)
+        case["action"], case["margin"] = recommend(
+            case, minimum, unique=self.info.get("unique", False)
+        )
         self.log.append(dict(case, step=len(prefix)))
         return case["action"]
 
@@ -184,7 +186,7 @@ def evaluate(sim, source, floor, args, policy):
         stream = points(sim.game.schema, source, floor, allowed, args.trials, threat=args.threat)
         simulate(sim, alternatives(stream, cases))
     for case in cases:
-        case["action"], case["margin"] = recommend(case, minimum[case["boss"]])
+        case["action"], case["margin"] = recommend(case, minimum[case["boss"]], unique=args.unique)
     print(
         floor,
         len(cases),
@@ -234,12 +236,19 @@ def main():
     parser.add_argument("--batch", type=positive, default=256)
     parser.add_argument("--trials", type=positive, default=3)
     parser.add_argument(
+        "--unique",
+        action="store_true",
+        help="Test the same thresholds but keep the student if the best simulation score is tied",
+    )
+    parser.add_argument(
         "--threat",
         action="store_true",
         help="Wait for a potentially lethal hit in any Act II or III boss fight",
     )
     parser.add_argument("--device", default="cpu")
     args = parser.parse_args()
+    if args.unique and (args.task != "test" or args.threat):
+        parser.error("Use --unique only to evaluate the fitted early policy")
     if args.threat:
         args.output = args.output / "threat"
     torch.set_num_threads(1)
@@ -255,6 +264,13 @@ def main():
         ):
             parser.error("Need a separate test seed and the fitted trial budget")
         policy = info["policy"]
+        if args.unique:
+            args.output = args.output / "unique"
+            args.output.mkdir(exist_ok=True)
+            info["unique"] = True
+            (args.output / "policy.json").write_text(
+                json.dumps(info, indent=2) + "\n", encoding="utf8"
+            )
     base = panel(args.source, "fast-" + PROFILE, 0, args.seed, args.games, None)
     sim = Simulator(args)
     data = []
@@ -277,8 +293,9 @@ def main():
         trained.write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
     else:
         for row in current:
-            row["variant"] = "fast-plans"
-        dump(args.output / f"plans-{args.seed}.jsonl.gz", current)
+            row["variant"] = "fast-plans-unique" if args.unique else "fast-plans"
+        name = "unique-plans" if args.unique else "plans"
+        dump(args.output / f"{name}-{args.seed}.jsonl.gz", current)
         print("clears", sum(map(cleared, base)), sum(map(cleared, current)), flush=True)
 
 

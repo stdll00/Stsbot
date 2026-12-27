@@ -97,7 +97,7 @@ class BossPlans:
         }
 
 
-def recommend(case, minimum=1):
+def recommend(case, minimum=1, *, unique=False):
     """Switch only for a strict win gain in paired synthetic fights."""
     results = case["won"]
     if any(None in row for row in results):
@@ -106,7 +106,7 @@ def recommend(case, minimum=1):
     old = case["moves"].index(case["prior"])
     best = max(range(len(scores)), key=scores.__getitem__)
     gain = scores[best] - scores[old]
-    if gain < minimum:
+    if gain < minimum or (unique and scores.count(scores[best]) != 1):
         return case["prior"], gain
     return case["moves"][best], gain
 
