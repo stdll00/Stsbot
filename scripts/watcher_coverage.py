@@ -10,7 +10,7 @@ from scripts import watcher_lines as study
 from scripts.verify_watcher_lines import DATA, records, replay
 from scripts.watcher_archive import primary
 from scripts.watcher_repeat import archives
-from stsbot.a20.heart_beam import CoveredBeam, HeartBeam
+from stsbot.a20.heart_beam import CoveredBeam, HeartBeam, SpreadBeam
 
 
 def sources():
@@ -28,6 +28,10 @@ def sources():
 
 
 def planner(mode):
+    if mode in ("spread12", "spread24"):
+        return SpreadBeam(study.game, 12 if mode == "spread12" else 24)
+    if mode == "continued":
+        return HeartBeam(study.game, "deep")
     if mode == "wide":
         beam = HeartBeam(study.game, "deep")
         beam.width *= 2
@@ -49,7 +53,9 @@ def compare(job):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--workers", type=int, default=3)
-    p.add_argument("--mode", choices=("carry", "both", "wide"), required=True)
+    p.add_argument(
+        "--mode", choices=("carry", "both", "wide", "spread12", "spread24"), required=True
+    )
     args = p.parse_args()
     path = study.ROOT / (args.mode + ".jsonl.gz")
     path.parent.mkdir(exist_ok=True, parents=True)

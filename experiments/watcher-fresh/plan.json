@@ -1,0 +1,35 @@
+{
+  "character": "watcher",
+  "ascension": 20,
+  "master": "3737616924613868908",
+  "n": 131072,
+  "block": 8192,
+  "threads": 3,
+  "width": 384,
+  "device": "cuda",
+  "model_sha256": "388017d6653935e456dbd551c4be93b8a6cd5391290f171b23fc98915a63ddad",
+  "model": "keyed.npz + KeyGuard",
+  "excluded_pilot": {
+    "master": "3318027163106310793",
+    "n": 512
+  },
+  "selection": "Every run with a decision on floor 56",
+  "reference": "continued",
+  "challenger": "wide",
+  "secondary": [
+    "spread12",
+    "spread24"
+  ],
+  "endpoint": "Heart killed in the same run from the same entrance",
+  "primary_test": "Two-sided exact McNemar, continued versus wide",
+  "witness_search": [
+    "expanded",
+    "defend",
+    "rush",
+    "setup",
+    "hands",
+    "cautious",
+    "exhaust up to 32768 transitions"
+  ],
+  "development_commit": "0aaf14c933ffce2325204fd31fcff48f74d71f2d"
+}
