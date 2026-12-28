@@ -21,6 +21,7 @@ STAGES = {
     "late": ("late",),
     "revisit": ("revisit",),
     "guided": ("guided",),
+    "resources": ("resources",),
 }
 
 
