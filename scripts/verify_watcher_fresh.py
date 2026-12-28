@@ -8,6 +8,7 @@ from pathlib import Path
 from sts_env import eval_seed
 
 from scripts import watcher_lines as study
+from scripts.seed_audit import read_rows
 from scripts.verify_watcher_bounds import certify, hp_band
 from scripts.verify_watcher_lines import paired, records, replay
 from scripts.version_stats import paired_interval
@@ -15,10 +16,40 @@ from scripts.watcher_archive import trace
 from scripts.watcher_coverage import sources
 from scripts.watcher_exhaust import DEFAULT
 from scripts.watcher_fresh import PLAN, seeds_for
-from scripts.watcher_fresh_battles import OFFLINE, PUBLIC, cohort, load_plan
+from scripts.watcher_fresh_battles import OFFLINE, PUBLIC, battle, cohort, load_plan
+from stsbot.a20.environment import Runs
 
 DATA = PLAN.parent
 METHODS = ("keyed", *PUBLIC)
+
+
+def verify_act3(row, seed):
+    """Replay the occasional Act III clear and confirm there was no Heart decision."""
+    game = Runs(1, 2026, [seed], character=study.HERO)
+    for i, action in enumerate(row["act3"]):
+        obs = game.observe()
+        state = obs["scalars"][0]
+        if (
+            state[game.schema.col("scalars", "floor")] >= 56
+            or type(action) is not int
+            or not 0 <= action < obs["mask"].shape[1]
+            or not obs["mask"][0, action]
+        ):
+            raise ValueError("Invalid Act III replay")
+        if bool(game.step([action])["terminated"][0]) != (i + 1 == row["steps"]):
+            raise ValueError("Different end of Act III")
+    result = game.result(0)
+    if result["floor"] != 52 or result["outcome"] != "VICTORY" or result["heart_killed"]:
+        raise ValueError("Unexpected result for a non-Heart victory")
+    return {
+        "index": row["index"],
+        "seed": str(seed),
+        "last_observed_keys": [
+            key
+            for key in ("ruby", "sapphire", "emerald")
+            if state[game.schema.col("scalars", key + "_key")]
+        ],
+    }
 
 
 def check_offline(game, entry, result, solved, show=None):
@@ -119,12 +150,13 @@ def summarize(wins, offline, plan, arrivals):
     }
 
 
-def verify(root, seed=None, show=None):
+def verify(root, seed=None, show=None, *, recompute=False):
     plan = load_plan()
     pilot = plan["excluded_pilot"]
     excluded = {int(row["seed"]) for _, row in sources()}
     excluded.update(int(eval_seed(int(pilot["master"]), i)) for i in range(pilot["n"]))
-    if excluded.intersection(seeds_for(plan)):
+    seeds = seeds_for(plan)
+    if excluded.intersection(seeds):
         raise ValueError("Overlap with pilot or development cases")
     rows = list(cohort(root / "runs.jsonl.gz", plan))
     entries = records(root / "battles.jsonl.gz")
@@ -142,6 +174,8 @@ def verify(root, seed=None, show=None):
         key = row["seed"]
         if seed and key != seed:
             continue
+        if recompute and battle(row) != entries[key]:
+            raise ValueError(f"Different search result for {key}")
         solved, status = check_battle(row, entries[key], show)
         for name in solved:
             wins[name].add(key)
@@ -166,6 +200,11 @@ def verify(root, seed=None, show=None):
             return {"seed": key, "won": sorted(solved), "offline": status}
     return {
         **summarize(wins, offline, plan, len(rows)),
+        "act3_only": [
+            verify_act3(row, seeds[row["index"]])
+            for row in read_rows(root / "runs.jsonl.gz")
+            if "act3" in row
+        ],
         "public_nodes": nodes,
         "by_hp": dict(sorted(bands.items())),
         "examples": examples,
@@ -178,10 +217,11 @@ def main():
     p.add_argument("--output", type=Path)
     p.add_argument("--seed")
     p.add_argument("--show", choices=(*METHODS, "witness"))
+    p.add_argument("--recompute", action="store_true", help="Also run the frozen searches again")
     args = p.parse_args()
     if args.show and not args.seed:
         p.error("--show needs --seed")
-    result = verify(args.root, args.seed, args.show)
+    result = verify(args.root, args.seed, args.show, recompute=args.recompute)
     if (
         args.root == DATA
         and not args.seed

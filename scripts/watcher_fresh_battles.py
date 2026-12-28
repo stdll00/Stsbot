@@ -1,7 +1,6 @@
 """Compare frozen public planners from each new Heart entrance, then search for witnesses."""
 
 import argparse
-import gzip
 import json
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -12,7 +11,7 @@ from scripts.seed_audit import read_rows
 from scripts.verify_watcher_lines import replay
 from scripts.watcher_coverage import planner
 from scripts.watcher_exhaust import DEFAULT, explore
-from scripts.watcher_fresh import PLAN, ROOT, check_terminal, seeds_for
+from scripts.watcher_fresh import PLAN, ROOT, block_tag, check_terminal, save, seeds_for
 from scripts.watcher_paths import PROFILES, AlternateLines
 from scripts.watcher_recorded_lines import RecordedLines
 from stsbot.a20.review import restore
@@ -33,8 +32,11 @@ def load_plan():
 
 def cohort(path, plan):
     """An action list is required if and only if there was a Heart decision."""
-    seeds = seeds_for(plan)
-    for i, (seed, row) in enumerate(zip(seeds, read_rows(path), strict=True)):
+    yield from entrances(path, seeds_for(plan), 0)
+
+
+def entrances(path, seeds, start):
+    for i, (seed, row) in enumerate(zip(seeds, read_rows(path), strict=True), start):
         if row["index"] != i or row["steps"] < 1:
             raise ValueError("Missing or out-of-order Neow start")
         if not 0 <= row["floor"] <= 57 or row["outcome"] not in (
@@ -45,9 +47,7 @@ def cohort(path, plan):
             "DECISION_CAP",
         ):
             raise ValueError("Invalid terminal outcome")
-        if (row["floor"] >= 56) != ("baseline" in row) or (
-            row["floor"] != 52 and row["floor"] < 56 and row["outcome"] == "VICTORY"
-        ):
+        if (row["floor"] >= 56) != ("baseline" in row) or ("seed" in row) != ("baseline" in row):
             raise ValueError("Inconsistent cohort membership")
         check_terminal("baseline" in row, row["floor"], row["outcome"], row["floor"] == 57)
         if row["floor"] == 52 and row["outcome"] == "VICTORY":
@@ -110,24 +110,81 @@ def battle(row):
     }
 
 
+def score(pool, rows, evaluate=battle):
+    for i, result in enumerate(pool.map(evaluate, rows), 1):
+        if i % 5 == 0 or i == len(rows):
+            print(i, "/", len(rows), flush=True)
+        yield result
+
+
+def score_blocks(root, plan, pool, *, followup=None):
+    """Score committed generation blocks once. Publish only a complete panel."""
+    tag = block_tag(plan, plan["device"])
+    blocks = root / ("blocks-" + tag)
+    if not blocks.is_dir():
+        raise ValueError("Missing generation cache for this plan and device")
+    name = "followup" if followup else "battles"
+    cache = root / (name + "-" + tag)
+    cache.mkdir(exist_ok=True)
+    seeds = seeds_for(plan)
+    all_rows = []
+    results = []
+    size = plan["block"]
+    for start in range(0, len(seeds), size):
+        path = blocks / f"{start:06d}.jsonl.gz"
+        if not path.is_file():
+            print("Stopped at pending block", start, flush=True)
+            return
+        rows = list(entrances(path, seeds[start : start + size], start))
+        all_rows.extend(rows)
+        if followup:
+            select, evaluate = followup
+            comparison = root / ("battles-" + tag) / path.name
+            if not comparison.is_file():
+                print("Stopped at pending comparison", start, flush=True)
+                return
+            rows = list(select(rows, read_rows(comparison)))
+        else:
+            evaluate = battle
+        saved = cache / path.name
+        if not saved.exists():
+            began = time.perf_counter()
+            save(score(pool, rows, evaluate), saved)
+            print("Scored", start, len(rows), round(time.perf_counter() - began, 1), flush=True)
+        for row, result in zip(rows, read_rows(saved), strict=True):
+            if (row["index"], row["seed"]) != (result["index"], result["seed"]):
+                raise ValueError("Mismatched cached battle")
+            results.append(result)
+    source = root / "runs.jsonl.gz"
+    if not source.exists():
+        print("Stopped before the full panel was assembled", flush=True)
+        return
+    if all_rows != list(cohort(source, plan)):
+        raise ValueError("Different entrances in generation cache")
+    if followup:
+        comparison = root / "battles.jsonl.gz"
+        if not comparison.is_file():
+            print("Stopped before the full comparison was assembled", flush=True)
+            return
+        expected = [r["seed"] for r in select(all_rows, read_rows(comparison))]
+        if expected != [r["seed"] for r in results]:
+            raise ValueError("Follow-up selection changed")
+    save(results, root / (name + ".jsonl.gz"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--blocks", action="store_true", help="Resume from local generation blocks")
     args = parser.parse_args()
-    entrants = list(cohort(args.root / "runs.jsonl.gz", load_plan()))
-    path = args.root / "battles.jsonl.gz"
-    tmp = path.with_suffix(".partial")
-    start = time.perf_counter()
-    with (
-        ProcessPoolExecutor(args.workers, initializer=study.setup) as pool,
-        gzip.open(tmp, "wt") as f,
-    ):
-        for n, result in enumerate(pool.map(battle, entrants), 1):
-            print(json.dumps(result, separators=(",", ":")), file=f)
-            if n % 16 == 0 or n == len(entrants):
-                print(n, len(entrants), round(time.perf_counter() - start, 1), flush=True)
-    tmp.replace(path)
+    plan = load_plan()
+    with ProcessPoolExecutor(args.workers, initializer=study.setup) as pool:
+        if args.blocks:
+            score_blocks(args.root, plan, pool)
+        else:
+            rows = list(cohort(args.root / "runs.jsonl.gz", plan))
+            save(score(pool, rows), args.root / "battles.jsonl.gz")
 
 
 if __name__ == "__main__":

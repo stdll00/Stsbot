@@ -116,11 +116,15 @@ def save(rows, path):
     temporary.replace(path)
 
 
+def block_tag(plan, device):
+    return hashlib.sha256(json.dumps([plan, device], sort_keys=True).encode()).hexdigest()[:20]
+
+
 def play(plan, device, output):
     seeds = seeds_for(plan)
     started = time.perf_counter()
     # Restart at complete block boundaries only, using the same seed queues and batch shape.
-    tag = hashlib.sha256(json.dumps([plan, device], sort_keys=True).encode()).hexdigest()[:20]
+    tag = block_tag(plan, device)
     cache = output.parent / ("blocks-" + tag)
     cache.mkdir(exist_ok=True, parents=True)
     blocks = []
