@@ -142,6 +142,7 @@ def summarize(wins, offline, plan, arrivals):
             "neow_delta_ci95_pp": interval(plan["n"]),
             "heart_delta_ci95_pp": interval(arrivals),
         },
+        "secondary_vs_continued": {k: paired(wins[a], wins[k]) for k in plan["secondary"]},
         "wins_across_public_methods": found,
         "offline_additions": {k: offline[k] for k in OFFLINE},
         "verified_wins": total,
