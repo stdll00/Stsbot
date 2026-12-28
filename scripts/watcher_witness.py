@@ -134,7 +134,7 @@ def main():
     parser.add_argument("--fresh", action="store_true", help="Use the separate Neow evaluation")
     args = parser.parse_args()
     if args.fresh:
-        from scripts.watcher_fresh_followup import lookup
+        from scripts.watcher_fresh_remaining import lookup
 
         entries, wins, states = lookup()
     else:
