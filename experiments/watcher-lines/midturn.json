@@ -1,0 +1,137 @@
+{
+  "groups": {
+    "all": {
+      "open": 364,
+      "total": 676,
+      "previous": 108,
+      "wins": 281,
+      "paths": 69,
+      "trees": 1,
+      "death": 31,
+      "frontier": 37,
+      "restarts": 27,
+      "closing": 12
+    },
+    "primary": {
+      "open": 236,
+      "total": 408,
+      "previous": 56,
+      "wins": 158,
+      "paths": 41,
+      "trees": 1,
+      "death": 14,
+      "frontier": 22,
+      "restarts": 14,
+      "closing": 8
+    },
+    "60+": {
+      "open": 59,
+      "total": 181,
+      "previous": 50,
+      "wins": 120,
+      "paths": 29,
+      "frontier": 12,
+      "restarts": 17,
+      "closing": 2,
+      "death": 2
+    },
+    "20-39": {
+      "open": 107,
+      "total": 174,
+      "previous": 22,
+      "wins": 61,
+      "paths": 13,
+      "frontier": 8,
+      "restarts": 5,
+      "closing": 5,
+      "death": 6
+    },
+    "1-19": {
+      "open": 139,
+      "total": 193,
+      "trees": 1,
+      "wins": 33,
+      "previous": 7,
+      "death": 21,
+      "paths": 5,
+      "frontier": 10,
+      "restarts": 3,
+      "closing": 3
+    },
+    "40-59": {
+      "previous": 29,
+      "total": 128,
+      "wins": 67,
+      "paths": 22,
+      "open": 59,
+      "frontier": 7,
+      "restarts": 2,
+      "closing": 2,
+      "death": 2
+    },
+    "repeat": {
+      "previous": 52,
+      "total": 268,
+      "wins": 123,
+      "paths": 28,
+      "open": 128,
+      "death": 17,
+      "frontier": 15,
+      "restarts": 13,
+      "closing": 4
+    }
+  },
+  "total": {
+    "starts": 62,
+    "wins": 0,
+    "attempts": 532,
+    "beam_nodes": 9524254,
+    "prefixes": 62,
+    "nodes": 1110557,
+    "deaths": 752581
+  },
+  "by_heart_hp": {
+    "1-100": {
+      "starts": 13,
+      "wins": 0,
+      "attempts": 122,
+      "beam_nodes": 2462409,
+      "prefixes": 13,
+      "nodes": 248454,
+      "deaths": 162949
+    },
+    "101-200": {
+      "starts": 28,
+      "wins": 0,
+      "attempts": 247,
+      "beam_nodes": 4543598,
+      "prefixes": 28,
+      "nodes": 497104,
+      "deaths": 340514
+    },
+    "201-300": {
+      "starts": 21,
+      "wins": 0,
+      "attempts": 163,
+      "beam_nodes": 2518247,
+      "prefixes": 21,
+      "nodes": 364999,
+      "deaths": 249118
+    }
+  },
+  "rewind_lower_bound": {
+    "2": 1,
+    "5": 7,
+    "6": 6,
+    "7": 12,
+    "8": 10,
+    "9": 10,
+    "10": 5,
+    "11": 2,
+    "12": 4,
+    "13": 3,
+    "15": 1,
+    "16": 1
+  },
+  "new": []
+}

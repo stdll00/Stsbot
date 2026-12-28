@@ -98,8 +98,12 @@ def late_catalog(root=DATA):
     return add_witnesses(hand_catalog(root), root, ("late",))
 
 
-def catalog(root=DATA):
+def revisit_catalog(root=DATA):
     return add_witnesses(late_catalog(root), root, ("revisit",))
+
+
+def catalog(root=DATA):
+    return add_witnesses(revisit_catalog(root), root, ("midturn",))
 
 
 def include_fresh_search(panel, root, method):
@@ -171,7 +175,8 @@ def main():
         from scripts.watcher_fresh_single import lookup
 
         panel = include_fresh_search(lookup(), PLAN.parent, "late")
-        entries, wins, states = include_fresh_search(panel, PLAN.parent, "revisit")
+        panel = include_fresh_search(panel, PLAN.parent, "revisit")
+        entries, wins, states = include_fresh_search(panel, PLAN.parent, "midturn")
     else:
         entries = None
         wins = catalog()
