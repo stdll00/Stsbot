@@ -214,7 +214,7 @@ def test_later_wins_need_multiple_changes_and_keep_the_original_split():
     report = json.loads((root / "single.json").read_text(encoding="utf8"))
     cases = {c["seed"]: c for c in report["cases"]}
     panel = single.lookup(root)
-    for stage in ("late", "revisit"):
+    for stage in ("late", "revisit", "midturn"):
         panel = include_fresh_search(panel, root, stage)
         later = records(root / f"handoff-{stage}.jsonl.gz")
         assert later

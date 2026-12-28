@@ -12,8 +12,11 @@ from scripts.verify_watcher_lines import records
 from scripts.watcher_fresh import PLAN, ROOT
 from scripts.watcher_fresh_remaining import lookup
 from scripts.watcher_handoff import run
+from scripts.watcher_midturn import jobs as midturn_jobs
 from scripts.watcher_proofs import save
 from scripts.watcher_witness import include_fresh_search
+
+STAGES = ("late", "revisit", "midturn")
 
 
 def jobs(root, panel):
@@ -33,11 +36,16 @@ def jobs(root, panel):
 def selected(root, stage):
     panel = lookup(root)
     if stage:
-        if stage == "revisit":
-            panel = include_fresh_search(panel, root, "late")
+        for earlier in STAGES[: STAGES.index(stage)]:
+            panel = include_fresh_search(panel, root, earlier)
         entries, _, states = panel
         rows = records(root / f"{stage}.jsonl.gz")
         eligible = {s for s, status in states.items() if status == "open"}
+        if stage == "midturn":
+            targets = {source["seed"] for _, source, *_ in midturn_jobs(True)}
+            if not targets <= eligible:
+                raise ValueError("Already resolved mid-turn entrance")
+            eligible = targets
         if rows.keys() != eligible:
             raise ValueError("Wrong handoff cohort")
         wins = {s: {stage: r["actions"]} for s, r in rows.items() if r["actions"]}
@@ -75,7 +83,7 @@ def main():
     p.add_argument("--root", type=Path)
     p.add_argument("--run", action="store_true")
     stage = p.add_mutually_exclusive_group()
-    for method in ("late", "revisit"):
+    for method in STAGES:
         stage.add_argument(f"--{method}", action="store_const", const=method, dest="stage")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--seed")

@@ -5,7 +5,10 @@ import numpy as np
 import pytest
 import torch
 
+from scripts import verify_watcher_midturn as midcheck
 from scripts import watcher_lines as study
+from scripts import watcher_midturn as midturn
+from scripts import watcher_midturn_cap as midcap
 from scripts.seed_audit import read_rows
 from scripts.verify_watcher_bounds import certify, check_attempts
 from scripts.verify_watcher_coverage import MODES, original_stats
@@ -50,6 +53,7 @@ from scripts.watcher_witness import (
     initial_catalog,
     late_catalog,
     restart_catalog,
+    revisit_catalog,
     statuses,
 )
 from stsbot.a20.heart_beam import CoveredBeam
@@ -364,7 +368,7 @@ def test_revisit_checks_every_saved_near_miss_and_the_next_tree_size_band(fresh)
         prior = include_fresh_search(lookup(), root, "late")
         _, wins, states = include_fresh_search(prior, root, "revisit")
     else:
-        wins = catalog()
+        wins = revisit_catalog()
         states = statuses(wins)
     group = report["groups"]["all"]
     assert len(wins) == group["win" if fresh else "wins"]
@@ -434,6 +438,117 @@ def test_winning_opening_can_stop_without_a_prior_checkpoint(entry):
     assert check_paths(study.entrance(source), row, info) == "win"
     with pytest.raises(ValueError, match="improvement"):
         check_paths(None, dict(row, actions=[]), info)
+
+
+@pytest.mark.parametrize("fresh", [False, True])
+def test_midturn_covers_only_unresolved_entrances_with_a_saved_path(fresh):
+    root = PLAN.parent if fresh else DATA
+    earlier = records(root / "late.jsonl.gz")
+    last = records(root / "revisit.jsonl.gz")
+    expected = {
+        seed
+        for seed, row in last.items()
+        if "status" not in row
+        and not row["actions"]
+        and (earlier[seed]["checkpoint"] or any("improvement" in a for a in row["attempts"]))
+    }
+    rows = records(root / "midturn.jsonl.gz")
+    assert rows.keys() == expected
+    report = midcheck.verify(root, fresh, enumerate_deaths=False)
+    assert report == json.loads((root / "midturn.json").read_text(encoding="utf8"))
+    assert report["total"]["starts"] == len(expected)
+    assert report["new"] == [s for s, row in rows.items() if row["actions"]]
+    previous = json.loads((root / "revisit.json").read_text(encoding="utf8"))["groups"]["all"]
+    current = report["groups"]["all"]
+    assert current["open"] == previous["open"] - len(report["new"])
+    assert current["death"] == previous["death"]
+    if fresh:
+        from scripts.watcher_fresh_remaining import lookup
+        from scripts.watcher_witness import include_fresh_search
+
+        panel = lookup()
+        for method in ("late", "revisit", "midturn"):
+            panel = include_fresh_search(panel, root, method)
+        assert len(panel[1]) == current["win"]
+        assert all(panel[2][s] == ("win" if r["actions"] else "open") for s, r in rows.items())
+    else:
+        assert len(catalog()) == current["wins"]
+
+
+def test_midturn_backtrack_counts_the_continuation_only_once(monkeypatch):
+    calls = []
+
+    def siblings(state, skip, budget):
+        calls.append((state, skip, budget))
+        if state == 2:
+            return {"nodes": 5, "leaves": 3, "depth": 2, "status": "death", "actions": []}
+        if state == 1:
+            return {"nodes": 0, "leaves": 0, "depth": 0, "status": "death", "actions": []}
+        return {"status": "win", "actions": [8], "nodes": 1, "leaves": 0, "depth": 1}
+
+    monkeypatch.setattr(midturn, "alternatives", siblings)
+    closed, edge = midturn.backtrack([0, 1, 2], [4, 9])
+    cap = midturn.BUDGET
+    assert calls == [(2, None, cap), (1, 9, cap - 6), (0, 4, cap - 7)]
+    assert closed == {
+        "prefix": 1,
+        "nodes": 6,
+        "leaves": 3,
+        "depth": 3,
+        "status": "death",
+        "actions": [],
+    }
+    assert midcheck.check_tree(None, [4, 9], closed, edge, enumerate_deaths=False) == 0
+    midcheck.check_attempts(None, [4, 9], edge, [], [8])
+    with pytest.raises(ValueError, match="enumerated win"):
+        midcheck.check_attempts(None, [4, 9], edge, [], [4])
+
+
+def test_midturn_does_not_promote_a_losing_suffix_to_a_forced_entrance(entry):
+    seed = "2722274416287761097"
+    job = next(j for j in midturn.jobs() if j[1]["seed"] == seed)
+    row = records(DATA / "midturn.jsonl.gz")[seed]
+    assert len(row["path"]) == 71 and row["low"] == 16
+    assert row["closed"]["prefix"] == 64 and row["closed"]["leaves"] == 237
+    assert midcheck.check(job, row) == 67
+    assert statuses(catalog())[seed] == "open"
+    with pytest.raises(ValueError, match="losing prefix"):
+        midcheck.check(job, dict(row, closed=dict(row["closed"], prefix=0)))
+    with pytest.raises(ValueError, match="Incomplete branch"):
+        midcheck.check(job, dict(row, attempts=row["attempts"][:-1]), enumerate_deaths=False)
+
+
+def test_midturn_winning_branch_must_leave_at_the_recorded_decision(entry):
+    seed = "9998767533158044302"
+    job = next(j for j in midturn.jobs(True) if j[1]["seed"] == seed)
+    row = records(PLAN.parent / "midturn.jsonl.gz")[seed]
+    assert row["closed"]["prefix"] == 50
+    assert row["attempts"][-1][:2] == [27, 4]
+    assert row["actions"][:27] == row["path"][:27]
+    assert row["actions"][27] != row["path"][27]
+    with pytest.raises(ValueError, match="winning fork"):
+        midcheck.check(job, dict(row, actions=row["path"]), enumerate_deaths=False)
+
+
+def test_damage_target_probe_preserves_the_unsolved_cases_and_uses_their_observed_caps(entry):
+    selected = list(midcap.selected())
+    rows = json.loads((DATA / "midturn-cap.json").read_text(encoding="utf8"))
+    assert len(selected) == len(rows) == 21
+    assert Counter(r["limit"] for r in rows) == {200: 18, 197: 3}
+    improved = 0
+    for job, row in zip(selected, rows, strict=True):
+        panel, source, info, updates, low = job
+        assert (row["seed"], row["panel"]) == (source["seed"], panel)
+        assert low <= 100 and not row["actions"]
+        _, states = midturn.rebuild(study.entrance(source), info, updates, low)
+        turns, limit, goal, pivot = midcap.quota_starts(states)
+        assert (limit, goal, pivot) == (row["limit"], row["goal"], row["pivot"])
+        for profile, trial in zip(midcap.ATTEMPTS, row["attempts"], strict=True):
+            turn = max(1, pivot - profile[0])
+            assert trial[:2] == [turns[turn][0], turn]
+            assert trial[2] > 0 and turn <= trial[3] <= 20
+        improved += min(a[4] for a in row["attempts"]) < low
+    assert improved == 6
 
 
 def test_broader_search_reproduces_a_turn_five_or_later_win(entry):

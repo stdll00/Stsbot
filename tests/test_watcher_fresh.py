@@ -104,11 +104,13 @@ def test_later_checks_only_cover_remaining_entrances():
     assert not missed
 
 
-@pytest.mark.parametrize("stage", ["late", "revisit"])
+@pytest.mark.parametrize("stage", ["late", "revisit", "midturn"])
 def test_later_handoffs_are_separate_from_the_original_missed_wins(stage):
     prior = {r["seed"] for r in read_rows(DATA / "handoff.jsonl.gz")}
-    if stage == "revisit":
+    if stage in ("revisit", "midturn"):
         prior.update(r["seed"] for r in read_rows(DATA / "handoff-late.jsonl.gz"))
+    if stage == "midturn":
+        prior.update(r["seed"] for r in read_rows(DATA / "handoff-revisit.jsonl.gz"))
     wins = json.loads((DATA / f"{stage}.json").read_text(encoding="utf8"))["new"]
     report = json.loads((DATA / f"handoff-{stage}.json").read_text(encoding="utf8"))
     assert report["summary"] == summarize_handoffs(report["cases"])

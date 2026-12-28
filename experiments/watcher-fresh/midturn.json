@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "1-19": {
+      "n": 98,
+      "open": 68,
+      "death": 12,
+      "win": 18
+    },
+    "20-39": {
+      "n": 104,
+      "open": 55,
+      "win": 46,
+      "death": 3
+    },
+    "40-59": {
+      "n": 77,
+      "open": 35,
+      "win": 42
+    },
+    "60+": {
+      "n": 93,
+      "death": 1,
+      "win": 71,
+      "open": 21
+    },
+    "all": {
+      "n": 372,
+      "win": 177,
+      "death": 16,
+      "open": 179
+    }
+  },
+  "total": {
+    "starts": 42,
+    "wins": 2,
+    "attempts": 353,
+    "beam_nodes": 6550397,
+    "prefixes": 42,
+    "nodes": 710492,
+    "deaths": 472152
+  },
+  "by_heart_hp": {
+    "1-100": {
+      "starts": 9,
+      "wins": 1,
+      "attempts": 80,
+      "beam_nodes": 1492335,
+      "prefixes": 9,
+      "nodes": 169418,
+      "deaths": 113585
+    },
+    "101-200": {
+      "starts": 20,
+      "wins": 1,
+      "attempts": 181,
+      "beam_nodes": 3667103,
+      "prefixes": 20,
+      "nodes": 324186,
+      "deaths": 214232
+    },
+    "201-300": {
+      "starts": 13,
+      "wins": 0,
+      "attempts": 92,
+      "beam_nodes": 1390959,
+      "prefixes": 13,
+      "nodes": 216888,
+      "deaths": 144335
+    }
+  },
+  "rewind_lower_bound": {
+    "1": 1,
+    "4": 2,
+    "5": 3,
+    "6": 5,
+    "7": 5,
+    "8": 7,
+    "9": 6,
+    "10": 7,
+    "11": 2,
+    "13": 1,
+    "15": 3
+  },
+  "new": [
+    "13817208429152311004",
+    "9998767533158044302"
+  ]
+}
