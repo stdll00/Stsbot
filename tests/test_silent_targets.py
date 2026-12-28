@@ -1,5 +1,6 @@
 import gzip
 import json
+from collections import Counter
 from itertools import islice
 
 import pytest
@@ -7,10 +8,32 @@ from sts_env import replay_episodes, train_seed
 
 from scripts.silent_ascent import Choices
 from scripts.silent_reward_credit import labels
+from scripts.silent_target_search import tally
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.silent_lethal import POWER, TARGET
 from stsbot.a20.silent_targets import SilentBossTargets
 from stsbot.a20.tactics import CARDS, SOURCE, VERB
+
+
+def test_search_comparison_requires_a_common_prefix_and_prior():
+    old = {"moves": [41, 12, 3], "edits": [], "won": 0}
+    new = {"moves": [41, 13], "edits": [[1, 12, 13]], "won": 1}
+    counts = Counter()
+    tally(counts, old, new)
+    tally(counts, old, old)
+    assert counts["fights"] == 2
+    assert counts["gain"] == counts["changed"] == counts["edits"] == 1
+    for change in (
+        {"moves": [40, 13]},
+        {"edits": []},
+        {"edits": [[1, 14, 13]]},
+        {"edits": [[1, 12, 14]]},
+        {"edits": [[3, 12, 13]]},
+    ):
+        with pytest.raises(ValueError, match="diverged"):
+            tally(counts, old, {**new, **change})
+    with pytest.raises(ValueError, match="control"):
+        tally(counts, new, old)
 
 
 @pytest.fixture
