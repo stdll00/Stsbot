@@ -17,6 +17,8 @@ from scripts.verify_watcher_handoff import verify_case as verify_handoff
 from scripts.verify_watcher_late import band, check_tails, search_counts
 from scripts.verify_watcher_late import check_one as check_late
 from scripts.verify_watcher_lines import DATA, paired, records, replay
+from scripts.verify_watcher_revisit import check_paths, check_tree
+from scripts.verify_watcher_revisit import verify as verify_revisit
 from scripts.watcher_archive import primary as primary_cases
 from scripts.watcher_coverage import planner
 from scripts.watcher_exhaust import explore, select
@@ -35,6 +37,9 @@ from scripts.watcher_paths import PROFILES, AlternateLines
 from scripts.watcher_proofs import budget, check, estimate, pending, schedule
 from scripts.watcher_proofs import summarize as summarize_trees
 from scripts.watcher_recorded_lines import RecordedLines
+from scripts.watcher_revisit import TREE_BUDGET
+from scripts.watcher_revisit import jobs as revisit_jobs
+from scripts.watcher_revisit import solve as revisit
 from scripts.watcher_witness import (
     bounds_catalog,
     catalog,
@@ -43,6 +48,7 @@ from scripts.watcher_witness import (
     frontier_catalog,
     hand_catalog,
     initial_catalog,
+    late_catalog,
     restart_catalog,
     statuses,
 )
@@ -150,8 +156,8 @@ def test_win_loss_and_unresolved_entrances_are_disjoint():
     assert report["groups"]["all"]["wins"] == len(last)
     assert report["groups"]["all"]["open"] == len(restarts) - len(latest) - len(extra)
     selected = records(DATA / "enumerated.jsonl.gz")
-    final = catalog()
-    states = statuses(final)
+    final = late_catalog()
+    states = statuses(final, include_revisit=False)
     deaths = {s for s, row in selected.items() if row["status"] == "death"}
     assert {s for s, status in states.items() if status == "death"} == forced | deaths
     assert {
@@ -185,7 +191,7 @@ def test_size_probes_only_prioritize_unresolved_fights_and_do_not_certify_them(e
     damaged = dict(rows[seed], status="open")
     with pytest.raises(ValueError, match="Inconsistent"):
         summarize_trees(jobs, probes, {**rows, seed: damaged})
-    statuses_found = statuses(enumerated_catalog())
+    statuses_found = statuses(enumerated_catalog(), include_revisit=False)
     assert all(statuses_found[s] == rows[s]["status"] for s in rows)
     assert all(statuses_found[s] == "open" for s in jobs.keys() - rows.keys())
 
@@ -204,7 +210,7 @@ def test_hand_ranking_accounts_for_current_cost_block_and_ignored_cards(entry):
 
 
 def test_hand_search_only_uses_the_remaining_open_fights(entry):
-    states = statuses(enumerated_catalog())
+    states = statuses(enumerated_catalog(), include_revisit=False)
     assert {r["seed"] for _, _, r in hand_jobs()} == {
         s for s, status in states.items() if status == "open"
     }
@@ -287,17 +293,17 @@ def test_late_selection_covers_every_previously_open_entrance_once():
         assert totals == report["search"]
         if fresh:
             from scripts.watcher_fresh_remaining import lookup
-            from scripts.watcher_witness import include_fresh_late
+            from scripts.watcher_witness import include_fresh_search
 
             panel = lookup()
             assert rows.keys() == {s for s, state in panel[2].items() if state == "open"}
-            _, wins, states = include_fresh_late(panel, root / "late.jsonl.gz")
+            _, wins, states = include_fresh_search(panel, root, "late")
             assert len(wins) == report["groups"]["all"]["win"]
         else:
-            prior = statuses(hand_catalog())
+            prior = statuses(hand_catalog(), include_revisit=False)
             assert rows.keys() == {s for s, state in prior.items() if state == "open"}
-            wins = catalog()
-            states = statuses(wins)
+            wins = late_catalog()
+            states = statuses(wins, include_revisit=False)
             assert len(wins) == report["groups"]["all"]["wins"]
         assert sum(v == "open" for v in states.values()) == report["groups"]["all"]["open"]
         for s, record in rows.items():
@@ -330,6 +336,104 @@ def test_a_closed_turn_eleven_prefix_can_still_be_won_by_revisiting_turn_nine(en
     with pytest.raises(ValueError, match="requested turn"):
         beam.finish(first_turn=8)
     assert not study.game.env.pool_live
+
+
+@pytest.mark.parametrize("fresh", [False, True])
+def test_revisit_checks_every_saved_near_miss_and_the_next_tree_size_band(fresh):
+    root = PLAN.parent if fresh else DATA
+    previous = records(root / "late.jsonl.gz")
+    probes = records(root / ("remaining.jsonl.gz" if fresh else "size-probes.jsonl.gz"))
+    rows = records(root / "revisit.jsonl.gz")
+    near = {s for s, r in previous.items() if r["checkpoint"] and not r["actions"]}
+    trees = {
+        s
+        for s, r in previous.items()
+        if not r["actions"] and 2**22 < probes[s]["estimate"] <= 2**23
+    }
+    assert not near.intersection(trees)
+    assert rows.keys() == {s for s, r in previous.items() if not r["actions"]}
+    assert {s for s, r in rows.items() if "status" in r} == trees
+    report = verify_revisit(root, fresh, certify=False)
+    assert report == json.loads((root / "revisit.json").read_text(encoding="utf8"))
+    assert report["near"]["starts"] == len(near)
+    assert report["openings"]["starts"] == len(rows.keys() - near - trees)
+    if fresh:
+        from scripts.watcher_fresh_remaining import lookup
+        from scripts.watcher_witness import include_fresh_search
+
+        prior = include_fresh_search(lookup(), root, "late")
+        _, wins, states = include_fresh_search(prior, root, "revisit")
+    else:
+        wins = catalog()
+        states = statuses(wins)
+    group = report["groups"]["all"]
+    assert len(wins) == group["win" if fresh else "wins"]
+    for label in ("death", "open"):
+        assert sum(v == label for v in states.values()) == group[label]
+    assert report["forced"] == [s for s in rows if states[s] == "death"]
+    assert report["new"] == [s for s in rows if states[s] == "win"]
+    for s in report["new"]:
+        assert wins[s]["revisit"] == rows[s]["actions"]
+
+
+def test_revisit_restarts_from_saved_paths_and_tracks_improvements(entry):
+    root = PLAN.parent
+    rows = records(root / "revisit.jsonl.gz")
+    selected = {src["seed"]: (p, src, info) for p, src, info in revisit_jobs(True)}
+    seed = "12360148931271895416"
+    _, src, info = selected[seed]
+    row = rows[seed]
+    assert info["low"] == 19 and info["initial"] == 128
+    ep = study.entrance(src)
+    assert check_paths(ep, row, info) == "win"
+    with pytest.raises(ValueError, match="restart"):
+        check_paths(ep, dict(row, attempts=[dict(row["attempts"][0], turn=5)]), info)
+    damaged = [dict(a) for a in row["attempts"]]
+    del damaged[1]["improvement"]
+    with pytest.raises(ValueError, match="improvement"):
+        check_paths(ep, dict(row, attempts=damaged), info)
+    with pytest.raises(ValueError, match="prefix"):
+        check_paths(ep, dict(row, actions=[-1, *row["actions"][1:]]), info)
+    direct = "12195522303013252472"
+    assert revisit(selected[direct]) == rows[direct]
+    assert not study.game.env.pool_live
+
+
+def test_revisit_rejects_budget_exhaustion_and_inaccurate_terminal_counts():
+    rows = records(DATA / "revisit.jsonl.gz")
+    budgeted = next(r for r in rows.values() if r.get("status") == "open")
+    assert budgeted["reason"] == "budget" and budgeted["budget"] == TREE_BUDGET
+    with pytest.raises(ValueError, match="Inconsistent"):
+        check_tree(None, dict(budgeted, status="death"), budgeted, budgeted["hp"], False)
+    closed = next(r for r in rows.values() if r.get("status") == "death")
+    with pytest.raises(ValueError, match="terminal deaths"):
+        check_tree(None, dict(closed, leaves=closed["leaves"] - 1), closed, closed["hp"], False)
+
+
+def test_revisit_from_scratch_requires_three_trials_and_a_real_checkpoint_to_continue():
+    info = {"initial": 420, "low": 420, "path": []}
+    step = {"turn": 1, "stats": [1024, 3, 301]}
+    row = {"attempts": [step] * 3, "prior_hp": 420, "actions": []}
+    assert check_paths(None, row, info) == "open"
+    with pytest.raises(ValueError, match="Incomplete"):
+        check_paths(None, dict(row, attempts=[step] * 2), info)
+    with pytest.raises(ValueError, match="No checkpoint"):
+        check_paths(None, dict(row, attempts=[step] * 4), info)
+    better = {"turn": 1, "stats": [4000, 5, 300]}
+    with pytest.raises(ValueError, match="improvement"):
+        check_paths(None, dict(row, attempts=[step, step, better]), info)
+
+
+def test_winning_opening_can_stop_without_a_prior_checkpoint(entry):
+    seed = "16499960474704348799"
+    _, source, info = next(job for job in revisit_jobs() if job[1]["seed"] == seed)
+    row = records(DATA / "revisit.jsonl.gz")[seed]
+    assert info["low"] == 400 and not info["path"]
+    assert len(row["attempts"]) == 1 and row["attempts"][0]["turn"] == 1
+    assert len(row["actions"]) == 59
+    assert check_paths(study.entrance(source), row, info) == "win"
+    with pytest.raises(ValueError, match="improvement"):
+        check_paths(None, dict(row, actions=[]), info)
 
 
 def test_broader_search_reproduces_a_turn_five_or_later_win(entry):

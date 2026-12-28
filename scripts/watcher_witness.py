@@ -94,28 +94,45 @@ def hand_catalog(root=DATA):
     return add_witnesses(enumerated_catalog(root), root, ("hand-value",))
 
 
-def catalog(root=DATA):
+def late_catalog(root=DATA):
     return add_witnesses(hand_catalog(root), root, ("late",))
 
 
-def include_fresh_late(panel, path):
+def catalog(root=DATA):
+    return add_witnesses(late_catalog(root), root, ("revisit",))
+
+
+def include_fresh_search(panel, root, method):
     """Allow other studies on the same frozen panel to add methods for the same seed."""
     entries, wins, states = panel
-    for seed, row in records(path).items():
+    for seed, row in records(root / f"{method}.jsonl.gz").items():
         if row["panel"] != "fresh" or seed not in entries or states[seed] == "death":
-            raise ValueError("Wrong late entrance")
-        if row["actions"]:
-            wins.setdefault(seed, {})["late"] = row["actions"]
+            raise ValueError("Wrong search entrance")
+        if row.get("status") == "death":
+            if seed in wins or row["actions"] or not row.get("by_last_decision"):
+                raise ValueError("Inconsistent forced death")
+            states[seed] = "death"
+        elif row["actions"]:
+            wins.setdefault(seed, {})[method] = row["actions"]
             states[seed] = "win"
     return entries, wins, states
 
 
-def statuses(wins):
+def statuses(wins, *, include_revisit=True):
     """Only an exhausted all-death tree is evidence of a forced loss."""
     trees = records(DATA / "trees.jsonl.gz")
     last = records(DATA / "restarts.jsonl.gz")
     extra = records(DATA / "enumerated.jsonl.gz")
-    forced = {s for stage in (trees, extra) for s, row in stage.items() if row["status"] == "death"}
+    if include_revisit:
+        revisited = {
+            s: row for s, row in records(DATA / "revisit.jsonl.gz").items() if "status" in row
+        }
+        if extra.keys() & revisited.keys():
+            raise ValueError("Overlapping exhaustive searches")
+        extra.update(revisited)
+    forced = {
+        s for stage in (trees, extra) for s, row in stage.items() if row.get("status") == "death"
+    }
     unresolved = {
         s for s, row in last.items() if not row["actions"] and s not in wins and s not in forced
     }
@@ -153,7 +170,8 @@ def main():
         from scripts.watcher_fresh import PLAN
         from scripts.watcher_fresh_remaining import lookup
 
-        entries, wins, states = include_fresh_late(lookup(), PLAN.parent / "late.jsonl.gz")
+        panel = include_fresh_search(lookup(), PLAN.parent, "late")
+        entries, wins, states = include_fresh_search(panel, PLAN.parent, "revisit")
     else:
         entries = None
         wins = catalog()

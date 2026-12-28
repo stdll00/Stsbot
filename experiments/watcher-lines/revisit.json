@@ -1,0 +1,143 @@
+{
+  "groups": {
+    "all": {
+      "open": 364,
+      "total": 676,
+      "previous": 108,
+      "wins": 281,
+      "paths": 69,
+      "trees": 1,
+      "death": 31,
+      "frontier": 37,
+      "restarts": 27,
+      "closing": 12
+    },
+    "primary": {
+      "open": 236,
+      "total": 408,
+      "previous": 56,
+      "wins": 158,
+      "paths": 41,
+      "trees": 1,
+      "death": 14,
+      "frontier": 22,
+      "restarts": 14,
+      "closing": 8
+    },
+    "60+": {
+      "open": 59,
+      "total": 181,
+      "previous": 50,
+      "wins": 120,
+      "paths": 29,
+      "frontier": 12,
+      "restarts": 17,
+      "closing": 2,
+      "death": 2
+    },
+    "20-39": {
+      "open": 107,
+      "total": 174,
+      "previous": 22,
+      "wins": 61,
+      "paths": 13,
+      "frontier": 8,
+      "restarts": 5,
+      "closing": 5,
+      "death": 6
+    },
+    "1-19": {
+      "open": 139,
+      "total": 193,
+      "trees": 1,
+      "wins": 33,
+      "previous": 7,
+      "death": 21,
+      "paths": 5,
+      "frontier": 10,
+      "restarts": 3,
+      "closing": 3
+    },
+    "40-59": {
+      "previous": 29,
+      "total": 128,
+      "wins": 67,
+      "paths": 22,
+      "open": 59,
+      "frontier": 7,
+      "restarts": 2,
+      "closing": 2,
+      "death": 2
+    },
+    "repeat": {
+      "previous": 52,
+      "total": 268,
+      "wins": 123,
+      "paths": 28,
+      "open": 128,
+      "death": 17,
+      "frontier": 15,
+      "restarts": 13,
+      "closing": 4
+    }
+  },
+  "near": {
+    "starts": 54,
+    "win": 8,
+    "attempts": 498,
+    "nodes": 41790169,
+    "open": 46
+  },
+  "openings": {
+    "starts": 318,
+    "open": 314,
+    "attempts": 1060,
+    "nodes": 64327007,
+    "revisited": 16,
+    "win": 4
+  },
+  "prior_heart_hp": {
+    "1-100": {
+      "starts": 9,
+      "win": 5,
+      "open": 4
+    },
+    "101-200": {
+      "starts": 21,
+      "open": 20,
+      "win": 1
+    },
+    "201-300": {
+      "starts": 24,
+      "open": 22,
+      "win": 2
+    }
+  },
+  "trees": {
+    "starts": 7,
+    "nodes": 81130916,
+    "open": 4,
+    "death": 3,
+    "death_nodes": 14022433,
+    "death_leaves": 9506629
+  },
+  "new": [
+    "2572420230610303478",
+    "8328471681328995478",
+    "8733290774791633717",
+    "1611337040820432437",
+    "2418043191721687699",
+    "5618975290405716198",
+    "12072856470579886679",
+    "10938460190242866388",
+    "16499960474704348799",
+    "13480110133081024164",
+    "11963685476149138834",
+    "10996137874011784069"
+  ],
+  "forced": [
+    "16672076548589580883",
+    "17725329106471561401",
+    "13290728308296950578"
+  ]
+}

@@ -19,6 +19,7 @@ STAGES = {
     "closing": ("closing",),
     "hand-value": ("hand-value",),
     "late": ("late",),
+    "revisit": ("revisit",),
 }
 
 
