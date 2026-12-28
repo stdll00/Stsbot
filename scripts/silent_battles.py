@@ -22,6 +22,7 @@ from stsbot.a20.environment import config_for
 from stsbot.a20.refinement import RichEncoder
 from stsbot.a20.silent_finisher import TimeWarp
 from stsbot.a20.silent_plans import BOSSES, label
+from stsbot.a20.silent_targets import SilentBossTargets
 from stsbot.a20.silent_tempo import TimeEaterSearch
 from stsbot.a20.tactics import LAYOUT, SOURCE, VERB
 from stsbot.cli import positive, seed_value
@@ -278,6 +279,14 @@ def jobs(args, schema, records):
                 info.update(t=t, deck=sorted(c["id"] for c in parent.deck()))
                 records.append(info)
                 yield from additions(parent, row["actions"][t], info, 1031 + args.floor * 7919)
+            elif args.task == "targets":
+                if name not in ("Collector", "Automaton"):
+                    continue
+                info.update(t=t, control=[], first=[], targets=[], first_edit=[], edits=[])
+                records.append(info)
+                for arm in ("control", "first", "targets"):
+                    log = info["first_edit" if arm == "first" else "edits"]
+                    yield parent, row["actions"][t], info[arm], (arm, log)
             elif args.task in ("clock", "tempo"):
                 if name != "Time Eater":
                     continue
@@ -297,12 +306,14 @@ def jobs(args, schema, records):
 
 
 @torch.inference_mode()
-def simulate(sim, floor, pending, *, clock=False, tempo=False):
+def simulate(sim, floor, pending, *, clock=False, tempo=False, targets=False):
     game = sim.game
     actor = BattleStudent(sim, floor)
     active = np.zeros(len(game.observe()["mask"]), bool)
     slots = [None] * len(active)
-    timing = TimeWarp(game.schema) if clock or tempo else None
+    override = SilentBossTargets(game.schema) if targets else None
+    if clock or tempo:
+        override = TimeWarp(game.schema)
     forecast = TimeEaterSearch(game, actor) if tempo else None
     comparisons = [None] * len(active)
     victory = game.schema.col("events", "combat_won")
@@ -314,26 +325,41 @@ def simulate(sim, floor, pending, *, clock=False, tempo=False):
         choose = active & (obs["mask"].sum(1) > 1)
         if choose.any():
             moves[choose] = actor({k: v[choose] for k, v in obs.items()})
-        if timing:
+        if override:
             for i in np.flatnonzero(choose):
                 arm, edits = comparisons[i]
                 before = int(moves[i])
                 if arm == "control" or (arm == "last_play" and VERB[before] != "PLAY"):
                     continue
                 current = {k: v[i] for k, v in obs.items()}
-                moves[i] = timing.choose(current, before)
+                if arm == "first" and edits:
+                    continue
+                moves[i] = override.choose(current, before)
+                if targets:
+                    if before != moves[i]:
+                        view = {k: v[i : i + 1] for k, v in obs.items()}
+                        turn = int(obs["scalars"][i, override.s["turn"]])
+                        edits.append(
+                            [
+                                turn,
+                                label(view, before),
+                                int(LAYOUT["tgt_row"][before]),
+                                int(LAYOUT["tgt_row"][moves[i]]),
+                            ]
+                        )
+                    continue
                 if arm == "tempo":
                     before = int(moves[i])
                     moves[i] = forecast.choose(current, before, slot=i)
                 if arm == ("tempo" if tempo else "timing") and before != moves[i]:
                     view = {k: v[i : i + 1] for k, v in obs.items()}
-                    turn = int(obs["scalars"][i, timing.s["turn"]])
+                    turn = int(obs["scalars"][i, override.s["turn"]])
                     edits.append([turn, label(view, before), label(view, moves[i])])
         for i in np.flatnonzero(~active):
             job = next(pending, None)
             if job is None:
                 break
-            if timing:
+            if override:
                 parent, moves[i], slots[i], comparisons[i] = job
             else:
                 parent, moves[i], slots[i] = job
@@ -356,7 +382,7 @@ def simulate(sim, floor, pending, *, clock=False, tempo=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=("cards", "moves", "clock", "tempo"))
+    parser.add_argument("task", choices=("cards", "moves", "clock", "tempo", "targets"))
     parser.add_argument("--floor", type=int, choices=(16, 33, 50, 54, 55), required=True)
     parser.add_argument(
         "--profile", choices=("rest_draft_craft", *A0_PRESETS), default="rest_draft_craft"
@@ -372,6 +398,8 @@ def main():
         parser.error("Duplicate training seed")
     if args.task in ("clock", "tempo") and args.floor != 50:
         parser.error("Time Eater is only available on floor 50")
+    if args.task == "targets" and args.floor != 33:
+        parser.error("Act II target comparisons require floor 33")
     args.seed = args.seeds[0]
     torch.set_num_threads(1)
     sim = Simulator(args)
@@ -382,9 +410,20 @@ def main():
         jobs(args, sim.game.schema, records),
         clock=args.task == "clock",
         tempo=args.task == "tempo",
+        targets=args.task == "targets",
     )
     if not records:
         raise ValueError("No matching decisions")
+    if args.task == "targets":
+        if any(r["first_edit"] != r["edits"][:1] for r in records):
+            raise ValueError("The once and repeated rules disagree on the first change")
+        for name in ("Automaton", "Collector"):
+            fights = [r for r in records if r["name"] == name]
+            print(
+                name,
+                len(fights),
+                {arm: sum(r[arm][0] for r in fights) for arm in ("control", "first", "targets")},
+            )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     raw = "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in records)
     args.output.write_bytes(gzip.compress(raw.encode(), mtime=0))

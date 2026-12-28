@@ -39,11 +39,12 @@ def _event_slot(name, slots, hp, maximum, gold):
 class SilentRoute(SilentRest):
     kinds = ("MAP", "CAMPFIRE", "EVENT")
 
-    def __init__(self, schema, *, event_choices=None, early_elites=False):
+    def __init__(self, schema, *, event_choices=None, early_elites=False, learned_map=None):
         super().__init__(schema)
         self.event = schema.code("decision_kind", "EVENT")
         self.event_choices = event_choices or {}
         self.early_elites = early_elites
+        self.learned_map = learned_map
 
     def _optional_elite(self, obs, prior):
         """Take an adjacent elite with spare HP, preserving the Act I key route."""
@@ -88,7 +89,9 @@ class SilentRoute(SilentRest):
         if kind != self.event and not (kind == self.fire and state[s["act"]] == 4):
             move = super().choose(obs, prior)
             if self.early_elites and kind == self.map:
-                return self._optional_elite(obs, move)
+                move = self._optional_elite(obs, move)
+            if self.learned_map and kind == self.map:
+                return self.learned_map.choose(obs, move)
             return move
         slots = {
             int(SOURCE[a]): int(a)

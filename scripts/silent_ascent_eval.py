@@ -12,11 +12,9 @@ from scripts import silent_credit_eval as credit
 from scripts.ascension_search import entry
 from scripts.play_browser import metadata, parse_seed, play
 from scripts.seed_pages import bundle_students
-from scripts.silent_ascent import A0_PRESETS, RESERVE_PRESETS, Choices
+from scripts.silent_ascent import A0_PRESETS, RESERVE_PRESETS, TEMPO_PRESETS, Choices
 from stsbot.a20.silent_boss import boss_release
 from stsbot.cli import positive, seed_value
-
-TEMPO_PRESETS = ("wave3", "wave4")
 
 
 def setup(folder, params):

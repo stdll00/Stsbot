@@ -14,6 +14,7 @@ from sts_env._native import EnvEpisode
 from scripts.silent_ascent import A0_PRESETS, Choices
 from scripts.silent_battles import BattleStudent, training_runs
 from scripts.silent_credit_train import Simulator, siblings, simulate
+from stsbot.a20 import silent_map
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.route import COST, EVENTS, NEOW
@@ -31,6 +32,7 @@ KINDS = {
     "shop": "SHOP",
     "camp": "CAMPFIRE",
     "upgrade": "DECK_SELECT",
+    "map": "MAP",
 }
 EVENT_SET = (
     "MindBloom",
@@ -183,7 +185,7 @@ class ShopView(RewardView):
 
 
 def describe(kind, view, obs):
-    if KINDS[kind] in ("CARD_REWARD", "SHOP", "CAMPFIRE", "DECK_SELECT"):
+    if KINDS[kind] in ("CARD_REWARD", "SHOP", "CAMPFIRE", "DECK_SELECT", "MAP"):
         return view.describe(obs, 0)
     state = obs["scalars"][0]
     row = view.deck.describe(obs, 0)
@@ -210,7 +212,7 @@ def offers(args, schema, parents, shard):
     """Only training runs. Select decisions without looking at the rest of the run."""
     cfg = config_for("silent", ascension=0)
     kind = schema.code("decision_kind", KINDS[args.kind])
-    views = {"shop": ShopView, "camp": RestView, "upgrade": RestView}
+    views = {"shop": ShopView, "camp": RestView, "upgrade": RestView, "map": silent_map.PathView}
     view = views.get(args.kind, RewardView)(schema)
     s = view.s
     for r in parents[shard :: args.shards]:
@@ -364,29 +366,49 @@ def compare(rows, kind, margin=0.04):
     return dict(totals)
 
 
-def reward_policy(rows, ridge=48, margin=4):
-    """Use the same milestones as fit(), conditioned on the visible deck and offer."""
+def context_weights(rows, ridge, **kwargs):
+    """Use the same milestones as fit(), conditioned on the public state."""
     from scripts.silent_credit_fit import fit as fit_context
 
     def average(row):
         return np.mean([outcomes(world) for world in row["worlds"]], axis=0)
 
-    weights = fit_context(rows, ridge, target=average, importance=np.array([1.0, 0.2, 0.5]))
+    return fit_context(rows, ridge, target=average, importance=np.array([1.0, 0.2, 0.5]), **kwargs)
+
+
+def reward_policy(rows, ridge=48, margin=4):
+    weights = context_weights(rows, ridge)
     # recommend() returns scores in hundredths of a unit.
     return {"first_floor": 1, "margin": margin, "ridge": ridge, "weights": weights}
 
 
-def learn_rewards(rows):
+def map_policy(rows, columns, ridge=32, margin=0.04):
+    weights = context_weights(
+        rows, ridge, encode=lambda row: silent_map.design(row, columns), decimals=8
+    )
+    return {"columns": columns, "margin": margin, "ridge": ridge, "weights": weights}
+
+
+def learn_rewards(rows, *, path_columns=None):
     """Hold out all offers of a parent together and score one change at a time."""
     totals = Counter()
     by_act = {}
     changes = {}
+
+    def train(examples):
+        if path_columns is not None:
+            return map_policy(examples, path_columns)
+        return reward_policy(examples)
+
     for fold in range(5):
-        policy = reward_policy([r for r in rows if r["parent"] % 5 != fold])
+        policy = train([r for r in rows if r["parent"] % 5 != fold])
         for r in rows:
             if r["parent"] % 5 != fold:
                 continue
-            move, _ = recommend(r, r["prior"], policy)
+            if path_columns is not None:
+                move = silent_map.recommend(r, r["prior"], policy)
+            else:
+                move, _ = recommend(r, r["prior"], policy)
             if move == r["prior"]:
                 continue
             prior = r["choices"].index(r["prior"])
@@ -404,7 +426,7 @@ def learn_rewards(rows):
         "cross_validation": totals,
         "by_act": by_act,
         "by_change": changes,
-        "policy": reward_policy(rows),
+        "policy": train(rows),
     }
 
 
@@ -424,11 +446,11 @@ def main():
         "--fit", action="store_true", help="Check all shards against their parents and fit scores"
     )
     p.add_argument(
-        "--learn", action="store_true", help="Also fit a deck-dependent model for regular rewards"
+        "--learn", action="store_true", help="Also fit a contextual model for rewards or paths"
     )
     args = p.parse_args()
-    if args.learn and (not args.fit or args.kind != "reward"):
-        p.error("--learn requires reward --fit")
+    if args.learn and (not args.fit or args.kind not in ("reward", "map")):
+        p.error("--learn requires reward or map with --fit")
     if not 0 <= args.shard < args.shards or args.shards > args.games:
         p.error("Invalid shard number or shard count")
     args.device = "cpu"
@@ -465,7 +487,7 @@ def main():
     }
     if args.kind in ("reward", "shop"):
         data["vs_skip"] = attribution(rows, args.kind, against_skip=True)
-    if args.kind in ("reward", "neow", "shop", "camp", "upgrade") or args.profile not in (
+    if args.kind in ("reward", "neow", "shop", "camp", "upgrade", "map") or args.profile not in (
         "a0",
         "wave",
     ):
@@ -477,8 +499,9 @@ def main():
     if args.learn:
         if len({r["parent"] % 5 for r in rows}) != 5:
             p.error("Expected training parents in all five folds")
-        learned = learn_rewards(rows)
-        dest = args.output / f"reward-model-{args.seed}.json"
+        columns = silent_map.PathView(schema).columns if args.kind == "map" else None
+        learned = learn_rewards(rows, path_columns=columns)
+        dest = args.output / f"{args.kind}-model-{args.seed}.json"
         dest.write_text(json.dumps(learned, indent=2, sort_keys=True) + "\n", encoding="utf8")
         print("Context", learned["cross_validation"], flush=True)
 

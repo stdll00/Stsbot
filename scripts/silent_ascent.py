@@ -14,7 +14,10 @@ from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
-RESERVE_PRESETS = ("wave", "wave2", "wave3", "wave4")
+TARGET_PRESETS = ("wave5", "wave6")
+REWARD_PRESETS = ("wave4", *TARGET_PRESETS)
+TEMPO_PRESETS = ("wave3", *REWARD_PRESETS)
+RESERVE_PRESETS = ("wave", "wave2", *TEMPO_PRESETS)
 A0_PRESETS = ("a0", *RESERVE_PRESETS)
 OFFER_SCORES = Path(__file__).resolve().parents[1] / "experiments" / "silent-wave" / "offers"
 
@@ -45,7 +48,8 @@ class Choices:
         self.a0 = profile in A0_PRESETS
         self.reserve = None
         self.policies = {}
-        self.clock = profile in ("wave3", "wave4")
+        self.clock = profile in TEMPO_PRESETS
+        self.combat_floors = (33, 50) if profile in TARGET_PRESETS else (50,)
 
         def add(policy, *kinds):
             for k in kinds:
@@ -71,15 +75,29 @@ class Choices:
                 path = OFFER_SCORES / "fork-relic-681284.json"
                 scores = json.loads(path.read_text(encoding="utf8"))["values"]
                 add(Relics(schema, scores), "BOSS_RELIC")
-            if self.clock:
+            if profile in TARGET_PRESETS:
+                from stsbot.a20.silent_targets import SilentBossTargets
+
+                add(SilentBossTargets(schema), "COMBAT_TURN")
+            elif self.clock:
                 from stsbot.a20.silent_finisher import TimeWarp
 
                 add(TimeWarp(schema), "COMBAT_TURN")
             rewards = None
-            if profile == "wave4":
+            if profile in REWARD_PRESETS:
                 path = OFFER_SCORES / "reward-model-681286.json"
                 rewards = json.loads(path.read_text(encoding="utf8"))["policy"]
-            route = SilentRoute(schema, event_choices=events, early_elites=self.clock)
+            learned_map = None
+            if profile == "wave6":
+                from stsbot.a20.silent_map import SilentMap
+
+                path = OFFER_SCORES / "map-model-681288.json"
+                learned_map = SilentMap(
+                    schema, json.loads(path.read_text(encoding="utf8"))["policy"]
+                )
+            route = SilentRoute(
+                schema, event_choices=events, early_elites=self.clock, learned_map=learned_map
+            )
             craft = SilentCraft(schema, lean=True, stock_up=stock_up)
             add(route, *route.kinds)
             add(craft, *craft.kinds)
@@ -133,9 +151,9 @@ class Choices:
         kinds = obs["scalars"][:, self.kind]
         use = np.isin(kinds, list(self.policies))
         if self.clock:
-            # Avoid unpacking all combat observations for a single boss.
-            use &= (kinds != self.guard.choices["COMBAT_TURN"]) | (
-                obs["scalars"][:, self.guard.s["floor"]] == 50
+            # Only the selected boss floors need combat observations.
+            use &= (kinds != self.guard.choices["COMBAT_TURN"]) | np.isin(
+                obs["scalars"][:, self.guard.s["floor"]], self.combat_floors
             )
         return use
 
