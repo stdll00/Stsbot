@@ -20,6 +20,9 @@ from scripts.watcher_exhaust import explore, select
 from scripts.watcher_forks import diagnose
 from scripts.watcher_fresh import PLAN
 from scripts.watcher_frontier import CLOSING, RESTARTS, Frontier, close_fight, remaining, restart
+from scripts.watcher_hand_value import HandRank
+from scripts.watcher_hand_value import jobs as hand_jobs
+from scripts.watcher_hand_value import verify as verify_hand
 from scripts.watcher_handoff import STAGES, jobs
 from scripts.watcher_interventions import frontier_cases, one_move
 from scripts.watcher_misses import forks, losses
@@ -31,6 +34,7 @@ from scripts.watcher_witness import (
     bounds_catalog,
     catalog,
     closing_catalog,
+    enumerated_catalog,
     frontier_catalog,
     initial_catalog,
     restart_catalog,
@@ -175,9 +179,34 @@ def test_size_probes_only_prioritize_unresolved_fights_and_do_not_certify_them(e
     damaged = dict(rows[seed], status="open")
     with pytest.raises(ValueError, match="Inconsistent"):
         summarize_trees(jobs, probes, {**rows, seed: damaged})
-    statuses_found = statuses(catalog())
+    statuses_found = statuses(enumerated_catalog())
     assert all(statuses_found[s] == rows[s]["status"] for s in rows)
     assert all(statuses_found[s] == "open" for s in jobs.keys() - rows.keys())
+
+
+def test_hand_ranking_accounts_for_current_cost_block_and_ignored_cards(entry):
+    rank = HandRank(study.game, 1, 3)
+    cards = np.zeros((5, 10, 15), dtype=np.int16)
+    cards[:, 0, 0] = rank.wallop
+    cards[:, 0, 1] = [1, 1, 1, 1, 2]
+    cards[:, 0, 6] = [0, 2, 3, -2, 0]
+    cards[:, 0, 8] = 12
+    options, left = rank.options(cards, np.full(5, 2), np.full(5, 20))
+    assert options[0] > options[1] > options[2] > 0
+    assert options[3] == options[4] == 0
+    assert left.tolist() == [8, 8, 20, 20, 20]
+
+
+def test_hand_search_only_uses_the_remaining_open_fights(entry):
+    states = statuses(enumerated_catalog())
+    assert {r["seed"] for _, _, r in hand_jobs()} == {
+        s for s, status in states.items() if status == "open"
+    }
+    result = verify_hand(DATA)
+    assert result == load_report("hand-value.json")
+    assert set(result["new"]) == catalog().keys() - enumerated_catalog().keys()
+    assert len(catalog()) == result["groups"]["all"]["wins"]
+    assert result["groups"]["all"]["death"] == list(states.values()).count("death")
 
 
 def test_frontier_can_keep_a_defensive_line_and_requires_all_missed_passes(entry):
@@ -222,7 +251,7 @@ def test_handoff_covers_all_new_witnesses_once():
     assert report["groups"]["all"] == summarize_handoffs(cases)
     covered = {r["seed"] for r in cases}
     assert len(covered) == len(cases)
-    assert covered == set(closing_catalog()) - initial_catalog().keys()
+    assert covered == set(catalog()) - initial_catalog().keys()
     for stage in STAGES:
         rows = records(DATA / f"handoff-{stage}.jsonl.gz")
         matching = [r for r in cases if r["seed"] in rows]
