@@ -122,16 +122,22 @@ def test_a0_heart_scoring_uses_the_heart_features_and_preserves_real_floor(sourc
         batch["terminated"] = np.zeros(len(request), np.uint8)
         return b"".join(value.tobytes() for value in batch.values())
 
-    for enabled, level, monster, expected in [
-        (False, 0, "CorruptHeart", 55),
-        (True, 0, "CorruptHeart", 56),
-        (True, 20, "CorruptHeart", 55),
-        (True, 0, "SpireSpear", 55),
+    for enabled, level, configured, monster, expected in [
+        (False, 0, None, "CorruptHeart", 55),
+        (True, 0, None, "CorruptHeart", 56),
+        (True, 1, None, "CorruptHeart", 55),
+        (True, 1, 1, "CorruptHeart", 56),
+        (True, 2, 1, "CorruptHeart", 55),
+        (True, 20, None, "CorruptHeart", 55),
+        (True, 20, 20, "CorruptHeart", 55),
+        (True, 0, None, "SpireSpear", 55),
     ]:
         seen.clear()
         obs["scalars"][ascension] = level
         obs["monsters"][0, enemy] = meta["v"]["monster"].index(monster)
         settings = {"assist": True, "a0Heart": enabled, "trials": 1, "turns": 1}
+        if configured is not None:
+            settings["silentAscension"] = configured
         plan = make_search(meta, schema, settings, next_turn, None, lambda x, prefix: x)
         result = plan(obs, int(obs["mask"].argmax()))
         assert set(seen) == {expected}

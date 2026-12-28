@@ -115,7 +115,8 @@ class TimeWarp:
     an existing engine-certified kill.
     """
 
-    def __init__(self, schema):
+    def __init__(self, schema, *, ascension=0):
+        self.ascension = ascension
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.combat = schema.code("decision_kind", "COMBAT_TURN")
         self.block = schema.col("cards", "block")
@@ -132,7 +133,7 @@ class TimeWarp:
         if (
             state[s["floor"]] != 50
             or state[s["decision_kind"]] != self.combat
-            or state[s["ascension"]] != 0
+            or state[s["ascension"]] != self.ascension
             or state[s["runic_dome"]]
             or state[s["obs_overflow"]]
             or state[start : start + 3].any()

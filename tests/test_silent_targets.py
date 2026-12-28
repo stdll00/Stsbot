@@ -31,6 +31,24 @@ def target(request):
     return game, row["actions"][step]
 
 
+@pytest.mark.parametrize("target", [(1, 569)], indirect=True)
+def test_only_the_requested_ladder_level_can_change_a_target(target):
+    game, original = target
+    schema = game.schema
+    view = {k: v[0].copy() for k, v in game.observe().items()}
+    default = Choices(schema, "wave7")
+    climbing = Choices(schema, "wave7", ascension=1)
+    assert default.choose(view, original) == 2
+    assert climbing.choose(view, original) == original
+    view["scalars"][schema.col("scalars", "ascension")] = 1
+    assert default.choose(view, original) == original
+    assert climbing.choose(view, original) == 2
+    assert climbing.reserve.ascension == 1
+    assert climbing.policies[schema.code("decision_kind", "MAP")].ascension == 1
+    with pytest.raises(ValueError, match="restricted"):
+        Choices(schema, "wave5", ascension=1)
+
+
 @pytest.mark.parametrize("target,expected", [((1, 569), 2), ((2, 428), 23)], indirect=["target"])
 def test_changes_only_the_target_of_a_legal_card_in_the_second_boss_fight(target, expected):
     game, original = target

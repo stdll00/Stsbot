@@ -19,8 +19,8 @@ PRESERVE = frozenset(
 class SilentBossTargets(TimeWarp):
     """Use public intents to choose among legal targets, keeping the Act III rule."""
 
-    def __init__(self, schema):
-        super().__init__(schema)
+    def __init__(self, schema, *, ascension=0):
+        super().__init__(schema, ascension=ascension)
         self.damage = schema.col("monsters", "intent_dmg")
 
     def choose(self, obs, prior):
@@ -30,7 +30,7 @@ class SilentBossTargets(TimeWarp):
         free = s["free_kill_plays_0"]
         if (
             state[s["decision_kind"]] != self.combat
-            or state[s["ascension"]] != 0
+            or state[s["ascension"]] != self.ascension
             or state[s["runic_dome"]]
             or state[s["obs_overflow"]]
             or state[free : free + 3].any()

@@ -6,14 +6,15 @@ from .silent import SilentSearch
 
 
 class SilentRescue(SilentSearch):
-    """A one-game fallback for the local Silent A0 evaluator.
+    """A one-game fallback for the local Silent evaluator.
 
     Run after the original policy has returned. No branch from this
     forecast or the preceding browser search is used by the beam search.
     """
 
-    def __init__(self, game, follow):
+    def __init__(self, game, follow, *, ascension=0):
         super().__init__(game)
+        self.ascension = ascension
         self.follow = follow
         self.width = 5
         self.depth = 8
@@ -24,7 +25,7 @@ class SilentRescue(SilentSearch):
         st, s = obs["scalars"], self.s
         return (
             st[s["decision_kind"]] == self.combat
-            and st[s["ascension"]] == 0
+            and st[s["ascension"]] == self.ascension
             and not st[s["runic_dome"]]
             and not st[s["obs_overflow"]]
             and int(st[s["incoming_max"]]) - int(st[s["block"]]) >= int(st[s["hp"]])

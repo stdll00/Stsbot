@@ -10,10 +10,10 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from sts_env import replay_episodes
 
-from scripts.silent_ascent import A0_PRESETS, Choices
+from scripts.silent_ascent import A0_PRESETS, MAP_PRESETS, Choices
 from scripts.silent_ascent_eval import TEMPO_PRESETS, make_rescue, make_tempo
 from scripts.silent_ascent_report import compare, replay
-from scripts.silent_credit_eval import cleared, panel
+from scripts.silent_credit_eval import cleared, panel, stable
 from scripts.silent_summit_report import verify_runs
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.route import EVENTS
@@ -27,19 +27,24 @@ PROFILES = (
 )
 
 
-def verify_searches(rows, guard, kind):
+def verify_searches(rows, guard, kind, *, ascension=0):
     """Rebuild each overridden decision and recompute the public simulation."""
     from scripts.seed_pages import bundle_students
 
-    cfg = config_for("silent", ascension=0)
-    game = Runs(1, 0, character="silent", ascension=0)
+    cfg = config_for("silent", ascension=ascension)
+    game = Runs(1, 0, character="silent", ascension=ascension)
     counts = Counter()
     floor = game.schema.col("scalars", "floor")
     with TemporaryDirectory() as temp:
         folder = Path(temp)
         bundle_students(folder)
         load = runpy.run_path(str(folder / "policy.py"))["load_policy"]
-        search = {"rescue": make_rescue, "tempo": make_tempo}[kind](game, load, folder)
+        if kind == "rescue":
+            search = make_rescue(game, load, folder, ascension=ascension)
+        elif kind == "tempo" and not ascension:
+            search = make_tempo(game, load, folder)
+        else:
+            raise ValueError("Unsupported search on this ascension")
         for row in rows:
             actions = row["actions"]
             log = row["interventions"][kind]
@@ -125,6 +130,45 @@ def first_differences(schema, controls, candidates):
     return {"same": len(controls) - len(branches), "changed": groups}
 
 
+def verify_profile(schema, rows, name, *, ascension=0):
+    results = verify_runs(rows, ascension=ascension)
+    profile = name.removesuffix("_rescue").removesuffix("_tempo")
+    rule = Choices(schema, profile, ascension=ascension)
+    results.update(replay(rows, rule, ascension=ascension))
+    for kind, key in (("rescue", "rescues_by_floor"), ("tempo", "tempo_by_floor")):
+        if name.endswith("_" + kind):
+            results[key] = verify_searches(rows, rule.guard, kind, ascension=ascension)
+        elif any(kind in r.get("interventions", {}) for r in rows):
+            raise ValueError(f"Unexpected {kind} intervention log")
+    return results
+
+
+def ladder_level(root, seed, episodes, candidate, level, *, spear=False):
+    """Verify one full level after qualifying on every easier level of the same panel."""
+    if candidate.removesuffix("_rescue") not in MAP_PRESETS or not 1 <= level <= 20:
+        raise ValueError("Expected a ladder candidate and a level from 1 to 20")
+    arm = f"climb-{candidate}" + ("_spear" if spear else "")
+    previous = {}
+    for earlier in range(level):
+        gate = stable(panel(root, arm, earlier, seed, episodes, None))
+        if not gate["promote"]:
+            raise ValueError(f"A{earlier} did not qualify for promotion")
+        previous[str(earlier)] = gate
+    rows = panel(root, arm, level, seed, episodes, None)
+    schema = Runs(1, 0, character="silent", ascension=level).schema
+    item = compare(rows)
+    item.update(verify_profile(schema, rows, candidate, ascension=level))
+    return {
+        "search": spear,
+        "variant": arm,
+        "verified": True,
+        "seed": seed,
+        "ascension": level,
+        "previous": previous,
+        "total": {candidate: item},
+    }
+
+
 def paired(
     root,
     seeds,
@@ -154,14 +198,7 @@ def paired(
             rows = panel(source, arm, 0, seed, episodes, None)
             item = group[name] = compare(rows, before)
             if verify:
-                item.update(verify_runs(rows))
-                rule = Choices(schema, name.removesuffix("_rescue").removesuffix("_tempo"))
-                item.update(replay(rows, rule))
-                for kind, key in (("rescue", "rescues_by_floor"), ("tempo", "tempo_by_floor")):
-                    if name.endswith("_" + kind):
-                        item[key] = verify_searches(rows, rule.guard, kind)
-                    elif any(kind in r.get("interventions", {}) for r in rows):
-                        raise ValueError(f"Unexpected {kind} intervention log")
+                item.update(verify_profile(schema, rows, name))
             if name == baseline:
                 before = rows
             pooled[name].extend(rows)
@@ -178,7 +215,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("experiments/silent-wave"))
     p.add_argument("--control-root", type=Path)
-    p.add_argument("--baseline", choices=PROFILES, default="a0")
+    p.add_argument("--baseline", choices=PROFILES)
+    p.add_argument(
+        "--ladder-level",
+        type=int,
+        choices=range(1, 21),
+        help="Verify a single promoted search panel and check all preceding gates",
+    )
     p.add_argument("--candidate", choices=PROFILES, default="wave")
     p.add_argument("--seeds", type=seed_value, nargs="+", required=True)
     p.add_argument("--episodes", type=positive, default=1024)
@@ -193,17 +236,29 @@ def main():
     )
     p.add_argument("--save", type=Path)
     args = p.parse_args()
-    data = paired(
-        args.root,
-        args.seeds,
-        args.episodes,
-        baseline=args.baseline,
-        candidate=args.candidate,
-        control_root=args.control_root,
-        search=args.search,
-        verify=args.verify,
-        changes=args.changes,
-    )
+    if args.ladder_level:
+        if len(args.seeds) != 1 or args.baseline or args.control_root or args.changes:
+            p.error("--ladder-level requires one seed and no control or paired changes")
+        data = ladder_level(
+            args.root,
+            args.seeds[0],
+            args.episodes,
+            args.candidate,
+            args.ladder_level,
+            spear=args.search,
+        )
+    else:
+        data = paired(
+            args.root,
+            args.seeds,
+            args.episodes,
+            baseline=args.baseline or "a0",
+            candidate=args.candidate,
+            control_root=args.control_root,
+            search=args.search,
+            verify=args.verify,
+            changes=args.changes,
+        )
     out = json.dumps(data, allow_nan=False, indent=2)
     if args.save:
         if args.save.suffix != ".json":

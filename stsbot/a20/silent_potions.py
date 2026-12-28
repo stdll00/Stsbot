@@ -34,7 +34,8 @@ class SilentReserve:
         )
     }
 
-    def __init__(self, schema):
+    def __init__(self, schema, *, ascension=0):
+        self.ascension = ascension
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.combat = schema.code("decision_kind", "COMBAT_TURN")
         self.hall = schema.code("room_symbol", "MONSTER")
@@ -47,7 +48,7 @@ class SilentReserve:
         st, s = obs["scalars"], self.s
         pots = obs["potions"][:, self.potion]
         if (
-            st[s["ascension"]] != 0
+            st[s["ascension"]] != self.ascension
             or not st[s["final_act"]]
             or st[s["decision_kind"]] != self.combat
             or st[s["room_kind"]] != self.hall

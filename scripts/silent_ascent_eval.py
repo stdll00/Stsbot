@@ -12,7 +12,7 @@ from scripts import silent_credit_eval as credit
 from scripts.ascension_search import entry
 from scripts.play_browser import metadata, parse_seed, play
 from scripts.seed_pages import bundle_students
-from scripts.silent_ascent import A0_PRESETS, RESERVE_PRESETS, TEMPO_PRESETS, Choices
+from scripts.silent_ascent import A0_PRESETS, MAP_PRESETS, RESERVE_PRESETS, TEMPO_PRESETS, Choices
 from stsbot.a20.silent_boss import boss_release
 from stsbot.cli import positive, seed_value
 
@@ -23,13 +23,13 @@ def setup(folder, params):
     gains = params
 
 
-def make_rescue(game, load, folder):
+def make_rescue(game, load, folder, *, ascension=0):
     from stsbot.a20.silent_rescue import SilentRescue
 
     # No nested search from simulated states. The caller has already
     # decided the first action using the complete online policy.
     follow = load(metadata(game), "silent", folder)
-    return SilentRescue(game, lambda obs: credit.selected(obs, follow(obs)))
+    return SilentRescue(game, lambda obs: credit.selected(obs, follow(obs)), ascension=ascension)
 
 
 def make_tempo(game, load, folder):
@@ -57,6 +57,8 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
     release = boss_release(credit.control, (2,))
     if set(A0_PRESETS) & set(profile):
         release["search"]["a0Heart"] = True
+        if level:
+            release["search"]["silentAscension"] = level
     if "elite" in profile:
         release["search"]["eliteSearch"] = {"threshold": 1.01, "turns": 2, "trials": 2}
         profile.remove("elite")
@@ -77,11 +79,12 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
         prefix = before["actions"][: entry(before, 34, credit.schema)]
 
     def wrap(game, policy):
-        rule = Choices(game.schema, "_".join(profile) or "base", gains)
+        rule = Choices(game.schema, "_".join(profile) or "base", gains, ascension=level)
         fallback = None
-        if extra:
-            build = make_rescue if extra == "rescue" else make_tempo
-            fallback = build(game, credit.load, credit.directory)
+        if extra == "rescue":
+            fallback = make_rescue(game, credit.load, credit.directory, ascension=level)
+        elif extra == "tempo":
+            fallback = make_tempo(game, credit.load, credit.directory)
         step = len(prefix)
         floor = game.schema.col("scalars", "floor")
 
@@ -167,12 +170,23 @@ def main():
     parser.add_argument("--episodes", type=positive, default=256)
     parser.add_argument("--workers", type=positive, default=8)
     parser.add_argument(
-        "--ladder", action="store_true", help="Advance only after stable Act III clears"
+        "--ladder",
+        action="store_true",
+        help="Start at A0, moving up one level only after stable Act III clears. "
+        "Supported A0 presets: " + ", ".join(MAP_PRESETS) + " (optional _rescue and _spear)",
+    )
+    parser.add_argument(
+        "--through",
+        type=int,
+        choices=range(1, 21),
+        help="Stop the ladder after this ascension even if the promotion test passes",
     )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.game is not None and args.ladder:
         parser.error("A single game cannot qualify a policy for promotion")
+    if args.through is not None and not args.ladder:
+        parser.error("--through requires --ladder")
     parts = args.profile.split("_")
     preset = bool(set(parts) & set(A0_PRESETS))
     if args.output is None:
@@ -184,8 +198,8 @@ def main():
         parser.error("Use a single A0 preset with optional _rescue or _tempo, then _spear")
     if "rescue" in parts and not preset:
         parser.error("Rescue requires an A0 preset")
-    if preset and args.ladder:
-        parser.error("A0 presets are only evaluated on A0")
+    if preset and args.ladder and base.removesuffix("_rescue") not in MAP_PRESETS:
+        parser.error("This preset is only evaluated on A0")
     allowed = {
         *A0_PRESETS,
         "rescue",
@@ -244,7 +258,7 @@ def main():
         with ProcessPoolExecutor(
             max_workers=args.workers, initializer=setup, initargs=(folder, params)
         ) as pool:
-            for level in range(21):
+            for level in range((args.through or 20) + 1):
                 rows = credit.evaluate(
                     pool,
                     args,

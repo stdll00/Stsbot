@@ -39,8 +39,11 @@ def _event_slot(name, slots, hp, maximum, gold):
 class SilentRoute(SilentRest):
     kinds = ("MAP", "CAMPFIRE", "EVENT")
 
-    def __init__(self, schema, *, event_choices=None, early_elites=False, learned_map=None):
+    def __init__(
+        self, schema, *, event_choices=None, early_elites=False, learned_map=None, ascension=0
+    ):
         super().__init__(schema)
+        self.ascension = ascension
         self.event = schema.code("decision_kind", "EVENT")
         self.event_choices = event_choices or {}
         self.early_elites = early_elites
@@ -80,7 +83,7 @@ class SilentRoute(SilentRest):
         state, s = obs["scalars"], self.s
         kind = state[s["decision_kind"]]
         if (
-            state[s["ascension"]] != 0
+            state[s["ascension"]] != self.ascension
             or not state[s["final_act"]]
             or state[s["obs_overflow"]]
             or VERB[prior] != "CHOOSE_OPTION"

@@ -70,8 +70,8 @@ def compare(rows, baseline=None):
     return {"n": len(rows), "metrics": data, "gate": stable(rows)}
 
 
-def replay(rows, rule):
-    game = Runs(1, 0, character="silent", ascension=0)
+def replay(rows, rule, *, ascension=0):
+    game = Runs(1, 0, character="silent", ascension=ascension)
     schema = game.schema
     s = {c.name: c.offset for c in schema["scalars"].columns}
     reward = schema.code("decision_kind", "CARD_REWARD")
@@ -83,7 +83,7 @@ def replay(rows, rule):
     for row in rows:
         actions = row["actions"]
         n = len(actions)
-        args = config_for("silent", ascension=0), [int(row["game_seed"])], actions, [0, n]
+        args = config_for("silent", ascension=ascension), [int(row["game_seed"])], actions, [0, n]
         log = row.get("interventions", {}).get("moves", [])
         saved = (
             row.get("interventions", {}).get("combat", [])
@@ -101,7 +101,7 @@ def replay(rows, rule):
             or not result["terminated"][0]
             or result["truncated"][0]
             or not obs["mask"][np.arange(n), actions].all()
-            or st[:, s["ascension"]].any()
+            or (st[:, s["ascension"]] != ascension).any()
         ):
             raise ValueError(f"Bad replay at {row['index']}")
         last = replay_episodes(*args, [n - 1], num_threads=1)[0][0]

@@ -44,10 +44,13 @@ class Relics:
 
 
 class Choices:
-    def __init__(self, schema, profile, values=None):
+    def __init__(self, schema, profile, values=None, *, ascension=0):
         self.kind = schema.col("scalars", "decision_kind")
         self.guard = KeyGuard(schema)
         self.a0 = profile in A0_PRESETS
+        self.ascension = ascension
+        if self.a0 and ascension and profile not in MAP_PRESETS:
+            raise ValueError(f"{profile} is restricted to A0")
         self.reserve = None
         self.policies = {}
         self.clock = profile in TEMPO_PRESETS
@@ -69,7 +72,7 @@ class Choices:
             if profile in RESERVE_PRESETS:
                 from stsbot.a20.silent_potions import SilentReserve
 
-                self.reserve = SilentReserve(schema)
+                self.reserve = SilentReserve(schema, ascension=ascension)
                 events["Ghosts"] = 1
             stock_up = profile == "wave2" or self.clock
             if stock_up:
@@ -80,7 +83,7 @@ class Choices:
             if profile in TARGET_PRESETS:
                 from stsbot.a20.silent_targets import SilentBossTargets
 
-                add(SilentBossTargets(schema), "COMBAT_TURN")
+                add(SilentBossTargets(schema, ascension=ascension), "COMBAT_TURN")
             elif self.clock:
                 from stsbot.a20.silent_finisher import TimeWarp
 
@@ -102,7 +105,11 @@ class Choices:
                     schema, json.loads(path.read_text(encoding="utf8"))["policy"]
                 )
             route = SilentRoute(
-                schema, event_choices=events, early_elites=self.clock, learned_map=learned_map
+                schema,
+                event_choices=events,
+                early_elites=self.clock,
+                learned_map=learned_map,
+                ascension=ascension,
             )
             craft = SilentCraft(schema, lean=True, stock_up=stock_up)
             add(route, *route.kinds)
@@ -164,7 +171,7 @@ class Choices:
         return use
 
     def choose(self, obs, prior):
-        if self.a0 and obs["scalars"][self.guard.s["ascension"]] != 0:
+        if self.a0 and obs["scalars"][self.guard.s["ascension"]] != self.ascension:
             return prior
         policy = self.policies.get(obs["scalars"][self.kind])
         if not policy:
