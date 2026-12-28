@@ -14,7 +14,7 @@ from scripts.watcher_paths import PROFILES
 from scripts.watcher_witness import bounds_catalog, initial_catalog
 
 
-def certify(entry, expected, overflow):
+def certify(entry, expected, overflow, *, visit=None):
     """Use copied episodes and single actions, independently of the batched pool traversal."""
     stack = [(entry.copy(), 0)]
     nodes = leaves = depth = 0
@@ -24,6 +24,7 @@ def certify(entry, expected, overflow):
         actions = np.flatnonzero(obs["mask"][0])
         if obs["scalars"][0, overflow] or not len(actions):
             raise ValueError("Cannot certify an incomplete state")
+        before = leaves
         for a in actions:
             child = state.copy()
             if child.step(int(a)):
@@ -36,6 +37,8 @@ def certify(entry, expected, overflow):
             depth = max(depth, level + 1)
             if nodes > expected["nodes"]:
                 raise ValueError("More legal transitions than recorded")
+        if visit is not None:
+            visit(obs, leaves - before)
     if (nodes, leaves, depth) != (expected["nodes"], expected["leaves"], expected["depth"]):
         raise ValueError("Different exhaustive tree")
 

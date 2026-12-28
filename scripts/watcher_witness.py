@@ -75,7 +75,7 @@ def restart_catalog(root=DATA):
     return add_witnesses(frontier_catalog(root), root, ("restarts",))
 
 
-def catalog(root=DATA):
+def closing_catalog(root=DATA):
     wins = add_witnesses(restart_catalog(root), root, ("closing",))
     continued = {
         row["seed"]: row["continued"]
@@ -86,12 +86,19 @@ def catalog(root=DATA):
     return wins
 
 
+def catalog(root=DATA):
+    return add_witnesses(closing_catalog(root), root, ("enumerated",))
+
+
 def statuses(wins):
     """Only an exhausted all-death tree is evidence of a forced loss."""
     trees = records(DATA / "trees.jsonl.gz")
     last = records(DATA / "restarts.jsonl.gz")
-    forced = {s for s, row in trees.items() if row["status"] == "death"}
-    unresolved = {s for s, row in last.items() if not row["actions"] and s not in wins}
+    extra = records(DATA / "enumerated.jsonl.gz")
+    forced = {s for stage in (trees, extra) for s, row in stage.items() if row["status"] == "death"}
+    unresolved = {
+        s for s, row in last.items() if not row["actions"] and s not in wins and s not in forced
+    }
     result = {s: "win" for s in wins}
     result.update(dict.fromkeys(forced, "death"))
     result.update(dict.fromkeys(unresolved, "open"))
