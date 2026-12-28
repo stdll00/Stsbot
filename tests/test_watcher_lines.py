@@ -22,10 +22,13 @@ from scripts.watcher_handoff import STAGES, jobs
 from scripts.watcher_interventions import frontier_cases, one_move
 from scripts.watcher_misses import forks, losses
 from scripts.watcher_paths import PROFILES, AlternateLines
+from scripts.watcher_proofs import budget, check, estimate, pending, schedule
+from scripts.watcher_proofs import summarize as summarize_trees
 from scripts.watcher_recorded_lines import RecordedLines
 from scripts.watcher_witness import (
     bounds_catalog,
     catalog,
+    closing_catalog,
     frontier_catalog,
     initial_catalog,
     restart_catalog,
@@ -68,6 +71,10 @@ def test_complete_death_tree_requires_every_legal_branch(entry):
     certify(ep, result, study.s["obs_overflow"])
     with pytest.raises(ValueError, match="More legal"):
         certify(ep, dict(result, nodes=208), study.s["obs_overflow"])
+    assert estimate(ep, seed, width=512) == (result["nodes"], result["depth"])
+    assert game.env.pool_live == 0
+    info = check((source, dict(result, hp=2)), details=True)
+    assert sum(g["deaths"] for g in info["by_last_decision"].values()) == result["leaves"]
 
 
 def test_alternate_search_preserves_the_top_half_and_different_hands():
@@ -126,16 +133,49 @@ def test_win_loss_and_unresolved_entrances_are_disjoint():
     extra = {s for s, r in closing.items() if r["actions"]}
     report = load_report("closing.json")
     assert len(closing) == 143 and set(report["new"]) == extra
-    last = catalog()
+    last = closing_catalog()
     assert set(last) == wins | additions | latest | extra
     assert report["groups"]["all"]["wins"] == len(last)
     assert report["groups"]["all"]["open"] == len(restarts) - len(latest) - len(extra)
-    states = statuses(last)
-    assert {s for s, status in states.items() if status == "death"} == forced
+    selected = records(DATA / "enumerated.jsonl.gz")
+    final = catalog()
+    states = statuses(final)
+    deaths = {s for s, row in selected.items() if row["status"] == "death"}
+    assert {s for s, status in states.items() if status == "death"} == forced | deaths
     assert {
         s for s, status in states.items() if status == "open"
-    } == restarts.keys() - latest - extra
-    assert {s for s, status in states.items() if status == "win"} == set(last)
+    } == restarts.keys() - final.keys() - deaths
+    assert {s for s, status in states.items() if status == "win"} == set(final)
+
+
+def test_size_probes_only_prioritize_unresolved_fights_and_do_not_certify_them(entry):
+    jobs = pending()
+    probes = records(DATA / "size-probes.jsonl.gz")
+    rows = records(DATA / "enumerated.jsonl.gz")
+    assert budget(1) == budget(2**20) == 2**21
+    assert budget(2**20 + 1) == 2**22
+    assert budget(2**22) == 2**23
+    assert budget(2**22 + 1) == 0
+    with pytest.raises(ValueError, match="positive"):
+        budget(0)
+    with pytest.raises(ValueError, match="Missing size"):
+        list(schedule(jobs, {}))
+    with pytest.raises(ValueError, match="Incorrect set"):
+        summarize_trees(jobs, probes, {})
+    report = summarize_trees(jobs, probes, rows)
+    assert report == load_report("enumerated.json")
+    seed = min(probes, key=lambda s: probes[s]["estimate"])
+    assert estimate(study.entrance(jobs[seed][1]), seed) == (
+        probes[seed]["estimate"],
+        probes[seed]["probe_depth"],
+    )
+    assert check((jobs[seed][1], rows[seed])) == seed
+    damaged = dict(rows[seed], status="open")
+    with pytest.raises(ValueError, match="Inconsistent"):
+        summarize_trees(jobs, probes, {**rows, seed: damaged})
+    statuses_found = statuses(catalog())
+    assert all(statuses_found[s] == rows[s]["status"] for s in rows)
+    assert all(statuses_found[s] == "open" for s in jobs.keys() - rows.keys())
 
 
 def test_frontier_can_keep_a_defensive_line_and_requires_all_missed_passes(entry):
@@ -180,7 +220,7 @@ def test_handoff_covers_all_new_witnesses_once():
     assert report["groups"]["all"] == summarize_handoffs(cases)
     covered = {r["seed"] for r in cases}
     assert len(covered) == len(cases)
-    assert covered == set(catalog()) - initial_catalog().keys()
+    assert covered == set(closing_catalog()) - initial_catalog().keys()
     for stage in STAGES:
         rows = records(DATA / f"handoff-{stage}.jsonl.gz")
         matching = [r for r in cases if r["seed"] in rows]
