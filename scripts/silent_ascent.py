@@ -14,17 +14,19 @@ from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
-A0_PRESETS = ("a0", "wave")
+A0_PRESETS = ("a0", "wave", "wave2")
+OFFER_SCORES = Path(__file__).resolve().parents[1] / "experiments" / "silent-wave" / "offers"
 
 
 class Relics:
     def __init__(self, schema, values):
         self.values = values
         self.floor = schema.col("scalars", "floor")
+        self.overflow = schema.col("scalars", "obs_overflow")
 
     def choose(self, obs, prior):
         table = self.values.get(str(int(obs["scalars"][self.floor])))
-        if not table or VERB[prior] != "CHOOSE_OPTION":
+        if not table or VERB[prior] != "CHOOSE_OPTION" or obs["scalars"][self.overflow]:
             return prior
         options = {
             int(a): table.get(RELICS[obs["options"][SOURCE[a], 1]], 0.0)
@@ -55,12 +57,19 @@ class Choices:
             from stsbot.a20.silent_craft import SilentCraft
             from stsbot.a20.silent_route import SilentRoute
 
-            if profile == "wave":
+            events = {}
+            if profile in ("wave", "wave2"):
                 from stsbot.a20.silent_potions import SilentReserve
 
                 self.reserve = SilentReserve(schema)
-            route = SilentRoute(schema, decline_ghosts=profile == "wave")
-            craft = SilentCraft(schema, lean=True)
+                events["Ghosts"] = 1
+            if profile == "wave2":
+                events["Masked Bandits"] = 1
+                path = OFFER_SCORES / "fork-relic-681284.json"
+                scores = json.loads(path.read_text(encoding="utf8"))["values"]
+                add(Relics(schema, scores), "BOSS_RELIC")
+            route = SilentRoute(schema, event_choices=events)
+            craft = SilentCraft(schema, lean=True, stock_up=profile == "wave2")
             add(route, *route.kinds)
             add(craft, *craft.kinds)
             add(SilentA0Draft(schema), "CARD_REWARD")
@@ -282,7 +291,7 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "profiles", nargs="*", default=["a0"], help="A0 presets: a0 (default), wave"
+        "profiles", nargs="*", default=["a0"], help="A0 presets: a0 (default), wave, wave2"
     )
     parser.add_argument("--seed", type=seed_value, default=681211)
     parser.add_argument("--games", type=positive, default=256)

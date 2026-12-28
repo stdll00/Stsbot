@@ -9,7 +9,7 @@ from scripts.silent_ascent import Choices
 from stsbot.a20.environment import Runs
 from stsbot.a20.route import EVENTS
 from stsbot.a20.silent_potions import POTIONS
-from stsbot.a20.tactics import SOURCE, VERB
+from stsbot.a20.tactics import CARDS, RELICS, SOURCE, VERB
 
 
 @pytest.fixture()
@@ -52,6 +52,75 @@ def test_ghosts_only_changes_wave_when_declining_is_legal(hallway):
     obs["mask"][decline] = 1
     st[s["ascension"]] = 1
     assert rule.choose(obs, take) == take
+
+
+def test_wave2_bandits_and_learned_rewards_require_legal_options(hallway):
+    base, obs, schema = hallway
+    rule = Choices(schema, "wave2")
+    state, s = obs["scalars"], rule.reserve.s
+    first, second = np.flatnonzero(VERB == "CHOOSE_OPTION")[:2]
+    obs["mask"][:] = 0
+    obs["mask"][[first, second]] = 1
+    state[rule.kind] = schema.code("decision_kind", "EVENT")
+    state[s["event_id"]] = EVENTS.index("Masked Bandits")
+    assert rule.choose(obs, first) == second
+    assert base.choose(obs, first) == first
+    state[rule.kind] = schema.code("decision_kind", "BOSS_RELIC")
+    state[s["floor"]] = 17
+    obs["options"][SOURCE[first], 1] = RELICS.index("Black Star")
+    obs["options"][SOURCE[second], 1] = RELICS.index("Fusion Hammer")
+    assert rule.choose(obs, first) == second
+    assert base.choose(obs, first) == first
+    state[s["obs_overflow"]] = 1
+    assert rule.choose(obs, first) == first
+    state[s["obs_overflow"]] = 0
+    obs["mask"][second] = 0
+    assert rule.choose(obs, first) == first
+
+
+def test_wave2_shopping_respects_poison_and_shop_inventory(hallway):
+    _, obs, schema = hallway
+    rule = Choices(schema, "wave2")
+    shop = schema.code("decision_kind", "SHOP")
+    craft = rule.policies[shop]
+    obs["scalars"][rule.kind] = shop
+    skip = np.flatnonzero(VERB == "SKIP")[0]
+    buy, other = np.flatnonzero(VERB == "SELECT_CARD")[:2]
+    potion = np.flatnonzero(VERB == "CHOOSE_OPTION")[0]
+    obs["mask"][:] = 0
+    obs["mask"][[buy, potion, skip]] = 1
+    obs["cards"][:] = 0
+    obs["cards"][SOURCE[buy], 0] = CARDS.index("Catalyst")
+    obs["options"][SOURCE[potion], :2] = craft.potion, POTIONS.index("LiquidBronze")
+    assert rule.choose(obs, skip) == potion
+    obs["cards"][SOURCE[other], :2] = CARDS.index("Noxious Fumes"), craft.deck
+    assert rule.choose(obs, skip) == buy
+    obs["mask"][buy] = 0
+    obs["scalars"][craft.s["floor"]] = 10
+    assert rule.choose(obs, skip) == skip
+
+
+def test_wave2_shop_distinguishes_deck_versions_from_copy_count(hallway):
+    _, obs, schema = hallway
+    rule = Choices(schema, "wave2")
+    shop = schema.code("decision_kind", "SHOP")
+    craft = rule.policies[shop]
+    obs["scalars"][rule.kind] = shop
+    buy = np.flatnonzero(VERB == "SELECT_CARD")[0]
+    skip = np.flatnonzero(VERB == "SKIP")[0]
+    obs["mask"][:] = 0
+    obs["mask"][[buy, skip]] = 1
+    cards = obs["cards"]
+    cards[:] = 0
+    cards[SOURCE[buy], 0] = CARDS.index("Footwork")
+    # Two unupgraded copies share a single deck row.
+    cards[-1, :2] = CARDS.index("Footwork"), craft.deck
+    cards[-1, schema.col("cards", "count")] = 2
+    assert rule.choose(obs, skip) == buy
+    cards[-2] = cards[-1]
+    cards[-2, schema.col("cards", "upgrades")] = 1
+    cards[-2, schema.col("cards", "count")] = 1
+    assert rule.choose(obs, skip) == skip
 
 
 def test_reserve_removes_all_targets_and_keeps_original_mask(hallway):
@@ -132,3 +201,19 @@ def test_paired_archive_counts_and_replay_a_potion_change():
     change[1] = change[2]
     with pytest.raises(ValueError, match="Potion retry"):
         replay([row], rule)
+
+
+def test_wave2_report_uses_all_the_same_starts_as_wave():
+    import json
+
+    from scripts.silent_wave_report import paired
+
+    root = Path("experiments/silent-wave")
+    report = json.loads((root / "fast2.json").read_text(encoding="utf8"))
+    data = paired(root, [681300, 681301], 1024, baseline="wave", candidate="wave2")
+    assert report["verified"] and data["total"] == report["total"]
+    for seed in data["panels"]:
+        for arm in ("wave", "wave2"):
+            assert report["panels"][seed][arm]["metrics"] == data["panels"][seed][arm]["metrics"]
+    assert data["total"]["wave2"]["metrics"]["clear"]["count"] == 875
+    assert data["total"]["wave2"]["metrics"]["kill"]["count"] == 76

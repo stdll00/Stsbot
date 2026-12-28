@@ -28,7 +28,7 @@ python -m scripts.silent_ascent_eval --game 2X35EV6090LZK
 python -m scripts.silent_ascent --game 4Z8883R2KZSYF --device cpu
 ```
 
-さらに[通常戦のポーション温存と幽霊議会の選択を変えた `wave`](experiments/silent-wave/README.md)では、先読みなしの新規2,048ランで第3幕突破が677回から801回（39.1%）に増えた。試すには上の1行目の `--game` の前に `wave_spear`、2行目では `wave` を指定する。心臓撃破は49回から58回で、差はまだ不確か。
+[サイレント A0 の追加実験](experiments/silent-wave/README.md)では、先読みなしの同じ2,048ランで第3幕突破が `a0` の677回から、ポーションを温存して幽霊議会を断る `wave` で801回、ボスレリックの選択を学習して店と覆面の盗賊の判断を変えた `wave2` で875回（42.7%）に増えた。心臓撃破は49 → 58 → 76回。上の1行目では `--game` の前に `wave2_spear`、2行目では `wave2` を指定すると試せる。
 
 ## ウォッチャーの心臓戦に勝ち筋はあるか
 

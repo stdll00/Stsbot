@@ -40,7 +40,7 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
         release["search"]["spearSearch"] = True
         profile.remove("spear")
     counts = {"moves": [], "elite_searches": 0}
-    if "wave" in profile:
+    if {"wave", "wave2"} & set(profile):
         counts["combat"] = []
     prefix = []
     if before is not None:
@@ -110,7 +110,7 @@ def main():
         "profile",
         nargs="?",
         default="a0_spear",
-        help="A0 presets: a0, wave. Append _spear for Shield and Spear search (default: a0_spear)",
+        help="A0 presets: a0, wave, wave2. Append _spear for Shield and Spear search (default: a0_spear)",
     )
     parser.add_argument(
         "--game",

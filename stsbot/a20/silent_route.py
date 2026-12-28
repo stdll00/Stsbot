@@ -39,10 +39,10 @@ def _event_slot(name, slots, hp, maximum, gold):
 class SilentRoute(SilentRest):
     kinds = ("MAP", "CAMPFIRE", "EVENT")
 
-    def __init__(self, schema, *, decline_ghosts=False):
+    def __init__(self, schema, *, event_choices=None):
         super().__init__(schema)
         self.event = schema.code("decision_kind", "EVENT")
-        self.decline_ghosts = decline_ghosts
+        self.event_choices = event_choices or {}
 
     def choose(self, obs, prior):
         state, s = obs["scalars"], self.s
@@ -66,8 +66,8 @@ class SilentRoute(SilentRest):
         hp, maximum = int(state[s["hp"]]), int(state[s["max_hp"]])
         if kind == self.event:
             name = EVENTS[state[s["event_id"]]]
-            if self.decline_ghosts and name == "Ghosts":
-                return slots.get(1, prior)
+            if name in self.event_choices:
+                return slots.get(self.event_choices[name], prior)
             slot = _event_slot(name, slots, hp, maximum, int(state[s["gold"]]))
             return slots.get(slot, prior)
 
