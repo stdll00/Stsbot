@@ -1,7 +1,7 @@
-"""Measure each changed reward on the completed wave3/wave4 development panels.
+"""Measure each changed reward, boss target or path in completed development runs.
 
-Keep all earlier wave4 choices. For change i play wave3 starting immediately
-before i, and compare to starting immediately after i. Until change i+1 both
+Keep all earlier changes. For change i resume the baseline immediately
+before i and compare to resuming immediately after i. Until change i+1 both
 policies coincide, so each interior outcome only needs one continuation.
 Actual future draws are used solely for this retrospective audit.
 """
@@ -9,6 +9,7 @@ Actual future draws are used solely for this retrospective audit.
 import argparse
 import gzip
 import json
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -23,23 +24,40 @@ from scripts.silent_offers import Continuation
 from scripts.silent_summit_report import check_log
 from stsbot.a20.environment import config_for
 from stsbot.a20.silent_credit import RewardView
+from stsbot.a20.silent_finisher import MONSTER
+from stsbot.a20.silent_lethal import TARGET
+from stsbot.a20.silent_map import PathView
+from stsbot.a20.tactics import CARDS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
 ROOT = Path("experiments/silent-wave")
 METRICS = ("clear", "heart", "kill")
+COMPARISONS = {
+    "reward": ("wave3", "wave4", "CARD_REWARD"),
+    "target": ("wave4", "wave5", "COMBAT_TURN"),
+    "map": ("wave5", "wave6", "MAP"),
+    "progress": ("wave6", "wave7", "CARD_REWARD"),
+}
 
 
-def outcome(row):
-    return [int(cleared(row)), int(row["floor"] >= 55), int(row["heart_killed"])]
+def outcome(row, metrics=METRICS):
+    flags = {
+        "clear": cleared(row),
+        "heart": row["floor"] >= 55,
+        "kill": row["heart_killed"],
+        "act3": row["act"] >= 3,
+        "boss": row["floor"] >= 50,
+    }
+    return [int(flags[k]) for k in metrics]
 
 
-def attribute(start, end, changes):
+def attribute(start, end, changes, metrics=METRICS):
     """Assign the marginal outcome of accepting each choice, including reversals."""
     if not changes:
         if start != end:
             raise ValueError("Unexplained outcome change")
         return
-    before = [start] + [outcome(edit["result"]) for edit in changes[1:]]
+    before = [start] + [outcome(edit["result"], metrics) for edit in changes[1:]]
     for change, prev, after in zip(changes, before, before[1:] + [end], strict=True):
         change["before"] = prev
         change["after"] = after
@@ -48,24 +66,36 @@ def attribute(start, end, changes):
 
 def paired_prefix(control, candidate, changes):
     if (control["index"], control["game_seed"]) != (candidate["index"], candidate["game_seed"]):
-        raise ValueError("Unpaired reward games")
+        raise ValueError("Unpaired games")
     old, new = control["actions"], candidate["actions"]
     if not changes:
         if old != new or outcome(control) != outcome(candidate):
-            raise ValueError("Different games without any changed card choices")
+            raise ValueError("Different games without any changed choices")
         return
     first = changes[0]
     t = first["step"]
-    if old[:t] != new[:t] or t >= len(old) or old[t] != first["old"] or old[t] == new[t]:
-        raise ValueError("First difference was not the recorded reward")
+    if (
+        not 0 <= t < min(len(old), len(new))
+        or old[:t] != new[:t]
+        or old[t] != first["old"]
+        or new[t] != first["new"]
+        or old[t] == new[t]
+    ):
+        raise ValueError("First difference was not the recorded choice")
+    if any(a["step"] >= b["step"] for a, b in pairwise(changes)):
+        raise ValueError("Changes must follow the original order")
 
 
-def retry_difference(control, candidate):
-    """Separate a divergent potion retry from any later reward change."""
-    first = next(
+def first_difference(control, candidate):
+    return next(
         (i for i, (a, b) in enumerate(zip(control["actions"], candidate["actions"])) if a != b),
         None,
     )
+
+
+def retry_difference(control, candidate):
+    """Separate a divergent potion retry from any later policy change."""
+    first = first_difference(control, candidate)
     if first is None:
         return None
     retries = []
@@ -84,11 +114,55 @@ def retry_difference(control, candidate):
     return first
 
 
-def offers(schema, before, after, records):
+def duplicate_play(schema, batch, old, new):
+    """Require matching public card rows except for their positions in hand."""
+    if (
+        VERB[old] != "PLAY"
+        or VERB[new] != "PLAY"
+        or SOURCE[old] == SOURCE[new]
+        or TARGET[old] != TARGET[new]
+    ):
+        raise ValueError("Unexplained difference outside the candidate policy")
+    slots = SOURCE[[old, new]]
+    cards = batch["cards"][0, slots].copy()
+    cards[:, schema.col("cards", "pos")] = 0
+    damage = batch["hand_dmg"][0, slots]
+    if not np.array_equal(*cards) or not np.array_equal(*damage):
+        raise ValueError("Different card attributes or damage")
+    return CARDS[cards[0, 0]]
+
+
+def labels(kind, view, batch, old, new):
+    if kind == "target":
+        if (
+            VERB[old] != "PLAY"
+            or VERB[new] != "PLAY"
+            or SOURCE[old] != SOURCE[new]
+            or min(TARGET[old], TARGET[new]) < 0
+            or TARGET[old] == TARGET[new]
+        ):
+            raise ValueError("Expected a change of target on the same card")
+        monsters = batch["monsters"][0]
+        return {
+            "card": CARDS[batch["cards"][0, SOURCE[old], 0]],
+            "from": MONSTER[monsters[TARGET[old], 0]],
+            "to": MONSTER[monsters[TARGET[new], 0]],
+            "old_target": int(TARGET[old]),
+            "new_target": int(TARGET[new]),
+        }
+    offer = view.describe(batch, 0)
+    if not offer or (kind in ("reward", "progress") and offer["floor"] in (16, 33, 50)):
+        raise ValueError("Unexpected change outside an eligible decision")
+    names = dict(zip(offer["choices"], offer["names"], strict=True))
+    return {"from": names[old] or "skip", "to": names[new] or "skip"}
+
+
+def offers(schema, before, after, records, kind="reward"):
     cfg = config_for("silent", ascension=0)
-    base = Choices(schema, "wave3")
-    candidate = Choices(schema, "wave4")
-    view = RewardView(schema)
+    previous, current, screen = COMPARISONS[kind]
+    base, candidate = Choices(schema, previous), Choices(schema, current)
+    view = PathView(schema) if kind == "map" else RewardView(schema)
+    decision = schema.code("decision_kind", screen)
     for old, row in zip(before, after, strict=True):
         actions = row["actions"]
         n = len(actions)
@@ -96,52 +170,64 @@ def offers(schema, before, after, records):
         replayed = schema.alloc_rows(n, tables=("scalars", "mask"))
         report = replay_games(cfg, [seed], actions, [0, n], None, replayed, num_threads=1)
         if report["status"][0] or report["t"][0] != n or not report["terminated"][0]:
-            raise ValueError("Incomplete wave4 game")
+            raise ValueError("Incomplete candidate game")
         check_log(row, replayed["mask"])
         proposed = {t: a for t, a, _ in row["interventions"]["moves"]}
         state = replayed["scalars"]
-        reward = state[:, view.s["decision_kind"]] == view.reward
+        eligible = state[:, view.s["decision_kind"]] == decision
+        if kind == "target":
+            eligible &= state[:, view.s["floor"]] == 33
         choices = []
         retry = retry_difference(old, row)
-        if retry is not None:
-            if state[retry, view.s["decision_kind"]] != base.guard.choices["COMBAT_TURN"]:
-                raise ValueError("Expected a combat decision for potion re-scoring")
-            choices.append(
-                {
-                    "step": retry,
-                    "floor": int(state[retry, view.s["floor"]]),
-                    "old": old["actions"][retry],
-                    "new": actions[retry],
-                    "retry": True,
-                }
-            )
+        first = first_difference(old, row)
+        # Different batch shapes can break a tie between copies of one card.
+        # Keep that first action in the trajectory, outside the policy credit.
+        if first is not None and not eligible[first]:
+            if state[first, view.s["decision_kind"]] != base.guard.choices["COMBAT_TURN"]:
+                raise ValueError("Unexpected first difference outside combat")
+            entry = {
+                "step": first,
+                "floor": int(state[first, view.s["floor"]]),
+                "old": old["actions"][first],
+                "new": actions[first],
+            }
+            if retry is not None:
+                entry["retry"] = True
+            else:
+                if any(
+                    t == first for game in (old, row) for t, _, _ in game["interventions"]["moves"]
+                ):
+                    raise ValueError("Unexpected combat override")
+                prefix = EnvEpisode(cfg, seed)
+                for action in actions[:first]:
+                    if prefix.step(action):
+                        raise ValueError("Invalid duplicate card prefix")
+                entry["duplicate"] = duplicate_play(
+                    schema, prefix.observation(), entry["old"], entry["new"]
+                )
+            choices.append(entry)
         episode = EnvEpisode(cfg, seed)
         cursor = 0
-        for t in np.flatnonzero(reward).tolist():
+        for t in np.flatnonzero(eligible).tolist():
             for action in actions[cursor:t]:
                 if episode.step(action):
-                    raise ValueError("Game ended before the reward")
+                    raise ValueError("Game ended before the decision")
             cursor = t
             batch = episode.observation()
             obs = {k: v[0] for k, v in batch.items()}
             prior = proposed.get(t, actions[t])
             old_action = int(base.choose(obs, prior))
             if candidate.choose(obs, prior) != actions[t]:
-                raise ValueError("Reward does not reproduce the logged action")
+                raise ValueError("Policy does not reproduce the logged action")
             if old_action == actions[t]:
                 continue
-            offer = view.describe(batch, 0)
-            if not offer or offer["floor"] in (16, 33, 50):
-                raise ValueError("Unexpected change outside a regular card reward")
-            names = dict(zip(offer["choices"], offer["names"], strict=True))
             change = {
                 "step": t,
-                "act": offer["act"],
-                "floor": offer["floor"],
+                "act": int(state[t, view.s["act"]]),
+                "floor": int(state[t, view.s["floor"]]),
                 "old": old_action,
                 "new": actions[t],
-                "from": names[old_action] or "skip",
-                "to": names[actions[t]] or "skip",
+                **labels(kind, view, batch, old_action, actions[t]),
             }
             choices.append(change)
             if len(choices) > 1:
@@ -206,9 +292,12 @@ def branches(rows, records):
             )
 
 
-def summarize(records):
+def summarize(records, kind="reward", metrics=METRICS):
+    def changed(edit):
+        return not edit.get("retry") and not edit.get("duplicate")
+
     entries = [c for r in records for c in r["changes"]]
-    changes = [c for c in entries if not c.get("retry")]
+    changes = [c for c in entries if changed(c)]
 
     def counts(group):
         return {
@@ -218,7 +307,7 @@ def summarize(records):
                     "gain": sum(c["gain"][i] > 0 for c in group),
                     "loss": sum(c["gain"][i] < 0 for c in group),
                 }
-                for i, label in enumerate(METRICS)
+                for i, label in enumerate(metrics)
             },
         }
 
@@ -229,6 +318,10 @@ def summarize(records):
         return {name: counts(group) for name, group in sorted(groups.items())}
 
     def category(c):
+        if kind == "target":
+            return c["card"]
+        if kind == "map":
+            return "same_room" if c["from"] == c["to"] else "different_room"
         if c["from"] == "skip":
             return "take"
         return "skip" if c["to"] == "skip" else "switch"
@@ -236,21 +329,22 @@ def summarize(records):
     def reversal(edits, i):
         return {1, -1} <= {c["gain"][i] for c in edits}
 
-    return {
+    summary = {
         "games": len(records),
-        "changed_games": sum(any(not c.get("retry") for c in r["changes"]) for r in records),
+        "changed_games": sum(any(changed(c) for c in r["changes"]) for r in records),
         "potion_retries": counts([c for c in entries if c.get("retry")]),
         "reversals": {
-            label: sum(
-                reversal([c for c in r["changes"] if not c.get("retry")], i) for r in records
-            )
-            for i, label in enumerate(METRICS)
+            label: sum(reversal([c for c in r["changes"] if changed(c)], i) for r in records)
+            for i, label in enumerate(metrics)
         },
         "total": counts(changes),
         "by_type": group_by(category),
         "by_act": group_by(lambda c: str(c["act"])),
         "by_pair": group_by(lambda c: c["from"] + " -> " + c["to"]),
     }
+    if copies := [c for c in entries if c.get("duplicate")]:
+        summary["duplicate_plays"] = counts(copies)
+    return summary
 
 
 def main():
@@ -258,6 +352,7 @@ def main():
     p.add_argument("--root", type=Path, default=ROOT)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--seed", type=seed_value, required=True)
+    p.add_argument("--kind", choices=COMPARISONS, default="reward")
     p.add_argument("--episodes", type=positive, default=1024)
     p.add_argument("--batch", type=positive, default=384)
     p.add_argument(
@@ -265,21 +360,23 @@ def main():
     )
     args = p.parse_args()
     args.device = "cpu"
-    args.profile = "wave3"
+    args.profile, candidate, _ = COMPARISONS[args.kind]
+    metrics = METRICS if args.kind == "reward" else ("act3", "boss", *METRICS)
     torch.set_num_threads(1)
     before, after = (
         panel(args.root, "fast-" + profile, 0, args.seed, args.episodes, None)
-        for profile in ("wave3", "wave4")
+        for profile in (args.profile, candidate)
     )
     args.output.mkdir(parents=True, exist_ok=True)
-    stem = args.output / f"credit-{args.seed}"
+    prefix = "credit" if args.kind == "reward" else "credit-" + args.kind
+    stem = args.output / f"{prefix}-{args.seed}"
     dest = stem.with_suffix(".jsonl.gz")
     report = stem.with_suffix(".json")
     records = []
     sim = Continuation(args, packed=False)
-    stream = offers(sim.game.schema, before, after, records)
+    stream = offers(sim.game.schema, before, after, records, args.kind)
     if args.verify:
-        # Match every saved reward against the public observation before replay.
+        # Match every saved choice against the public observation before replay.
         for _ in stream:
             pass
         with gzip.open(dest, "rt", encoding="utf8") as f:
@@ -291,9 +388,9 @@ def main():
     else:
         continue_runs(sim, stream)
     for a, b, record in zip(before, after, records, strict=True):
-        attribute(outcome(a), outcome(b), record["changes"])
-    summary = summarize(records)
-    summary.update(seed=args.seed, baseline="wave3", candidate="wave4")
+        attribute(outcome(a, metrics), outcome(b, metrics), record["changes"], metrics)
+    summary = summarize(records, args.kind, metrics)
+    summary.update(seed=args.seed, baseline=args.profile, candidate=candidate)
     if args.verify:
         if saved != records or summary != json.loads(report.read_text(encoding="utf8")):
             raise ValueError("Changed action credit or summary")

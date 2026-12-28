@@ -1,14 +1,20 @@
 from copy import deepcopy
 
+import numpy as np
 import pytest
 
 from scripts.silent_reward_credit import (
     attribute,
     branches,
+    duplicate_play,
+    outcome,
     paired_prefix,
     retry_difference,
     summarize,
 )
+from stsbot.a20.environment import Runs
+from stsbot.a20.silent_lethal import TARGET
+from stsbot.a20.tactics import CARDS, SOURCE, VERB
 
 
 def test_same_card_choice_can_restore_or_lose_a_run():
@@ -82,8 +88,79 @@ def test_potion_retry_has_separate_credit_when_preceding_a_reward():
         retry_difference(unrelated, changed)
     with pytest.raises(ValueError, match="First difference"):
         paired_prefix(original, changed, changes[1:])
+    with pytest.raises(ValueError, match="First difference"):
+        paired_prefix(original, changed, [dict(changes[0], new=90)])
+    with pytest.raises(ValueError, match="original order"):
+        paired_prefix(original, changed, [changes[0], changes[0]])
     with pytest.raises(ValueError, match="Unpaired"):
         paired_prefix(original, dict(changed, game_seed="64"), changes)
     changes[1]["suffix"][0] = 1
     with pytest.raises(ValueError, match="Invalid alternative"):
         list(branches([changed], records))
+
+
+def test_target_credit_can_win_the_city_and_lose_the_run():
+    metrics = ("act3", "boss", "clear", "heart", "kill")
+    first = {"act": 2, "card": "Shiv", "from": "TheCollector", "to": "TorchHead"}
+    after_first = {"act": 3, "floor": 50, "outcome": "DEATH", "heart_killed": 0}
+    changes = [first, dict(first, card="Strike_G", result=after_first)]
+    start = outcome(dict(after_first, floor=33, act=2), metrics)
+    end = outcome(dict(after_first, floor=39), metrics)
+    attribute(start, end, changes, metrics)
+    assert changes[0]["gain"] == [1, 1, 0, 0, 0]
+    assert changes[1]["gain"] == [0, -1, 0, 0, 0]
+    summary = summarize([{"changes": changes}], "target", metrics)
+    assert summary["by_type"]["Shiv"]["act3"]["gain"] == 1
+    assert summary["by_type"]["Strike_G"]["boss"]["loss"] == 1
+    assert summary["total"]["clear"] == {"gain": 0, "loss": 0}
+    assert summary["reversals"]["boss"] == 1
+
+
+def test_separate_paths_to_an_identical_room_count_as_a_change():
+    changes = [{"from": "TREASURE", "to": "TREASURE", "act": 1}]
+    attribute([0, 0, 0], [1, 0, 0], changes)
+    summary = summarize([{"changes": changes}], "map")
+    assert summary["by_type"]["same_room"]["clear"]["gain"] == 1
+
+
+def test_progress_reports_reward_types_across_all_five_milestones():
+    metrics = ("act3", "boss", "clear", "heart", "kill")
+    change = {"from": "skip", "to": "Caltrops", "act": 1}
+    attribute([0] * 5, [1, 1, 1, 1, 0], [change], metrics)
+    summary = summarize([{"changes": [change]}], "progress", metrics)
+    assert summary["by_type"]["take"]["boss"] == {"gain": 1, "loss": 0}
+    assert summary["by_type"]["take"]["kill"] == {"gain": 0, "loss": 0}
+
+
+def test_duplicate_strikes_are_separate_from_route_credit():
+    schema = Runs(1, 0, character="silent", ascension=0).schema
+    batch = schema.alloc_rows(1, tables=("cards", "hand_dmg"))
+    old, new = np.flatnonzero((VERB == "PLAY") & (TARGET == 0))[:2]
+    cards, damage = batch["cards"][0], batch["hand_dmg"][0]
+    cards.fill(0)
+    damage.fill(0)
+    for move in (old, new):
+        cards[SOURCE[move], 0] = CARDS.index("Strike_G")
+        cards[SOURCE[move], schema.col("cards", "pos")] = SOURCE[move]
+        damage[SOURCE[move], 0] = 6
+    name = duplicate_play(schema, batch, old, new)
+    assert name == "Strike_G"
+    damage[SOURCE[old], 0] = 8
+    with pytest.raises(ValueError, match="damage"):
+        duplicate_play(schema, batch, old, new)
+    with pytest.raises(ValueError, match="Unexplained"):
+        duplicate_play(schema, batch, old, old)
+    changes = [
+        {"duplicate": name},
+        {
+            "act": 2,
+            "from": "SHOP",
+            "to": "EVENT",
+            "result": {"act": 4, "floor": 54, "outcome": "DEATH", "heart_killed": 0},
+        },
+    ]
+    attribute([0, 0, 0], [0, 0, 0], changes)
+    summary = summarize([{"changes": changes}], "map")
+    assert summary["duplicate_plays"]["clear"]["gain"] == 1
+    assert summary["total"]["clear"] == {"gain": 0, "loss": 1}
+    assert summary["reversals"]["clear"] == 0

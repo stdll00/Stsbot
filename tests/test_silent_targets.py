@@ -6,6 +6,7 @@ import pytest
 from sts_env import replay_episodes, train_seed
 
 from scripts.silent_ascent import Choices
+from scripts.silent_reward_credit import labels
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.silent_lethal import POWER, TARGET
 from stsbot.a20.silent_targets import SilentBossTargets
@@ -42,6 +43,12 @@ def test_changes_only_the_target_of_a_legal_card_in_the_second_boss_fight(target
     assert after == expected and after != original and view["mask"][after]
     assert VERB[after] == VERB[original] == "PLAY" and SOURCE[after] == SOURCE[original]
     assert TARGET[after] != TARGET[original]
+    change = labels("target", None, batch, original, after)
+    assert change["card"] == CARDS[view["cards"][SOURCE[after], 0]]
+    assert change["to"] in ("TorchHead", "BronzeOrb")
+    assert change["old_target"] != change["new_target"]
+    with pytest.raises(ValueError, match="same card"):
+        labels("target", None, batch, after, after)
     rule = SilentBossTargets(game.schema)
     assert rule.choose(view, after) == after
     for key in ("runic_dome", "obs_overflow", "ascension", "free_kill_plays_0"):
