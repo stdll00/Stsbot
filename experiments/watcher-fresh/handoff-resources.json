@@ -1,0 +1,40 @@
+{
+  "summary": {
+    "n": 3,
+    "corrections": {
+      "10": 1,
+      "12": 1,
+      "25": 1
+    },
+    "median": 12,
+    "last_by_turn_3": 1,
+    "first_after_turn_3": 0,
+    "one_change": []
+  },
+  "cases": [
+    {
+      "seed": "13070663606711798713",
+      "panel": "fresh",
+      "corrections": 12,
+      "first_turn": 1,
+      "last_turn": 6,
+      "hp": 35
+    },
+    {
+      "seed": "16006483126397449358",
+      "panel": "fresh",
+      "corrections": 25,
+      "first_turn": 1,
+      "last_turn": 9,
+      "hp": 68
+    },
+    {
+      "seed": "10349480317505579914",
+      "panel": "fresh",
+      "corrections": 10,
+      "first_turn": 1,
+      "last_turn": 1,
+      "hp": 68
+    }
+  ]
+}

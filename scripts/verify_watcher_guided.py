@@ -23,7 +23,7 @@ def check_prefix(path, offset, actions):
         raise ValueError("Changed the prefix before the starting turn")
 
 
-def check_round(entry, path, low, row, indices, moves):
+def check_round(entry, path, low, row, indices, moves, *, start_for=start_turn):
     states = path_states(entry, path, low)
     turns, _, _, pivot = quota_starts(states)
     attempts = row["attempts"]
@@ -33,7 +33,7 @@ def check_round(entry, path, low, row, indices, moves):
     best_start = None
     for i, trial in enumerate(attempts):
         index, start, offset, nodes, last, nearest = trial
-        expected = start_turn(pivot, indices[i])
+        expected = start_for(pivot, indices[i])
         if (index, start, offset) != (indices[i], expected, turns[expected][0]) or last < start:
             raise ValueError("Different guided search schedule")
         check_stats([nodes, last, nearest])

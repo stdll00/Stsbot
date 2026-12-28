@@ -110,9 +110,14 @@ def midturn_catalog(root=DATA):
     return add_witnesses(revisit_catalog(root), root, ("midturn",))
 
 
-def catalog(root=DATA):
+def guided_catalog(root=DATA):
     wins = add_witnesses(midturn_catalog(root), root, ("guided",))
     return with_interventions(wins, root / "guided-interventions.jsonl.gz")
+
+
+def catalog(root=DATA):
+    wins = add_witnesses(guided_catalog(root), root, ("resources",))
+    return with_interventions(wins, root / "resources-interventions.jsonl.gz")
 
 
 def include_fresh_search(panel, root, method):
@@ -186,7 +191,8 @@ def main():
         panel = include_fresh_search(lookup(), PLAN.parent, "late")
         panel = include_fresh_search(panel, PLAN.parent, "revisit")
         panel = include_fresh_search(panel, PLAN.parent, "midturn")
-        entries, wins, states = include_fresh_search(panel, PLAN.parent, "guided")
+        panel = include_fresh_search(panel, PLAN.parent, "guided")
+        entries, wins, states = include_fresh_search(panel, PLAN.parent, "resources")
     else:
         entries = None
         wins = catalog()

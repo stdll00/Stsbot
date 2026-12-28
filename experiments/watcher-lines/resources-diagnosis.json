@@ -1,0 +1,701 @@
+{
+  "legal": 494,
+  "wins": 0,
+  "rescued": 0,
+  "forks": 4,
+  "won_at_fork": 0,
+  "picked_wide": 0,
+  "picked_if_rescored": 2,
+  "shared": {
+    "samples": {
+      "missing": 11,
+      "loss_only": 1
+    },
+    "live_in_at_least_one": 0,
+    "live_in_all": 0
+  },
+  "wide": {
+    "samples": {
+      "missing": 9,
+      "loss_only": 3
+    },
+    "live_in_at_least_one": 0,
+    "live_in_all": 0
+  },
+  "isolated": {
+    "samples": {
+      "live": 5,
+      "loss_only": 7
+    },
+    "live_in_at_least_one": 2,
+    "live_in_all": 1
+  },
+  "cases": [
+    {
+      "seed": "8560912904925896397",
+      "legal": 163,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "7959190593377266078",
+      "legal": 74,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "1159291433924818037",
+      "legal": 167,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "3229870395251916999",
+      "legal": 90,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    }
+  ],
+  "branches": [
+    {
+      "seed": "8560912904925896397",
+      "hp": 75,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "resources"
+      ],
+      "chosen": 29,
+      "name": "Adaptation",
+      "alternative": 71,
+      "target": "Energy Potion",
+      "selected": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -510.0,
+          -2626.0,
+          -400.5
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            409,
+            484,
+            489
+          ],
+          "depth_duplicate": [
+            85,
+            102,
+            63
+          ],
+          "carry_width": [
+            151,
+            78,
+            139
+          ],
+          "carry_duplicate": [
+            1,
+            3,
+            5
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            7,
+            6,
+            6
+          ],
+          "depth_duplicate": [
+            2,
+            3,
+            3
+          ],
+          "carry_width": [
+            1,
+            1,
+            1
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            6,
+            15,
+            15
+          ],
+          "depth_duplicate": [
+            3,
+            3,
+            3
+          ],
+          "carry_width": [
+            1,
+            2,
+            2
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -510.0,
+          -2626.0,
+          -438.5
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            796,
+            791,
+            820
+          ],
+          "depth_duplicate": [
+            77,
+            64,
+            28
+          ],
+          "carry_width": [
+            113,
+            82,
+            125
+          ],
+          "carry_duplicate": [
+            6,
+            5,
+            1
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "7959190593377266078",
+      "hp": 28,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "resources"
+      ],
+      "chosen": 29,
+      "name": "Scrawl+",
+      "alternative": 1,
+      "target": "Consecrate+",
+      "selected": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "missing"
+        ],
+        "scores": [
+          -2793.0,
+          -2835.0,
+          null
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            213,
+            128,
+            126
+          ],
+          "depth_duplicate": [
+            69,
+            41,
+            24
+          ],
+          "carry_width": [
+            59,
+            63,
+            56
+          ],
+          "carry_duplicate": [
+            23,
+            7,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          null,
+          null,
+          -2388.0
+        ],
+        "regret": 116.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            54,
+            124,
+            348
+          ],
+          "depth_duplicate": [
+            2,
+            15,
+            37
+          ],
+          "carry_width": [
+            10,
+            33,
+            76
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            2
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2705.0,
+          -2811.0,
+          -2868.0
+        ],
+        "regret": 73.333,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            193,
+            248,
+            719
+          ],
+          "depth_duplicate": [
+            18,
+            38,
+            84
+          ],
+          "carry_width": [
+            21,
+            117,
+            318
+          ],
+          "carry_duplicate": [
+            12,
+            1,
+            1
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2705.0,
+          -2811.0,
+          -2444.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            296,
+            298,
+            436
+          ],
+          "depth_duplicate": [
+            43,
+            36,
+            63
+          ],
+          "carry_width": [
+            76,
+            117,
+            223
+          ],
+          "carry_duplicate": [
+            12,
+            4,
+            36
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "1159291433924818037",
+      "hp": 102,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "resources"
+      ],
+      "chosen": 23,
+      "name": "FlurryOfBlows>CorruptHeart",
+      "alternative": 0,
+      "target": "END_TURN",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -247.41,
+          -352.85,
+          -173.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            53,
+            143,
+            136
+          ],
+          "depth_duplicate": [
+            24,
+            93,
+            57
+          ],
+          "carry_width": [
+            111,
+            152,
+            199
+          ],
+          "carry_duplicate": [
+            5,
+            6,
+            1
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 4,
+        "cuts": {
+          "depth_width": [
+            5,
+            11,
+            11
+          ],
+          "depth_duplicate": [
+            4,
+            0,
+            0
+          ],
+          "carry_width": [
+            5,
+            2,
+            2
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            5,
+            6,
+            0
+          ],
+          "depth_duplicate": [
+            4,
+            0,
+            0
+          ],
+          "carry_width": [
+            5,
+            1,
+            1
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -626.0,
+          -565.47,
+          -372.03
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            175,
+            219,
+            135
+          ],
+          "depth_duplicate": [
+            90,
+            157,
+            175
+          ],
+          "carry_width": [
+            64,
+            62,
+            69
+          ],
+          "carry_duplicate": [
+            0,
+            1,
+            4
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "3229870395251916999",
+      "hp": 25,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "resources"
+      ],
+      "chosen": 121,
+      "name": "MentalFortress",
+      "alternative": 122,
+      "target": "DevaForm",
+      "selected": {
+        "status": [
+          "live",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -519.55,
+          -2774.0,
+          -2475.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            662,
+            230,
+            390
+          ],
+          "depth_duplicate": [
+            88,
+            106,
+            115
+          ],
+          "carry_width": [
+            64,
+            84,
+            144
+          ],
+          "carry_duplicate": [
+            3,
+            6,
+            10
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            36,
+            63,
+            48
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            4,
+            9,
+            6
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            79,
+            101,
+            76
+          ],
+          "depth_duplicate": [
+            1,
+            1,
+            5
+          ],
+          "carry_width": [
+            8,
+            16,
+            8
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2873.0,
+          -2435.0,
+          -2430.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            556,
+            394,
+            499
+          ],
+          "depth_duplicate": [
+            108,
+            103,
+            128
+          ],
+          "carry_width": [
+            58,
+            111,
+            130
+          ],
+          "carry_duplicate": [
+            4,
+            3,
+            6
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    }
+  ]
+}

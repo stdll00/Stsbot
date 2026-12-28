@@ -13,7 +13,7 @@ from scripts.watcher_fresh import PLAN
 from scripts.watcher_interventions import handoff_cases
 from scripts.watcher_misses import first_difference
 from scripts.watcher_tracking import frames, hand_codes
-from scripts.watcher_witness import catalog, include_fresh_search, midturn_catalog, statuses
+from scripts.watcher_witness import guided_catalog, include_fresh_search, midturn_catalog, statuses
 
 
 @pytest.mark.parametrize("fresh, count", [(False, 62), (True, 40)])
@@ -40,8 +40,8 @@ def test_only_the_unsolved_midturn_paths_are_guided(fresh, count):
         assert len(panel[1]) == after["win"]
         assert all(panel[2][seed] == ("win" if seed in wins else "open") for seed in rows)
     else:
-        assert len(catalog()) == after["wins"]
-        assert catalog().keys() - midturn_catalog().keys() == wins
+        assert len(guided_catalog()) == after["wins"]
+        assert guided_catalog().keys() - midturn_catalog().keys() == wins
 
 
 @pytest.fixture(scope="module")
@@ -56,8 +56,8 @@ def test_guided_win_leaves_the_proven_loss_early_and_survives_an_extra_turn(exam
     job, row = jobs[key], rows[key]
     assert job[-1] == 16 and len(job[2]) == 71
     assert statuses(midturn_catalog())[key] == "open"
-    assert statuses(catalog())[key] == "win"
-    assert row["actions"] == catalog()[key]["guided"]
+    assert statuses(guided_catalog())[key] == "win"
+    assert row["actions"] == guided_catalog()[key]["guided"]
     assert first_difference(job[2], row["actions"]) == 21
     assert len(row["actions"]) == 75
     assert audit.check(job, row)[0] == 67
@@ -172,12 +172,14 @@ def test_reference_weights_depend_on_cards_actually_played(examples):
         guided.reference(study.game, path[:-1], states)
 
 
-def test_all_changes_to_the_original_losses_have_terminal_replays(examples):
-    _, rows = examples
-    inputs = list(handoff_cases(DATA, "guided"))
+@pytest.mark.parametrize("stage", ["guided", "resources"])
+def test_all_changes_to_the_original_losses_have_terminal_replays(stage):
+    study.setup()
+    rows = records(DATA / f"{stage}.jsonl.gz")
+    inputs = list(handoff_cases(DATA, stage))
     by_seed = {key: [] for key, row in rows.items() if row["actions"]}
     assert {case["seed"] for case in inputs} == by_seed.keys()
-    for record in read_rows(DATA / "guided-interventions.jsonl.gz"):
+    for record in read_rows(DATA / f"{stage}-interventions.jsonl.gz"):
         by_seed[record["seed"]].append(record)
     cases, branches = [], []
     for case in inputs:
@@ -186,7 +188,7 @@ def test_all_changes_to_the_original_losses_have_terminal_replays(examples):
         cases.append(result)
         branches.extend(traces)
     actual = {**summarize(cases, branches), "branches": branches}
-    expected = json.loads((DATA / "guided-diagnosis.json").read_text(encoding="utf8"))
+    expected = json.loads((DATA / f"{stage}-diagnosis.json").read_text(encoding="utf8"))
     assert actual == expected
     with pytest.raises(ValueError, match="Incomplete"):
         verify_case((inputs[0], by_seed[inputs[0]["seed"]][1:], False))

@@ -14,9 +14,10 @@ from scripts.watcher_fresh_remaining import lookup
 from scripts.watcher_handoff import run
 from scripts.watcher_midturn import jobs as midturn_jobs
 from scripts.watcher_proofs import save
+from scripts.watcher_resources import jobs as resource_jobs
 from scripts.watcher_witness import include_fresh_search
 
-STAGES = ("late", "revisit", "midturn", "guided")
+STAGES = ("late", "revisit", "midturn", "guided", "resources")
 
 
 def jobs(root, panel):
@@ -51,6 +52,11 @@ def selected(root, stage):
             targets = {seed for seed, row in previous.items() if not row["actions"]}
             if not targets <= eligible:
                 raise ValueError("Already resolved guided entrance")
+            eligible = targets
+        if stage == "resources":
+            targets = {source["seed"] for _, source, *_ in resource_jobs(True)}
+            if not targets <= eligible:
+                raise ValueError("Already resolved resource entrance")
             eligible = targets
         if rows.keys() != eligible:
             raise ValueError("Wrong handoff cohort")

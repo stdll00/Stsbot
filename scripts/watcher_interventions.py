@@ -84,7 +84,7 @@ def handoff_cases(root, stage):
 
 def add_stage_options(parser):
     stage = parser.add_mutually_exclusive_group()
-    for name in ("frontier", "guided"):
+    for name in ("frontier", "guided", "resources"):
         stage.add_argument(f"--{name}", action="store_const", const=name, dest="stage")
 
 
