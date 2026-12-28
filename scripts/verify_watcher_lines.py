@@ -19,7 +19,7 @@ from stsbot.a20.tactics import VERB
 DATA = Path("experiments/watcher-lines")
 
 
-def replay(game, entry, moves, label, stats=None, *, show=False):
+def replay(game, entry, moves, label, stats=None, *, show=False, expected_turn=None):
     """Reconstruct every move with the real engine, without loading a model."""
     if not isinstance(moves, list) or not moves:
         raise ValueError(f"{label}: expected a nonempty action list")
@@ -53,6 +53,8 @@ def replay(game, entry, moves, label, stats=None, *, show=False):
     win = result["heart_killed"]
     if result["act"] != 4 or bool(win) != (result["outcome"] == "VICTORY"):
         raise ValueError(f"{label}: inconsistent Heart outcome")
+    if expected_turn is not None and t != expected_turn:
+        raise ValueError(f"{label}: expected a terminal action on turn {expected_turn}, got {t}")
     if show:
         print(result["outcome"], "HP", result["hp"])
     check = {

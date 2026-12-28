@@ -20,6 +20,7 @@ STAGES = {
     "hand-value": ("hand-value",),
     "late": ("late",),
     "revisit": ("revisit",),
+    "guided": ("guided",),
 }
 
 

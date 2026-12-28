@@ -52,6 +52,7 @@ from scripts.watcher_witness import (
     hand_catalog,
     initial_catalog,
     late_catalog,
+    midturn_catalog,
     restart_catalog,
     revisit_catalog,
     statuses,
@@ -472,7 +473,7 @@ def test_midturn_covers_only_unresolved_entrances_with_a_saved_path(fresh):
         assert len(panel[1]) == current["win"]
         assert all(panel[2][s] == ("win" if r["actions"] else "open") for s, r in rows.items())
     else:
-        assert len(catalog()) == current["wins"]
+        assert len(midturn_catalog()) == current["wins"]
 
 
 def test_midturn_backtrack_counts_the_continuation_only_once(monkeypatch):
@@ -511,7 +512,7 @@ def test_midturn_does_not_promote_a_losing_suffix_to_a_forced_entrance(entry):
     assert len(row["path"]) == 71 and row["low"] == 16
     assert row["closed"]["prefix"] == 64 and row["closed"]["leaves"] == 237
     assert midcheck.check(job, row) == 67
-    assert statuses(catalog())[seed] == "open"
+    assert statuses(midturn_catalog())[seed] == "open"
     with pytest.raises(ValueError, match="losing prefix"):
         midcheck.check(job, dict(row, closed=dict(row["closed"], prefix=0)))
     with pytest.raises(ValueError, match="Incomplete branch"):

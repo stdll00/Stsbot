@@ -10,7 +10,7 @@ from scripts import watcher_lines as study
 from scripts.seed_audit import read_rows
 from scripts.verify_watcher_lines import DATA, replay
 from scripts.watcher_forks import diagnose
-from scripts.watcher_interventions import alternatives, frontier_cases
+from scripts.watcher_interventions import add_stage_options, alternatives, handoff_cases
 from scripts.watcher_misses import losses
 from stsbot.a20.heart_beam import HeartBeam
 from stsbot.a20.review import describe, restore, snapshot
@@ -110,7 +110,7 @@ def main():
     p.add_argument("--root", type=Path, default=DATA)
     p.add_argument("--output", type=Path)
     p.add_argument("--workers", type=int, default=2)
-    p.add_argument("--frontier", action="store_true", help="Use the 37 new frontier wins")
+    add_stage_options(p)
     p.add_argument(
         "--reinfer",
         action="store_true",
@@ -118,8 +118,8 @@ def main():
     )
     args = p.parse_args()
     study.setup()
-    cases = list(frontier_cases(args.root) if args.frontier else losses(study.game.schema))
-    prefix = "frontier-" if args.frontier else ""
+    cases = list(handoff_cases(args.root, args.stage) if args.stage else losses(study.game.schema))
+    prefix = f"{args.stage}-" if args.stage else ""
     by_seed = {case["seed"]: [] for case in cases}
     for row in read_rows(args.root / (prefix + "interventions.jsonl.gz")):
         by_seed[row["seed"]].append(row)
@@ -128,7 +128,7 @@ def main():
         results, traces = zip(*pool.map(verify_case, jobs), strict=True)
     branches = [r for group in traces for r in group]
     report = summarize(list(results), branches)
-    if args.frontier:
+    if args.stage:
         report["branches"] = branches
     elif branches != json.loads((args.root / "forks.json").read_text(encoding="utf8")):
         raise ValueError("Search trace changed")

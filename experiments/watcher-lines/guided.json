@@ -1,0 +1,119 @@
+{
+  "groups": {
+    "all": {
+      "open": 359,
+      "total": 676,
+      "previous": 108,
+      "wins": 286,
+      "paths": 69,
+      "trees": 1,
+      "death": 31,
+      "frontier": 37,
+      "restarts": 27,
+      "closing": 12
+    },
+    "primary": {
+      "open": 232,
+      "total": 408,
+      "previous": 56,
+      "wins": 162,
+      "paths": 41,
+      "trees": 1,
+      "death": 14,
+      "frontier": 22,
+      "restarts": 14,
+      "closing": 8
+    },
+    "60+": {
+      "open": 56,
+      "total": 181,
+      "previous": 50,
+      "wins": 123,
+      "paths": 29,
+      "frontier": 12,
+      "restarts": 17,
+      "closing": 2,
+      "death": 2
+    },
+    "20-39": {
+      "open": 106,
+      "total": 174,
+      "previous": 22,
+      "wins": 62,
+      "paths": 13,
+      "frontier": 8,
+      "restarts": 5,
+      "closing": 5,
+      "death": 6
+    },
+    "1-19": {
+      "open": 139,
+      "total": 193,
+      "trees": 1,
+      "wins": 33,
+      "previous": 7,
+      "death": 21,
+      "paths": 5,
+      "frontier": 10,
+      "restarts": 3,
+      "closing": 3
+    },
+    "40-59": {
+      "previous": 29,
+      "total": 128,
+      "wins": 68,
+      "paths": 22,
+      "open": 58,
+      "frontier": 7,
+      "restarts": 2,
+      "closing": 2,
+      "death": 2
+    },
+    "repeat": {
+      "previous": 52,
+      "total": 268,
+      "wins": 124,
+      "paths": 28,
+      "open": 127,
+      "death": 17,
+      "frontier": 15,
+      "restarts": 13,
+      "closing": 4
+    }
+  },
+  "counts": {
+    "starts": 62,
+    "retries": 13,
+    "tracked": 6,
+    "attempts": 501,
+    "nodes": 27749725,
+    "improved_open": 13
+  },
+  "new": [
+    {
+      "seed": "4148592569483255878",
+      "step": 7,
+      "round": 1
+    },
+    {
+      "seed": "3587742702504429697",
+      "step": 32,
+      "round": 2
+    },
+    {
+      "seed": "2722274416287761097",
+      "step": 22,
+      "round": 1
+    },
+    {
+      "seed": "6897901611945202558",
+      "step": 17,
+      "round": 2
+    },
+    {
+      "seed": "13749882379984267802",
+      "step": 14,
+      "round": 2
+    }
+  ]
+}
