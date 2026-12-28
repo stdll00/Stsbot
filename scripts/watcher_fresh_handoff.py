@@ -16,7 +16,7 @@ from scripts.watcher_midturn import jobs as midturn_jobs
 from scripts.watcher_proofs import save
 from scripts.watcher_witness import include_fresh_search
 
-STAGES = ("late", "revisit", "midturn")
+STAGES = ("late", "revisit", "midturn", "guided")
 
 
 def jobs(root, panel):
@@ -45,6 +45,12 @@ def selected(root, stage):
             targets = {source["seed"] for _, source, *_ in midturn_jobs(True)}
             if not targets <= eligible:
                 raise ValueError("Already resolved mid-turn entrance")
+            eligible = targets
+        if stage == "guided":
+            previous = records(root / "midturn.jsonl.gz")
+            targets = {seed for seed, row in previous.items() if not row["actions"]}
+            if not targets <= eligible:
+                raise ValueError("Already resolved guided entrance")
             eligible = targets
         if rows.keys() != eligible:
             raise ValueError("Wrong handoff cohort")

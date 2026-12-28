@@ -54,6 +54,11 @@ def rebuild(entry, info, updates, low):
             raise ValueError("Expected an improved prefix")
         path = prefix + tail
         limit = hp
+    return path, path_states(entry, path, low)
+
+
+def path_states(entry, path, low):
+    """Verify the full non-terminal path and keep a checkpoint at every step."""
     checkpoints(entry, path, low)
     states = [entry.copy()]
     for action in path:
@@ -61,7 +66,7 @@ def rebuild(entry, info, updates, low):
         if branch.step(action):
             raise ValueError("Terminal prefix")
         states.append(branch)
-    return path, states
+    return states
 
 
 def alternatives(state, skip, budget):

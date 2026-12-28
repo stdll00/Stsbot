@@ -75,15 +75,19 @@ def restart_catalog(root=DATA):
     return add_witnesses(frontier_catalog(root), root, ("restarts",))
 
 
-def closing_catalog(root=DATA):
-    wins = add_witnesses(restart_catalog(root), root, ("closing",))
+def with_interventions(wins, path):
     continued = {
         row["seed"]: row["continued"]
         for group in ("continued", "repeat")
         for row in read_rows(DATA / (group + ".jsonl.gz"))
     }
-    add_interventions(wins, continued, root / "frontier-interventions.jsonl.gz")
+    add_interventions(wins, continued, path)
     return wins
+
+
+def closing_catalog(root=DATA):
+    wins = add_witnesses(restart_catalog(root), root, ("closing",))
+    return with_interventions(wins, root / "frontier-interventions.jsonl.gz")
 
 
 def enumerated_catalog(root=DATA):
@@ -102,8 +106,13 @@ def revisit_catalog(root=DATA):
     return add_witnesses(late_catalog(root), root, ("revisit",))
 
 
-def catalog(root=DATA):
+def midturn_catalog(root=DATA):
     return add_witnesses(revisit_catalog(root), root, ("midturn",))
+
+
+def catalog(root=DATA):
+    wins = add_witnesses(midturn_catalog(root), root, ("guided",))
+    return with_interventions(wins, root / "guided-interventions.jsonl.gz")
 
 
 def include_fresh_search(panel, root, method):
@@ -176,7 +185,8 @@ def main():
 
         panel = include_fresh_search(lookup(), PLAN.parent, "late")
         panel = include_fresh_search(panel, PLAN.parent, "revisit")
-        entries, wins, states = include_fresh_search(panel, PLAN.parent, "midturn")
+        panel = include_fresh_search(panel, PLAN.parent, "midturn")
+        entries, wins, states = include_fresh_search(panel, PLAN.parent, "guided")
     else:
         entries = None
         wins = catalog()

@@ -59,11 +59,11 @@ def alternatives(entry, moves):
             raise ValueError("Incorrect terminal time")
 
 
-def frontier_cases(root):
+def handoff_cases(root, stage):
     """Reuse the first recorded handoff; all other alternatives require new decisions."""
-    saved = records(root / "handoff-frontier.jsonl.gz")
+    saved = records(root / f"handoff-{stage}.jsonl.gz")
     trees = records(DATA / "trees.jsonl.gz")
-    for _, source, name, guide, played in handoffs("frontier"):
+    for _, source, name, guide, played in handoffs(stage):
         seed = source["seed"]
         row = saved.pop(seed)
         i = first_difference(played, guide)
@@ -80,6 +80,16 @@ def frontier_cases(root):
         }
     if saved:
         raise ValueError("Unknown handoff")
+
+
+def add_stage_options(parser):
+    stage = parser.add_mutually_exclusive_group()
+    for name in ("frontier", "guided"):
+        stage.add_argument(f"--{name}", action="store_const", const=name, dest="stage")
+
+
+def frontier_cases(root):
+    return handoff_cases(root, "frontier")
 
 
 def setup(selected):
@@ -120,14 +130,16 @@ def jobs(selected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=3)
-    parser.add_argument("--frontier", action="store_true", help="Use the 37 new frontier wins")
+    add_stage_options(parser)
     parser.add_argument("--root", type=Path, default=DATA, help="Folder with handoff results")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     study.setup()
-    selected = list(frontier_cases(args.root) if args.frontier else losses(study.game.schema))
+    selected = list(
+        handoff_cases(args.root, args.stage) if args.stage else losses(study.game.schema)
+    )
     inputs = list(jobs(selected))
-    name = "frontier-interventions" if args.frontier else "interventions"
+    name = f"{args.stage}-interventions" if args.stage else "interventions"
     path = args.output or study.ROOT / (name + ".jsonl.gz")
     expected = sum(len(batch) for _, batch in inputs)
     print("Legal alternatives", expected, flush=True)

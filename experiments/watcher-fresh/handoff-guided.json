@@ -1,0 +1,22 @@
+{
+  "summary": {
+    "n": 1,
+    "corrections": {
+      "7": 1
+    },
+    "median": 7,
+    "last_by_turn_3": 0,
+    "first_after_turn_3": 0,
+    "one_change": []
+  },
+  "cases": [
+    {
+      "seed": "14027835137544328969",
+      "panel": "fresh",
+      "corrections": 7,
+      "first_turn": 1,
+      "last_turn": 6,
+      "hp": 45
+    }
+  ]
+}
