@@ -9,7 +9,7 @@ from pathlib import Path
 from scripts import watcher_lines as study
 from scripts.seed_audit import read_rows
 from scripts.verify_watcher_frontier import check_attempts
-from scripts.verify_watcher_lines import replay
+from scripts.verify_watcher_lines import records, replay
 from scripts.watcher_fresh import PLAN, ROOT, save
 from scripts.watcher_fresh_battles import cohort, load_plan, score, score_blocks
 from scripts.watcher_frontier import CLOSING, RESTARTS, TRIALS, Closing, Frontier, search
@@ -83,6 +83,51 @@ def validate(row):
 
 def inputs(root, plan):
     return unresolved(cohort(root / "runs.jsonl.gz", plan), read_rows(root / "battles.jsonl.gz"))
+
+
+def lookup(root=PLAN.parent):
+    """Join both searches for a seed lookup without changing either evaluation report."""
+    entries = {}
+    wins = {}
+    states = {}
+    extra = records(root / "followup.jsonl.gz")
+    sources = cohort(root / "runs.jsonl.gz", load_plan())
+    results = read_rows(root / "battles.jsonl.gz")
+    for source, result in zip(sources, results, strict=True):
+        seed = source["seed"]
+        if (seed, source["index"]) != (result["seed"], result["index"]):
+            raise ValueError("Different comparison entrance")
+        entries[seed] = source
+        paths = {}
+        if source["outcome"] == "VICTORY":
+            paths["keyed"] = None  # The full baseline is split only on replay.
+        for name, policy in result["public"].items():
+            if policy["stats"]["win"]:
+                paths[name] = policy["moves"]
+        search_result = result["offline"]
+        if bool(paths) != (search_result is None):
+            raise ValueError("Inconsistent retrospective search")
+        if search_result is not None:
+            if search_result["status"] == "win":
+                name = "trees" if "tree" in search_result else search_result["attempts"][-1][0]
+                paths[name] = search_result["actions"]
+            elif search_result["status"] == "open":
+                follow = extra.pop(seed, None)
+                if follow is None or follow["index"] != source["index"]:
+                    raise ValueError("Different follow-up entrance")
+                method = validate(follow)
+                if method:
+                    paths[method] = follow["actions"]
+            elif search_result["status"] != "death":
+                raise ValueError("Unknown retrospective status")
+        if paths:
+            wins[seed] = paths
+            states[seed] = "win"
+        else:
+            states[seed] = search_result["status"]
+    if extra:
+        raise ValueError("Unexpected follow-up seed")
+    return entries, wins, states
 
 
 def verify(root, seed=None):
