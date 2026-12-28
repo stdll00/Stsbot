@@ -351,10 +351,12 @@ def test_revisit_checks_every_saved_near_miss_and_the_next_tree_size_band(fresh)
         if not r["actions"] and 2**22 < probes[s]["estimate"] <= 2**23
     }
     assert not near.intersection(trees)
-    assert rows.keys() == near | trees
+    assert rows.keys() == {s for s, r in previous.items() if not r["actions"]}
     assert {s for s, r in rows.items() if "status" in r} == trees
     report = verify_revisit(root, fresh, certify=False)
     assert report == json.loads((root / "revisit.json").read_text(encoding="utf8"))
+    assert report["near"]["starts"] == len(near)
+    assert report["openings"]["starts"] == len(rows.keys() - near - trees)
     if fresh:
         from scripts.watcher_fresh_remaining import lookup
         from scripts.watcher_witness import include_fresh_search
@@ -406,6 +408,32 @@ def test_revisit_rejects_budget_exhaustion_and_inaccurate_terminal_counts():
     closed = next(r for r in rows.values() if r.get("status") == "death")
     with pytest.raises(ValueError, match="terminal deaths"):
         check_tree(None, dict(closed, leaves=closed["leaves"] - 1), closed, closed["hp"], False)
+
+
+def test_revisit_from_scratch_requires_three_trials_and_a_real_checkpoint_to_continue():
+    info = {"initial": 420, "low": 420, "path": []}
+    step = {"turn": 1, "stats": [1024, 3, 301]}
+    row = {"attempts": [step] * 3, "prior_hp": 420, "actions": []}
+    assert check_paths(None, row, info) == "open"
+    with pytest.raises(ValueError, match="Incomplete"):
+        check_paths(None, dict(row, attempts=[step] * 2), info)
+    with pytest.raises(ValueError, match="No checkpoint"):
+        check_paths(None, dict(row, attempts=[step] * 4), info)
+    better = {"turn": 1, "stats": [4000, 5, 300]}
+    with pytest.raises(ValueError, match="improvement"):
+        check_paths(None, dict(row, attempts=[step, step, better]), info)
+
+
+def test_winning_opening_can_stop_without_a_prior_checkpoint(entry):
+    seed = "16499960474704348799"
+    _, source, info = next(job for job in revisit_jobs() if job[1]["seed"] == seed)
+    row = records(DATA / "revisit.jsonl.gz")[seed]
+    assert info["low"] == 400 and not info["path"]
+    assert len(row["attempts"]) == 1 and row["attempts"][0]["turn"] == 1
+    assert len(row["actions"]) == 59
+    assert check_paths(study.entrance(source), row, info) == "win"
+    with pytest.raises(ValueError, match="improvement"):
+        check_paths(None, dict(row, actions=[]), info)
 
 
 def test_broader_search_reproduces_a_turn_five_or_later_win(entry):

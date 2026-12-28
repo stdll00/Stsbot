@@ -1,4 +1,4 @@
-"""Revisit near wins and the next band of small, unresolved Watcher Heart trees."""
+"""Revisit every unresolved Watcher Heart fight with wider searches or exhaustive trees."""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -8,13 +8,13 @@ from scripts import watcher_lines as study
 from scripts.verify_watcher_lines import DATA, records, replay
 from scripts.watcher_exhaust import solve as exhaust
 from scripts.watcher_fresh import PLAN, ROOT
-from scripts.watcher_late import checkpoints, run_beam
+from scripts.watcher_late import THRESHOLD, checkpoints, run_beam
 from scripts.watcher_late import jobs as previous
 from scripts.watcher_proofs import LIMIT, check, save
 
 TREE_BUDGET = 4 * LIMIT
 
-# Try suffix lengths missing from the previous pass and two new starts at turn one.
+# Entries are turns to backtrack, then the beam width and three ranking weights.
 SCHEDULE = (
     (3, 448, 0.75, 5, 12),
     (5, 400, 0.25, 2.5, 29),
@@ -27,6 +27,19 @@ SCHEDULE = (
     (3, 640, 1.4, 1, 48),
     (0, 576, 0.6, 3.5, 8),
 )
+OPENINGS = (2, 4, 9)
+
+
+def trials(saved):
+    """Without a checkpoint, try three different profiles from turn one first."""
+    order = range(len(SCHEDULE))
+    if not saved:
+        order = (*OPENINGS, *(i for i in order if i not in OPENINGS))
+    for i in order:
+        back, width, hand, guard, noise = SCHEDULE[i]
+        if not saved and i in OPENINGS:
+            back = 0
+        yield back, (width, hand, guard, noise, 601 + i)
 
 
 def jobs(fresh=False):
@@ -42,11 +55,9 @@ def jobs(fresh=False):
         if LIMIT < size <= 2 * LIMIT:
             yield panel, source, {"estimate": size}
             continue
-        if not row["checkpoint"]:
-            continue
         initial = min(t[2] for t in row["attempts"])
         # Earlier suffix trials logged the minimum HP but not the path to it.
-        # Use those minima for selection only. Restart from the actual saved path.
+        # Use those minima for reporting only. Restart from the actual saved path.
         suffix = [t["stats"][2] for t in row["tails"] if t["method"] == "beam"]
         low = min([initial, *suffix])
         yield panel, source, {"low": low, "initial": initial, "path": row["checkpoint"]}
@@ -61,14 +72,17 @@ def solve(job):
         return {**check((source, tree), details=True), **info}
 
     entry = study.entrance(source)
-    best = info["initial"]
-    turns = checkpoints(entry, info["path"], best)
+    saved = bool(info["path"])
+    best = info["initial"] if saved else THRESHOLD + 1
+    turns = checkpoints(entry, info["path"], best) if saved else {1: (entry, [])}
     attempts = []
     actions = []
-    for index, (back, width, hand, guard, noise) in enumerate(SCHEDULE):
+    for index, (back, params) in enumerate(trials(saved)):
+        if index == len(OPENINGS) and best > THRESHOLD:
+            break
         turn = max(1, max(turns) - back) if back else 1
         state, prefix = turns[turn]
-        stats, near, tail = run_beam(state, (width, hand, guard, noise, 601 + index), turn)
+        stats, near, tail = run_beam(state, params, turn)
         item = {"turn": turn, "stats": stats}
         attempts.append(item)
         if tail:

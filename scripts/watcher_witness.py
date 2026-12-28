@@ -124,7 +124,9 @@ def statuses(wins, *, include_revisit=True):
     last = records(DATA / "restarts.jsonl.gz")
     extra = records(DATA / "enumerated.jsonl.gz")
     if include_revisit:
-        revisited = records(DATA / "revisit.jsonl.gz")
+        revisited = {
+            s: row for s, row in records(DATA / "revisit.jsonl.gz").items() if "status" in row
+        }
         if extra.keys() & revisited.keys():
             raise ValueError("Overlapping exhaustive searches")
         extra.update(revisited)

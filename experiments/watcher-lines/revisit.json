@@ -1,10 +1,10 @@
 {
   "groups": {
     "all": {
-      "open": 368,
+      "open": 364,
       "total": 676,
       "previous": 108,
-      "wins": 277,
+      "wins": 281,
       "paths": 69,
       "trees": 1,
       "death": 31,
@@ -13,10 +13,10 @@
       "closing": 12
     },
     "primary": {
-      "open": 237,
+      "open": 236,
       "total": 408,
       "previous": 56,
-      "wins": 157,
+      "wins": 158,
       "paths": 41,
       "trees": 1,
       "death": 14,
@@ -36,10 +36,10 @@
       "death": 2
     },
     "20-39": {
-      "open": 108,
+      "open": 107,
       "total": 174,
       "previous": 22,
-      "wins": 60,
+      "wins": 61,
       "paths": 13,
       "frontier": 8,
       "restarts": 5,
@@ -47,10 +47,10 @@
       "death": 6
     },
     "1-19": {
-      "open": 141,
+      "open": 139,
       "total": 193,
       "trees": 1,
-      "wins": 31,
+      "wins": 33,
       "previous": 7,
       "death": 21,
       "paths": 5,
@@ -61,9 +61,9 @@
     "40-59": {
       "previous": 29,
       "total": 128,
-      "wins": 66,
+      "wins": 67,
       "paths": 22,
-      "open": 60,
+      "open": 59,
       "frontier": 7,
       "restarts": 2,
       "closing": 2,
@@ -72,9 +72,9 @@
     "repeat": {
       "previous": 52,
       "total": 268,
-      "wins": 120,
+      "wins": 123,
       "paths": 28,
-      "open": 131,
+      "open": 128,
       "death": 17,
       "frontier": 15,
       "restarts": 13,
@@ -87,6 +87,14 @@
     "attempts": 498,
     "nodes": 41790169,
     "open": 46
+  },
+  "openings": {
+    "starts": 318,
+    "open": 314,
+    "attempts": 1060,
+    "nodes": 64327007,
+    "revisited": 16,
+    "win": 4
   },
   "prior_heart_hp": {
     "1-100": {
@@ -119,9 +127,13 @@
     "8733290774791633717",
     "1611337040820432437",
     "2418043191721687699",
+    "5618975290405716198",
     "12072856470579886679",
     "10938460190242866388",
-    "11963685476149138834"
+    "16499960474704348799",
+    "13480110133081024164",
+    "11963685476149138834",
+    "10996137874011784069"
   ],
   "forced": [
     "16672076548589580883",

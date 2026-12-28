@@ -38,7 +38,7 @@ def selected(root, stage):
         entries, _, states = panel
         rows = records(root / f"{stage}.jsonl.gz")
         eligible = {s for s, status in states.items() if status == "open"}
-        if not rows.keys() <= eligible or (stage == "late" and rows.keys() != eligible):
+        if rows.keys() != eligible:
             raise ValueError("Wrong handoff cohort")
         wins = {s: {stage: r["actions"]} for s, r in rows.items() if r["actions"]}
         panel = entries, wins, states

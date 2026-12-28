@@ -10,9 +10,9 @@ from scripts.verify_watcher_bounds import hp_band
 from scripts.verify_watcher_late import check_stats
 from scripts.verify_watcher_lines import DATA, records, replay
 from scripts.watcher_fresh import PLAN
-from scripts.watcher_late import checkpoints
+from scripts.watcher_late import THRESHOLD, checkpoints
 from scripts.watcher_proofs import check
-from scripts.watcher_revisit import SCHEDULE, TREE_BUDGET, jobs, solve
+from scripts.watcher_revisit import OPENINGS, SCHEDULE, TREE_BUDGET, jobs, solve, trials
 
 
 def check_tree(source, row, info, hp, certify):
@@ -43,17 +43,21 @@ def check_tree(source, row, info, hp, certify):
 def check_paths(entry, row, info):
     steps = row["attempts"]
     moves = row["actions"]
+    saved = bool(info["path"])
     if (
         row["prior_hp"] != info["low"]
         or not 1 <= len(steps) <= len(SCHEDULE)
-        or (not moves and len(steps) != len(SCHEDULE))
+        or saved != (info["initial"] <= THRESHOLD)
         or "status" in row
     ):
         raise ValueError("Incomplete revisit")
-    best = info["initial"]
-    turns = checkpoints(entry, info["path"], best)
+    best = info["initial"] if saved else THRESHOLD + 1
+    turns = checkpoints(entry, info["path"], best) if saved else {1: (entry, [])}
+    schedule = list(trials(saved))
     for i, step in enumerate(steps):
-        back = SCHEDULE[i][0]
+        if i == len(OPENINGS) and best > THRESHOLD:
+            raise ValueError("No checkpoint to revisit")
+        back = schedule[i][0]
         turn = max(1, max(turns) - back) if back else 1
         check_stats(step["stats"])
         if step["turn"] != turn or step["stats"][1] < turn:
@@ -68,6 +72,9 @@ def check_paths(entry, row, info):
             turns = checkpoints(entry, prefix + step["improvement"], best)
         if win and (moves[: len(prefix)] != prefix or len(moves) <= len(prefix)):
             raise ValueError("Wrong winning prefix")
+    expected = len(SCHEDULE) if best <= THRESHOLD else len(OPENINGS)
+    if not moves and len(steps) != expected:
+        raise ValueError("Incomplete revisit")
     return "win" if moves else "open"
 
 
@@ -77,6 +84,7 @@ def verify(root, fresh=False, *, seed=None, recompute=False, certify=True):
     rows = records(root / "revisit.jsonl.gz")
     study.setup()
     near = Counter()
+    openings = Counter()
     by_hp = {k: Counter() for k in ("1-100", "101-200", "201-300")}
     trees = Counter()
     wins, forced = [], []
@@ -100,14 +108,18 @@ def verify(root, fresh=False, *, seed=None, recompute=False, certify=True):
                 trees["death_leaves"] += row["leaves"]
         else:
             result = check_paths(entry, row, info)
-            near["starts"] += 1
-            near[result] += 1
-            near["attempts"] += len(row["attempts"])
-            near["nodes"] += sum(step["stats"][0] for step in row["attempts"])
-            low = info["low"]
-            band = "1-100" if low <= 100 else "101-200" if low <= 200 else "201-300"
-            by_hp[band]["starts"] += 1
-            by_hp[band][result] += 1
+            counts = near if info["path"] else openings
+            counts["starts"] += 1
+            counts[result] += 1
+            counts["attempts"] += len(row["attempts"])
+            counts["nodes"] += sum(step["stats"][0] for step in row["attempts"])
+            if info["path"]:
+                low = info["low"]
+                band = "1-100" if low <= 100 else "101-200" if low <= 200 else "201-300"
+                by_hp[band]["starts"] += 1
+                by_hp[band][result] += 1
+            elif len(row["attempts"]) > len(OPENINGS):
+                openings["revisited"] += 1
         if result == "win":
             if not replay(study.game, entry, row["actions"], "revisit")[0]:
                 raise ValueError("Invalid victory")
@@ -129,6 +141,7 @@ def verify(root, fresh=False, *, seed=None, recompute=False, certify=True):
     return {
         "groups": groups,
         "near": near,
+        "openings": openings,
         "prior_heart_hp": by_hp,
         "trees": trees,
         "new": wins,
