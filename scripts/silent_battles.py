@@ -9,6 +9,7 @@ import argparse
 import gzip
 import itertools
 import json
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -219,11 +220,12 @@ def candidates(obs, prior, energy, played):
     return choices
 
 
-def substitutions(schema, parent, row, step, info, records):
+def substitutions(schema, parent, row, step, info, records, *, matched=False):
     """Substitute just one action, then restore the original policy for all later turns.
 
-    The unmodified result is the archived control. The actual hidden state
-    is shared only for offline labels, never as an input to an action score.
+    In matched mode also replay the chosen move with the same continuation
+    policy as the alternatives. The actual hidden state is shared only for
+    offline labels, never as an input to an action score.
     """
     s = {c.name: c.offset for c in schema["scalars"].columns}
     combat = schema.code("decision_kind", "COMBAT_TURN")
@@ -257,6 +259,9 @@ def substitutions(schema, parent, row, step, info, records):
                     outcomes=[[] for _ in moves],
                 )
                 records.append(record)
+                if matched:
+                    record["control"] = []
+                    yield parent, prior, record["control"]
                 for move, slot in zip(moves, record["outcomes"], strict=True):
                     yield parent, move, slot
         if parent.step(prior):
@@ -302,16 +307,84 @@ def jobs(args, schema, records):
                 for arm in arms:
                     yield parent, row["actions"][t], info[arm], (arm, info["edits"])
             else:
-                yield from substitutions(schema, parent, row, t, info, records)
+                yield from substitutions(
+                    schema, parent, row, t, info, records, matched=args.task == "matched"
+                )
+
+
+def matched_counts(records):
+    """Count conditional flips per action and distinct opportunities per fight."""
+    fights = defaultdict(list)
+    cards = defaultdict(Counter)
+    seen = set()
+    for r in records:
+        key = (r["seed"], r["i"], r["floor"])
+        turn = (*key, r["turn"])
+        moves = [r["prior"], *r["moves"]]
+        if (
+            turn in seen
+            or len(moves) < 2
+            or len(set(moves)) != len(moves)
+            or len(r["names"]) != len(moves) - 1
+            or r["won"] not in (0, 1)
+            or any(v not in ([0], [1]) for v in (r["control"], *r["outcomes"]))
+        ):
+            raise ValueError("Duplicate or incomplete matched turn")
+        seen.add(turn)
+        fights[key].append(r)
+        if len(r["names"]) != len(r["outcomes"]):
+            raise ValueError("Incomplete matched outcomes")
+
+    bosses = defaultdict(Counter)
+    for rows in fights.values():
+        boss, won = rows[0]["name"], rows[0]["won"]
+        if any((r["name"], r["won"]) != (boss, won) for r in rows):
+            raise ValueError("Inconsistent parent fight")
+        counts = bosses[boss]
+        counts["fights"] += 1
+        counts["won"] += won
+        counts["decisions"] += len(rows)
+        counts["branches"] += sum(len(r["moves"]) + 1 for r in rows)
+        counts["control_mismatches"] += sum(r["control"] != [won] for r in rows)
+        # Never credit a change caused solely by switching the follow-up policy.
+        counts["recoverable"] += not won and any(
+            r["control"] == [0] and [1] in r["outcomes"] for r in rows
+        )
+        counts["at_risk"] += bool(won) and any(
+            r["control"] == [1] and [0] in r["outcomes"] for r in rows
+        )
+        # A card may recur for many turns, or target several enemies. Record
+        # both the number of flips and how many different fights they affect.
+        by_move = defaultdict(list)
+        for r in sorted(rows, key=lambda x: x["turn"]):
+            options = zip(r["moves"], r["names"], r["outcomes"], strict=True)
+            for _, name, result in sorted(options):
+                by_move[name].append(result[0] - r["control"][0])
+        for name, deltas in by_move.items():
+            card = cards[boss, name]
+            card["trials"] += len(deltas)
+            card["gain"] += deltas.count(1)
+            card["loss"] += deltas.count(-1)
+            card["fights"] += 1
+            card["gain_fights"] += 1 in deltas
+            card["loss_fights"] += -1 in deltas
+            card["first_gain"] += deltas[0] == 1
+            card["first_loss"] += deltas[0] == -1
+    return {
+        "bosses": dict(bosses),
+        "alternatives": [
+            {"boss": boss, "move": move, **counts} for (boss, move), counts in sorted(cards.items())
+        ],
+    }
 
 
 @torch.inference_mode()
-def simulate(sim, floor, pending, *, clock=False, tempo=False, targets=False):
+def simulate(sim, floor, pending, *, clock=False, tempo=False, targets=False, matched=False):
     game = sim.game
     actor = BattleStudent(sim, floor)
     active = np.zeros(len(game.observe()["mask"]), bool)
     slots = [None] * len(active)
-    override = SilentBossTargets(game.schema) if targets else None
+    override = SilentBossTargets(game.schema) if targets or matched else None
     if clock or tempo:
         override = TimeWarp(game.schema)
     forecast = TimeEaterSearch(game, actor) if tempo else None
@@ -327,6 +400,12 @@ def simulate(sim, floor, pending, *, clock=False, tempo=False, targets=False):
             moves[choose] = actor({k: v[choose] for k, v in obs.items()})
         if override:
             for i in np.flatnonzero(choose):
+                if matched:
+                    # Both sides use the same floor 33 targeting and floor 50
+                    # timing rules, even when the parent predates those rules.
+                    current = {k: v[i] for k, v in obs.items()}
+                    moves[i] = override.choose(current, int(moves[i]))
+                    continue
                 arm, edits = comparisons[i]
                 before = int(moves[i])
                 if arm == "control" or (arm == "last_play" and VERB[before] != "PLAY"):
@@ -359,7 +438,7 @@ def simulate(sim, floor, pending, *, clock=False, tempo=False, targets=False):
             job = next(pending, None)
             if job is None:
                 break
-            if override:
+            if override and not matched:
                 parent, moves[i], slots[i], comparisons[i] = job
             else:
                 parent, moves[i], slots[i] = job
@@ -382,7 +461,7 @@ def simulate(sim, floor, pending, *, clock=False, tempo=False, targets=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=("cards", "moves", "clock", "tempo", "targets"))
+    parser.add_argument("task", choices=("cards", "moves", "matched", "clock", "tempo", "targets"))
     parser.add_argument("--floor", type=int, choices=(16, 33, 50, 54, 55), required=True)
     parser.add_argument(
         "--profile", choices=("rest_draft_craft", *A0_PRESETS), default="rest_draft_craft"
@@ -393,6 +472,7 @@ def main():
     parser.add_argument("--batch", type=positive, default=256)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--summary", type=Path, help="Per-boss and per-move counts for matched")
     args = parser.parse_args()
     if len(set(args.seeds)) != len(args.seeds):
         parser.error("Duplicate training seed")
@@ -400,6 +480,10 @@ def main():
         parser.error("Time Eater is only available on floor 50")
     if args.task == "targets" and args.floor != 33:
         parser.error("Act II target comparisons require floor 33")
+    if args.task == "matched" and args.floor not in (33, 50):
+        parser.error("Matched boss choices require floor 33 or 50")
+    if args.summary and (args.task != "matched" or args.summary.resolve() == args.output.resolve()):
+        parser.error("--summary needs matched and a separate file")
     args.seed = args.seeds[0]
     torch.set_num_threads(1)
     sim = Simulator(args)
@@ -411,9 +495,18 @@ def main():
         clock=args.task == "clock",
         tempo=args.task == "tempo",
         targets=args.task == "targets",
+        matched=args.task == "matched",
     )
     if not records:
         raise ValueError("No matching decisions")
+    if args.task == "matched":
+        summary = matched_counts(records)
+        print(summary["bosses"])
+        if args.summary:
+            args.summary.parent.mkdir(parents=True, exist_ok=True)
+            args.summary.write_text(
+                json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf8"
+            )
     if args.task == "targets":
         if any(r["first_edit"] != r["edits"][:1] for r in records):
             raise ValueError("The once and repeated rules disagree on the first change")

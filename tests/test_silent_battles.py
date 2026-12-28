@@ -14,6 +14,7 @@ from scripts.silent_battles import (
     additions,
     entrances,
     jobs,
+    matched_counts,
     simulate,
     substitutions,
     training_runs,
@@ -115,3 +116,76 @@ def test_substitute_only_at_first_choice_per_turn(small):
         assert target is case["outcomes"][case["moves"].index(move)]
         assert steps.setdefault(case["turn"], case["step"]) == case["step"]
     assert len(steps) == len(cases) > 0
+
+
+@pytest.mark.parametrize("floor", [33, 50])
+def test_matched_replays_original_and_every_alternative_from_same_state(small, floor):
+    sim, rows = small
+    schema = sim.game.schema
+    ep, row, t, name = next(entrances(schema, rows, floor))
+    cases = []
+    stream = substitutions(schema, ep, row, t, {"floor": floor, "name": name}, cases, matched=True)
+    first = next(stream)
+    case = cases[0]
+    branches = [first, *islice(stream, len(case["moves"]))]
+    assert len(cases) == 1
+    assert first[2] is case["control"]
+    assert first[1] == row["actions"][case["step"]]
+    assert [b[1] for b in branches[1:]] == case["moves"]
+    assert len({m for _, m, _ in branches}) == len(branches)
+    assert all(start is ep and ep.observation()["mask"][0, m] for start, m, _ in branches)
+    assert simulate(sim, floor, iter(branches), matched=True) == len(branches)
+    assert all(x in ([0], [1]) for x in (case["control"], *case["outcomes"]))
+
+
+def test_matched_counts_separates_opportunities_from_repeated_branches():
+    case = {
+        "seed": 1,
+        "i": 3,
+        "floor": 50,
+        "name": "Donu and Deca",
+        "turn": 1,
+        "prior": 42,
+        "moves": [2, 3],
+        "names": ["Shiv", "Shiv"],
+        "won": 0,
+        "control": [0],
+        "outcomes": [[1], [1]],
+    }
+    counts = matched_counts(
+        [
+            case,
+            dict(case, turn=2),
+            dict(case, i=4, won=1, control=[1], outcomes=[[0], [1]]),
+            dict(case, i=5, control=[1]),
+        ]
+    )
+    assert counts["bosses"]["Donu and Deca"] == {
+        "fights": 3,
+        "won": 1,
+        "decisions": 4,
+        "branches": 12,
+        "control_mismatches": 1,
+        "recoverable": 1,
+        "at_risk": 1,
+    }
+    assert counts["alternatives"] == [
+        {
+            "boss": "Donu and Deca",
+            "move": "Shiv",
+            "trials": 8,
+            "gain": 4,
+            "loss": 1,
+            "fights": 3,
+            "gain_fights": 1,
+            "loss_fights": 1,
+            "first_gain": 1,
+            "first_loss": 1,
+        }
+    ]
+    with pytest.raises(ValueError, match="Duplicate"):
+        matched_counts([case, case])
+    with pytest.raises(ValueError):
+        matched_counts([dict(case, outcomes=[[1]])])
+    with pytest.raises(ValueError):
+        matched_counts([dict(case, control=[])])
