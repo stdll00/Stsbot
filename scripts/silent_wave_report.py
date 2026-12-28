@@ -2,8 +2,10 @@
 
 import argparse
 import json
+import runpy
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from sts_env import replay_episodes
@@ -16,6 +18,52 @@ from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.route import EVENTS
 from stsbot.a20.tactics import VERB
 from stsbot.cli import positive, seed_value
+
+PROFILES = (*A0_PRESETS, *(name + "_rescue" for name in A0_PRESETS))
+
+
+def verify_rescues(rows, guard):
+    """Rebuild each threatened turn and recompute both public simulations."""
+    from scripts.seed_pages import bundle_students
+    from scripts.silent_ascent_eval import make_rescue
+
+    cfg = config_for("silent", ascension=0)
+    game = Runs(1, 0, character="silent", ascension=0)
+    counts = Counter()
+    floor = game.schema.col("scalars", "floor")
+    with TemporaryDirectory() as temp:
+        folder = Path(temp)
+        bundle_students(folder)
+        load = runpy.run_path(str(folder / "policy.py"))["load_policy"]
+        rescue = make_rescue(game, load, folder)
+        for row in rows:
+            actions = row["actions"]
+            log = row["interventions"]["rescue"]
+            if row.get("rescues") != len(log):
+                raise ValueError("Wrong number of rescue interventions")
+            for step, old, new in log:
+                if step == 0:
+                    raise ValueError("Unexpected rescue at the starting blessing")
+                # Loading the engine state alone leaves Runs.observe() on an
+                # older ring slot. Execute the last prefix action to refresh it.
+                states, _ = replay_episodes(
+                    cfg,
+                    [int(row["game_seed"])],
+                    actions,
+                    [0, len(actions)],
+                    [step - 1],
+                    num_threads=1,
+                )
+                if states[0] is None:
+                    raise ValueError("Invalid rescue prefix")
+                game.env.load_episode(0, states[0])
+                if game.step([actions[step - 1]])["terminated"][0]:
+                    raise ValueError("Run ended before rescue")
+                obs = {k: v[0] for k, v in game.observe().items()}
+                if rescue.choose(obs, old) != new or guard.restrict(obs, new):
+                    raise ValueError("Rescue does not reproduce the logged decision")
+                counts[str(int(obs["scalars"][floor]))] += 1
+    return dict(counts)
 
 
 def first_differences(schema, controls, candidates):
@@ -89,6 +137,8 @@ def paired(
         raise ValueError("Expected distinct panels and two different profiles")
     schema = Runs(1, 0, character="silent", ascension=0).schema
     arms = (baseline, candidate)
+    if not search and any(name.endswith("_rescue") for name in arms):
+        raise ValueError("Rescue requires a search panel")
     pooled = {name: [] for name in arms}
     data = {"search": search, "verified": verify, "episodes_per_seed": episodes, "panels": {}}
     for seed in seeds:
@@ -101,7 +151,12 @@ def paired(
             item = group[name] = compare(rows, before)
             if verify:
                 item.update(verify_runs(rows))
-                item.update(replay(rows, Choices(schema, name)))
+                rule = Choices(schema, name.removesuffix("_rescue"))
+                item.update(replay(rows, rule))
+                if name.endswith("_rescue"):
+                    item["rescues_by_floor"] = verify_rescues(rows, rule.guard)
+                elif any("rescue" in r.get("interventions", {}) for r in rows):
+                    raise ValueError("Unexpected rescue intervention log")
             if name == baseline:
                 before = rows
             pooled[name].extend(rows)
@@ -118,8 +173,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("experiments/silent-wave"))
     p.add_argument("--control-root", type=Path)
-    p.add_argument("--baseline", choices=A0_PRESETS, default="a0")
-    p.add_argument("--candidate", choices=A0_PRESETS, default="wave")
+    p.add_argument("--baseline", choices=PROFILES, default="a0")
+    p.add_argument("--candidate", choices=PROFILES, default="wave")
     p.add_argument("--seeds", type=seed_value, nargs="+", required=True)
     p.add_argument("--episodes", type=positive, default=1024)
     p.add_argument(

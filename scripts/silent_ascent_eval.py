@@ -10,7 +10,7 @@ from sts_env import eval_seed
 
 from scripts import silent_credit_eval as credit
 from scripts.ascension_search import entry
-from scripts.play_browser import parse_seed, play
+from scripts.play_browser import metadata, parse_seed, play
 from scripts.seed_pages import bundle_students
 from scripts.silent_ascent import A0_PRESETS, RESERVE_PRESETS, Choices
 from stsbot.a20.silent_boss import boss_release
@@ -21,6 +21,15 @@ def setup(folder, params):
     credit.initialize(folder, None)
     global gains
     gains = params
+
+
+def make_rescue(game, load, folder):
+    from stsbot.a20.silent_rescue import SilentRescue
+
+    # No nested search from simulated states. The caller has already
+    # decided the first action using the complete online policy.
+    follow = load(metadata(game), "silent", folder)
+    return SilentRescue(game, lambda obs: credit.selected(obs, follow(obs)))
 
 
 def run(job):
@@ -40,6 +49,10 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
         release["search"]["spearSearch"] = True
         profile.remove("spear")
     counts = {"moves": [], "elite_searches": 0}
+    rescue = "rescue" in profile
+    if rescue:
+        profile.remove("rescue")
+        counts["rescue"] = []
     if set(RESERVE_PRESETS).intersection(profile):
         counts["combat"] = []
     prefix = []
@@ -50,6 +63,7 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
 
     def wrap(game, policy):
         rule = Choices(game.schema, "_".join(profile) or "base", gains)
+        fallback = make_rescue(game, credit.load, credit.directory) if rescue else None
         step = len(prefix)
         floor = game.schema.col("scalars", "floor")
 
@@ -74,6 +88,13 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
                     counts["combat"].append([t, old, move])
                     return {"guide": move}
             move = rule.choose(obs, old)
+            if fallback:
+                safe = fallback.choose(obs, move)
+                if safe != move and not rule.guard.restrict(obs, safe):
+                    # Log only the final override. This also covers a
+                    # fallback that restores the original browser choice.
+                    counts["rescue"].append([t, int(move), int(safe)])
+                    return {"rescue": {"action": int(safe)}}
             if move != old:
                 counts["moves"].append([t, old, move])
                 return {"guide": move}
@@ -112,7 +133,8 @@ def main():
         default="a0_spear",
         help="A0 presets: "
         + ", ".join(A0_PRESETS)
-        + ". Append _spear for Shield and Spear search (default: a0_spear)",
+        + ". Append _rescue for threatened turns and _spear for Shield and Spear search"
+        + " (default: a0_spear)",
     )
     parser.add_argument(
         "--game",
@@ -133,12 +155,15 @@ def main():
     preset = bool(set(parts) & set(A0_PRESETS))
     if args.output is None:
         args.output = Path("runs/silent-a0") if preset else credit.ROOT
-    if preset and args.profile.removesuffix("_spear") not in A0_PRESETS:
-        parser.error("Use a single A0 preset with optional _spear")
+    if preset and args.profile.removesuffix("_spear").removesuffix("_rescue") not in A0_PRESETS:
+        parser.error("Use a single A0 preset with optional _rescue and _spear")
+    if "rescue" in parts and not preset:
+        parser.error("Rescue requires an A0 preset")
     if preset and args.ladder:
         parser.error("A0 presets are only evaluated on A0")
     allowed = {
         *A0_PRESETS,
+        "rescue",
         "route",
         "rest",
         "key",

@@ -17,7 +17,7 @@ from stsbot.cli import seed_value
 
 def check_log(row, mask):
     used = set()
-    for key in ("moves", "combat"):
+    for key in ("moves", "combat", "rescue"):
         previous = -1
         for t, old, new in row.get("interventions", {}).get(key, []):
             if (
@@ -55,7 +55,7 @@ def check_fork(row, control, floor, start):
         start is None
         or row.get("fork") != start
         or row["actions"][:start] != control["actions"][:start]
-        or any(prefix(row, key) != prefix(control, key) for key in ("moves", "combat"))
+        or any(prefix(row, key) != prefix(control, key) for key in ("moves", "combat", "rescue"))
     ):
         raise ValueError(f"Wrong floor {floor} prefix at game {row['index']}")
 
@@ -105,6 +105,8 @@ def verify_runs(rows, control=None, fork=None):
             check_log(row, obs["mask"][part])
             for key in ("moves", "combat"):
                 interventions[key] += len(row.get("interventions", {}).get(key, []))
+            if "rescue" in row.get("interventions", {}):
+                interventions["rescue"] += len(row["interventions"]["rescue"])
             if "heart_start_hp" in row:
                 at = np.flatnonzero(levels == 55)
                 heart = (
