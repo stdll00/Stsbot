@@ -13,6 +13,7 @@ from scripts.watcher_fresh import PLAN, ROOT
 from scripts.watcher_fresh_remaining import lookup
 from scripts.watcher_handoff import run
 from scripts.watcher_proofs import save
+from scripts.watcher_witness import include_fresh_search
 
 
 def jobs(root, panel):
@@ -29,23 +30,27 @@ def jobs(root, panel):
         yield "fresh", entries[seed], method, guide, public["moves"]
 
 
-def selected(root, late):
+def selected(root, stage):
     panel = lookup(root)
-    if late:
+    if stage:
+        if stage == "revisit":
+            panel = include_fresh_search(panel, root, "late")
         entries, _, states = panel
-        rows = records(root / "late.jsonl.gz")
-        if rows.keys() != {s for s, status in states.items() if status == "open"}:
-            raise ValueError("Wrong late handoff cohort")
-        wins = {s: {"late": r["actions"]} for s, r in rows.items() if r["actions"]}
+        rows = records(root / f"{stage}.jsonl.gz")
+        eligible = {s for s, status in states.items() if status == "open"}
+        if not rows.keys() <= eligible or (stage == "late" and rows.keys() != eligible):
+            raise ValueError("Wrong handoff cohort")
+        wins = {s: {stage: r["actions"]} for s, r in rows.items() if r["actions"]}
         panel = entries, wins, states
     return jobs(root, panel)
 
 
-def verify(root, seed=None, recompute=False, *, late=False):
+def verify(root, seed=None, recompute=False, *, stage=None):
     study.setup()
-    rows = records(root / ("handoff-late.jsonl.gz" if late else "handoff.jsonl.gz"))
+    name = f"handoff-{stage}" if stage else "handoff"
+    rows = records(root / f"{name}.jsonl.gz")
     cases = []
-    for job in selected(root, late):
+    for job in selected(root, stage):
         key = job[1]["seed"]
         row = rows.pop(key)
         if seed and key != seed:
@@ -69,7 +74,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path)
     p.add_argument("--run", action="store_true")
-    p.add_argument("--late", action="store_true", help="Only wins from the late search")
+    stage = p.add_mutually_exclusive_group()
+    for method in ("late", "revisit"):
+        stage.add_argument(f"--{method}", action="store_const", const=method, dest="stage")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--seed")
     p.add_argument(
@@ -78,16 +85,16 @@ def main():
     p.add_argument("--output", type=Path)
     args = p.parse_args()
     root = args.root or (ROOT if args.run else PLAN.parent)
-    name = "handoff-late" if args.late else "handoff"
+    name = f"handoff-{args.stage}" if args.stage else "handoff"
     if args.run:
         if args.seed or args.recompute or args.output:
             p.error("--seed, --recompute and --output apply to verification")
         with ProcessPoolExecutor(args.workers, initializer=study.setup) as pool:
-            save(root / f"{name}.jsonl.gz", pool.map(run, selected(root, args.late)))
+            save(root / f"{name}.jsonl.gz", pool.map(run, selected(root, args.stage)))
         return
     if args.seed and args.output:
         p.error("--output requires the full report")
-    report = verify(root, args.seed, args.recompute, late=args.late)
+    report = verify(root, args.seed, args.recompute, stage=args.stage)
     if (
         root == PLAN.parent
         and not args.seed
