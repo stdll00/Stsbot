@@ -112,3 +112,18 @@ for spec in 'reward 681286 wave' 'neow 681287 wave2'; do
   python -m scripts.silent_offers "$1" --seed "$2" --profile "$3" --source "$out" --output "$out" --fit
 done
 ```
+
+## 店での購入と退出の比較
+
+`shop` では、その時点で買えるカード・レリック・ポーション、カード削除、退出を同じ店から比較する。商品の価格、所持金、ポーションの空きが分かる情報も残す。入店、手持ちのポーションを使う・捨てる手は購入の比較から除く。購入後は残金に応じて再び買い物ができ、削除対象も以後の方策が選ぶ。`vs_skip` はその場で退出した場合に対する勝敗の増減で、以後の買い物の違いも含む。
+
+第4幕ではすでに第3幕を突破しているため、心臓到達・撃破が選択の差になる。同じランの複数の買い物を同じ分割にまとめる。集計した店の評価値は自動では方策に反映しない。
+
+```sh
+out=runs/silent-wave/shops
+python -m scripts.silent_ascent wave4 --seed 681289 --games 1024 --device cpu --output "$out"
+for i in $(seq 0 23); do
+  python -m scripts.silent_offers shop --profile wave4 --seed 681289 --source "$out" --output "$out" --shards 24 --shard "$i"
+done
+python -m scripts.silent_offers shop --profile wave4 --seed 681289 --source "$out" --output "$out" --shards 24 --fit
+```

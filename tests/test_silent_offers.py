@@ -11,10 +11,11 @@ import torch
 
 from scripts.silent_battles import BattleStudent, entrances
 from scripts.silent_credit_train import Simulator
-from scripts.silent_offers import attribution, compare, describe, fit, read_matched
+from scripts.silent_offers import ShopView, attribution, compare, describe, fit, read_matched
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView
-from stsbot.a20.tactics import SOURCE
+from stsbot.a20.silent_potions import POTIONS
+from stsbot.a20.tactics import CARDS, RELICS, SOURCE, VERB
 
 
 def record(parent=0):
@@ -90,6 +91,40 @@ def test_neow_labels_include_public_drawbacks_and_exclude_the_greeting():
     remaining = describe("neow", view, obs)
     assert remaining["names"] == offer["names"][:2] + offer["names"][3:]
     assert SOURCE[remaining["choices"][-1]] == 3
+
+
+def test_shop_compares_only_legal_purchases_with_leaving_at_current_prices():
+    game = Runs(1, 0, character="silent", ascension=0)
+    view = ShopView(game.schema)
+    obs = game.observe()
+    mask = obs["mask"][0]
+    mask.fill(0)
+    card = int(np.flatnonzero(VERB == "SELECT_CARD")[0])
+    skip = int(np.flatnonzero(VERB == "SKIP")[0])
+    options = np.flatnonzero(VERB == "CHOOSE_OPTION")[:4].tolist()
+    obs["scalars"][0, view.s["gold"]] = 231
+    c = obs["cards"][0, SOURCE[card]]
+    c[0], c[view.deck.up], c[view.price] = CARDS.index("Backflip"), 1, 39
+    items = [
+        ("SHOP_RELIC", RELICS.index("Kunai"), 170),
+        ("SHOP_POTION", POTIONS.index("FairyPotion"), 81),
+        ("SHOP_PURGE", 0, 100),
+        ("SHOP", 0, 75),
+    ]
+    for move, (kind, item, price) in zip(options, items, strict=True):
+        obs["options"][0, SOURCE[move], :3] = view.kinds.index(kind), item, price
+    mask[[card, *options]] = 1
+    assert describe("shop", view, obs) is None
+    mask[skip] = 1
+    mask[VERB == "DISCARD_POTION"] = 1
+    row = describe("shop", view, obs)
+    assert row["choices"] == [card, *options[:3], skip]
+    assert row["names"] == ["card/Backflip", "relic/Kunai", "potion/FairyPotion", "purge", ""]
+    assert row["gold"] == 231
+    assert row["prices"] == [39, 170, 81, 100, 0]
+    assert row["up"] == [1, 0, 0, 0, 0]
+    mask[options[0]] = 0
+    assert describe("shop", view, obs)["prices"] == [39, 81, 100, 0]
 
 
 def test_checked_labels_reject_bad_prefix_and_changed_rng(tmp_path):

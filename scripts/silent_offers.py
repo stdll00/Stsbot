@@ -11,13 +11,14 @@ import torch
 from sts_env import replay_games, train_seed
 from sts_env._native import EnvEpisode
 
-from scripts.silent_ascent import Choices
+from scripts.silent_ascent import A0_PRESETS, Choices
 from scripts.silent_battles import BattleStudent, training_runs
 from scripts.silent_credit_train import Simulator, siblings, simulate
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.route import COST, EVENTS, NEOW
 from stsbot.a20.silent_credit import RewardView, recommend
-from stsbot.a20.tactics import RELICS, SOURCE, VERB
+from stsbot.a20.silent_potions import POTIONS
+from stsbot.a20.tactics import CARDS, RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
 KINDS = {
@@ -26,6 +27,7 @@ KINDS = {
     "reward": "CARD_REWARD",
     "event": "EVENT",
     "neow": "NEOW",
+    "shop": "SHOP",
 }
 EVENT_SET = (
     "MindBloom",
@@ -69,8 +71,74 @@ class Continuation(Simulator):
         return moves
 
 
+class ShopView(RewardView):
+    """Compare purchases with leaving the same shop at the current price."""
+
+    def __init__(self, schema):
+        super().__init__(schema)
+        self.price = schema.col("cards", "price")
+        self.potion_id = schema.col("potions", "potion_id")
+        self.kinds = schema.enums["option_kind"]
+
+    def describe(self, obs, i):
+        state = obs["scalars"][i]
+        choices, names, prices, up = [], [], [], []
+        for move in np.flatnonzero(obs["mask"][i]):
+            verb = VERB[move]
+            upgraded = 0
+            if verb == "SELECT_CARD":
+                card = obs["cards"][i, SOURCE[move]]
+                name = "card/" + CARDS[card[0]]
+                price = int(card[self.price])
+                upgraded = int(card[self.deck.up] > 0)
+            elif verb == "CHOOSE_OPTION":
+                code, item, cost = obs["options"][i, SOURCE[move], :3]
+                kind = self.kinds[code]
+                if kind == "SHOP_RELIC":
+                    name = "relic/" + RELICS[item]
+                elif kind == "SHOP_POTION":
+                    name = "potion/" + POTIONS[item]
+                elif kind == "SHOP_PURGE":
+                    name = "purge"
+                else:
+                    continue
+                price = int(cost)
+            elif verb == "SKIP":
+                name, price = "", 0
+            else:
+                # Entering the shop and using/discarding a potion are
+                # separate decisions, not alternatives to a purchase.
+                continue
+            choices.append(int(move))
+            names.append(name)
+            prices.append(price)
+            up.append(upgraded)
+        if "" not in names or len(choices) < 2:
+            return None
+        row = self.deck.describe(obs, i)
+        for k in (
+            "floor",
+            "act",
+            "hp",
+            "max_hp",
+            "energy_master",
+            "deck_size",
+            "gold",
+            "potion_slots",
+        ):
+            row[k] = int(state[self.s[k]])
+        row.update(
+            choices=choices,
+            names=names,
+            prices=prices,
+            up=up,
+            potions=[POTIONS[p] for p in obs["potions"][i, :, self.potion_id] if p],
+        )
+        return row
+
+
 def describe(kind, view, obs):
-    if KINDS[kind] == "CARD_REWARD":
+    if KINDS[kind] in ("CARD_REWARD", "SHOP"):
         return view.describe(obs, 0)
     state = obs["scalars"][0]
     row = view.deck.describe(obs, 0)
@@ -97,7 +165,7 @@ def offers(args, schema, parents, shard):
     """Only training runs. Select decisions without looking at the rest of the run."""
     cfg = config_for("silent", ascension=0)
     kind = schema.code("decision_kind", KINDS[args.kind])
-    view = RewardView(schema)
+    view = ShopView(schema) if args.kind == "shop" else RewardView(schema)
     s = view.s
     for r in parents[shard :: args.shards]:
         i = r["index"]
@@ -179,7 +247,7 @@ def outcomes(world):
 def stage(row, kind):
     if kind == "neow":
         return "start"
-    return str(row["act"] if kind in ("reward", "event") else row["floor"])
+    return str(row["act"] if kind in ("reward", "event", "shop") else row["floor"])
 
 
 def fit(rows, kind, shrink=70):
@@ -299,7 +367,7 @@ def main():
     p.add_argument("kind", choices=KINDS)
     p.add_argument("--seed", type=seed_value, default=681284)
     p.add_argument("--source", type=Path, required=True)
-    p.add_argument("--profile", choices=("a0", "wave", "wave2"), default="a0")
+    p.add_argument("--profile", choices=A0_PRESETS, default="a0")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--games", type=positive, default=1024)
     p.add_argument("--repeats", type=int, choices=range(1, 9), default=1)
@@ -349,9 +417,9 @@ def main():
         "by_action": attribution(rows, args.kind),
         "values": fit(rows, args.kind),
     }
-    if args.kind == "reward":
+    if args.kind in ("reward", "shop"):
         data["vs_skip"] = attribution(rows, args.kind, against_skip=True)
-    if args.kind in ("reward", "neow") or args.profile == "wave2":
+    if args.kind in ("reward", "neow", "shop") or args.profile not in ("a0", "wave"):
         data["continuation"] = continuation_profile(args.profile)
     (args.output / f"{prefix}.json").write_text(
         json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf8"
