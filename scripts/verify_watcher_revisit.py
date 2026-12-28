@@ -16,12 +16,18 @@ from scripts.watcher_revisit import OPENINGS, SCHEDULE, TREE_BUDGET, jobs, solve
 
 
 def check_tree(source, row, info, hp, certify):
+    if row["estimate"] != info["estimate"]:
+        raise ValueError("Inconsistent size estimate")
+    return check_exhaustion(source, row, hp, TREE_BUDGET, certify)
+
+
+def check_exhaustion(source, row, hp, limit, certify):
+    """Only a complete tree can turn an unresolved entrance into a forced death."""
     status = row["status"]
     if (
-        row["estimate"] != info["estimate"]
-        or row["hp"] != hp
-        or row["budget"] != TREE_BUDGET
-        or not 0 <= row["leaves"] < row["nodes"] <= TREE_BUDGET
+        row["hp"] != hp
+        or row["budget"] != limit
+        or not 0 <= row["leaves"] < row["nodes"] <= limit
         or not 1 <= row["depth"] <= row["nodes"]
         or status not in {"win", "death", "open"}
         or bool(row["actions"]) != (status == "win")
@@ -31,7 +37,12 @@ def check_tree(source, row, info, hp, certify):
         raise ValueError("Inconsistent larger tree")
     if status == "death":
         turns = row["by_last_decision"]
-        if not turns or sum(g["deaths"] for g in turns.values()) != row["leaves"]:
+        if (
+            not turns
+            or not row["leaves"]
+            or any(type(g["deaths"]) is not int or g["deaths"] < 0 for g in turns.values())
+            or sum(g["deaths"] for g in turns.values()) != row["leaves"]
+        ):
             raise ValueError("Wrong number of terminal deaths")
         if certify:
             actual = check((source, row), details=True)["by_last_decision"]

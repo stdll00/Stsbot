@@ -177,6 +177,36 @@ def show(source, paths, method):
         raise ValueError("Expected a verified victory")
 
 
+def current_panel(fresh=False):
+    """Extend the resource search results, retaining every historical victory and forced loss."""
+    from scripts.verify_watcher_resolution import cases
+
+    if fresh:
+        from scripts.watcher_fresh import PLAN
+        from scripts.watcher_fresh_single import lookup
+
+        root = PLAN.parent
+        panel = lookup()
+        for method in ("late", "revisit", "midturn", "guided", "resources"):
+            panel = include_fresh_search(panel, root, method)
+        entries, wins, states = panel
+    else:
+        root = DATA
+        entries = None
+        wins = catalog()
+        states = statuses(wins)
+    rows = records(root / "resolution.jsonl.gz")
+    if rows.keys() != {key for key, status in states.items() if status == "open"}:
+        raise ValueError("Different unresolved cohort")
+    for _, row, result in cases(rows, fresh):
+        key = row["seed"]
+        if result == "win":
+            wins[key] = {"resolution": row["tree"]["actions"]}
+        if result in ("win", "death"):
+            states[key] = result
+    return entries, wins, states
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", help="Select one decimal seed")
@@ -184,19 +214,7 @@ def main():
     parser.add_argument("--status", action="store_true", help="Report win, death or open")
     parser.add_argument("--fresh", action="store_true", help="Use the separate Neow evaluation")
     args = parser.parse_args()
-    if args.fresh:
-        from scripts.watcher_fresh import PLAN
-        from scripts.watcher_fresh_single import lookup
-
-        panel = include_fresh_search(lookup(), PLAN.parent, "late")
-        panel = include_fresh_search(panel, PLAN.parent, "revisit")
-        panel = include_fresh_search(panel, PLAN.parent, "midturn")
-        panel = include_fresh_search(panel, PLAN.parent, "guided")
-        entries, wins, states = include_fresh_search(panel, PLAN.parent, "resources")
-    else:
-        entries = None
-        wins = catalog()
-        states = statuses(wins)
+    entries, wins, states = current_panel(args.fresh)
     if args.status or (args.seed and args.seed not in wins):
         if args.method:
             parser.error("--method requires a winning replay")
