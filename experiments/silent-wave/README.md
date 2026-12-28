@@ -36,6 +36,25 @@ done
 python -m scripts.silent_wave_report --root runs/silent-wave --seeds 681300 681301 --verify
 ```
 
+## 先読み付きでも差が残るか
+
+[前回の先読み付き方策](../silent-a0/README.md)と同じ2群で比較した。先読み、鍵の制約、対戦相手の設定を両方でそろえた。両群とも前回の評価に使ったことがあるため、新規の先読みなし2,048ランとは分けて集計した。
+
+| 各256ラン、左が `a0_spear`、右が `wave_spear` | 第3幕到達 | 50階到達 | 第3幕突破 | 心臓到達 | 心臓撃破 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 681205 | 157 → 181 | 144 → 157 | 106 → 119 | 92 → 101 | 9 → 13 |
+| 761994 | 172 → 175 | 154 → 156 | 109 → 115 | 91 → 96 | 10 → 7 |
+| 計512ラン | 329 → 356 | 298 → 313 | 215 → 234 | 183 → 197 | 19 → 20 |
+
+[全件再生と集計](search.json)では、第3幕突破は45増・26減（41.99% → 45.70%、両側正確 McNemar 検定 p=0.0319）。心臓撃破は6増・5減で、2群目では減った。第3幕突破率の95% Wilson下限は41.44%。
+
+```sh
+python -m scripts.silent_wave_report --seeds 681205 761994 --episodes 256 --search --control-root experiments/silent-a0 --verify
+for seed in 681205 761994; do
+  python -m scripts.silent_ascent_eval wave_spear --episodes 256 --seed "$seed" --output runs/silent-wave
+done
+```
+
 ## ボス戦の改善がラン全体に与える効果
 
 [以前の先読み](../silent-plans/README.md)を増やした2つの実験では、第3幕突破率に明瞭な上積みがなかった。ボス1戦の勝敗を学習に使い、方策の採否はネオーからの勝率で判断する。
