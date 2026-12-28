@@ -10,6 +10,7 @@ from sts_env import eval_seed
 from scripts.silent_credit_fit import fit, fit_folds, measure, pairs, read, targets
 from scripts.silent_credit_train import ROOT, forks
 from scripts.silent_offers import learn_rewards, reward_policy
+from scripts.silent_progress import learn, progress, train
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView, advantages, design, recommend
 
@@ -44,6 +45,37 @@ def test_new_reward_policy_uses_the_clear_and_heart_objective():
     # All actions reach the same milestone if the runs are equally good.
     tied = offer(CLEAR, CLEAR, CLEAR)
     assert not any(reward_policy([tied])["weights"].values())
+
+
+def test_progress_averages_all_worlds_and_keeps_failed_continuations():
+    sample = offer([28, 2, "DEATH", 0], [50, 3, "TURN_CAP", 0], [55, 4, "VICTORY", 1])
+    sample["worlds"] += offer([38, 3, "DEATH", 0], [51, 3, "VICTORY", 0], CLEAR)["worlds"]
+    np.testing.assert_array_equal(
+        progress(sample),
+        [[1, 0.5, 0, 0, 0, 0], [1, 1, 1, 0.5, 0, 0], [1, 1, 1, 1, 0.5, 0.5]],
+    )
+
+
+def test_earlier_generation_is_weighted_in_every_fold_and_not_scored():
+    old = offer(LOSS, LOSS, CLEAR)
+    later = [offer(CLEAR, LOSS, LOSS), offer(LOSS, CLEAR, LOSS)]
+    groups = [[r] for r in later]
+    folds, full = fit_folds(groups, 2, history=[old, old], history_weight=0.5)
+    assert folds == [fit([r, old], 2) for r in later[::-1]]
+    assert full == fit([*later, old], 2)
+    for invalid in (0, -1, float("nan")):
+        with pytest.raises(ValueError, match="history"):
+            fit_folds(groups, 2, history=[old], history_weight=invalid)
+    tied = [dict(offer(LOSS, LOSS, LOSS), parent=i) for i in range(5)]
+    learned = learn([old] * 300, tied)
+    assert learned["cross_validation"]["changes"] == 5
+    assert learned["cross_validation"]["clear_gain"] == 0
+    assert learned["by_change"]["Poisoned Stab"]["skip"]["changes"] == 5
+
+
+def test_progress_refuses_to_score_the_same_training_seed_twice(tmp_path):
+    with pytest.raises(ValueError, match="must differ"):
+        train(tmp_path, 13, 13)
 
 
 def test_new_reward_policy_holds_out_all_actions_of_a_parent():

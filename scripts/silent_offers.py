@@ -413,18 +413,22 @@ def map_policy(rows, columns, ridge=32, margin=0.04):
 
 def learn_rewards(rows, *, path_columns=None):
     """Hold out all offers of a parent together and score one change at a time."""
-    totals = Counter()
-    by_act = {}
-    changes = {}
-
     groups = [[r for r in rows if r["parent"] % 5 == i] for i in range(5)]
     if path_columns is not None:
         models, final = map_models(groups, path_columns)
     else:
         models, final = reward_models(groups)
+    return measure_policies(groups, models, final, paths=path_columns is not None)
+
+
+def measure_policies(groups, models, final, *, paths=False):
+    """Compare only within a held-out offer and its common continuation world."""
+    totals = Counter()
+    by_act = {}
+    changes = {}
     for group_rows, policy in zip(groups, models, strict=True):
         for r in group_rows:
-            if path_columns is not None:
+            if paths:
                 move = silent_map.recommend(r, r["prior"], policy)
             else:
                 move, _ = recommend(r, r["prior"], policy)

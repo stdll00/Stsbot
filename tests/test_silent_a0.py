@@ -53,16 +53,21 @@ def test_offers_use_poison_sources_duplicates_and_upgrades():
 
 
 @pytest.mark.parametrize(
-    ("parent", "step", "old_card", "new_card"),
+    ("archive", "baseline", "candidate", "parent", "step", "old_card", "new_card"),
     [
-        (1, 391, "Infinite Blades", ""),
-        (2, 715, "Dodge and Roll", "Well Laid Plans"),
-        (3, 105, "", "Terror"),
+        ("wave-681286", "wave3", "wave4", 1, 391, "Infinite Blades", ""),
+        ("wave-681286", "wave3", "wave4", 2, 715, "Dodge and Roll", "Well Laid Plans"),
+        ("wave-681286", "wave3", "wave4", 3, 105, "", "Terror"),
+        ("wave4-681289", "wave6", "wave7", 0, 17, "", "Caltrops"),
+        ("wave4-681289", "wave6", "wave7", 0, 55, "Glass Knife", "Well Laid Plans"),
+        ("wave4-681289", "wave6", "wave7", 3, 164, "Deflect", ""),
     ],
 )
-def test_wave4_can_skip_switch_or_take_on_real_offers(parent, step, old_card, new_card):
+def test_can_skip_switch_or_take_on_real_offers(
+    archive, baseline, candidate, parent, step, old_card, new_card
+):
     root = silent_ascent.OFFER_SCORES
-    with gzip.open(root / "wave-681286-1024.jsonl.gz", "rt") as data:
+    with gzip.open(root / f"{archive}-1024.jsonl.gz", "rt") as data:
         row = json.loads(next(islice(data, parent, parent + 1)))
     actions = row["actions"]
     episode = replay_episodes(
@@ -75,7 +80,7 @@ def test_wave4_can_skip_switch_or_take_on_real_offers(parent, step, old_card, ne
     )[0][0]
     schema = Runs(1, 0, character="silent", ascension=0).schema
     obs = {k: v[0].copy() for k, v in episode.observation().items()}
-    before, after = Choices(schema, "wave3"), Choices(schema, "wave4")
+    before, after = Choices(schema, baseline), Choices(schema, candidate)
     old = actions[step]
     assert before.choose(obs, old) == old
 

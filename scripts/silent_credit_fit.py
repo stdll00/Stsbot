@@ -119,15 +119,32 @@ def _products(rows, ids, target, encode, dimensions):
     return gram, cross
 
 
-def fit_folds(groups, ridge, *, target=targets, importance=IMPORTANCE, encode=design, decimals=9):
-    """Fit each held-out group and a final model without storing all feature rows."""
-    keys = sorted({k for rows in groups for r in rows for x in encode(r) for k in x})
+def fit_folds(
+    groups,
+    ridge,
+    *,
+    target=targets,
+    importance=IMPORTANCE,
+    encode=design,
+    decimals=9,
+    history=(),
+    history_weight=1.0,
+):
+    """Fit each fold with optional, disjoint earlier observations shared by all folds."""
+    if not np.isfinite(history_weight) or history_weight <= 0:
+        raise ValueError("Expected a finite positive history weight")
+    keys = sorted({k for rows in (*groups, history) for r in rows for x in encode(r) for k in x})
     ids = {k: j for j, k in enumerate(keys)}
     products = [_products(rows, ids, target, encode, len(importance)) for rows in groups]
+    if history:
+        prior_xx, prior_xy = _products(history, ids, target, encode, len(importance))
 
     def solve(held_out):
         gram = ridge * np.eye(len(ids))
         cross = np.zeros((len(ids), len(importance)))
+        if history:
+            gram += history_weight * prior_xx
+            cross += history_weight * prior_xy
         for index, (xx, xy) in enumerate(products):
             if index != held_out:
                 gram += xx

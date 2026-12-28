@@ -14,7 +14,9 @@ from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
-TARGET_PRESETS = ("wave5", "wave6")
+PROGRESS_PRESETS = ("wave7",)
+MAP_PRESETS = ("wave6", *PROGRESS_PRESETS)
+TARGET_PRESETS = ("wave5", *MAP_PRESETS)
 REWARD_PRESETS = ("wave4", *TARGET_PRESETS)
 TEMPO_PRESETS = ("wave3", *REWARD_PRESETS)
 RESERVE_PRESETS = ("wave", "wave2", *TEMPO_PRESETS)
@@ -87,8 +89,12 @@ class Choices:
             if profile in REWARD_PRESETS:
                 path = OFFER_SCORES / "reward-model-681286.json"
                 rewards = json.loads(path.read_text(encoding="utf8"))["policy"]
+            progress = None
+            if profile in PROGRESS_PRESETS:
+                path = OFFER_SCORES / "progress-681289.json"
+                progress = json.loads(path.read_text(encoding="utf8"))["policy"]
             learned_map = None
-            if profile == "wave6":
+            if profile in MAP_PRESETS:
                 from stsbot.a20.silent_map import SilentMap
 
                 path = OFFER_SCORES / "map-model-681288.json"
@@ -101,7 +107,7 @@ class Choices:
             craft = SilentCraft(schema, lean=True, stock_up=stock_up)
             add(route, *route.kinds)
             add(craft, *craft.kinds)
-            add(SilentA0Draft(schema, policy=rewards), "CARD_REWARD")
+            add(SilentA0Draft(schema, policy=rewards, progress=progress), "CARD_REWARD")
             return
 
         for name in profile.split("_"):
