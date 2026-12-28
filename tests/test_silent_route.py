@@ -33,6 +33,34 @@ def test_keep_original_slot_positions_at_altar(decision):
     assert rule.choose(obs, slots[1]) == slots[0]
 
 
+def test_early_elites_preserve_the_path_to_the_burning_elite(decision):
+    base, obs, slots = decision
+    schema = Runs(1, 0, character="silent", ascension=0).schema
+    rule = SilentRoute(schema, early_elites=True)
+    state, s = obs["scalars"], rule.s
+    state[s["decision_kind"]] = rule.map
+    state[s["act"]] = 1
+    state[s["hp"]], state[s["max_hp"]] = 56, 80
+    paths, p = obs["paths"], rule.p
+    paths[1, p["symbol"]] = rule.room.index("EVENT")
+    paths[2, p["symbol"]] = rule.room.index("ELITE")
+    paths[1, p["green_key"]], paths[2, p["green_key"]] = 1, 2
+    assert rule.choose(obs, slots[0]) == slots[0]
+    paths[2, p["green_key"]] = 1
+    assert rule.choose(obs, slots[0]) == slots[1]
+    assert base.choose(obs, slots[0]) == slots[0]
+    state[s["act"]] = 2
+    assert rule.choose(obs, slots[0]) == slots[1]
+    state[s["hp"]] = 55
+    assert rule.choose(obs, slots[0]) == slots[0]
+    state[s["hp"]] = 80
+    state[s["act"]] = 3
+    assert rule.choose(obs, slots[0]) == slots[0]
+    state[s["act"]] = 2
+    obs["mask"][slots[1]] = 0
+    assert rule.choose(obs, slots[0]) == slots[0]
+
+
 @pytest.mark.parametrize("field,value", [("ascension", 1), ("final_act", 0), ("obs_overflow", 1)])
 def test_free_removal_only_on_complete_a0_heart_observations(decision, field, value):
     rule, obs, slots = decision

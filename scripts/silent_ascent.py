@@ -14,7 +14,8 @@ from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
-A0_PRESETS = ("a0", "wave", "wave2")
+A0_PRESETS = ("a0", "wave", "wave2", "wave3")
+RESERVE_PRESETS = ("wave", "wave2", "wave3")
 OFFER_SCORES = Path(__file__).resolve().parents[1] / "experiments" / "silent-wave" / "offers"
 
 
@@ -44,6 +45,7 @@ class Choices:
         self.a0 = profile in A0_PRESETS
         self.reserve = None
         self.policies = {}
+        self.clock = profile == "wave3"
 
         def add(policy, *kinds):
             for k in kinds:
@@ -58,18 +60,23 @@ class Choices:
             from stsbot.a20.silent_route import SilentRoute
 
             events = {}
-            if profile in ("wave", "wave2"):
+            if profile in RESERVE_PRESETS:
                 from stsbot.a20.silent_potions import SilentReserve
 
                 self.reserve = SilentReserve(schema)
                 events["Ghosts"] = 1
-            if profile == "wave2":
+            stock_up = profile in ("wave2", "wave3")
+            if stock_up:
                 events["Masked Bandits"] = 1
                 path = OFFER_SCORES / "fork-relic-681284.json"
                 scores = json.loads(path.read_text(encoding="utf8"))["values"]
                 add(Relics(schema, scores), "BOSS_RELIC")
-            route = SilentRoute(schema, event_choices=events)
-            craft = SilentCraft(schema, lean=True, stock_up=profile == "wave2")
+            if self.clock:
+                from stsbot.a20.silent_finisher import TimeWarp
+
+                add(TimeWarp(schema), "COMBAT_TURN")
+            route = SilentRoute(schema, event_choices=events, early_elites=profile == "wave3")
+            craft = SilentCraft(schema, lean=True, stock_up=stock_up)
             add(route, *route.kinds)
             add(craft, *craft.kinds)
             add(SilentA0Draft(schema), "CARD_REWARD")
@@ -117,6 +124,16 @@ class Choices:
                 add(Relics(schema, values), "BOSS_RELIC")
             else:
                 raise ValueError(name)
+
+    def eligible(self, obs):
+        kinds = obs["scalars"][:, self.kind]
+        use = np.isin(kinds, list(self.policies))
+        if self.clock:
+            # Avoid unpacking all combat observations for a single boss.
+            use &= (kinds != self.guard.choices["COMBAT_TURN"]) | (
+                obs["scalars"][:, self.guard.s["floor"]] == 50
+            )
+        return use
 
     def choose(self, obs, prior):
         if self.a0 and obs["scalars"][self.guard.s["ascension"]] != 0:
@@ -203,7 +220,7 @@ def screen(args, profile):
                     final_changes += moves != prior
             if rule.policies:
                 obs = sim.game.observe()
-                chosen = np.isin(obs["scalars"][:, rule.kind], list(rule.policies))
+                chosen = rule.eligible(obs)
                 for i in np.flatnonzero(chosen & active):
                     old = moves[i]
                     moves[i] = rule.choose({k: v[i] for k, v in obs.items()}, old)
@@ -291,7 +308,10 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "profiles", nargs="*", default=["a0"], help="A0 presets: a0 (default), wave, wave2"
+        "profiles",
+        nargs="*",
+        default=["a0"],
+        help="A0 presets (default a0): " + ", ".join(A0_PRESETS),
     )
     parser.add_argument("--seed", type=seed_value, default=681211)
     parser.add_argument("--games", type=positive, default=256)

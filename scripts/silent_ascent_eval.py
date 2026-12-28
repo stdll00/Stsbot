@@ -12,7 +12,7 @@ from scripts import silent_credit_eval as credit
 from scripts.ascension_search import entry
 from scripts.play_browser import parse_seed, play
 from scripts.seed_pages import bundle_students
-from scripts.silent_ascent import A0_PRESETS, Choices
+from scripts.silent_ascent import A0_PRESETS, RESERVE_PRESETS, Choices
 from stsbot.a20.silent_boss import boss_release
 from stsbot.cli import positive, seed_value
 
@@ -40,7 +40,7 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
         release["search"]["spearSearch"] = True
         profile.remove("spear")
     counts = {"moves": [], "elite_searches": 0}
-    if {"wave", "wave2"} & set(profile):
+    if set(RESERVE_PRESETS).intersection(profile):
         counts["combat"] = []
     prefix = []
     if before is not None:
@@ -110,7 +110,9 @@ def main():
         "profile",
         nargs="?",
         default="a0_spear",
-        help="A0 presets: a0, wave, wave2. Append _spear for Shield and Spear search (default: a0_spear)",
+        help="A0 presets: "
+        + ", ".join(A0_PRESETS)
+        + ". Append _spear for Shield and Spear search (default: a0_spear)",
     )
     parser.add_argument(
         "--game",
