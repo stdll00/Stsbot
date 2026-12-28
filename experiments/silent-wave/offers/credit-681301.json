@@ -1,0 +1,5298 @@
+{
+  "baseline": "wave3",
+  "by_act": {
+    "1": {
+      "clear": {
+        "gain": 122,
+        "loss": 106
+      },
+      "decisions": 818,
+      "heart": {
+        "gain": 123,
+        "loss": 107
+      },
+      "kill": {
+        "gain": 27,
+        "loss": 18
+      }
+    },
+    "2": {
+      "clear": {
+        "gain": 55,
+        "loss": 54
+      },
+      "decisions": 495,
+      "heart": {
+        "gain": 59,
+        "loss": 58
+      },
+      "kill": {
+        "gain": 14,
+        "loss": 11
+      }
+    },
+    "3": {
+      "clear": {
+        "gain": 60,
+        "loss": 50
+      },
+      "decisions": 575,
+      "heart": {
+        "gain": 61,
+        "loss": 51
+      },
+      "kill": {
+        "gain": 25,
+        "loss": 21
+      }
+    }
+  },
+  "by_pair": {
+    "A Thousand Cuts -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "A Thousand Cuts -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Accuracy -> Calculated Gamble": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Accuracy -> Cloak And Dagger": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Accuracy -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Accuracy -> Dash": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Accuracy -> Deadly Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Accuracy -> Predator": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Accuracy -> Prepared": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Accuracy -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 2
+      },
+      "decisions": 14,
+      "heart": {
+        "gain": 0,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "After Image -> Noxious Fumes": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Apotheosis -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 10,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Backflip -> A Thousand Cuts": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backflip -> Blade Dance": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Backflip -> Bouncing Flask": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Backflip -> Cloak And Dagger": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backflip -> Corpse Explosion": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Backflip -> Crippling Poison": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 7,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backflip -> Deadly Poison": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Backflip -> Infinite Blades": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backflip -> Leg Sweep": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backflip -> PiercingWail": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backflip -> Poisoned Stab": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backflip -> Predator": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backflip -> Sucker Punch": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Backflip -> Terror": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backflip -> skip": {
+      "clear": {
+        "gain": 1,
+        "loss": 2
+      },
+      "decisions": 7,
+      "heart": {
+        "gain": 1,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Backstab -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bane -> Acrobatics": {
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bane -> Calculated Gamble": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bane -> Caltrops": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bane -> Endless Agony": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bane -> Escape Plan": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bane -> Infinite Blades": {
+      "clear": {
+        "gain": 3,
+        "loss": 0
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 2,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bane -> Slice": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Bane -> Tools of the Trade": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bane -> Well Laid Plans": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bane -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Acrobatics": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> All Out Attack": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Backstab": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 8,
+      "heart": {
+        "gain": 2,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Blade Dance -> Bouncing Flask": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Calculated Gamble": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Cloak And Dagger": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Crippling Poison": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 12,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Dagger Spray": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Dagger Throw": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Deadly Poison": {
+      "clear": {
+        "gain": 4,
+        "loss": 2
+      },
+      "decisions": 19,
+      "heart": {
+        "gain": 6,
+        "loss": 4
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Deflect": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Escape Plan": {
+      "clear": {
+        "gain": 2,
+        "loss": 1
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Expertise": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Flying Knee": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Glass Knife": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Masterful Stab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> PiercingWail": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Poisoned Stab": {
+      "clear": {
+        "gain": 2,
+        "loss": 2
+      },
+      "decisions": 18,
+      "heart": {
+        "gain": 3,
+        "loss": 4
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Predator": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Prepared": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Quick Slash": {
+      "clear": {
+        "gain": 0,
+        "loss": 2
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Slice": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Sucker Punch": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> Well Laid Plans": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blade Dance -> skip": {
+      "clear": {
+        "gain": 9,
+        "loss": 6
+      },
+      "decisions": 55,
+      "heart": {
+        "gain": 8,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 2,
+        "loss": 1
+      }
+    },
+    "Blur -> Bouncing Flask": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blur -> Cloak And Dagger": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blur -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 11,
+      "heart": {
+        "gain": 0,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Blur -> Deadly Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Blur -> Poisoned Stab": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Blur -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blur -> Well Laid Plans": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blur -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Burst -> Flying Knee": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Burst -> Poisoned Stab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Burst -> Prepared": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Burst -> skip": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Catalyst -> Adrenaline": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Catalyst -> Backflip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Catalyst -> Bouncing Flask": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Catalyst -> Corpse Explosion": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Catalyst -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Catalyst -> Deadly Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Catalyst -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Catalyst -> Leg Sweep": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 7,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Catalyst -> Poisoned Stab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Catalyst -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Acrobatics": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> All Out Attack": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Backstab": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Bouncing Flask": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 7,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Calculated Gamble": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Corpse Explosion": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Crippling Poison": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 10,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Deadly Poison": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 12,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Endless Agony": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Expertise": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Flying Knee": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Infinite Blades": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Masterful Stab": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> PiercingWail": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Poisoned Stab": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Predator": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Prepared": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Quick Slash": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Tools of the Trade": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> Well Laid Plans": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Cloak And Dagger -> skip": {
+      "clear": {
+        "gain": 3,
+        "loss": 7
+      },
+      "decisions": 30,
+      "heart": {
+        "gain": 5,
+        "loss": 6
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Backstab": {
+      "clear": {
+        "gain": 1,
+        "loss": 2
+      },
+      "decisions": 8,
+      "heart": {
+        "gain": 1,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Blur": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Calculated Gamble": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Cloak And Dagger": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Dagger Throw": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Dagger Spray -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Escape Plan": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Infinite Blades": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Poisoned Stab": {
+      "clear": {
+        "gain": 4,
+        "loss": 1
+      },
+      "decisions": 19,
+      "heart": {
+        "gain": 3,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Quick Slash": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 9,
+      "heart": {
+        "gain": 2,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> Well Laid Plans": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Spray -> skip": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Throw -> A Thousand Cuts": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Throw -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dark Shackles -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Dash -> A Thousand Cuts": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Bouncing Flask": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Cloak And Dagger": {
+      "clear": {
+        "gain": 0,
+        "loss": 2
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Crippling Poison": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Deadly Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 11,
+      "heart": {
+        "gain": 2,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Escape Plan": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Flying Knee": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Infinite Blades": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Poisoned Stab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> Well Laid Plans": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 8,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Deadly Poison -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deadly Poison -> Expertise": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deadly Poison -> Well Laid Plans": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deadly Poison -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> A Thousand Cuts": {
+      "clear": {
+        "gain": 1,
+        "loss": 2
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Accuracy": {
+      "clear": {
+        "gain": 0,
+        "loss": 2
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Acrobatics": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> All Out Attack": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Backstab": {
+      "clear": {
+        "gain": 0,
+        "loss": 2
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 0,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Blade Dance": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Bouncing Flask": {
+      "clear": {
+        "gain": 2,
+        "loss": 1
+      },
+      "decisions": 12,
+      "heart": {
+        "gain": 3,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Calculated Gamble": {
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Deflect -> Caltrops": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Cloak And Dagger": {
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 2,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Corpse Explosion": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Crippling Poison": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 19,
+      "heart": {
+        "gain": 1,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 2,
+        "loss": 0
+      }
+    },
+    "Deflect -> Dagger Throw": {
+      "clear": {
+        "gain": 3,
+        "loss": 2
+      },
+      "decisions": 19,
+      "heart": {
+        "gain": 2,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Deadly Poison": {
+      "clear": {
+        "gain": 1,
+        "loss": 3
+      },
+      "decisions": 16,
+      "heart": {
+        "gain": 2,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Die Die Die": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Endless Agony": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Escape Plan": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Deflect -> Expertise": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Flying Knee": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 9,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Infinite Blades": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Deflect -> Masterful Stab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> PiercingWail": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Poisoned Stab": {
+      "clear": {
+        "gain": 7,
+        "loss": 4
+      },
+      "decisions": 33,
+      "heart": {
+        "gain": 6,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Deflect -> Predator": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Deflect -> Quick Slash": {
+      "clear": {
+        "gain": 3,
+        "loss": 2
+      },
+      "decisions": 17,
+      "heart": {
+        "gain": 3,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Deflect -> Reflex": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Riddle With Holes": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Slice": {
+      "clear": {
+        "gain": 2,
+        "loss": 2
+      },
+      "decisions": 15,
+      "heart": {
+        "gain": 3,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 2,
+        "loss": 0
+      }
+    },
+    "Deflect -> Sucker Punch": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Deflect -> Terror": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Deflect -> Well Laid Plans": {
+      "clear": {
+        "gain": 3,
+        "loss": 1
+      },
+      "decisions": 15,
+      "heart": {
+        "gain": 4,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deflect -> skip": {
+      "clear": {
+        "gain": 7,
+        "loss": 0
+      },
+      "decisions": 46,
+      "heart": {
+        "gain": 8,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 3
+      }
+    },
+    "Dodge and Roll -> A Thousand Cuts": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Acrobatics": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Dodge and Roll -> All Out Attack": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Backstab": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Blade Dance": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Blur": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 8,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Bouncing Flask": {
+      "clear": {
+        "gain": 2,
+        "loss": 1
+      },
+      "decisions": 16,
+      "heart": {
+        "gain": 2,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Calculated Gamble": {
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 7,
+      "heart": {
+        "gain": 2,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Dodge and Roll -> Caltrops": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Cloak And Dagger": {
+      "clear": {
+        "gain": 2,
+        "loss": 8
+      },
+      "decisions": 33,
+      "heart": {
+        "gain": 3,
+        "loss": 5
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Dodge and Roll -> Corpse Explosion": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 16,
+      "heart": {
+        "gain": 2,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Dagger Spray": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Dagger Throw": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Dodge and Roll -> Dash": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Deadly Poison": {
+      "clear": {
+        "gain": 3,
+        "loss": 2
+      },
+      "decisions": 29,
+      "heart": {
+        "gain": 3,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 1
+      }
+    },
+    "Dodge and Roll -> Deflect": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 7,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Die Die Die": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Endless Agony": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Escape Plan": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Expertise": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Flying Knee": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Infinite Blades": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Masterful Stab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> PiercingWail": {
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 8,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Poisoned Stab": {
+      "clear": {
+        "gain": 4,
+        "loss": 7
+      },
+      "decisions": 22,
+      "heart": {
+        "gain": 3,
+        "loss": 7
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 2
+      }
+    },
+    "Dodge and Roll -> Predator": {
+      "clear": {
+        "gain": 2,
+        "loss": 1
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Quick Slash": {
+      "clear": {
+        "gain": 2,
+        "loss": 2
+      },
+      "decisions": 17,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Sucker Punch": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Terror": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Dodge and Roll -> Well Laid Plans": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 12,
+      "heart": {
+        "gain": 0,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> Wraith Form v2": {
+      "clear": {
+        "gain": 0,
+        "loss": 2
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Dodge and Roll -> skip": {
+      "clear": {
+        "gain": 4,
+        "loss": 2
+      },
+      "decisions": 58,
+      "heart": {
+        "gain": 7,
+        "loss": 4
+      },
+      "kill": {
+        "gain": 3,
+        "loss": 3
+      }
+    },
+    "Envenom -> Escape Plan": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Envenom -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Flying Knee -> A Thousand Cuts": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Flying Knee -> Calculated Gamble": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Flying Knee -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Footwork -> Backflip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Footwork -> Cloak And Dagger": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Footwork -> Deflect": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Footwork -> Leg Sweep": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Footwork -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Glass Knife -> Deadly Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Glass Knife -> Poisoned Stab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Backstab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Bouncing Flask": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Calculated Gamble": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Dagger Throw": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Deadly Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Expertise": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Flying Knee": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> PiercingWail": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Predator": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Prepared": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> Slice": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Infinite Blades -> skip": {
+      "clear": {
+        "gain": 1,
+        "loss": 3
+      },
+      "decisions": 11,
+      "heart": {
+        "gain": 2,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Leg Sweep -> Backstab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Leg Sweep -> Bouncing Flask": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Leg Sweep -> Cloak And Dagger": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Leg Sweep -> Corpse Explosion": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Leg Sweep -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Leg Sweep -> Deadly Poison": {
+      "clear": {
+        "gain": 2,
+        "loss": 2
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 1,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Leg Sweep -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Leg Sweep -> Infinite Blades": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Leg Sweep -> Poisoned Stab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Leg Sweep -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Malaise -> Cloak And Dagger": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Malaise -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Master of Strategy -> skip": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 7,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Noxious Fumes -> Adrenaline": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Noxious Fumes -> Backflip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Noxious Fumes -> Blur": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Noxious Fumes -> Cloak And Dagger": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Noxious Fumes -> Deflect": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Noxious Fumes -> Leg Sweep": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Noxious Fumes -> Well Laid Plans": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> A Thousand Cuts": {
+      "clear": {
+        "gain": 0,
+        "loss": 2
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Accuracy": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Acrobatics": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> All Out Attack": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Backstab": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "PiercingWail -> Blade Dance": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Bouncing Flask": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Calculated Gamble": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Cloak And Dagger": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Crippling Poison": {
+      "clear": {
+        "gain": 1,
+        "loss": 2
+      },
+      "decisions": 13,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Dagger Spray": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Dagger Throw": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Deadly Poison": {
+      "clear": {
+        "gain": 4,
+        "loss": 5
+      },
+      "decisions": 22,
+      "heart": {
+        "gain": 5,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Endless Agony": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Envenom": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Escape Plan": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Expertise": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Infinite Blades": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Poisoned Stab": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 10,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Predator": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Quick Slash": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Slice": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Sucker Punch": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Tools of the Trade": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 7,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> Well Laid Plans": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "PiercingWail -> skip": {
+      "clear": {
+        "gain": 5,
+        "loss": 7
+      },
+      "decisions": 40,
+      "heart": {
+        "gain": 4,
+        "loss": 6
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Poisoned Stab -> A Thousand Cuts": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Poisoned Stab -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Poisoned Stab -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Predator -> Backstab": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Quick Slash -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Quick Slash -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Skewer -> Caltrops": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Skewer -> Dagger Throw": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Skewer -> Endless Agony": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Skewer -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Skewer -> Infinite Blades": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Skewer -> Prepared": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Skewer -> Well Laid Plans": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Slice -> A Thousand Cuts": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Sucker Punch -> Calculated Gamble": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Sucker Punch -> Envenom": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Sucker Punch -> Infinite Blades": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Sucker Punch -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Sucker Punch -> Well Laid Plans": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Terror -> A Thousand Cuts": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Terror -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Terror -> Escape Plan": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Terror -> Expertise": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Terror -> Tools of the Trade": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Terror -> skip": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Wraith Form v2 -> Crippling Poison": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "Wraith Form v2 -> Escape Plan": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Wraith Form v2 -> skip": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> A Thousand Cuts": {
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 19,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "skip -> Accuracy": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Acrobatics": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> All Out Attack": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Backstab": {
+      "clear": {
+        "gain": 6,
+        "loss": 1
+      },
+      "decisions": 30,
+      "heart": {
+        "gain": 5,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "skip -> Blind": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Bouncing Flask": {
+      "clear": {
+        "gain": 4,
+        "loss": 7
+      },
+      "decisions": 36,
+      "heart": {
+        "gain": 4,
+        "loss": 8
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 1
+      }
+    },
+    "skip -> Calculated Gamble": {
+      "clear": {
+        "gain": 3,
+        "loss": 2
+      },
+      "decisions": 24,
+      "heart": {
+        "gain": 2,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "skip -> Caltrops": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Corpse Explosion": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Crippling Poison": {
+      "clear": {
+        "gain": 4,
+        "loss": 7
+      },
+      "decisions": 34,
+      "heart": {
+        "gain": 3,
+        "loss": 5
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Dagger Spray": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Dagger Throw": {
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 15,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "skip -> Deadly Poison": {
+      "clear": {
+        "gain": 2,
+        "loss": 6
+      },
+      "decisions": 30,
+      "heart": {
+        "gain": 2,
+        "loss": 5
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 2
+      }
+    },
+    "skip -> Die Die Die": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Endless Agony": {
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 10,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Envenom": {
+      "clear": {
+        "gain": 5,
+        "loss": 3
+      },
+      "decisions": 24,
+      "heart": {
+        "gain": 4,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 2,
+        "loss": 1
+      }
+    },
+    "skip -> Escape Plan": {
+      "clear": {
+        "gain": 3,
+        "loss": 1
+      },
+      "decisions": 13,
+      "heart": {
+        "gain": 3,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 2,
+        "loss": 1
+      }
+    },
+    "skip -> Expertise": {
+      "clear": {
+        "gain": 3,
+        "loss": 5
+      },
+      "decisions": 33,
+      "heart": {
+        "gain": 4,
+        "loss": 6
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 2
+      }
+    },
+    "skip -> Flying Knee": {
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 12,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Glass Knife": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Infinite Blades": {
+      "clear": {
+        "gain": 1,
+        "loss": 6
+      },
+      "decisions": 19,
+      "heart": {
+        "gain": 1,
+        "loss": 6
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 2
+      }
+    },
+    "skip -> Masterful Stab": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> PiercingWail": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "skip -> Poisoned Stab": {
+      "clear": {
+        "gain": 7,
+        "loss": 12
+      },
+      "decisions": 57,
+      "heart": {
+        "gain": 8,
+        "loss": 12
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 2
+      }
+    },
+    "skip -> Predator": {
+      "clear": {
+        "gain": 4,
+        "loss": 4
+      },
+      "decisions": 38,
+      "heart": {
+        "gain": 1,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 3
+      }
+    },
+    "skip -> Prepared": {
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 7,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Quick Slash": {
+      "clear": {
+        "gain": 3,
+        "loss": 0
+      },
+      "decisions": 8,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "skip -> Riddle With Holes": {
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Slice": {
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Sucker Punch": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "skip -> Terror": {
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 8,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "skip -> Tools of the Trade": {
+      "clear": {
+        "gain": 3,
+        "loss": 1
+      },
+      "decisions": 16,
+      "heart": {
+        "gain": 6,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "skip -> Well Laid Plans": {
+      "clear": {
+        "gain": 6,
+        "loss": 7
+      },
+      "decisions": 51,
+      "heart": {
+        "gain": 8,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 5,
+        "loss": 0
+      }
+    }
+  },
+  "by_type": {
+    "skip": {
+      "clear": {
+        "gain": 34,
+        "loss": 29
+      },
+      "decisions": 312,
+      "heart": {
+        "gain": 38,
+        "loss": 27
+      },
+      "kill": {
+        "gain": 8,
+        "loss": 12
+      }
+    },
+    "switch": {
+      "clear": {
+        "gain": 133,
+        "loss": 115
+      },
+      "decisions": 1050,
+      "heart": {
+        "gain": 139,
+        "loss": 125
+      },
+      "kill": {
+        "gain": 38,
+        "loss": 22
+      }
+    },
+    "take": {
+      "clear": {
+        "gain": 70,
+        "loss": 66
+      },
+      "decisions": 526,
+      "heart": {
+        "gain": 66,
+        "loss": 64
+      },
+      "kill": {
+        "gain": 20,
+        "loss": 16
+      }
+    }
+  },
+  "candidate": "wave4",
+  "changed_games": 829,
+  "games": 1024,
+  "potion_retries": {
+    "clear": {
+      "gain": 0,
+      "loss": 0
+    },
+    "decisions": 1,
+    "heart": {
+      "gain": 0,
+      "loss": 0
+    },
+    "kill": {
+      "gain": 0,
+      "loss": 0
+    }
+  },
+  "reversals": {
+    "clear": 100,
+    "heart": 101,
+    "kill": 25
+  },
+  "seed": 681301,
+  "total": {
+    "clear": {
+      "gain": 237,
+      "loss": 210
+    },
+    "decisions": 1888,
+    "heart": {
+      "gain": 243,
+      "loss": 216
+    },
+    "kill": {
+      "gain": 66,
+      "loss": 50
+    }
+  }
+}

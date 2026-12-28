@@ -49,12 +49,14 @@ def continuation_profile(profile):
 class Continuation(Simulator):
     """Pack legal moves for training only. Evaluate policies separately on unmodified runs."""
 
-    def __init__(self, args):
+    def __init__(self, args, *, packed=True):
         super().__init__(args)
         self.rule = Choices(self.game.schema, continuation_profile(args.profile))
-        self.student = BattleStudent(self)
+        self.student = BattleStudent(self) if packed else None
 
     def infer(self, obs):
+        if self.student is None:
+            return super().infer(obs)
         mask = obs["mask"]
         moves = mask.argmax(1)
         rows = np.flatnonzero(mask.sum(1) > 1)
