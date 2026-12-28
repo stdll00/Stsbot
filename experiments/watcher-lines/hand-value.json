@@ -1,0 +1,152 @@
+{
+  "groups": {
+    "all": {
+      "open": 390,
+      "total": 676,
+      "previous": 108,
+      "wins": 258,
+      "paths": 69,
+      "trees": 1,
+      "death": 28,
+      "frontier": 37,
+      "restarts": 27,
+      "closing": 12
+    },
+    "primary": {
+      "open": 250,
+      "total": 408,
+      "previous": 56,
+      "wins": 144,
+      "paths": 41,
+      "trees": 1,
+      "death": 14,
+      "frontier": 22,
+      "restarts": 14,
+      "closing": 8
+    },
+    "60+": {
+      "open": 69,
+      "total": 181,
+      "previous": 50,
+      "wins": 110,
+      "paths": 29,
+      "frontier": 12,
+      "restarts": 17,
+      "closing": 2,
+      "death": 2
+    },
+    "20-39": {
+      "open": 112,
+      "total": 174,
+      "previous": 22,
+      "wins": 56,
+      "paths": 13,
+      "frontier": 8,
+      "restarts": 5,
+      "closing": 5,
+      "death": 6
+    },
+    "1-19": {
+      "open": 146,
+      "total": 193,
+      "trees": 1,
+      "wins": 29,
+      "previous": 7,
+      "death": 18,
+      "paths": 5,
+      "frontier": 10,
+      "restarts": 3,
+      "closing": 3
+    },
+    "40-59": {
+      "previous": 29,
+      "total": 128,
+      "wins": 63,
+      "paths": 22,
+      "open": 63,
+      "frontier": 7,
+      "restarts": 2,
+      "closing": 2,
+      "death": 2
+    },
+    "repeat": {
+      "previous": 52,
+      "total": 268,
+      "wins": 114,
+      "paths": 28,
+      "open": 140,
+      "death": 14,
+      "frontier": 15,
+      "restarts": 13,
+      "closing": 4
+    }
+  },
+  "new": [
+    "8981813821835538458",
+    "11279229411833750732",
+    "7682098723189688519",
+    "12659334872257866011"
+  ],
+  "passes": [
+    {
+      "starts": 394,
+      "nodes": 12425833,
+      "wins": 2
+    },
+    {
+      "starts": 392,
+      "nodes": 10431215,
+      "wins": 2
+    },
+    {
+      "starts": 390,
+      "nodes": 9852027
+    }
+  ],
+  "by_prior_turn": {
+    "12": {
+      "n": 1,
+      "wins": 0
+    },
+    "11": {
+      "n": 2,
+      "wins": 0
+    },
+    "10": {
+      "n": 3,
+      "wins": 0
+    },
+    "9": {
+      "n": 13,
+      "wins": 0
+    },
+    "8": {
+      "n": 15,
+      "wins": 1
+    },
+    "7": {
+      "n": 19,
+      "wins": 1
+    },
+    "6": {
+      "n": 39,
+      "wins": 0
+    },
+    "5": {
+      "n": 39,
+      "wins": 1
+    },
+    "4": {
+      "n": 69,
+      "wins": 1
+    },
+    "3": {
+      "n": 120,
+      "wins": 0
+    },
+    "2": {
+      "n": 74,
+      "wins": 0
+    }
+  }
+}
