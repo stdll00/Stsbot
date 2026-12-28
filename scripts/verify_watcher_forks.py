@@ -1,4 +1,4 @@
-"""Reconstruct the 13 development cases and check every one-move winning intervention."""
+"""Check single-decision interventions and replay the public policies at the first fork."""
 
 import argparse
 import json
@@ -10,20 +10,20 @@ from scripts import watcher_lines as study
 from scripts.seed_audit import read_rows
 from scripts.verify_watcher_lines import DATA, replay
 from scripts.watcher_forks import diagnose
-from scripts.watcher_interventions import alternatives
+from scripts.watcher_interventions import alternatives, frontier_cases
 from scripts.watcher_misses import losses
 from stsbot.a20.heart_beam import HeartBeam
 from stsbot.a20.review import describe, restore, snapshot
 
 
 def validate(entry, played, row, reinfer):
-    """Play the complete winning run with only one override, including its initial prefix."""
+    """Replay a full counterfactual run, including its initial prefix."""
     i = row["step"] - 1
     alt = row["action"]
     moves = [*played[:i], alt, *row["tail"]]
     game = study.game
-    if not replay(game, entry, moves, "one move")[0]:
-        raise ValueError("Expected a winning intervention")
+    if replay(game, entry, moves, "one move")[0] != row["win"]:
+        raise ValueError("Wrong intervention outcome")
     restore(game, entry)
     beam = HeartBeam(game, "deep")
     for j, move in enumerate(moves):
@@ -45,7 +45,7 @@ def validate(entry, played, row, reinfer):
                 raise ValueError(f"Unexpected policy difference at step {j + 1}")
         if bool(game.step([move])["terminated"][0]) != (j == len(moves) - 1):
             raise ValueError("Wrong terminal step")
-    if game.env.pool_live or not game.result(0)["heart_killed"]:
+    if game.env.pool_live or game.result(0)["heart_killed"] != row["win"]:
         raise ValueError("Invalid result")
 
 
@@ -62,11 +62,17 @@ def verify_case(job):
     if reinfer and study.play(entry, public=True, later=True)[0] != played:
         raise ValueError("The original loss changed")
     won = []
+    reuse = case.get("reuse", {})
     for row in rows:
-        if row["win"] not in (0, 1) or row["win"] != int(isinstance(row["tail"], list)):
+        keep = bool(row["win"] or reuse)
+        if row["win"] not in (0, 1) or keep != isinstance(row["tail"], list):
             raise ValueError("Inconsistent intervention outcome")
+        key = row["step"] - 1, row["action"]
+        if key in reuse and row["tail"] != reuse[key]:
+            raise ValueError("Changed first handoff")
+        if keep:
+            validate(entry, played, row, reinfer and bool(row["win"]))
         if row["win"]:
-            validate(entry, played, row, reinfer)
             won.append((row["step"], row["action"]))
     differences = list(diagnose(case))
     return {
@@ -104,6 +110,7 @@ def main():
     p.add_argument("--root", type=Path, default=DATA)
     p.add_argument("--output", type=Path)
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--frontier", action="store_true", help="Use the 37 new frontier wins")
     p.add_argument(
         "--reinfer",
         action="store_true",
@@ -111,20 +118,22 @@ def main():
     )
     args = p.parse_args()
     study.setup()
-    cases = list(losses(study.game.schema))
+    cases = list(frontier_cases(args.root) if args.frontier else losses(study.game.schema))
+    prefix = "frontier-" if args.frontier else ""
     by_seed = {case["seed"]: [] for case in cases}
-    for row in read_rows(args.root / "interventions.jsonl.gz"):
+    for row in read_rows(args.root / (prefix + "interventions.jsonl.gz")):
         by_seed[row["seed"]].append(row)
     jobs = [(case, by_seed[case["seed"]], args.reinfer) for case in cases]
     with ProcessPoolExecutor(args.workers, initializer=study.setup) as pool:
         results, traces = zip(*pool.map(verify_case, jobs), strict=True)
     branches = [r for group in traces for r in group]
-    if branches != json.loads((args.root / "forks.json").read_text(encoding="utf8")):
-        raise ValueError("Search trace changed")
     report = summarize(list(results), branches)
-    if args.root == DATA and report != json.loads(
-        (DATA / "diagnosis.json").read_text(encoding="utf8")
-    ):
+    if args.frontier:
+        report["branches"] = branches
+    elif branches != json.loads((args.root / "forks.json").read_text(encoding="utf8")):
+        raise ValueError("Search trace changed")
+    expected = DATA / (prefix + "diagnosis.json")
+    if args.root == DATA and report != json.loads(expected.read_text(encoding="utf8")):
         raise ValueError("Different diagnosis")
     if args.output:
         args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
