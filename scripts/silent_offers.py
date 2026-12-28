@@ -8,13 +8,14 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sts_env import replay_games, train_seed
+from sts_env import replay_games, train_seed, vocab_names
 from sts_env._native import EnvEpisode
 
 from scripts.silent_ascent import A0_PRESETS, Choices
 from scripts.silent_battles import BattleStudent, training_runs
 from scripts.silent_credit_train import Simulator, siblings, simulate
 from stsbot.a20.environment import Runs, config_for
+from stsbot.a20.keys import KeyGuard
 from stsbot.a20.route import COST, EVENTS, NEOW
 from stsbot.a20.silent_credit import RewardView, recommend
 from stsbot.a20.silent_potions import POTIONS
@@ -28,6 +29,8 @@ KINDS = {
     "event": "EVENT",
     "neow": "NEOW",
     "shop": "SHOP",
+    "camp": "CAMPFIRE",
+    "upgrade": "DECK_SELECT",
 }
 EVENT_SET = (
     "MindBloom",
@@ -69,6 +72,46 @@ class Continuation(Simulator):
         for i in np.flatnonzero(active & enabled):
             moves[i] = rule.choose({k: v[i] for k, v in obs.items()}, moves[i])
         return moves
+
+
+class RestView(RewardView):
+    """Separate the choice to smith from the subsequent choice of an upgrade."""
+
+    def __init__(self, schema):
+        super().__init__(schema)
+        self.guard = KeyGuard(schema)
+        self.camp = ("", *vocab_names()["campfire_option"])
+        self.option = schema.code("option_kind", "CAMPFIRE")
+        self.select = schema.code("decision_kind", "DECK_SELECT")
+        self.upgrade = schema.code("select_purpose", "UPGRADE")
+
+    def describe(self, obs, i):
+        state = obs["scalars"][i]
+        kind = state[self.s["decision_kind"]]
+        if state[self.s["obs_overflow"]]:
+            return None
+        moves, names = [], []
+        if kind == self.select and state[self.s["select_purpose"]] == self.upgrade:
+            for m in np.flatnonzero(obs["mask"][i]):
+                if VERB[m] == "SELECT_CARD":
+                    moves.append(int(m))
+                    names.append(CARDS[obs["cards"][i, SOURCE[m], 0]])
+        elif kind == self.guard.choices["CAMPFIRE"]:
+            view = {k: v[i] for k, v in obs.items()}
+            for m in np.flatnonzero(view["mask"]):
+                if VERB[m] != "CHOOSE_OPTION" or self.guard.restrict(view, m):
+                    continue
+                code, tag = view["options"][SOURCE[m], :2]
+                if code == self.option:
+                    moves.append(int(m))
+                    names.append(self.camp[tag])
+        if len(moves) < 2:
+            return None
+        row = self.deck.describe(obs, i)
+        for k in ("floor", "act", "hp", "max_hp", "energy_master", "deck_size", "ruby_key"):
+            row[k] = int(state[self.s[k]])
+        row.update(choices=moves, names=names)
+        return row
 
 
 class ShopView(RewardView):
@@ -138,7 +181,7 @@ class ShopView(RewardView):
 
 
 def describe(kind, view, obs):
-    if KINDS[kind] in ("CARD_REWARD", "SHOP"):
+    if KINDS[kind] in ("CARD_REWARD", "SHOP", "CAMPFIRE", "DECK_SELECT"):
         return view.describe(obs, 0)
     state = obs["scalars"][0]
     row = view.deck.describe(obs, 0)
@@ -165,7 +208,8 @@ def offers(args, schema, parents, shard):
     """Only training runs. Select decisions without looking at the rest of the run."""
     cfg = config_for("silent", ascension=0)
     kind = schema.code("decision_kind", KINDS[args.kind])
-    view = ShopView(schema) if args.kind == "shop" else RewardView(schema)
+    views = {"shop": ShopView, "camp": RestView, "upgrade": RestView}
+    view = views.get(args.kind, RewardView)(schema)
     s = view.s
     for r in parents[shard :: args.shards]:
         i = r["index"]
@@ -247,7 +291,7 @@ def outcomes(world):
 def stage(row, kind):
     if kind == "neow":
         return "start"
-    return str(row["act"] if kind in ("reward", "event", "shop") else row["floor"])
+    return str(row["floor"] if kind in ("rare", "relic") else row["act"])
 
 
 def fit(rows, kind, shrink=70):
@@ -419,7 +463,10 @@ def main():
     }
     if args.kind in ("reward", "shop"):
         data["vs_skip"] = attribution(rows, args.kind, against_skip=True)
-    if args.kind in ("reward", "neow", "shop") or args.profile not in ("a0", "wave"):
+    if args.kind in ("reward", "neow", "shop", "camp", "upgrade") or args.profile not in (
+        "a0",
+        "wave",
+    ):
         data["continuation"] = continuation_profile(args.profile)
     (args.output / f"{prefix}.json").write_text(
         json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf8"

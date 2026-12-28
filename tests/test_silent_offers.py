@@ -11,7 +11,15 @@ import torch
 
 from scripts.silent_battles import BattleStudent, entrances
 from scripts.silent_credit_train import Simulator
-from scripts.silent_offers import ShopView, attribution, compare, describe, fit, read_matched
+from scripts.silent_offers import (
+    RestView,
+    ShopView,
+    attribution,
+    compare,
+    describe,
+    fit,
+    read_matched,
+)
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView
 from stsbot.a20.silent_potions import POTIONS
@@ -91,6 +99,45 @@ def test_neow_labels_include_public_drawbacks_and_exclude_the_greeting():
     remaining = describe("neow", view, obs)
     assert remaining["names"] == offer["names"][:2] + offer["names"][3:]
     assert SOURCE[remaining["choices"][-1]] == 3
+
+
+def test_camp_alternatives_keep_the_final_key_and_separate_upgrade_targets():
+    game = Runs(1, 0, character="silent", ascension=0)
+    view = RestView(game.schema)
+    obs = game.observe()
+    state, mask = obs["scalars"][0], obs["mask"][0]
+    state[view.s["decision_kind"]] = view.guard.choices["CAMPFIRE"]
+    state[view.s["floor"]] = 42
+    state[view.s["act"]] = 3
+    state[view.s["ruby_key"]] = 0
+    actions = np.flatnonzero(VERB == "CHOOSE_OPTION")[:3].tolist()
+    names = ["RestOption", "SmithOption", "RecallOption"]
+    mask.fill(0)
+    mask[actions] = 1
+    for m, name in zip(actions, names, strict=True):
+        obs["options"][0, SOURCE[m], :2] = view.option, view.camp.index(name)
+    camp = describe("camp", view, obs)
+    assert camp["names"] == names and camp["choices"] == actions
+    assert camp["ruby_key"] == 0
+    state[view.s["floor"]] = 49
+    assert describe("camp", view, obs) is None
+    state[view.s["ruby_key"]] = 1
+    mask[actions[2]] = 0
+    assert describe("camp", view, obs)["names"] == names[:2]
+
+    state[view.s["decision_kind"]] = view.select
+    cards = np.flatnonzero(VERB == "SELECT_CARD")[:3].tolist()
+    mask.fill(0)
+    mask[cards[:2]] = 1
+    for m, name in zip(cards, ("Footwork", "Backflip", "Survivor"), strict=True):
+        obs["cards"][0, SOURCE[m], 0] = CARDS.index(name)
+    state[view.s["select_purpose"]] = game.schema.code("select_purpose", "REMOVE")
+    assert describe("upgrade", view, obs) is None
+    state[view.s["select_purpose"]] = view.upgrade
+    upgrade = describe("upgrade", view, obs)
+    assert upgrade["names"] == ["Footwork", "Backflip"] and upgrade["choices"] == cards[:2]
+    state[view.s["obs_overflow"]] = 1
+    assert describe("upgrade", view, obs) is None
 
 
 def test_shop_compares_only_legal_purchases_with_leaving_at_current_prices():

@@ -127,3 +127,26 @@ for i in $(seq 0 23); do
 done
 python -m scripts.silent_offers shop --profile wave4 --seed 681289 --source "$out" --output "$out" --shards 24 --fit
 ```
+
+## 今の方策で選び直した場合
+
+親と分岐後の方策をともに [`wave4`](wave4-681289-1024.jsonl.gz) にして選択を再評価した。シードは `train_seed(681289, i, 0)` の計1,024ラン。親がすでに学習済みの選択を行うため、初回に学習したときと比べて、追加で改善できる幅は変わる。
+
+| 対象 | 局面 | 分岐 | 変更 | 第3幕突破の増減 | 心臓到達の増減 | 心臓撃破の増減 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [ボスレリック](fork-relic-681289.json) | 1,698 | 5,094 | 197 | +33 / −37 | +31 / −36 | +10 / −10 |
+
+[ボスレリックの全分岐](fork-relic-681289-0.jsonl.gz)で、最初の学習と同じ5分割交差検証をした。新しい選択では元の選択を上回れなかったため、`wave4` の係数を維持した。
+
+## 休憩所の行動と強化対象
+
+`camp` は休憩所でその場で選べる行動同士を比較する。第3幕最後の赤い鍵を放棄する選択は除く。鍛冶を選んだ場合、強化するカードは後続方策が決める。`upgrade` では強化対象を決める局面を復元し、選べるカード同士を比較する。イベントでの強化も含み、削除や変化は除く。各分岐は元の選択も含めて同じ仮想乱数で終局まで進める。
+
+```sh
+src=experiments/silent-wave/offers
+out=runs/silent-wave/followup
+for kind in relic camp upgrade; do
+  python -m scripts.silent_offers "$kind" --profile wave4 --seed 681289 --source "$src" --output "$out"
+  python -m scripts.silent_offers "$kind" --profile wave4 --seed 681289 --source "$src" --output "$out" --fit
+done
+```
