@@ -36,15 +36,19 @@ CARDS = (
 
 
 class BattleStudent:
-    """Run the frozen combat head on legal choices only, without padding.
+    """Run the frozen student on legal choices only, without padding.
 
-    Rollouts end immediately when combat is won. No out-of-combat guide
-    or card-reward head is used while following a branch.
+    A single fight uses one head. Full continuations also apply the guide
+    and route different floors in the same batch to the appropriate head.
     """
 
-    def __init__(self, sim, floor):
+    def __init__(self, sim, floor=None):
         self.actor = sim.actor
         self.device = sim.device
+        if floor is None:
+            self.encode = sim.encode
+            self.head = None
+            return
         if floor == 33:
             self.head = self.actor.city
         elif floor >= self.actor.endgame_floor:
@@ -52,6 +56,16 @@ class BattleStudent:
         else:
             self.head = self.actor.refine
         self.encode = RichEncoder(sim.game.schema, "silent", self.actor.tactical)
+
+    @staticmethod
+    def _pool(v, ix, count):
+        return v.new_zeros((len(count), v.shape[1])).index_add_(0, ix, v) / count
+
+    def _delta(self, head, moves, ids, choices, states, context, ix, count):
+        options = head.options(torch.cat((moves, head.emb(ids).flatten(1), choices / 10), 1))
+        common = head.common(states)
+        state = head.actor(torch.cat((common, context / 10, self._pool(options, ix, count)), 1))
+        return head.delta(torch.cat((options, options * state.index_select(0, ix)), 1)).flatten()
 
     @torch.inference_mode()
     def scores(self, obs):
@@ -64,22 +78,49 @@ class BattleStudent:
         ix = row.to(self.device)
         count = (x.actions >= 0).sum(1, keepdim=True).to(self.device)
 
-        def pool(v):
-            return v.new_zeros((len(count), v.shape[1])).index_add_(0, ix, v) / count
-
         choices = actor.move(torch.cat((moves, actor.embedding(ids).flatten(1)), 1))
-        context = actor.context(torch.cat((states[:, : actor.dims[0]], pool(choices)), 1))
+        pooled = self._pool(choices, ix, count)
+        context = actor.context(torch.cat((states[:, : actor.dims[0]], pooled), 1))
         logits = actor.policy(choices + context.index_select(0, ix)).flatten()
         best = logits.new_full((len(count),), -torch.inf)
         best.scatter_reduce_(0, ix, logits, reduce="amax")
         prior = (0.70 * (logits - best.index_select(0, ix))).clamp_min(-8)
-        options = head.options(torch.cat((moves, head.emb(ids).flatten(1), choices / 10), 1))
-        common = head.common(states)
-        state = head.actor(torch.cat((common, context / 10, pool(options)), 1))
-        delta = head.delta(torch.cat((options, options * state.index_select(0, ix)), 1))
-        scores = np.full(x.actions.shape, -np.inf, np.float32)
-        scores[row.numpy(), col.numpy()] = (prior + delta.flatten()).cpu().numpy()
-        return x.actions.numpy(), scores
+        drafts = []
+        if head is not None:
+            prior += self._delta(head, moves, ids, choices, states, context, ix, count)
+        else:
+            # Route rows exactly as Student.forward does, but only run each
+            # refinement on the moves belonging to its own observations.
+            floor = (states[:, 1] * 57).round()
+            city = (floor == 33) & (states[:, 6] > 0)
+            late = floor >= actor.endgame_floor
+            for h, use in (
+                (actor.refine, ~(city | late)),
+                (actor.city, city),
+                (actor.endgame, late),
+            ):
+                keep = torch.where(use)[0]
+                if not len(keep):
+                    continue
+                pick = torch.where(use.index_select(0, ix))[0]
+                owners = use.cumsum(0).index_select(0, ix[pick]) - 1
+                prior[pick] += self._delta(
+                    h,
+                    moves[pick],
+                    ids[pick],
+                    choices[pick],
+                    states[keep],
+                    context[keep],
+                    owners,
+                    count[keep],
+                )
+                if h.draft is not None:
+                    drafts.append((h.draft, use.cpu()))
+        scores = torch.full(x.actions.shape, -torch.inf)
+        scores[row, col] = prior.cpu()
+        for draft, use in drafts:
+            scores = torch.where(use[:, None], draft(x, scores), scores)
+        return x.actions.numpy(), scores.numpy()
 
     def __call__(self, obs):
         actions, scores = self.scores(obs)

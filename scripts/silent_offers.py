@@ -1,0 +1,288 @@
+"""Learn the value of alternative Silent offers from paired runs to the end of A0."""
+
+import argparse
+import gzip
+import json
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+import torch
+from sts_env import replay_games, train_seed
+from sts_env._native import EnvEpisode
+
+from scripts.silent_ascent import Choices
+from scripts.silent_battles import BattleStudent, training_runs
+from scripts.silent_credit_train import Simulator, siblings, simulate
+from stsbot.a20.environment import Runs, config_for
+from stsbot.a20.route import EVENTS
+from stsbot.a20.silent_credit import RewardView
+from stsbot.a20.tactics import RELICS, SOURCE, VERB
+from stsbot.cli import positive, seed_value
+
+KINDS = {"relic": "BOSS_RELIC", "rare": "CARD_REWARD", "reward": "CARD_REWARD", "event": "EVENT"}
+EVENT_SET = (
+    "MindBloom",
+    "Winding Halls",
+    "Drug Dealer",
+    "Masked Bandits",
+    "Back to Basics",
+    "The Library",
+)
+
+
+class Continuation(Simulator):
+    """Pack legal moves for training only. Evaluate policies separately on unmodified runs."""
+
+    def __init__(self, args):
+        super().__init__(args)
+        self.rule = Choices(self.game.schema, "wave")
+        self.student = BattleStudent(self)
+
+    def infer(self, obs):
+        mask = obs["mask"]
+        moves = mask.argmax(1)
+        rows = np.flatnonzero(mask.sum(1) > 1)
+        if len(rows):
+            moves[rows] = self.student({k: v[rows] for k, v in obs.items()})
+        return moves
+
+    def moves(self, active):
+        moves = super().moves(active)
+        obs = self.game.observe()
+        rule = self.rule
+        rule.reserve.retry(obs, active, moves, self.infer)
+        self.guard.correct(obs, active, moves, self.infer)
+        enabled = np.isin(obs["scalars"][:, rule.kind], list(rule.policies))
+        for i in np.flatnonzero(active & enabled):
+            moves[i] = rule.choose({k: v[i] for k, v in obs.items()}, moves[i])
+        return moves
+
+
+def describe(kind, view, obs):
+    if KINDS[kind] == "CARD_REWARD":
+        return view.describe(obs, 0)
+    state = obs["scalars"][0]
+    row = view.deck.describe(obs, 0)
+    for k in ("floor", "act", "hp", "max_hp", "energy_master", "deck_size"):
+        row[k] = int(state[view.s[k]])
+    moves = [int(m) for m in np.flatnonzero(obs["mask"][0]) if VERB[m] == "CHOOSE_OPTION"]
+    if kind == "event":
+        event = EVENTS[state[view.s["event_id"]]]
+        names = [f"{event}/{SOURCE[m]}" for m in moves]
+    else:
+        names = [RELICS[obs["options"][0, SOURCE[m], 1]] for m in moves]
+    row.update(choices=moves, names=names)
+    return row
+
+
+def offers(args, schema, parents, shard):
+    """Only training runs. Select decisions without looking at the rest of the run."""
+    cfg = config_for("silent", ascension=0)
+    kind = schema.code("decision_kind", KINDS[args.kind])
+    view = RewardView(schema)
+    s = view.s
+    for r in parents[shard :: args.shards]:
+        i = r["index"]
+        actions = r["actions"]
+        n = len(actions)
+        seed = int(r["game_seed"])
+        obs = schema.alloc_rows(n, tables=("scalars", "mask"))
+        result = replay_games(cfg, [seed], actions, [0, n], None, obs, num_threads=1)
+        if result["status"][0] or not result["terminated"][0] or result["t"][0] != n:
+            raise ValueError("Invalid parent")
+        st = obs["scalars"]
+        valid = (
+            (st[:, s["decision_kind"]] == kind)
+            & (st[:, s["obs_overflow"]] == 0)
+            & (obs["mask"].sum(1) >= 2)
+        )
+        floor = st[:, s["floor"]]
+        if args.kind == "rare":
+            valid &= np.isin(floor, [16, 33])
+        if args.kind == "reward":
+            valid &= ~np.isin(floor, [16, 33, 50])
+        if args.kind == "event":
+            valid &= np.isin(st[:, s["event_id"]], [EVENTS.index(e) for e in EVENT_SET])
+        if not valid.any():
+            continue
+        parent = EnvEpisode(cfg, seed)
+        step = 0
+        for t in np.flatnonzero(valid).tolist():
+            for action in actions[step:t]:
+                if parent.step(action):
+                    raise ValueError("Run ended before the offer")
+            step = t
+            row = describe(args.kind, view, parent.observation())
+            if not row or actions[t] not in row["choices"] or len(row["choices"]) < 2:
+                continue
+            row.update(parent=i, step=t, prior=actions[t], worlds=[])
+            seeds = [train_seed(args.seed, i, 100000 + t * 8 + j) for j in range(args.repeats)]
+            yield parent, row, seeds
+
+
+def branches(offers):
+    for parent, row, seeds in offers:
+        yield from siblings(parent, row, seeds)
+
+
+def read_matched(stream, path):
+    with gzip.open(path, "rt", encoding="utf8") as data:
+        for row, (_, expected, seeds) in zip(map(json.loads, data), stream, strict=True):
+            if dict(row, worlds=[]) != expected:
+                raise ValueError("Offer differs from the original observation")
+            if [w["seed"] for w in row["worlds"]] != list(map(str, seeds)):
+                raise ValueError("Mismatched continuation seeds")
+            for world in row["worlds"]:
+                if len(world["results"]) != len(row["choices"]):
+                    raise ValueError("Incomplete set of alternatives")
+                for floor, act, outcome, killed in world["results"]:
+                    if (
+                        any(type(x) is not int for x in (floor, act, killed))
+                        or not row["floor"] <= floor <= 56
+                        or not row["act"] <= act <= 4
+                        or outcome
+                        not in ("VICTORY", "DEATH", "TURN_CAP", "DECISION_CAP", "STALLED")
+                        or (outcome == "VICTORY" and act < 3)
+                        or (floor >= 55 and act != 4)
+                        or killed != int(outcome == "VICTORY" and act == 4)
+                        or (killed and floor < 55)
+                    ):
+                        raise ValueError("Invalid continuation")
+            yield row
+
+
+def outcomes(world):
+    return [
+        (int(act == 4 or (act == 3 and outcome == "VICTORY")), int(floor >= 55), int(killed))
+        for floor, act, outcome, killed in world["results"]
+    ]
+
+
+def stage(row, kind):
+    return str(row["act"] if kind in ("reward", "event") else row["floor"])
+
+
+def fit(rows, kind, shrink=70):
+    """Subtract the average of the other legal choices within each sampled world."""
+    count, sums = Counter(), Counter()
+    for row in rows:
+        for world in row["worlds"]:
+            utility = [clear + 0.2 * heart + 0.5 * kill for clear, heart, kill in outcomes(world)]
+            total = sum(utility)
+            for name, score in zip(row["names"], utility, strict=True):
+                target = score - (total - score) / (len(utility) - 1)
+                for f in ("0", stage(row, kind)):
+                    count[f, name] += 1
+                    sums[f, name] += target
+    values = {}
+    for (f, name), n in sorted(count.items()):
+        mean = sums["0", name] / (count["0", name] + shrink)
+        value = mean if f == "0" else (sums[f, name] + shrink * mean) / (n + shrink)
+        values.setdefault(f, {})[name] = round(value, 6)
+    return values
+
+
+def differences(counts, before, after):
+    for j, key in enumerate(("clear", "heart", "kill")):
+        counts[key + "_gain"] += int(after[j] > before[j])
+        counts[key + "_loss"] += int(after[j] < before[j])
+
+
+def attribution(rows, kind):
+    """Show both directions of a win flip, including the cost of replacing the prior."""
+    data = {}
+    for row in rows:
+        group = data.setdefault(stage(row, kind), {})
+        prior = row["choices"].index(row["prior"])
+        for world in row["worlds"]:
+            y = outcomes(world)
+            for i, name in enumerate(row["names"]):
+                counts = group.setdefault(name or "skip", Counter())
+                counts["samples"] += 1
+                counts["chosen_by_parent"] += int(i == prior)
+                counts["clears"] += y[i][0]
+                counts["kills"] += y[i][2]
+                differences(counts, y[prior], y[i])
+    return data
+
+
+def compare(rows, kind, margin=0.04):
+    """One move at a time. All decisions of one run stay in the same fold."""
+    totals = Counter()
+    for fold in range(5):
+        model = fit((r for r in rows if r["parent"] % 5 != fold), kind)
+        for r in rows:
+            if r["parent"] % 5 != fold:
+                continue
+            table = model.get(stage(r, kind), {})
+            prior = r["choices"].index(r["prior"])
+            values = [table.get(k, 0) for k in r["names"]]
+            best = max(range(len(values)), key=values.__getitem__)
+            if values[best] <= values[prior] + margin:
+                continue
+            for world in r["worlds"]:
+                y = outcomes(world)
+                totals["changes"] += 1
+                differences(totals, y[prior], y[best])
+    return dict(totals)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("kind", choices=KINDS)
+    p.add_argument("--seed", type=seed_value, default=681284)
+    p.add_argument("--source", type=Path, required=True)
+    p.add_argument("--profile", choices=("a0", "wave"), default="a0")
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--games", type=positive, default=1024)
+    p.add_argument("--repeats", type=int, choices=range(1, 9), default=1)
+    p.add_argument("--shards", type=positive, default=1)
+    p.add_argument("--shard", type=int, default=0)
+    p.add_argument("--batch", type=positive, default=384)
+    p.add_argument(
+        "--fit", action="store_true", help="Check all shards against their parents and fit scores"
+    )
+    args = p.parse_args()
+    if not 0 <= args.shard < args.shards or args.shards > args.games:
+        p.error("Invalid shard number or shard count")
+    args.device = "cpu"
+    torch.set_num_threads(1)
+    args.output.mkdir(parents=True, exist_ok=True)
+    parents = training_runs(args.source, args.seed, args.games, args.profile)
+    prefix = f"fork-{args.kind}-{args.seed}"
+
+    def path(shard):
+        return args.output / f"{prefix}-{shard}.jsonl.gz"
+
+    if not args.fit:
+        sim = Continuation(args)
+        stream = offers(args, sim.game.schema, parents, args.shard)
+        simulate(sim, branches(stream), path(args.shard))
+        return
+    schema = Runs(1, 0, character="silent", ascension=0).schema
+    rows = []
+    for j in range(args.shards):
+        rows.extend(read_matched(offers(args, schema, parents, j), path(j)))
+    if not rows:
+        raise ValueError("No offers to fit")
+    data = {
+        "kind": args.kind,
+        "seed": args.seed,
+        "profile": args.profile,
+        "episodes": args.games,
+        "offers": len(rows),
+        "repeats": args.repeats,
+        "branches": sum(len(r["choices"]) for r in rows) * args.repeats,
+        "cross_validation": compare(rows, args.kind),
+        "by_action": attribution(rows, args.kind),
+        "values": fit(rows, args.kind),
+    }
+    (args.output / f"{prefix}.json").write_text(
+        json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf8"
+    )
+    print(len(rows), data["cross_validation"])
+
+
+if __name__ == "__main__":
+    main()
