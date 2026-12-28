@@ -20,7 +20,20 @@ python -m scripts.silent_ascent_eval wave6_spear --game 2X35EV6090LZK
 python -m scripts.silent_wave_report --control-root experiments/silent-a0 --baseline a0 --candidate wave6 --seeds 681205 761994 --episodes 256 --search --verify --changes
 ```
 
-`wave5` は[コレクターとブロンズ・オートマトンの狙い](targets/README.md)を変える。`wave6` はさらに[同じ分岐点から試した36,237通りの結果](offers/README.md#経路ごとの勝ちやすさを学ぶ)で経路を選ぶ。両方とも実験用で、`wave4` の比較対象として選択できる。
+`wave5` は[コレクターとブロンズ・オートマトンの狙い](targets/README.md)を変える。`wave6` はさらに[同じ分岐点から試した36,237通りの結果](offers/README.md#経路ごとの勝ちやすさを学ぶ)で経路を選ぶ。`wave7` は [2世代の通常報酬を使って取得とスキップを学び直す](offers/README.md#通常報酬を2世代のランから学び直す)。
+
+| 先読み付きの開発用512ラン | 第3幕到達 | 50階到達 | 第3幕突破 | 直前の候補からの増減 | 心臓到達 | 心臓撃破 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [`wave4_spear`](search4.json) | 375 | 342 | 259 | — | 244 | 35 |
+| [`wave5_spear`](search5.json) | 371 | 335 | 263 | +13 / −9 | 245 | 39 |
+| [`wave6_spear`](search6.json) | 384 | 352 | 284 | +66 / −45 | 253 | 31 |
+
+標的変更で第3幕突破は4増（p=0.523）、心臓撃破は4増・0減だった。次の経路変更では、第3幕突破が681205で10回、761994で11回増えた（合計 p=0.057）。心臓撃破は12増・20減（p=0.215）。いずれも変更を1つずつ重ねた順序での差である。
+
+```sh
+python -m scripts.silent_wave_report --baseline wave4 --candidate wave5 --seeds 681205 761994 --episodes 256 --search --verify --changes
+python -m scripts.silent_wave_report --baseline wave5 --candidate wave6 --seeds 681205 761994 --episodes 256 --search --verify --changes
+```
 
 `wave4` は [通常のカード報酬をデッキに応じて学習する](offers/README.md)候補。ボス報酬、店、経路、戦闘は `wave3` のままにした。先読みなしの例を試すには次を実行する。
 
