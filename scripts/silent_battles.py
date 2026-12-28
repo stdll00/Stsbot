@@ -1,7 +1,8 @@
 """Paired Silent A0 training examples at boss entrances and combat turns.
 
-The map fork is a synthetic card experiment. The combat fork is offline
-credit assignment on training runs. Neither fork is a play-time policy.
+The map fork is a synthetic card experiment. The combat fork assigns
+offline credit from training runs. The clock comparison instead repeats
+each real Time Eater fight with and without the public timing policy.
 """
 
 import argparse
@@ -19,6 +20,7 @@ from scripts.silent_credit_train import Simulator
 from scripts.silent_summit import read
 from stsbot.a20.environment import config_for
 from stsbot.a20.refinement import RichEncoder
+from stsbot.a20.silent_finisher import TimeWarp
 from stsbot.a20.silent_plans import BOSSES, label
 from stsbot.a20.tactics import LAYOUT, SOURCE, VERB
 from stsbot.cli import positive, seed_value
@@ -275,16 +277,27 @@ def jobs(args, schema, records):
                 info.update(t=t, deck=sorted(c["id"] for c in parent.deck()))
                 records.append(info)
                 yield from additions(parent, row["actions"][t], info, 1031 + args.floor * 7919)
+            elif args.task == "clock":
+                if name != "Time Eater":
+                    continue
+                # All three branches start before the opening draw. Recompute the
+                # control too so the packed inference path is the same.
+                info.update(t=t, control=[], last_play=[], timing=[], edits=[])
+                records.append(info)
+                for arm in ("control", "last_play", "timing"):
+                    yield parent, row["actions"][t], info[arm], (arm, info["edits"])
             else:
                 yield from substitutions(schema, parent, row, t, info, records)
 
 
 @torch.inference_mode()
-def simulate(sim, floor, pending):
+def simulate(sim, floor, pending, *, clock=False):
     game = sim.game
     actor = BattleStudent(sim, floor)
     active = np.zeros(len(game.observe()["mask"]), bool)
     slots = [None] * len(active)
+    timing = TimeWarp(game.schema) if clock else None
+    comparisons = [None] * len(active)
     victory = game.schema.col("events", "combat_won")
     steps = 0
     finished = 0
@@ -294,11 +307,25 @@ def simulate(sim, floor, pending):
         choose = active & (obs["mask"].sum(1) > 1)
         if choose.any():
             moves[choose] = actor({k: v[choose] for k, v in obs.items()})
+        if timing:
+            for i in np.flatnonzero(choose):
+                arm, edits = comparisons[i]
+                before = int(moves[i])
+                if arm == "control" or (arm == "last_play" and VERB[before] != "PLAY"):
+                    continue
+                moves[i] = timing.choose({k: v[i] for k, v in obs.items()}, before)
+                if arm == "timing" and before != moves[i]:
+                    view = {k: v[i : i + 1] for k, v in obs.items()}
+                    turn = int(obs["scalars"][i, timing.s["turn"]])
+                    edits.append([turn, label(view, before), label(view, moves[i])])
         for i in np.flatnonzero(~active):
             job = next(pending, None)
             if job is None:
                 break
-            parent, moves[i], slots[i] = job
+            if timing:
+                parent, moves[i], slots[i], comparisons[i] = job
+            else:
+                parent, moves[i], slots[i] = job
             # load_episode copies the whole state before the generator advances.
             game.env.load_episode(i, parent)
             active[i] = True
@@ -318,7 +345,7 @@ def simulate(sim, floor, pending):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=("cards", "moves"))
+    parser.add_argument("task", choices=("cards", "moves", "clock"))
     parser.add_argument("--floor", type=int, choices=(16, 33, 50, 54, 55), required=True)
     parser.add_argument(
         "--profile", choices=("rest_draft_craft", *A0_PRESETS), default="rest_draft_craft"
@@ -332,17 +359,36 @@ def main():
     args = parser.parse_args()
     if len(set(args.seeds)) != len(args.seeds):
         parser.error("Duplicate training seed")
+    if args.task == "clock" and args.floor != 50:
+        parser.error("Time Eater is only available on floor 50")
     args.seed = args.seeds[0]
     torch.set_num_threads(1)
     sim = Simulator(args)
     records = []
-    count = simulate(sim, args.floor, jobs(args, sim.game.schema, records))
+    count = simulate(
+        sim, args.floor, jobs(args, sim.game.schema, records), clock=args.task == "clock"
+    )
     if not records:
         raise ValueError("No matching decisions")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     raw = "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in records)
     args.output.write_bytes(gzip.compress(raw.encode(), mtime=0))
     print("decisions", len(records), "battles", count)
+    if args.task == "clock":
+        print(
+            "Time Eater",
+            len(records),
+            "wins",
+            sum(r["control"][0] for r in records),
+            "->",
+            sum(r["last_play"][0] for r in records),
+            "->",
+            sum(r["timing"][0] for r in records),
+            "gains",
+            sum(r["timing"][0] > r["control"][0] for r in records),
+            "losses",
+            sum(r["timing"][0] < r["control"][0] for r in records),
+        )
 
 
 if __name__ == "__main__":

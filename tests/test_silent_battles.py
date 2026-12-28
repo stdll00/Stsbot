@@ -13,6 +13,7 @@ from scripts.silent_battles import (
     BattleStudent,
     additions,
     entrances,
+    jobs,
     simulate,
     substitutions,
     training_runs,
@@ -75,6 +76,27 @@ def test_map_copies_get_one_card_each_and_do_not_change_real_deck(small):
     assert ep.deck() == deck
     assert simulate(sim, 33, iter(jobs)) == len(jobs)
     assert all(x in ([0], [1]) for x in record["results"].values())
+
+
+def test_clock_forks_one_time_eater_at_the_same_map_move(small):
+    sim, _ = small
+    args = SimpleNamespace(
+        profile="a0",
+        source=Path("experiments/silent-wave/offers"),
+        seeds=[681284],
+        games=1024,
+        floor=50,
+        task="clock",
+    )
+    records = []
+    branches = list(islice(jobs(args, sim.game.schema, records), 3))
+    assert len(records) == 1 and records[0]["name"] == "Time Eater"
+    assert all(ep is branches[0][0] and a == branches[0][1] for ep, a, *_ in branches)
+    arms = ("control", "last_play", "timing")
+    assert tuple(branch[3][0] for branch in branches) == arms
+    assert simulate(sim, 50, iter(branches), clock=True) == 3
+    for arm in arms:
+        assert records[0][arm] in ([0], [1])
 
 
 def test_substitute_only_at_first_choice_per_turn(small):
