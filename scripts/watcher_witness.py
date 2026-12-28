@@ -168,7 +168,7 @@ def main():
     args = parser.parse_args()
     if args.fresh:
         from scripts.watcher_fresh import PLAN
-        from scripts.watcher_fresh_remaining import lookup
+        from scripts.watcher_fresh_single import lookup
 
         panel = include_fresh_search(lookup(), PLAN.parent, "late")
         entries, wins, states = include_fresh_search(panel, PLAN.parent, "revisit")

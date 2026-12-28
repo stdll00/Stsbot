@@ -1,10 +1,13 @@
+import json
+from collections import Counter
 from unittest.mock import Mock
 
 import numpy as np
 import pytest
 
 from scripts import watcher_fresh_single as single
-from scripts.verify_watcher_fresh_single import counts, coverage
+from scripts.verify_watcher_fresh_single import change_bounds, counts, coverage, summarize
+from scripts.verify_watcher_lines import records
 from scripts.watcher_fresh_first import compare, nominations
 
 
@@ -69,6 +72,7 @@ def test_rescues_count_seeds_decisions_and_actions_separately():
         return {
             "turn": turn,
             "step": step,
+            "action": 0 if turn == 1 else 124,
             "rank": 2,
             "samples": ["missing"] * 3,
             "first_handoff": first,
@@ -83,6 +87,8 @@ def test_rescues_count_seeds_decisions_and_actions_separately():
     )
     assert stats["legal"] == 41
     assert stats["winning_actions"] == stats["unscored"] == 4
+    assert stats["by_verb"] == {"END_TURN": 2, "SELECT_CARD": 2}
+    assert stats["all_losses"] == 0
     assert stats["winning_decisions"] == 3
     assert stats["rescued"] == stats["after_three"] == 2
     assert stats["first_move"] == stats["first_handoff"] == 1
@@ -113,6 +119,25 @@ def test_first_disagreement_uses_no_later_moves_and_accounts_for_lost_wins():
         compare(battles, {"3"}, {"1": []}, control)
 
 
+def test_an_unsuccessful_guide_fork_does_not_rule_out_a_different_single_change():
+    guides = [{"seed": str(n), "attempts": [{}] * n} for n in (1, 2, 3, 16)]
+    cases = [
+        {"seed": "1", "group": "retrospective", "winners": [{"first_handoff": True}]},
+        {"seed": "2", "group": "retrospective", "winners": []},
+        {"seed": "3", "group": "retrospective", "winners": []},
+        {"seed": "16", "group": "retrospective", "winners": [{"first_handoff": False}]},
+        {"seed": "4", "group": "open", "winners": []},
+    ]
+    assert change_bounds(cases, guides) == {
+        "1": [1, 1],
+        "2": [2, 2],
+        "3": [2, 3],
+        "16": [1, 1],
+    }
+    with pytest.raises(ValueError, match="handoff"):
+        change_bounds([dict(cases[0], winners=[]), *cases[1:]], guides)
+
+
 def test_lookup_never_assigns_a_forced_death_from_failed_single_changes(monkeypatch):
     panel = ({"1": {}, "2": {}}, {}, {"1": "open", "2": "open"})
     jobs = [({"seed": s}, [9, 4, 2], "open", {}) for s in panel[0]]
@@ -126,3 +151,83 @@ def test_lookup_never_assigns_a_forced_death_from_failed_single_changes(monkeypa
     _, wins, status = single.lookup()
     assert status == {"1": "win", "2": "open"}
     assert wins == {"1": {"step-2-1": [9, 1, 8, 0]}}
+
+
+def test_saved_single_changes_cover_the_frozen_losses_and_rebuild_every_winning_path():
+    root = single.PLAN.parent
+    report = json.loads((root / "single.json").read_text(encoding="utf8"))
+    cases = report["cases"]
+    assert report == summarize(cases, root)
+    assert len(report["changes"]) == 126
+    assert Counter(b[0] for b in report["changes"].values()) == {1: 39, 2: 87}
+    assert report["total"]["first_handoff"] == 8
+    rows = records(root / "single.jsonl.gz")
+    _, wins, states = single.lookup(root)
+    assert Counter(states.values()) == {"win": 161, "death": 12, "open": 199}
+    for job, case, row in zip(single.jobs(root), cases, rows.values(), strict=True):
+        seed = case["seed"]
+        assert seed == row["seed"] == job[0]["seed"]
+        assert case["group"] == row["group"] == job[2]
+        assert case["legal"] == len(row["branches"])
+        branches = [b for b in row["branches"] if b["win"]]
+        saved = {k: v for k, v in wins.get(seed, {}).items() if k.startswith("step-")}
+        assert len(branches) == len(saved)
+        for b, w in zip(branches, case["winners"], strict=True):
+            assert all(b[k] == w[k] for k in ("step", "action", "turn", "prior", "alternative"))
+            step, action = b["step"], b["action"]
+            path = saved[f"step-{step}-{action}"]
+            assert path == job[1][: step - 1] + [action] + b["tail"]
+            assert w["steps"] == len(path) and w["hp"] > 0
+            assert w["first_handoff"] == ((step - 1, action) in job[3])
+    assert report["total"]["legal"] == 40504
+    assert report["total"]["winning_actions"] == 651
+    assert report["total"]["rescued"] == 57
+
+
+def test_first_disagreement_includes_the_original_wins_and_only_nominated_controls():
+    root = single.PLAN.parent
+    first = json.loads((root / "first.json").read_text(encoding="utf8"))
+    controls = first["controls"]
+    battles = records(root / "battles.jsonl.gz")
+    _, _, states = single.previous(root)
+    forced = {s for s, status in states.items() if status == "death"}
+    rows = records(root / "single.jsonl.gz")
+    losses = {s: row["branches"] for s, row in rows.items()}
+    assert len(controls) == 15 and sum(map(len, controls.values())) == 32
+    for seed, branches in controls.items():
+        choices = nominations(battles[seed]["public"])
+        assert [(b["step"], b["action"]) for b in branches] == sorted(
+            set(choices.values()) - {None}
+        )
+    assert compare(battles, forced, losses, controls) == first["comparison"]
+    assert {k: v["wins"] for k, v in first["comparison"].items()} == {
+        "wide": 13,
+        "spread12": 14,
+        "spread24": 16,
+    }
+
+
+def test_later_wins_need_multiple_changes_and_keep_the_original_split():
+    from scripts.watcher_witness import include_fresh_search
+
+    root = single.PLAN.parent
+    report = json.loads((root / "single.json").read_text(encoding="utf8"))
+    cases = {c["seed"]: c for c in report["cases"]}
+    panel = single.lookup(root)
+    for stage in ("late", "revisit"):
+        panel = include_fresh_search(panel, root, stage)
+        later = records(root / f"handoff-{stage}.jsonl.gz")
+        assert later
+        for seed, row in later.items():
+            assert cases[seed]["group"] == "open" and not cases[seed]["winners"]
+            assert len(row["attempts"]) > 1
+            assert set(panel[1][seed]) == {stage}
+        group = json.loads((root / f"{stage}.json").read_text(encoding="utf8"))["groups"]["all"]
+        assert Counter(panel[2].values()) == {k: group[k] for k in ("win", "death", "open")}
+    late_only = [
+        s
+        for s, case in cases.items()
+        if case["winners"] and min(w["turn"] for w in case["winners"]) > 3
+    ]
+    assert late_only == ["16418718387598451480"]
+    assert panel[1][late_only[0]]["step-27-124"][26] == 124
