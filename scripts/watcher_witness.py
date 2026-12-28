@@ -1,4 +1,4 @@
-"""List or replay known Watcher wins, including a single override and its public continuation."""
+"""Inspect archived Watcher Heart fights and replay known winning lines."""
 
 import argparse
 import json
@@ -39,12 +39,18 @@ def initial_catalog():
         for seed, row in records(DATA / (mode + ".jsonl.gz")).items():
             if row["actions"]:
                 wins[seed][mode] = row["actions"]
-    for row in read_rows(DATA / "interventions.jsonl.gz"):
+    add_interventions(wins, continued, DATA / "interventions.jsonl.gz")
+    return dict(wins)
+
+
+def add_interventions(wins, continued, path):
+    for row in read_rows(path):
         if row["win"]:
             seed, step, action = row["seed"], row["step"], row["action"]
             key = f"step-{step}-{action}"
+            if seed not in wins or key in wins[seed]:
+                raise ValueError("Unexpected single-decision witness")
             wins[seed][key] = [*continued[seed][: step - 1], action, *row["tail"]]
-    return dict(wins)
 
 
 def add_witnesses(wins, root, methods):
@@ -61,8 +67,37 @@ def bounds_catalog(root=DATA):
     return add_witnesses(initial_catalog(), root, ("trees", "paths"))
 
 
-def catalog(root=DATA):
+def frontier_catalog(root=DATA):
     return add_witnesses(bounds_catalog(root), root, ("frontier",))
+
+
+def restart_catalog(root=DATA):
+    return add_witnesses(frontier_catalog(root), root, ("restarts",))
+
+
+def catalog(root=DATA):
+    wins = add_witnesses(restart_catalog(root), root, ("closing",))
+    continued = {
+        row["seed"]: row["continued"]
+        for group in ("continued", "repeat")
+        for row in read_rows(DATA / (group + ".jsonl.gz"))
+    }
+    add_interventions(wins, continued, root / "frontier-interventions.jsonl.gz")
+    return wins
+
+
+def statuses(wins):
+    """Only an exhausted all-death tree is evidence of a forced loss."""
+    trees = records(DATA / "trees.jsonl.gz")
+    last = records(DATA / "restarts.jsonl.gz")
+    forced = {s for s, row in trees.items() if row["status"] == "death"}
+    unresolved = {s for s, row in last.items() if not row["actions"] and s not in wins}
+    result = {s: "win" for s in wins}
+    result.update(dict.fromkeys(forced, "death"))
+    result.update(dict.fromkeys(unresolved, "open"))
+    if len(result) != 676 or len(wins) + len(forced) + len(unresolved) != len(result):
+        raise ValueError("Incomplete or overlapping Watcher archive")
+    return result
 
 
 def show(source, paths, method):
@@ -82,19 +117,27 @@ def show(source, paths, method):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", help="Show a winning sequence for this decimal seed")
+    parser.add_argument("--seed", help="Select one decimal seed")
     parser.add_argument("--method", help="Pick a method listed next to the seed")
+    parser.add_argument("--status", action="store_true", help="Report win, death or open")
     args = parser.parse_args()
     wins = catalog()
+    if args.status or (args.seed and args.seed not in wins):
+        if args.method:
+            parser.error("--method requires a winning replay")
+        states = statuses(wins)
+        if args.seed and args.seed not in states:
+            parser.error("Unknown archive seed")
+        for seed in [args.seed] if args.seed else sorted(states, key=int):
+            print(seed, states[seed])
+        return
     if not args.seed:
         if args.method:
             parser.error("--method needs --seed")
         for seed in sorted(wins, key=int):
             print(seed, *wins[seed])
         return
-    paths = wins.get(args.seed)
-    if not paths:
-        parser.error("No win has been recorded for this seed")
+    paths = wins[args.seed]
     if args.method and args.method not in paths:
         parser.error("Available methods: " + ", ".join(paths))
     source = next(row for _, row in sources() if row["seed"] == args.seed)

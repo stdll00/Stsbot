@@ -10,12 +10,13 @@ from pathlib import Path
 import numpy as np
 
 from scripts import watcher_lines as study
-from scripts.verify_watcher_lines import replay
-from scripts.watcher_misses import losses
+from scripts.verify_watcher_lines import DATA, records, replay
+from scripts.watcher_handoff import jobs as handoffs
+from scripts.watcher_misses import first_difference, losses
 from stsbot.a20.review import describe
 
 
-def one_move(entry, played, index, action):
+def one_move(entry, played, index, action, *, keep_losses=False, saved_tail=None):
     """Only the specified move is forced. Check the entire trajectory in the real engine."""
     branch = entry.copy()
     for move in played[:index]:
@@ -27,7 +28,10 @@ def one_move(entry, played, index, action):
     turn = int(obs["scalars"][study.s["turn"]])
     prior = describe(obs, played[index])
     choice = describe(obs, action)
-    if branch.step(action):
+    done = branch.step(action)
+    if saved_tail is not None:
+        tail = saved_tail
+    elif done:
         tail = []
     else:
         tail, _ = study.play(branch, public=True, later=True)
@@ -40,7 +44,7 @@ def one_move(entry, played, index, action):
         "alternative": choice,
         "action": int(action),
         "win": int(win),
-        "tail": tail if win else None,
+        "tail": tail if win or keep_losses else None,
     }
 
 
@@ -55,23 +59,58 @@ def alternatives(entry, moves):
             raise ValueError("Incorrect terminal time")
 
 
-def setup():
+def frontier_cases(root):
+    """Reuse the first recorded handoff; all other alternatives require new decisions."""
+    saved = records(root / "handoff-frontier.jsonl.gz")
+    trees = records(DATA / "trees.jsonl.gz")
+    for _, source, name, guide, played in handoffs("frontier"):
+        seed = source["seed"]
+        row = saved.pop(seed)
+        i = first_difference(played, guide)
+        first = row["attempts"][0]
+        if first["step"] != i + 1 or row["guide"] != name:
+            raise ValueError("Mismatched handoff")
+        yield {
+            "seed": seed,
+            "hp": trees[seed]["hp"],
+            "source": source,
+            "played": played,
+            "known": {name: guide},
+            "reuse": {(i, guide[i]): first["tail"]},
+        }
+    if saved:
+        raise ValueError("Unknown handoff")
+
+
+def setup(selected):
     study.setup()
     global cases
-    cases = {row["seed"]: row for row in losses(study.game.schema)}
+    cases = {row["seed"]: row for row in selected}
 
 
 def trial(job):
     seed, batch = job
     case = cases[seed]
     entry = study.entrance(case["source"])
+    reuse = case.get("reuse", {})
     return [
-        {"seed": seed, **one_move(entry, case["played"], index, action)} for index, action in batch
+        {
+            "seed": seed,
+            **one_move(
+                entry,
+                case["played"],
+                index,
+                action,
+                keep_losses=bool(reuse),
+                saved_tail=reuse.get((index, action)),
+            ),
+        }
+        for index, action in batch
     ]
 
 
-def jobs():
-    for case in losses(study.game.schema):
+def jobs(selected):
+    for case in selected:
         entry = study.entrance(case["source"])
         options = list(alternatives(entry, case["played"]))
         for i in range(0, len(options), 6):
@@ -81,20 +120,26 @@ def jobs():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=3)
-    parser.add_argument(
-        "--output", type=Path, default=Path("runs/watcher-lines/interventions.jsonl.gz")
-    )
+    parser.add_argument("--frontier", action="store_true", help="Use the 37 new frontier wins")
+    parser.add_argument("--root", type=Path, default=DATA, help="Folder with handoff results")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     study.setup()
-    inputs = list(jobs())
+    selected = list(frontier_cases(args.root) if args.frontier else losses(study.game.schema))
+    inputs = list(jobs(selected))
+    name = "frontier-interventions" if args.frontier else "interventions"
+    path = args.output or study.ROOT / (name + ".jsonl.gz")
     expected = sum(len(batch) for _, batch in inputs)
     print("Legal alternatives", expected, flush=True)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    tmp = args.output.with_suffix(".partial")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".partial")
     start = time.perf_counter()
     count = wins = 0
     rescued = set()
-    with ProcessPoolExecutor(args.workers, initializer=setup) as pool, gzip.open(tmp, "wt") as f:
+    with (
+        ProcessPoolExecutor(args.workers, initializer=setup, initargs=(selected,)) as pool,
+        gzip.open(tmp, "wt") as f,
+    ):
         for batch in pool.map(trial, inputs):
             for r in batch:
                 count += 1
@@ -105,7 +150,7 @@ def main():
             print(count, wins, len(rescued), round(time.perf_counter() - start, 1), flush=True)
     if count != expected:
         raise ValueError("Incomplete enumeration")
-    tmp.replace(args.output)
+    tmp.replace(path)
 
 
 if __name__ == "__main__":

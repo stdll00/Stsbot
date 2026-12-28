@@ -1,0 +1,165 @@
+{
+  "groups": {
+    "all": {
+      "open": 419,
+      "total": 676,
+      "previous": 108,
+      "wins": 254,
+      "paths": 69,
+      "trees": 1,
+      "death": 3,
+      "frontier": 37,
+      "restarts": 27,
+      "closing": 12
+    },
+    "primary": {
+      "open": 265,
+      "total": 408,
+      "previous": 56,
+      "wins": 142,
+      "paths": 41,
+      "trees": 1,
+      "death": 1,
+      "frontier": 22,
+      "restarts": 14,
+      "closing": 8
+    },
+    "60+": {
+      "open": 71,
+      "total": 181,
+      "previous": 50,
+      "wins": 110,
+      "paths": 29,
+      "frontier": 12,
+      "restarts": 17,
+      "closing": 2
+    },
+    "20-39": {
+      "open": 121,
+      "total": 174,
+      "previous": 22,
+      "wins": 53,
+      "paths": 13,
+      "frontier": 8,
+      "restarts": 5,
+      "closing": 5
+    },
+    "1-19": {
+      "open": 161,
+      "total": 193,
+      "trees": 1,
+      "wins": 29,
+      "previous": 7,
+      "death": 3,
+      "paths": 5,
+      "frontier": 10,
+      "restarts": 3,
+      "closing": 3
+    },
+    "40-59": {
+      "previous": 29,
+      "total": 128,
+      "wins": 62,
+      "paths": 22,
+      "open": 66,
+      "frontier": 7,
+      "restarts": 2,
+      "closing": 2
+    },
+    "repeat": {
+      "previous": 52,
+      "total": 268,
+      "wins": 112,
+      "paths": 28,
+      "open": 154,
+      "death": 2,
+      "frontier": 15,
+      "restarts": 13,
+      "closing": 4
+    }
+  },
+  "passes": [
+    {
+      "starts": 143,
+      "nodes": 7368318,
+      "wins": 4
+    },
+    {
+      "starts": 139,
+      "nodes": 6821737,
+      "wins": 1
+    },
+    {
+      "starts": 138,
+      "nodes": 5752870
+    },
+    {
+      "starts": 138,
+      "nodes": 5458878,
+      "wins": 1
+    },
+    {
+      "starts": 137,
+      "nodes": 5908697,
+      "wins": 1
+    },
+    {
+      "starts": 136,
+      "nodes": 4650222,
+      "wins": 1
+    },
+    {
+      "starts": 135,
+      "nodes": 5490651,
+      "wins": 4
+    },
+    {
+      "starts": 131,
+      "nodes": 5538340
+    }
+  ],
+  "new": [
+    "6979792067197688818",
+    "6627446240189194358",
+    "15573442052473450580",
+    "6649484914371258759",
+    "1365669054800262459",
+    "3555401392246420938",
+    "686458114830118237",
+    "6220087153686589059",
+    "14159549451441286957",
+    "11742416394729180610",
+    "14843384257782321203",
+    "8692249119337875499"
+  ],
+  "by_prior_turn": {
+    "11": {
+      "n": 3,
+      "wins": 1
+    },
+    "10": {
+      "n": 1,
+      "wins": 0
+    },
+    "9": {
+      "n": 13,
+      "wins": 2
+    },
+    "8": {
+      "n": 9,
+      "wins": 0
+    },
+    "7": {
+      "n": 26,
+      "wins": 7
+    },
+    "6": {
+      "n": 43,
+      "wins": 1
+    },
+    "5": {
+      "n": 48,
+      "wins": 1
+    }
+  }
+}

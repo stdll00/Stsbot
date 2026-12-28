@@ -8,15 +8,15 @@ from pathlib import Path
 from scripts import watcher_lines as study
 from scripts.verify_watcher_bounds import hp_band
 from scripts.verify_watcher_lines import DATA, records, replay
-from scripts.watcher_frontier import TRIALS, unresolved
-from scripts.watcher_witness import bounds_catalog
+from scripts.watcher_frontier import CLOSING, RESTARTS, TRIALS, remaining, unresolved
+from scripts.watcher_witness import bounds_catalog, frontier_catalog, restart_catalog
 
 
-def check_attempts(row):
+def check_attempts(row, trials=TRIALS):
     attempts = row["attempts"]
-    if not (1 <= len(attempts) <= len(TRIALS)):
+    if not (1 <= len(attempts) <= len(trials)):
         raise ValueError("Unexpected number of passes")
-    if not row["actions"] and len(attempts) != len(TRIALS):
+    if not row["actions"] and len(attempts) != len(trials):
         raise ValueError("Unfinished search")
     if any(nodes < 1 or not 1 <= t <= 20 for nodes, t in attempts):
         raise ValueError("Invalid search volume")
@@ -55,53 +55,81 @@ def check_short(root, trees):
     }
 
 
-def verify(root):
+def verify(root, restarts=False, *, closing=False):
     study.setup()
     prior = json.loads((DATA / "bounds.json").read_text(encoding="utf8"))
     trees = records(DATA / "trees.jsonl.gz")
-    groups = prior["groups"]
-    known = set(bounds_catalog())
+    if closing:
+        groups = json.loads((DATA / "restarts.json").read_text(encoding="utf8"))["groups"]
+        known = set(restart_catalog())
+        jobs = remaining(closing=True)
+        method, schedule = "closing", CLOSING
+    elif restarts:
+        groups = json.loads((DATA / "frontier.json").read_text(encoding="utf8"))["groups"]
+        known = set(frontier_catalog())
+        jobs = remaining()
+        method, schedule = "restarts", RESTARTS
+    else:
+        groups = prior["groups"]
+        known = set(bounds_catalog())
+        jobs = [(None, panel, source) for panel, source in unresolved()]
+        method, schedule = "frontier", TRIALS
     forced = set(prior["forced_deaths"])
-    rows = records(root / "frontier.jsonl.gz")
-    if known & rows.keys() or forced & rows.keys() or len(rows) != groups["all"]["open"]:
+    rows = records(root / f"{method}.jsonl.gz")
+    if known & rows.keys() or forced & rows.keys() or len(rows) != len(jobs):
         raise ValueError("Incorrect evaluation set")
-    trials = [Counter() for _ in TRIALS]
+    if not closing and len(jobs) != groups["all"]["open"]:
+        raise ValueError("Missing unresolved entrances")
+    trials = [Counter() for _ in schedule]
+    turns = {}
     new = []
-    for panel, source in unresolved():
+    for last, panel, source in jobs:
         seed = source["seed"]
         row = rows.pop(seed)
-        n = check_attempts(row)
-        if row["panel"] != panel:
-            raise ValueError("Incorrect panel")
-        for i, (nodes, turns) in enumerate(row["attempts"]):
+        n = check_attempts(row, schedule)
+        if row["panel"] != panel or row.get("prior_turn") != last:
+            raise ValueError("Incorrect panel or previous search depth")
+        if last is not None:
+            band = turns.setdefault(str(last), {"n": 0, "wins": 0})
+            band["n"] += 1
+            band["wins"] += int(bool(row["actions"]))
+        for i, (nodes, _) in enumerate(row["attempts"]):
             trials[i]["starts"] += 1
             trials[i]["nodes"] += nodes
         if not row["actions"]:
             continue
         entry = study.entrance(source)
         hp = int(entry.observation()["scalars"][0, study.s["hp"]])
-        if hp != trees[seed]["hp"] or not replay(study.game, entry, row["actions"], "frontier")[0]:
+        if hp != trees[seed]["hp"] or not replay(study.game, entry, row["actions"], method)[0]:
             raise ValueError("Invalid victory")
         trials[n - 1]["wins"] += 1
         new.append(seed)
         for key in ("all", panel, hp_band(hp)):
             groups[key]["open"] -= 1
             groups[key]["wins"] += 1
-            groups[key]["frontier"] = groups[key].get("frontier", 0) + 1
+            groups[key][method] = groups[key].get(method, 0) + 1
     if rows or len(known) + len(new) != groups["all"]["wins"]:
         raise ValueError("Unexpected entrance")
-    return {"groups": groups, "passes": trials, "new": new, "short": check_short(root, trees)}
+    summary = {"groups": groups, "passes": trials, "new": new}
+    if restarts or closing:
+        summary["by_prior_turn"] = turns
+    else:
+        summary["short"] = check_short(root, trees)
+    return summary
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=DATA)
     p.add_argument("--output", type=Path)
+    stage = p.add_mutually_exclusive_group()
+    stage.add_argument("--restarts", action="store_true")
+    stage.add_argument("--closing", action="store_true")
     args = p.parse_args()
-    result = verify(args.root)
-    if args.root == DATA and result != json.loads(
-        (DATA / "frontier.json").read_text(encoding="utf8")
-    ):
+    result = verify(args.root, args.restarts, closing=args.closing)
+    name = "closing" if args.closing else "restarts" if args.restarts else "frontier"
+    report = DATA / (name + ".json")
+    if args.root == DATA and result != json.loads(report.read_text(encoding="utf8")):
         raise ValueError("Different report")
     if args.output:
         args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
