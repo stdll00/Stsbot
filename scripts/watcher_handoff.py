@@ -18,6 +18,8 @@ STAGES = {
     "restarts": ("restarts",),
     "closing": ("closing",),
     "hand-value": ("hand-value",),
+    "late": ("late",),
+    "revisit": ("revisit",),
 }
 
 

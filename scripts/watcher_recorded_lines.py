@@ -31,10 +31,14 @@ class RecordedLines:
     def trace(self, count):
         return self._run(count, 3, opening=True)
 
-    def finish(self, turns=12):
-        return self._run(self.carry, turns, opening=False)
+    def finish(self, turns=12, *, first_turn=1):
+        return self._run(self.carry, turns, opening=False, first_turn=first_turn)
 
-    def _run(self, count, turns, *, opening):
+    def _rank_wave(self, kids, out, paths, rows, moves):
+        values, merit, incoming = self.rank._values(out)
+        return values, merit, incoming, self.rank._bucket(out, values)
+
+    def _run(self, count, turns, *, opening, first_turn=1):
         env = self.game.env
         self.witness = None
         self.last_turn = 0
@@ -45,7 +49,12 @@ class RecordedLines:
             masks = self.game.observe()["mask"]
             paths = np.full((1, self.depth * turns), -1, dtype=np.int32)
             wave = roots, masks, paths
-            for turn in range(1, turns + 1):
+            if (
+                not 1 <= first_turn <= turns
+                or self.game.observe()["scalars"][0, self.turn] != first_turn
+            ):
+                raise ValueError("Search does not start on the requested turn")
+            for turn in range(first_turn, turns + 1):
                 self.last_turn = turn
                 wave = self._turn(wave, turn, count if turn == turns else self.carry)
                 if self.witness is not None:
@@ -86,8 +95,7 @@ class RecordedLines:
             alive = valid & (out["terminated"] == 0)
             state = out["scalars"]
             boundary = alive & (state[:, self.turn] > turn)
-            values, merit, incoming = self.rank._values(out)
-            keys = self.rank._bucket(out, values)
+            values, merit, incoming, keys = self._rank_wave(kids, out, paths, rows, moves)
             col = (turn - 1) * self.depth + step
             if boundary.any():
                 at = np.flatnonzero(boundary)

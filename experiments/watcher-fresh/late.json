@@ -1,0 +1,77 @@
+{
+  "groups": {
+    "1-19": {
+      "n": 98,
+      "open": 72,
+      "death": 9,
+      "win": 17
+    },
+    "20-39": {
+      "n": 104,
+      "open": 58,
+      "win": 44,
+      "death": 2
+    },
+    "40-59": {
+      "n": 77,
+      "open": 39,
+      "win": 38
+    },
+    "60+": {
+      "n": 93,
+      "death": 1,
+      "win": 66,
+      "open": 26
+    },
+    "all": {
+      "n": 372,
+      "win": 165,
+      "death": 12,
+      "open": 195
+    }
+  },
+  "search": {
+    "starts": 199,
+    "draw_nodes": 19554487,
+    "revisited": 47,
+    "tree_nodes": 3635146,
+    "closed_prefixes": 44,
+    "suffix_nodes": 6472106,
+    "draw_wins": 3,
+    "suffix_wins": 1
+  },
+  "prior_turn": {
+    "1-3": {
+      "starts": 88,
+      "draw_nodes": 5455680,
+      "revisited": 2,
+      "tree_nodes": 190311,
+      "closed_prefixes": 2,
+      "suffix_nodes": 173574
+    },
+    "4-7": {
+      "starts": 92,
+      "draw_nodes": 10728594,
+      "revisited": 29,
+      "tree_nodes": 2209478,
+      "closed_prefixes": 28,
+      "suffix_nodes": 3231887,
+      "draw_wins": 3,
+      "suffix_wins": 1
+    },
+    "8+": {
+      "starts": 19,
+      "draw_nodes": 3370213,
+      "revisited": 16,
+      "tree_nodes": 1235357,
+      "closed_prefixes": 14,
+      "suffix_nodes": 3066645
+    }
+  },
+  "new": [
+    "15228482370076825886",
+    "16062682359839729018",
+    "14103645575155318277",
+    "13042037320424321258"
+  ]
+}
