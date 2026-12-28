@@ -1,0 +1,825 @@
+{
+  "baseline": "wave5",
+  "by_act": {
+    "1": {
+      "act3": {
+        "gain": 45,
+        "loss": 53
+      },
+      "boss": {
+        "gain": 57,
+        "loss": 56
+      },
+      "clear": {
+        "gain": 69,
+        "loss": 59
+      },
+      "decisions": 360,
+      "heart": {
+        "gain": 64,
+        "loss": 59
+      },
+      "kill": {
+        "gain": 14,
+        "loss": 14
+      }
+    },
+    "2": {
+      "act3": {
+        "gain": 46,
+        "loss": 42
+      },
+      "boss": {
+        "gain": 45,
+        "loss": 44
+      },
+      "clear": {
+        "gain": 54,
+        "loss": 50
+      },
+      "decisions": 369,
+      "heart": {
+        "gain": 64,
+        "loss": 59
+      },
+      "kill": {
+        "gain": 7,
+        "loss": 18
+      }
+    },
+    "3": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 15,
+        "loss": 18
+      },
+      "clear": {
+        "gain": 30,
+        "loss": 28
+      },
+      "decisions": 288,
+      "heart": {
+        "gain": 35,
+        "loss": 35
+      },
+      "kill": {
+        "gain": 14,
+        "loss": 9
+      }
+    }
+  },
+  "by_pair": {
+    "ELITE -> EVENT": {
+      "act3": {
+        "gain": 2,
+        "loss": 2
+      },
+      "boss": {
+        "gain": 2,
+        "loss": 2
+      },
+      "clear": {
+        "gain": 2,
+        "loss": 2
+      },
+      "decisions": 17,
+      "heart": {
+        "gain": 3,
+        "loss": 5
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "ELITE -> MONSTER": {
+      "act3": {
+        "gain": 5,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 5,
+        "loss": 2
+      },
+      "clear": {
+        "gain": 4,
+        "loss": 2
+      },
+      "decisions": 20,
+      "heart": {
+        "gain": 4,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "ELITE -> REST": {
+      "act3": {
+        "gain": 6,
+        "loss": 5
+      },
+      "boss": {
+        "gain": 5,
+        "loss": 5
+      },
+      "clear": {
+        "gain": 5,
+        "loss": 6
+      },
+      "decisions": 53,
+      "heart": {
+        "gain": 6,
+        "loss": 10
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 1
+      }
+    },
+    "ELITE -> SHOP": {
+      "act3": {
+        "gain": 1,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 1,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 3,
+        "loss": 2
+      },
+      "decisions": 10,
+      "heart": {
+        "gain": 3,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "EVENT -> ELITE": {
+      "act3": {
+        "gain": 0,
+        "loss": 2
+      },
+      "boss": {
+        "gain": 1,
+        "loss": 2
+      },
+      "clear": {
+        "gain": 3,
+        "loss": 2
+      },
+      "decisions": 16,
+      "heart": {
+        "gain": 5,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "EVENT -> EMERALD": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "EVENT -> MONSTER": {
+      "act3": {
+        "gain": 13,
+        "loss": 14
+      },
+      "boss": {
+        "gain": 14,
+        "loss": 16
+      },
+      "clear": {
+        "gain": 21,
+        "loss": 13
+      },
+      "decisions": 120,
+      "heart": {
+        "gain": 22,
+        "loss": 11
+      },
+      "kill": {
+        "gain": 3,
+        "loss": 5
+      }
+    },
+    "EVENT -> REST": {
+      "act3": {
+        "gain": 4,
+        "loss": 3
+      },
+      "boss": {
+        "gain": 5,
+        "loss": 3
+      },
+      "clear": {
+        "gain": 6,
+        "loss": 5
+      },
+      "decisions": 26,
+      "heart": {
+        "gain": 5,
+        "loss": 3
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "EVENT -> SHOP": {
+      "act3": {
+        "gain": 0,
+        "loss": 2
+      },
+      "boss": {
+        "gain": 2,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 9,
+        "loss": 8
+      },
+      "decisions": 42,
+      "heart": {
+        "gain": 11,
+        "loss": 9
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 5
+      }
+    },
+    "MONSTER -> ELITE": {
+      "act3": {
+        "gain": 2,
+        "loss": 4
+      },
+      "boss": {
+        "gain": 2,
+        "loss": 6
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 4
+      },
+      "decisions": 45,
+      "heart": {
+        "gain": 5,
+        "loss": 5
+      },
+      "kill": {
+        "gain": 2,
+        "loss": 0
+      }
+    },
+    "MONSTER -> EMERALD": {
+      "act3": {
+        "gain": 2,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 2,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 2,
+        "loss": 0
+      },
+      "decisions": 13,
+      "heart": {
+        "gain": 2,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 1
+      }
+    },
+    "MONSTER -> EVENT": {
+      "act3": {
+        "gain": 10,
+        "loss": 12
+      },
+      "boss": {
+        "gain": 18,
+        "loss": 16
+      },
+      "clear": {
+        "gain": 19,
+        "loss": 18
+      },
+      "decisions": 122,
+      "heart": {
+        "gain": 20,
+        "loss": 19
+      },
+      "kill": {
+        "gain": 4,
+        "loss": 7
+      }
+    },
+    "MONSTER -> MONSTER": {
+      "act3": {
+        "gain": 9,
+        "loss": 10
+      },
+      "boss": {
+        "gain": 12,
+        "loss": 16
+      },
+      "clear": {
+        "gain": 9,
+        "loss": 16
+      },
+      "decisions": 101,
+      "heart": {
+        "gain": 11,
+        "loss": 16
+      },
+      "kill": {
+        "gain": 3,
+        "loss": 5
+      }
+    },
+    "MONSTER -> REST": {
+      "act3": {
+        "gain": 5,
+        "loss": 7
+      },
+      "boss": {
+        "gain": 8,
+        "loss": 9
+      },
+      "clear": {
+        "gain": 10,
+        "loss": 11
+      },
+      "decisions": 66,
+      "heart": {
+        "gain": 10,
+        "loss": 11
+      },
+      "kill": {
+        "gain": 3,
+        "loss": 7
+      }
+    },
+    "MONSTER -> SHOP": {
+      "act3": {
+        "gain": 5,
+        "loss": 4
+      },
+      "boss": {
+        "gain": 5,
+        "loss": 6
+      },
+      "clear": {
+        "gain": 7,
+        "loss": 6
+      },
+      "decisions": 45,
+      "heart": {
+        "gain": 8,
+        "loss": 5
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 2
+      }
+    },
+    "REST -> ELITE": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 1,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 4,
+        "loss": 2
+      },
+      "decisions": 16,
+      "heart": {
+        "gain": 3,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 2,
+        "loss": 1
+      }
+    },
+    "REST -> EMERALD": {
+      "act3": {
+        "gain": 1,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 2,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 3,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "REST -> EVENT": {
+      "act3": {
+        "gain": 2,
+        "loss": 2
+      },
+      "boss": {
+        "gain": 4,
+        "loss": 2
+      },
+      "clear": {
+        "gain": 9,
+        "loss": 7
+      },
+      "decisions": 60,
+      "heart": {
+        "gain": 7,
+        "loss": 8
+      },
+      "kill": {
+        "gain": 3,
+        "loss": 1
+      }
+    },
+    "REST -> MONSTER": {
+      "act3": {
+        "gain": 0,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 1,
+        "loss": 2
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 20,
+      "heart": {
+        "gain": 4,
+        "loss": 2
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "REST -> REST": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "REST -> SHOP": {
+      "act3": {
+        "gain": 1,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 1,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 2
+      },
+      "decisions": 19,
+      "heart": {
+        "gain": 1,
+        "loss": 4
+      },
+      "kill": {
+        "gain": 2,
+        "loss": 1
+      }
+    },
+    "SHOP -> ELITE": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "SHOP -> EMERALD": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "SHOP -> EVENT": {
+      "act3": {
+        "gain": 7,
+        "loss": 9
+      },
+      "boss": {
+        "gain": 5,
+        "loss": 9
+      },
+      "clear": {
+        "gain": 12,
+        "loss": 10
+      },
+      "decisions": 67,
+      "heart": {
+        "gain": 11,
+        "loss": 14
+      },
+      "kill": {
+        "gain": 3,
+        "loss": 2
+      }
+    },
+    "SHOP -> MONSTER": {
+      "act3": {
+        "gain": 10,
+        "loss": 10
+      },
+      "boss": {
+        "gain": 16,
+        "loss": 11
+      },
+      "clear": {
+        "gain": 19,
+        "loss": 12
+      },
+      "decisions": 89,
+      "heart": {
+        "gain": 17,
+        "loss": 12
+      },
+      "kill": {
+        "gain": 6,
+        "loss": 1
+      }
+    },
+    "SHOP -> REST": {
+      "act3": {
+        "gain": 3,
+        "loss": 2
+      },
+      "boss": {
+        "gain": 3,
+        "loss": 2
+      },
+      "clear": {
+        "gain": 4,
+        "loss": 2
+      },
+      "decisions": 14,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "TREASURE -> TREASURE": {
+      "act3": {
+        "gain": 3,
+        "loss": 2
+      },
+      "boss": {
+        "gain": 2,
+        "loss": 3
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 5
+      },
+      "decisions": 26,
+      "heart": {
+        "gain": 2,
+        "loss": 7
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    }
+  },
+  "by_type": {
+    "different_room": {
+      "act3": {
+        "gain": 79,
+        "loss": 83
+      },
+      "boss": {
+        "gain": 103,
+        "loss": 99
+      },
+      "clear": {
+        "gain": 143,
+        "loss": 116
+      },
+      "decisions": 889,
+      "heart": {
+        "gain": 150,
+        "loss": 130
+      },
+      "kill": {
+        "gain": 32,
+        "loss": 36
+      }
+    },
+    "same_room": {
+      "act3": {
+        "gain": 12,
+        "loss": 12
+      },
+      "boss": {
+        "gain": 14,
+        "loss": 19
+      },
+      "clear": {
+        "gain": 10,
+        "loss": 21
+      },
+      "decisions": 128,
+      "heart": {
+        "gain": 13,
+        "loss": 23
+      },
+      "kill": {
+        "gain": 3,
+        "loss": 5
+      }
+    }
+  },
+  "candidate": "wave6",
+  "changed_games": 635,
+  "duplicate_plays": {
+    "act3": {
+      "gain": 0,
+      "loss": 0
+    },
+    "boss": {
+      "gain": 0,
+      "loss": 0
+    },
+    "clear": {
+      "gain": 0,
+      "loss": 0
+    },
+    "decisions": 1,
+    "heart": {
+      "gain": 0,
+      "loss": 0
+    },
+    "kill": {
+      "gain": 0,
+      "loss": 0
+    }
+  },
+  "games": 1024,
+  "potion_retries": {
+    "act3": {
+      "gain": 0,
+      "loss": 0
+    },
+    "boss": {
+      "gain": 0,
+      "loss": 0
+    },
+    "clear": {
+      "gain": 0,
+      "loss": 0
+    },
+    "decisions": 2,
+    "heart": {
+      "gain": 0,
+      "loss": 0
+    },
+    "kill": {
+      "gain": 0,
+      "loss": 0
+    }
+  },
+  "reversals": {
+    "act3": 22,
+    "boss": 27,
+    "clear": 41,
+    "heart": 55,
+    "kill": 13
+  },
+  "seed": 681301,
+  "total": {
+    "act3": {
+      "gain": 91,
+      "loss": 95
+    },
+    "boss": {
+      "gain": 117,
+      "loss": 118
+    },
+    "clear": {
+      "gain": 153,
+      "loss": 137
+    },
+    "decisions": 1017,
+    "heart": {
+      "gain": 163,
+      "loss": 153
+    },
+    "kill": {
+      "gain": 35,
+      "loss": 41
+    }
+  }
+}

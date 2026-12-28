@@ -1,0 +1,242 @@
+{
+  "branches": 2621,
+  "by_action": {
+    "2": {
+      "Back to Basics/0": {
+        "chosen_by_parent": 0,
+        "clear_gain": 13,
+        "clear_loss": 40,
+        "clears": 48,
+        "heart_gain": 13,
+        "heart_loss": 38,
+        "kill_gain": 2,
+        "kill_loss": 2,
+        "kills": 3,
+        "samples": 173
+      },
+      "Back to Basics/1": {
+        "chosen_by_parent": 173,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "clears": 75,
+        "heart_gain": 0,
+        "heart_loss": 0,
+        "kill_gain": 0,
+        "kill_loss": 0,
+        "kills": 3,
+        "samples": 173
+      },
+      "Drug Dealer/0": {
+        "chosen_by_parent": 0,
+        "clear_gain": 10,
+        "clear_loss": 34,
+        "clears": 53,
+        "heart_gain": 6,
+        "heart_loss": 28,
+        "kill_gain": 2,
+        "kill_loss": 3,
+        "kills": 4,
+        "samples": 165
+      },
+      "Drug Dealer/1": {
+        "chosen_by_parent": 1,
+        "clear_gain": 5,
+        "clear_loss": 41,
+        "clears": 41,
+        "heart_gain": 4,
+        "heart_loss": 36,
+        "kill_gain": 4,
+        "kill_loss": 5,
+        "kills": 4,
+        "samples": 165
+      },
+      "Drug Dealer/2": {
+        "chosen_by_parent": 164,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "clears": 77,
+        "heart_gain": 0,
+        "heart_loss": 0,
+        "kill_gain": 0,
+        "kill_loss": 0,
+        "kills": 5,
+        "samples": 165
+      },
+      "Masked Bandits/0": {
+        "chosen_by_parent": 140,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "clears": 43,
+        "heart_gain": 0,
+        "heart_loss": 0,
+        "kill_gain": 0,
+        "kill_loss": 0,
+        "kills": 1,
+        "samples": 140
+      },
+      "Masked Bandits/1": {
+        "chosen_by_parent": 0,
+        "clear_gain": 26,
+        "clear_loss": 11,
+        "clears": 58,
+        "heart_gain": 30,
+        "heart_loss": 6,
+        "kill_gain": 4,
+        "kill_loss": 1,
+        "kills": 4,
+        "samples": 140
+      },
+      "The Library/0": {
+        "chosen_by_parent": 88,
+        "clear_gain": 6,
+        "clear_loss": 11,
+        "clears": 68,
+        "heart_gain": 5,
+        "heart_loss": 10,
+        "kill_gain": 0,
+        "kill_loss": 1,
+        "kills": 3,
+        "samples": 153
+      },
+      "The Library/1": {
+        "chosen_by_parent": 65,
+        "clear_gain": 15,
+        "clear_loss": 15,
+        "clears": 73,
+        "heart_gain": 12,
+        "heart_loss": 17,
+        "kill_gain": 1,
+        "kill_loss": 3,
+        "kills": 2,
+        "samples": 153
+      }
+    },
+    "3": {
+      "MindBloom/0": {
+        "chosen_by_parent": 0,
+        "clear_gain": 14,
+        "clear_loss": 40,
+        "clears": 111,
+        "heart_gain": 31,
+        "heart_loss": 23,
+        "kill_gain": 7,
+        "kill_loss": 5,
+        "kills": 9,
+        "samples": 185
+      },
+      "MindBloom/1": {
+        "chosen_by_parent": 179,
+        "clear_gain": 0,
+        "clear_loss": 1,
+        "clears": 136,
+        "heart_gain": 0,
+        "heart_loss": 3,
+        "kill_gain": 0,
+        "kill_loss": 0,
+        "kills": 7,
+        "samples": 185
+      },
+      "MindBloom/2": {
+        "chosen_by_parent": 6,
+        "clear_gain": 5,
+        "clear_loss": 62,
+        "clears": 80,
+        "heart_gain": 20,
+        "heart_loss": 40,
+        "kill_gain": 6,
+        "kill_loss": 4,
+        "kills": 9,
+        "samples": 185
+      },
+      "Winding Halls/0": {
+        "chosen_by_parent": 0,
+        "clear_gain": 14,
+        "clear_loss": 36,
+        "clears": 104,
+        "heart_gain": 18,
+        "heart_loss": 35,
+        "kill_gain": 2,
+        "kill_loss": 6,
+        "kills": 4,
+        "samples": 213
+      },
+      "Winding Halls/1": {
+        "chosen_by_parent": 205,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "clears": 126,
+        "heart_gain": 0,
+        "heart_loss": 1,
+        "kill_gain": 1,
+        "kill_loss": 0,
+        "kills": 9,
+        "samples": 213
+      },
+      "Winding Halls/2": {
+        "chosen_by_parent": 8,
+        "clear_gain": 22,
+        "clear_loss": 27,
+        "clears": 121,
+        "heart_gain": 20,
+        "heart_loss": 22,
+        "kill_gain": 7,
+        "kill_loss": 5,
+        "kills": 10,
+        "samples": 213
+      }
+    }
+  },
+  "cross_validation": {
+    "changes": 213,
+    "clear_gain": 36,
+    "clear_loss": 21,
+    "heart_gain": 39,
+    "heart_loss": 21,
+    "kill_gain": 4,
+    "kill_loss": 3
+  },
+  "episodes": 1024,
+  "kind": "event",
+  "offers": 1029,
+  "profile": "a0",
+  "repeats": 1,
+  "seed": 681284,
+  "values": {
+    "0": {
+      "Back to Basics/0": -0.131687,
+      "Back to Basics/1": 0.131687,
+      "Drug Dealer/0": -0.031702,
+      "Drug Dealer/1": -0.121064,
+      "Drug Dealer/2": 0.152766,
+      "Masked Bandits/0": -0.101429,
+      "Masked Bandits/1": 0.101429,
+      "MindBloom/0": 0.02902,
+      "MindBloom/1": 0.157255,
+      "MindBloom/2": -0.186275,
+      "The Library/0": -0.020179,
+      "The Library/1": 0.020179,
+      "Winding Halls/0": -0.089576,
+      "Winding Halls/1": 0.057244,
+      "Winding Halls/2": 0.032332
+    },
+    "2": {
+      "Back to Basics/0": -0.169622,
+      "Back to Basics/1": 0.169622,
+      "Drug Dealer/0": -0.041145,
+      "Drug Dealer/1": -0.157125,
+      "Drug Dealer/2": 0.198271,
+      "Masked Bandits/0": -0.135238,
+      "Masked Bandits/1": 0.135238,
+      "The Library/0": -0.026514,
+      "The Library/1": 0.026514
+    },
+    "3": {
+      "MindBloom/0": 0.036986,
+      "MindBloom/1": 0.200423,
+      "MindBloom/2": -0.237409,
+      "Winding Halls/0": -0.111733,
+      "Winding Halls/1": 0.071403,
+      "Winding Halls/2": 0.04033
+    }
+  }
+}

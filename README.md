@@ -17,6 +17,19 @@
 
 [開発方針と次の課題](docs/strategy-ja.md)に、キャラごとの教師の選び方、採用した判断とその根拠、勝率の読み方、Act 3 の敗戦分析の進め方をまとめた。実行コマンドは[学習と検証の手順](docs/a20-ja.md)を参照。
 
+## サイレントで A0 を遊ぶ
+
+Python 版に[サイレント A0 専用の方策](experiments/silent-a0/README.md)を追加した。先読み付きで未使用の256シードを試すと、**第3幕突破は109戦（42.6%）、心臓撃破は10戦（3.9%）** だった。先読みなしの同じ1,024シードで前回候補と比べると、第3幕突破は228戦から352戦に増えた。第1幕突破は972戦から916戦に減り、序盤の生存には課題が残る。
+
+次の例は心臓を撃破したシード。1行目は先読み付きで公開版と比較し、2行目は先読みなしでプレイする。シードを差し替えて別のランも試せる。
+
+```sh
+python -m scripts.silent_ascent_eval --game 2X35EV6090LZK
+python -m scripts.silent_ascent --game 4Z8883R2KZSYF --device cpu
+```
+
+[サイレント A0 の追加実験](experiments/silent-wave/README.md)では、先読みなしの同じ2,048ランで第3幕突破が `a0` の677回から、ポーションを温存して幽霊議会を断る `wave` で801回、ボスレリックの選択を学習して店と覆面の盗賊の判断を変えた `wave2` で875回（42.7%）に増えた。心臓撃破は49 → 58 → 76回。上の1行目では `--game` の前に `wave2_spear`、2行目では `wave2` を指定すると試せる。
+
 ## ウォッチャーの心臓戦に勝ち筋はあるか
 
 [保存済みの心臓戦676戦](experiments/watcher-lines/README.md)のうち、**[勝ち手順を再生できたのは290戦](experiments/watcher-lines/resources.md)**。[初手から全合法手をたどると必ず死亡する戦闘](experiments/watcher-lines/resolution.md)が44戦あり、342戦は未確定。ここには保存した山札順を使う事後探索も含む。[公開情報だけでの比較](experiments/watcher-lines/forks.md)では従来28勝、探索幅を倍にすると32勝。いずれも心臓到達後の成績。

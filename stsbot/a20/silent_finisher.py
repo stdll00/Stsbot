@@ -106,3 +106,110 @@ class SilentFinisher:
         plays = (a for a in np.flatnonzero(obs["mask"]) if VERB[a] == "PLAY")
         best = max(plays, key=score)
         return int(best) if score(best) > score(prior) else prior
+
+
+class TimeWarp:
+    """Value the last card before Time Warp ends the turn.
+
+    The score is a combat heuristic. It does not certify a win or replace
+    an existing engine-certified kill.
+    """
+
+    def __init__(self, schema, *, ascension=0):
+        self.ascension = ascension
+        self.s = {c.name: c.offset for c in schema["scalars"].columns}
+        self.combat = schema.code("decision_kind", "COMBAT_TURN")
+        self.block = schema.col("cards", "block")
+        self.magic = schema.col("cards", "magic")
+        self.upgrade = schema.col("cards", "upgrades")
+        self.cost = schema.col("cards", "cost_for_turn")
+        self.hits = schema.col("monsters", "intent_hits")
+        self.hp = schema.col("monsters", "hp")
+        self.armor = schema.col("monsters", "block")
+
+    def choose(self, obs, prior):
+        state, s = obs["scalars"], self.s
+        start = s["free_kill_plays_0"]
+        if (
+            state[s["floor"]] != 50
+            or state[s["decision_kind"]] != self.combat
+            or state[s["ascension"]] != self.ascension
+            or state[s["runic_dome"]]
+            or state[s["obs_overflow"]]
+            or state[start : start + 3].any()
+            or VERB[prior] not in ("PLAY", "END_TURN")
+        ):
+            return prior
+        enemy = obs["monsters"][0]
+        if MONSTER[enemy[0]] != "TimeEater" or enemy[self.hp] <= 0:
+            return prior
+        effects = {POWER[p]: int(n) for owner, p, n in obs["powers"][:, :3] if owner == 1 and p}
+        clock = effects.get("Time Warp", 0)
+        poison = effects.get("Poison", 0)
+        health = int(enemy[self.hp])
+        if clock not in (10, 11) or poison >= health:
+            return prior
+        cards = obs["cards"]
+        energy = int(state[s["energy"]])
+        hits = max(0, int(enemy[self.hits]))
+        # Time Warp adds Strength before the enemy attacks.
+        danger = max(0, int(state[s["incoming_max"]]) + 2 * hits - int(state[s["block"]]))
+
+        def name(move):
+            return CARDS[cards[SOURCE[move], 0]]
+
+        def damage(move):
+            return max(0, int(obs["hand_dmg"][SOURCE[move], 0])) * HITS.get(name(move), 1)
+
+        plays = [int(m) for m in np.flatnonzero(obs["mask"]) if VERB[m] == "PLAY"]
+        if VERB[prior] == "END_TURN":
+            # Reset now if we can fill the last slots without consuming a
+            # limited defensive resource or deliberately taking a fatal hit.
+            if danger >= state[s["hp"]]:
+                return prior
+            options = [
+                m
+                for m in plays
+                if name(m)
+                not in ("Wraith Form v2", "PiercingWail", "Catalyst", "Malaise", "Apparition")
+            ]
+            if clock == 10:
+
+                def cost(move):
+                    return max(0, int(cards[SOURCE[move], self.cost]))
+
+                options = [
+                    m
+                    for m in options
+                    if any(SOURCE[n] != SOURCE[m] and cost(m) + cost(n) <= energy for n in options)
+                ]
+            return max(
+                options,
+                key=lambda m: damage(m) + max(0, int(cards[SOURCE[m], self.block])),
+                default=prior,
+            )
+
+        if clock != 11 or damage(prior) + poison >= health + int(enemy[self.armor]):
+            return prior
+
+        def value(move):
+            row = cards[SOURCE[move]]
+            card = name(move)
+            block = max(0, int(row[self.block]))
+            hit = damage(move)
+            if card == "PiercingWail" and "Artifact" not in effects:
+                block += hits * int(row[self.magic])
+            if card == "Wraith Form v2":
+                block += danger
+            if card == "Malaise" and "Artifact" not in effects:
+                block += energy * hits + 0.25 * int(state[s["incoming_max"]])
+            if "Artifact" not in effects:
+                if card == "Catalyst":
+                    hit += poison * (1 + int(row[self.upgrade] > 0))
+                if card in ("Poisoned Stab", "Deadly Poison", "Crippling Poison"):
+                    hit += 2 * int(row[self.magic])
+            if card in ("Noxious Fumes", "Footwork", "After Image", "Caltrops"):
+                hit += 14
+            return 2.5 * min(danger, block) + hit + 1.5 * (move == prior)
+
+        return max(plays, key=value, default=prior)

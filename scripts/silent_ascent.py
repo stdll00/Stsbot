@@ -1,4 +1,4 @@
-"""Screen Silent policies on training seeds before evaluation with the live search."""
+"""Play Silent A0 or compare policies on training and evaluation seeds."""
 
 import argparse
 import gzip
@@ -9,20 +9,30 @@ import numpy as np
 from sts_env import eval_seed, train_seed
 
 from scripts.play_browser import parse_seed
-from scripts.silent_credit_eval import ROOT, VERSION, archive
+from scripts.silent_credit_eval import ROOT, VERSION, archive, cleared
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
+
+PROGRESS_PRESETS = ("wave7", "wave8")
+MAP_PRESETS = ("wave6", *PROGRESS_PRESETS)
+TARGET_PRESETS = ("wave5", *MAP_PRESETS)
+REWARD_PRESETS = ("wave4", *TARGET_PRESETS)
+TEMPO_PRESETS = ("wave3", *REWARD_PRESETS)
+RESERVE_PRESETS = ("wave", "wave2", *TEMPO_PRESETS)
+A0_PRESETS = ("a0", *RESERVE_PRESETS)
+OFFER_SCORES = Path(__file__).resolve().parents[1] / "experiments" / "silent-wave" / "offers"
 
 
 class Relics:
     def __init__(self, schema, values):
         self.values = values
         self.floor = schema.col("scalars", "floor")
+        self.overflow = schema.col("scalars", "obs_overflow")
 
     def choose(self, obs, prior):
         table = self.values.get(str(int(obs["scalars"][self.floor])))
-        if not table or VERB[prior] != "CHOOSE_OPTION":
+        if not table or VERB[prior] != "CHOOSE_OPTION" or obs["scalars"][self.overflow]:
             return prior
         options = {
             int(a): table.get(RELICS[obs["options"][SOURCE[a], 1]], 0.0)
@@ -34,10 +44,17 @@ class Relics:
 
 
 class Choices:
-    def __init__(self, schema, profile, values=None):
+    def __init__(self, schema, profile, values=None, *, ascension=0):
         self.kind = schema.col("scalars", "decision_kind")
         self.guard = KeyGuard(schema)
+        self.a0 = profile in A0_PRESETS
+        self.ascension = ascension
+        if self.a0 and ascension and profile not in MAP_PRESETS:
+            raise ValueError(f"{profile} is restricted to A0")
+        self.reserve = None
         self.policies = {}
+        self.clock = profile in TEMPO_PRESETS
+        self.combat_floors = (33, 50) if profile in TARGET_PRESETS else (50,)
 
         def add(policy, *kinds):
             for k in kinds:
@@ -45,6 +62,61 @@ class Choices:
                 if code in self.policies:
                     raise ValueError(f"Overlapping rules for {k}")
                 self.policies[code] = policy
+
+        if self.a0:
+            from stsbot.a20.silent_a0 import SilentA0Draft
+            from stsbot.a20.silent_craft import SilentCraft
+            from stsbot.a20.silent_route import SilentRoute
+
+            events = {}
+            if profile in RESERVE_PRESETS:
+                from stsbot.a20.silent_potions import SilentReserve
+
+                self.reserve = SilentReserve(schema, ascension=ascension)
+                events["Ghosts"] = 1
+            stock_up = profile == "wave2" or self.clock
+            if stock_up:
+                events["Masked Bandits"] = 1
+                path = OFFER_SCORES / "fork-relic-681284.json"
+                scores = json.loads(path.read_text(encoding="utf8"))["values"]
+                add(Relics(schema, scores), "BOSS_RELIC")
+            if profile in TARGET_PRESETS:
+                from stsbot.a20.silent_targets import SilentBossTargets
+
+                add(SilentBossTargets(schema, ascension=ascension), "COMBAT_TURN")
+            elif self.clock:
+                from stsbot.a20.silent_finisher import TimeWarp
+
+                add(TimeWarp(schema), "COMBAT_TURN")
+            rewards = None
+            if profile in REWARD_PRESETS:
+                path = OFFER_SCORES / "reward-model-681286.json"
+                rewards = json.loads(path.read_text(encoding="utf8"))["policy"]
+            progress = None
+            if profile in PROGRESS_PRESETS:
+                objective = "win" if profile == "wave8" else "progress"
+                path = OFFER_SCORES / f"{objective}-681289.json"
+                progress = json.loads(path.read_text(encoding="utf8"))["policy"]
+            learned_map = None
+            if profile in MAP_PRESETS:
+                from stsbot.a20.silent_map import SilentMap
+
+                path = OFFER_SCORES / "map-model-681288.json"
+                learned_map = SilentMap(
+                    schema, json.loads(path.read_text(encoding="utf8"))["policy"]
+                )
+            route = SilentRoute(
+                schema,
+                event_choices=events,
+                early_elites=self.clock,
+                learned_map=learned_map,
+                ascension=ascension,
+            )
+            craft = SilentCraft(schema, lean=True, stock_up=stock_up)
+            add(route, *route.kinds)
+            add(craft, *craft.kinds)
+            add(SilentA0Draft(schema, policy=rewards, progress=progress), "CARD_REWARD")
+            return
 
         for name in profile.split("_"):
             if name == "base":
@@ -89,7 +161,19 @@ class Choices:
             else:
                 raise ValueError(name)
 
+    def eligible(self, obs):
+        kinds = obs["scalars"][:, self.kind]
+        use = np.isin(kinds, list(self.policies))
+        if self.clock:
+            # Only the selected boss floors need combat observations.
+            use &= (kinds != self.guard.choices["COMBAT_TURN"]) | np.isin(
+                obs["scalars"][:, self.guard.s["floor"]], self.combat_floors
+            )
+        return use
+
     def choose(self, obs, prior):
+        if self.a0 and obs["scalars"][self.guard.s["ascension"]] != self.ascension:
+            return prior
         policy = self.policies.get(obs["scalars"][self.kind])
         if not policy:
             return prior
@@ -142,9 +226,19 @@ def screen(args, profile):
     final_changes = np.zeros(n, np.int32)
     rows = [None] * n
     replacements = [[] for _ in range(n)]
+    combat = [[] for _ in range(n)]
     with torch.inference_mode():
         for t in range(plays.shape[1]):
             moves = sim.moves(active)
+            if rule.reserve:
+                obs = sim.game.observe()
+                prior = moves.copy()
+                rule.reserve.retry(obs, active, moves, sim.infer)
+                sim.guard.correct(obs, active, moves, sim.infer)
+                changes += moves != prior
+                if args.evaluate:
+                    for i in np.flatnonzero(moves != prior):
+                        combat[i].append([t, int(prior[i]), int(moves[i])])
             if learned:
                 old = int(moves[0])
                 moves[0] = learned.choose(sim.game.observe(), old, seeds[0], plays[0, :t])
@@ -162,7 +256,7 @@ def screen(args, profile):
                     final_changes += moves != prior
             if rule.policies:
                 obs = sim.game.observe()
-                chosen = np.isin(obs["scalars"][:, rule.kind], list(rule.policies))
+                chosen = rule.eligible(obs)
                 for i in np.flatnonzero(chosen & active):
                     old = moves[i]
                     moves[i] = rule.choose({k: v[i] for k, v in obs.items()}, old)
@@ -187,6 +281,8 @@ def screen(args, profile):
                         seed=args.seed,
                         interventions={"moves": replacements[i]},
                     )
+                    if rule.reserve:
+                        rows[i]["interventions"]["combat"] = combat[i]
                 active[i] = False
             if not active.any():
                 break
@@ -203,6 +299,8 @@ def screen(args, profile):
             run["time_eater_only"] = args.time_eater
         if not args.actions:
             run.pop("actions")
+        if rule.a0:
+            run["act3_clear"] = cleared(run)
         print(json.dumps({"profile": profile, **run}))
         return
     dest = args.output / f"{profile}-{args.seed}-{n}.jsonl.gz"
@@ -213,6 +311,23 @@ def screen(args, profile):
             "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows).encode(), mtime=0
         )
     )
+    if rule.a0:
+        print(
+            json.dumps(
+                {
+                    "profile": profile,
+                    "seed": args.seed,
+                    "evaluation": args.evaluate,
+                    "act3_clear": sum(map(cleared, rows)),
+                    "heart_reached": sum(r["floor"] >= 55 for r in rows),
+                    "heart_killed": sum(r["heart_killed"] for r in rows),
+                    "games": n,
+                    "archive": str(dest),
+                }
+            ),
+            flush=True,
+        )
+        return
     print(
         profile,
         n,
@@ -228,7 +343,12 @@ def main():
     import torch
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("profiles", nargs="+")
+    parser.add_argument(
+        "profiles",
+        nargs="*",
+        default=["a0"],
+        help="A0 presets (default a0): " + ", ".join(A0_PRESETS),
+    )
     parser.add_argument("--seed", type=seed_value, default=681211)
     parser.add_argument("--games", type=positive, default=256)
     parser.add_argument(
@@ -281,7 +401,8 @@ def main():
     if args.time_eater and 50 not in (args.boss_search or []):
         parser.error("Use --time-eater with --boss-search 50")
     if args.output is None:
-        args.output = ROOT if args.evaluate else ROOT / "screen"
+        root = Path("runs/silent-a0") if set(A0_PRESETS) & set(args.profiles) else ROOT
+        args.output = root if args.evaluate else root / "screen"
     torch.set_num_threads(1)
     if args.game is None:
         args.output.mkdir(parents=True, exist_ok=True)

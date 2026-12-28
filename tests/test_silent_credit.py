@@ -7,8 +7,10 @@ import numpy as np
 import pytest
 from sts_env import eval_seed
 
-from scripts.silent_credit_fit import fit, measure, pairs, read, targets
+from scripts.silent_credit_fit import fit, fit_folds, measure, pairs, read, targets
 from scripts.silent_credit_train import ROOT, forks
+from scripts.silent_offers import learn_rewards, reward_policy
+from scripts.silent_progress import learn, progress, train
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView, advantages, design, recommend
 
@@ -34,6 +36,92 @@ def offer(*results):
         "prior": 122,
         "worlds": [{"results": list(results)}],
     }
+
+
+def test_new_reward_policy_uses_the_clear_and_heart_objective():
+    row = offer(CLEAR, LOSS, [55, 4, "VICTORY", 1])
+    policy = reward_policy([row], ridge=1, margin=0)
+    assert recommend(row, row["prior"], policy)[0] == row["choices"][2]
+    # All actions reach the same milestone if the runs are equally good.
+    tied = offer(CLEAR, CLEAR, CLEAR)
+    assert not any(reward_policy([tied])["weights"].values())
+
+
+def test_progress_averages_all_worlds_and_keeps_failed_continuations():
+    sample = offer([28, 2, "DEATH", 0], [50, 3, "TURN_CAP", 0], [55, 4, "VICTORY", 1])
+    sample["worlds"] += offer([38, 3, "DEATH", 0], [51, 3, "VICTORY", 0], CLEAR)["worlds"]
+    np.testing.assert_array_equal(
+        progress(sample),
+        [[1, 0.5, 0, 0, 0, 0], [1, 1, 1, 0.5, 0, 0], [1, 1, 1, 1, 0.5, 0.5]],
+    )
+
+
+def test_earlier_generation_is_weighted_in_every_fold_and_not_scored():
+    old = offer(LOSS, LOSS, CLEAR)
+    later = [offer(CLEAR, LOSS, LOSS), offer(LOSS, CLEAR, LOSS)]
+    groups = [[r] for r in later]
+    folds, full = fit_folds(groups, 2, history=[old, old], history_weight=0.5)
+    assert folds == [fit([r, old], 2) for r in later[::-1]]
+    assert full == fit([*later, old], 2)
+    for invalid in (0, -1, float("nan")):
+        with pytest.raises(ValueError, match="history"):
+            fit_folds(groups, 2, history=[old], history_weight=invalid)
+    tied = [dict(offer(LOSS, LOSS, LOSS), parent=i) for i in range(5)]
+    learned = learn([old] * 300, tied)
+    assert learned["cross_validation"]["changes"] == 5
+    assert learned["cross_validation"]["clear_gain"] == 0
+    assert learned["by_change"]["Poisoned Stab"]["skip"]["changes"] == 5
+
+
+def test_progress_refuses_to_score_the_same_training_seed_twice(tmp_path):
+    with pytest.raises(ValueError, match="must differ"):
+        train(tmp_path, 13, 13)
+
+
+def test_win_objective_does_not_reward_later_deaths():
+    rows = [dict(offer([50, 3, "DEATH", 0], LOSS, LOSS), parent=i) for i in range(20)]
+    history = [offer(LOSS, LOSS, LOSS)]
+    policy = learn(history, rows, objective="win")["policy"]
+    assert policy["margin"] == 1.5
+    assert not any(policy["weights"].values())
+    assert any(learn(history, rows)["policy"]["weights"].values())
+
+
+def test_new_reward_policy_holds_out_all_actions_of_a_parent():
+    rows = [dict(offer(CLEAR, LOSS, LOSS), parent=i) for i in range(20)]
+    data = learn_rewards(rows)
+    assert data["cross_validation"]["clear_gain"] == len(rows)
+    assert data["by_act"]["2"]["clear_loss"] == 0
+    assert data["by_change"]["Poisoned Stab"]["Backflip"] == data["cross_validation"]
+    assert data["policy"]["margin"] == 4
+    # Repeated evidence confined to one parent must not predict that
+    # parent's own rewards. Other parents have no win differences.
+    repeated = [dict(offer(CLEAR, LOSS, LOSS), parent=0) for _ in range(20)]
+    tied = [dict(offer(LOSS, LOSS, LOSS), parent=i) for i in range(1, 5)]
+    held_out = learn_rewards(repeated + tied)
+    assert not held_out["cross_validation"]["clear_gain"]
+    assert any(held_out["policy"]["weights"].values())
+
+
+def test_chunked_fits_match_the_direct_solution_with_unequal_world_counts():
+    rows = [offer(CLEAR, LOSS, LOSS), offer(LOSS, LOSS, CLEAR)]
+    rows[0]["worlds"] *= 2
+    groups = [[rows[0]] * 385, [rows[1]] * 16]
+
+    def encode(row):
+        return [{"take": 1.0}, {}, {"skip": 1.0}]
+
+    folds, full = fit_folds(groups, 2, encode=encode)
+    assert folds == [fit(group, 2, encode=encode) for group in groups[::-1]]
+    # Build the unsplit, explicitly repeated design as an independent reference.
+    x = np.array([[1, 0], [0, 0], [0, 1]], dtype=float)
+    x -= x.mean(0)
+    y = np.array([1, 0, 0]) * (385 * 2) + np.array([0, 0, 1]) * 16
+    expected = np.linalg.solve((385 * 2 + 16) * x.T @ x + 4 * np.eye(2), 0.9 * x.T @ y)
+    assert [full["take"], full["skip"]] == pytest.approx(expected)
+
+    with pytest.raises(ValueError, match="alternatives"):
+        fit([dict(rows[0], choices=[121])], encode=lambda row: [{"take": 1}])
 
 
 @pytest.mark.parametrize("winner", [0, 1, 2])

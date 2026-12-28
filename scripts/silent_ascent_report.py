@@ -36,8 +36,12 @@ def training(root, name, seed, n):
     return rows
 
 
-def compare(rows, baseline):
-    if not rows or [r["game_seed"] for r in rows] != [r["game_seed"] for r in baseline]:
+def compare(rows, baseline=None):
+    """Report counts only when no paired control is available."""
+    if not rows or (
+        baseline is not None
+        and [r["game_seed"] for r in rows] != [r["game_seed"] for r in baseline]
+    ):
         raise ValueError("Unpaired games")
     metrics = {
         "act2": lambda r: r["act"] >= 2,
@@ -51,6 +55,9 @@ def compare(rows, baseline):
     }
     data = {}
     for k, flag in metrics.items():
+        if baseline is None:
+            data[k] = {"count": sum(map(flag, rows))}
+            continue
         pairs = [(flag(a), flag(b)) for a, b in zip(baseline, rows, strict=True)]
         g = pairs.count((False, True))
         l = pairs.count((True, False))
@@ -63,8 +70,8 @@ def compare(rows, baseline):
     return {"n": len(rows), "metrics": data, "gate": stable(rows)}
 
 
-def replay(rows, rule):
-    game = Runs(1, 0, character="silent", ascension=0)
+def replay(rows, rule, *, ascension=0):
+    game = Runs(1, 0, character="silent", ascension=ascension)
     schema = game.schema
     s = {c.name: c.offset for c in schema["scalars"].columns}
     reward = schema.code("decision_kind", "CARD_REWARD")
@@ -76,10 +83,15 @@ def replay(rows, rule):
     for row in rows:
         actions = row["actions"]
         n = len(actions)
-        args = config_for("silent", ascension=0), [int(row["game_seed"])], actions, [0, n]
+        args = config_for("silent", ascension=ascension), [int(row["game_seed"])], actions, [0, n]
         log = row.get("interventions", {}).get("moves", [])
+        saved = (
+            row.get("interventions", {}).get("combat", [])
+            if rule is not None and rule.reserve
+            else []
+        )
         obs = schema.alloc_rows(
-            n, tables=schema.obs_tables if log else ("scalars", "mask", "paths")
+            n, tables=schema.obs_tables if log or saved else ("scalars", "mask", "paths")
         )
         result = replay_games(*args, None, obs, num_threads=1)
         st = obs["scalars"]
@@ -89,7 +101,7 @@ def replay(rows, rule):
             or not result["terminated"][0]
             or result["truncated"][0]
             or not obs["mask"][np.arange(n), actions].all()
-            or st[:, s["ascension"]].any()
+            or (st[:, s["ascension"]] != ascension).any()
         ):
             raise ValueError(f"Bad replay at {row['index']}")
         last = replay_episodes(*args, [n - 1], num_threads=1)[0][0]
@@ -108,6 +120,23 @@ def replay(rows, rule):
                 raise ValueError("Rule does not reproduce the intervention")
             moves[schema.enums["decision_kind"][st[t, s["decision_kind"]]]] += 1
             prev = t
+        # A retry uses the same actor on a smaller legal set. Check the trigger
+        # and the admissible set here independently of its floating-point scores.
+        prev = -1
+        for t, old, new in saved:
+            if not prev < t < n or actions[t] != new or not 0 <= old < obs["mask"].shape[1]:
+                raise ValueError("Incorrect potion intervention")
+            view = {k: v[t] for k, v in obs.items()}
+            mask = rule.reserve.restrict(view, old)
+            if (
+                not view["mask"][old]
+                or mask is None
+                or not mask[new]
+                or rule.guard.restrict(view, new)
+            ):
+                raise ValueError("Potion retry does not match the visible state")
+            moves["USE_POTION"] += 1
+            prev = t
         for name in ("emerald_key", "ruby_key"):
             f = st[st[:, s[name]] > 0, s["floor"]]
             if len(f):
@@ -125,7 +154,7 @@ def replay(rows, rule):
             counts["boss_fights"] += 1
             counts["hp_at_boss"] += int(st[at[0], s["hp"]])
             counts["deck_at_boss"] += int(st[at[0], s["deck_size"]])
-        if log:
+        if log or saved:
             counts["games_changed"] += 1
     return {"milestones": dict(counts), "interventions": dict(moves)}
 
@@ -150,7 +179,9 @@ def report(root, profiles, seed, n, *, screen=False, verify=False):
             )
             profile = name.split("-", 1)[1] if name.startswith(("climb-", "fast-")) else "base"
             rule = Choices(
-                schema, "_".join(p for p in profile.split("_") if p != "elite") or "base", values
+                schema,
+                "_".join(p for p in profile.split("_") if p not in ("elite", "spear")) or "base",
+                values,
             )
             record.update(replay(rows, rule))
         result["arms"][name] = record

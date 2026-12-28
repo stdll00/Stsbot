@@ -1,0 +1,710 @@
+{
+  "baseline": "wave4",
+  "by_act": {
+    "2": {
+      "act3": {
+        "gain": 63,
+        "loss": 56
+      },
+      "boss": {
+        "gain": 64,
+        "loss": 56
+      },
+      "clear": {
+        "gain": 48,
+        "loss": 48
+      },
+      "decisions": 1657,
+      "heart": {
+        "gain": 43,
+        "loss": 41
+      },
+      "kill": {
+        "gain": 9,
+        "loss": 9
+      }
+    }
+  },
+  "by_pair": {
+    "BronzeAutomaton -> BronzeOrb": {
+      "act3": {
+        "gain": 22,
+        "loss": 26
+      },
+      "boss": {
+        "gain": 26,
+        "loss": 24
+      },
+      "clear": {
+        "gain": 25,
+        "loss": 23
+      },
+      "decisions": 777,
+      "heart": {
+        "gain": 22,
+        "loss": 22
+      },
+      "kill": {
+        "gain": 5,
+        "loss": 5
+      }
+    },
+    "BronzeOrb -> BronzeOrb": {
+      "act3": {
+        "gain": 6,
+        "loss": 4
+      },
+      "boss": {
+        "gain": 6,
+        "loss": 5
+      },
+      "clear": {
+        "gain": 5,
+        "loss": 6
+      },
+      "decisions": 127,
+      "heart": {
+        "gain": 5,
+        "loss": 5
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "TheCollector -> TorchHead": {
+      "act3": {
+        "gain": 35,
+        "loss": 24
+      },
+      "boss": {
+        "gain": 32,
+        "loss": 25
+      },
+      "clear": {
+        "gain": 17,
+        "loss": 19
+      },
+      "decisions": 736,
+      "heart": {
+        "gain": 15,
+        "loss": 14
+      },
+      "kill": {
+        "gain": 3,
+        "loss": 3
+      }
+    },
+    "TorchHead -> TorchHead": {
+      "act3": {
+        "gain": 0,
+        "loss": 2
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 2
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 17,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 0
+      }
+    }
+  },
+  "by_type": {
+    "Bane": {
+      "act3": {
+        "gain": 1,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 1,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 14,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Bite": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Blind": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Choke": {
+      "act3": {
+        "gain": 0,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Corpse Explosion": {
+      "act3": {
+        "gain": 1,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 1,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 1
+      },
+      "decisions": 13,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dagger Throw": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 20,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Dash": {
+      "act3": {
+        "gain": 2,
+        "loss": 3
+      },
+      "boss": {
+        "gain": 2,
+        "loss": 3
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 54,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Deadly Poison": {
+      "act3": {
+        "gain": 13,
+        "loss": 13
+      },
+      "boss": {
+        "gain": 18,
+        "loss": 14
+      },
+      "clear": {
+        "gain": 15,
+        "loss": 13
+      },
+      "decisions": 336,
+      "heart": {
+        "gain": 16,
+        "loss": 9
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 2
+      }
+    },
+    "Endless Agony": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 4,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Eviscerate": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Flechettes": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 2,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Flying Knee": {
+      "act3": {
+        "gain": 0,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 38,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Glass Knife": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 5,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Iron Wave": {
+      "act3": {
+        "gain": 2,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 2,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 0
+      },
+      "decisions": 14,
+      "heart": {
+        "gain": 1,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Masterful Stab": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Poisoned Stab": {
+      "act3": {
+        "gain": 4,
+        "loss": 3
+      },
+      "boss": {
+        "gain": 2,
+        "loss": 4
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 5
+      },
+      "decisions": 92,
+      "heart": {
+        "gain": 0,
+        "loss": 4
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Predator": {
+      "act3": {
+        "gain": 0,
+        "loss": 1
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 24,
+      "heart": {
+        "gain": 1,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 2,
+        "loss": 0
+      }
+    },
+    "Quick Slash": {
+      "act3": {
+        "gain": 3,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 3,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 1,
+        "loss": 1
+      },
+      "decisions": 44,
+      "heart": {
+        "gain": 0,
+        "loss": 1
+      },
+      "kill": {
+        "gain": 1,
+        "loss": 1
+      }
+    },
+    "Shiv": {
+      "act3": {
+        "gain": 22,
+        "loss": 23
+      },
+      "boss": {
+        "gain": 20,
+        "loss": 24
+      },
+      "clear": {
+        "gain": 17,
+        "loss": 21
+      },
+      "decisions": 632,
+      "heart": {
+        "gain": 17,
+        "loss": 20
+      },
+      "kill": {
+        "gain": 5,
+        "loss": 3
+      }
+    },
+    "Skewer": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 6,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "Slice": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 1
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 29,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Strike_G": {
+      "act3": {
+        "gain": 15,
+        "loss": 9
+      },
+      "boss": {
+        "gain": 15,
+        "loss": 7
+      },
+      "clear": {
+        "gain": 9,
+        "loss": 4
+      },
+      "decisions": 315,
+      "heart": {
+        "gain": 5,
+        "loss": 4
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "Trip": {
+      "act3": {
+        "gain": 0,
+        "loss": 0
+      },
+      "boss": {
+        "gain": 0,
+        "loss": 0
+      },
+      "clear": {
+        "gain": 0,
+        "loss": 0
+      },
+      "decisions": 1,
+      "heart": {
+        "gain": 0,
+        "loss": 0
+      },
+      "kill": {
+        "gain": 0,
+        "loss": 0
+      }
+    }
+  },
+  "candidate": "wave5",
+  "changed_games": 483,
+  "games": 1024,
+  "potion_retries": {
+    "act3": {
+      "gain": 0,
+      "loss": 0
+    },
+    "boss": {
+      "gain": 0,
+      "loss": 0
+    },
+    "clear": {
+      "gain": 0,
+      "loss": 0
+    },
+    "decisions": 2,
+    "heart": {
+      "gain": 0,
+      "loss": 0
+    },
+    "kill": {
+      "gain": 0,
+      "loss": 0
+    }
+  },
+  "reversals": {
+    "act3": 33,
+    "boss": 33,
+    "clear": 23,
+    "heart": 20,
+    "kill": 5
+  },
+  "seed": 681300,
+  "total": {
+    "act3": {
+      "gain": 63,
+      "loss": 56
+    },
+    "boss": {
+      "gain": 64,
+      "loss": 56
+    },
+    "clear": {
+      "gain": 48,
+      "loss": 48
+    },
+    "decisions": 1657,
+    "heart": {
+      "gain": 43,
+      "loss": 41
+    },
+    "kill": {
+      "gain": 9,
+      "loss": 9
+    }
+  }
+}
