@@ -1,0 +1,346 @@
+{
+  "branches": 17926,
+  "by_action": {
+    "1": {
+      "DigOption": {
+        "chosen_by_parent": 0,
+        "clear_gain": 4,
+        "clear_loss": 4,
+        "clears": 13,
+        "heart_gain": 4,
+        "heart_loss": 4,
+        "kill_gain": 4,
+        "kill_loss": 2,
+        "kills": 4,
+        "samples": 28
+      },
+      "LiftOption": {
+        "chosen_by_parent": 1,
+        "clear_gain": 10,
+        "clear_loss": 2,
+        "clears": 31,
+        "heart_gain": 7,
+        "heart_loss": 1,
+        "kill_gain": 1,
+        "kill_loss": 0,
+        "kills": 4,
+        "samples": 56
+      },
+      "RecallOption": {
+        "chosen_by_parent": 351,
+        "clear_gain": 236,
+        "clear_loss": 280,
+        "clears": 1267,
+        "heart_gain": 221,
+        "heart_loss": 278,
+        "kill_gain": 54,
+        "kill_loss": 68,
+        "kills": 128,
+        "samples": 2625
+      },
+      "RestOption": {
+        "chosen_by_parent": 1326,
+        "clear_gain": 133,
+        "clear_loss": 166,
+        "clears": 1278,
+        "heart_gain": 122,
+        "heart_loss": 177,
+        "kill_gain": 33,
+        "kill_loss": 40,
+        "kills": 135,
+        "samples": 2625
+      },
+      "SmithOption": {
+        "chosen_by_parent": 947,
+        "clear_gain": 182,
+        "clear_loss": 190,
+        "clears": 1303,
+        "heart_gain": 195,
+        "heart_loss": 187,
+        "kill_gain": 40,
+        "kill_loss": 44,
+        "kills": 138,
+        "samples": 2625
+      },
+      "TokeOption": {
+        "chosen_by_parent": 0,
+        "clear_gain": 2,
+        "clear_loss": 5,
+        "clears": 7,
+        "heart_gain": 2,
+        "heart_loss": 4,
+        "kill_gain": 1,
+        "kill_loss": 1,
+        "kills": 1,
+        "samples": 23
+      }
+    },
+    "2": {
+      "DigOption": {
+        "chosen_by_parent": 1,
+        "clear_gain": 4,
+        "clear_loss": 2,
+        "clears": 30,
+        "heart_gain": 5,
+        "heart_loss": 3,
+        "kill_gain": 2,
+        "kill_loss": 5,
+        "kills": 4,
+        "samples": 56
+      },
+      "LiftOption": {
+        "chosen_by_parent": 6,
+        "clear_gain": 5,
+        "clear_loss": 8,
+        "clears": 53,
+        "heart_gain": 3,
+        "heart_loss": 9,
+        "kill_gain": 1,
+        "kill_loss": 3,
+        "kills": 7,
+        "samples": 96
+      },
+      "RecallOption": {
+        "chosen_by_parent": 219,
+        "clear_gain": 97,
+        "clear_loss": 132,
+        "clears": 706,
+        "heart_gain": 91,
+        "heart_loss": 128,
+        "kill_gain": 24,
+        "kill_loss": 33,
+        "kills": 83,
+        "samples": 1421
+      },
+      "RestOption": {
+        "chosen_by_parent": 1321,
+        "clear_gain": 65,
+        "clear_loss": 100,
+        "clears": 1262,
+        "heart_gain": 71,
+        "heart_loss": 106,
+        "kill_gain": 23,
+        "kill_loss": 27,
+        "kills": 143,
+        "samples": 2375
+      },
+      "SmithOption": {
+        "chosen_by_parent": 987,
+        "clear_gain": 110,
+        "clear_loss": 131,
+        "clears": 1242,
+        "heart_gain": 118,
+        "heart_loss": 127,
+        "kill_gain": 32,
+        "kill_loss": 28,
+        "kills": 155,
+        "samples": 2371
+      },
+      "TokeOption": {
+        "chosen_by_parent": 2,
+        "clear_gain": 7,
+        "clear_loss": 3,
+        "clears": 29,
+        "heart_gain": 5,
+        "heart_loss": 3,
+        "kill_gain": 2,
+        "kill_loss": 1,
+        "kills": 3,
+        "samples": 51
+      }
+    },
+    "3": {
+      "DigOption": {
+        "chosen_by_parent": 10,
+        "clear_gain": 3,
+        "clear_loss": 3,
+        "clears": 34,
+        "heart_gain": 3,
+        "heart_loss": 3,
+        "kill_gain": 1,
+        "kill_loss": 1,
+        "kills": 3,
+        "samples": 53
+      },
+      "LiftOption": {
+        "chosen_by_parent": 18,
+        "clear_gain": 7,
+        "clear_loss": 6,
+        "clears": 66,
+        "heart_gain": 10,
+        "heart_loss": 7,
+        "kill_gain": 3,
+        "kill_loss": 5,
+        "kills": 10,
+        "samples": 89
+      },
+      "RecallOption": {
+        "chosen_by_parent": 110,
+        "clear_gain": 25,
+        "clear_loss": 26,
+        "clears": 335,
+        "heart_gain": 31,
+        "heart_loss": 30,
+        "kill_gain": 5,
+        "kill_loss": 15,
+        "kills": 32,
+        "samples": 496
+      },
+      "RestOption": {
+        "chosen_by_parent": 598,
+        "clear_gain": 30,
+        "clear_loss": 47,
+        "clears": 828,
+        "heart_gain": 42,
+        "heart_loss": 53,
+        "kill_gain": 6,
+        "kill_loss": 17,
+        "kills": 64,
+        "samples": 1224
+      },
+      "SmithOption": {
+        "chosen_by_parent": 578,
+        "clear_gain": 38,
+        "clear_loss": 68,
+        "clears": 741,
+        "heart_gain": 40,
+        "heart_loss": 67,
+        "kill_gain": 8,
+        "kill_loss": 4,
+        "kills": 87,
+        "samples": 1154
+      },
+      "TokeOption": {
+        "chosen_by_parent": 14,
+        "clear_gain": 6,
+        "clear_loss": 9,
+        "clears": 45,
+        "heart_gain": 7,
+        "heart_loss": 9,
+        "kill_gain": 2,
+        "kill_loss": 2,
+        "kills": 6,
+        "samples": 62
+      }
+    },
+    "4": {
+      "DigOption": {
+        "chosen_by_parent": 3,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "clears": 11,
+        "heart_gain": 0,
+        "heart_loss": 0,
+        "kill_gain": 0,
+        "kill_loss": 0,
+        "kills": 1,
+        "samples": 11
+      },
+      "LiftOption": {
+        "chosen_by_parent": 2,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "clears": 18,
+        "heart_gain": 0,
+        "heart_loss": 1,
+        "kill_gain": 1,
+        "kill_loss": 0,
+        "kills": 3,
+        "samples": 18
+      },
+      "RestOption": {
+        "chosen_by_parent": 15,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "clears": 235,
+        "heart_gain": 5,
+        "heart_loss": 13,
+        "kill_gain": 4,
+        "kill_loss": 3,
+        "kills": 20,
+        "samples": 235
+      },
+      "SmithOption": {
+        "chosen_by_parent": 211,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "clears": 218,
+        "heart_gain": 0,
+        "heart_loss": 1,
+        "kill_gain": 1,
+        "kill_loss": 0,
+        "kills": 18,
+        "samples": 218
+      },
+      "TokeOption": {
+        "chosen_by_parent": 7,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "clears": 14,
+        "heart_gain": 0,
+        "heart_loss": 0,
+        "kill_gain": 0,
+        "kill_loss": 0,
+        "kills": 0,
+        "samples": 14
+      }
+    }
+  },
+  "continuation": "wave4",
+  "cross_validation": {
+    "changes": 291,
+    "clear_gain": 26,
+    "clear_loss": 21,
+    "heart_gain": 27,
+    "heart_loss": 19,
+    "kill_gain": 8,
+    "kill_loss": 9
+  },
+  "episodes": 1024,
+  "kind": "camp",
+  "offers": 6727,
+  "profile": "wave4",
+  "repeats": 1,
+  "seed": 681289,
+  "values": {
+    "0": {
+      "DigOption": 0.039067,
+      "LiftOption": 0.014438,
+      "RecallOption": -0.013367,
+      "RestOption": -0.00267,
+      "SmithOption": 0.010192,
+      "TokeOption": 0.000909
+    },
+    "1": {
+      "DigOption": 0.058517,
+      "LiftOption": 0.082624,
+      "RecallOption": -0.013841,
+      "RestOption": -0.005369,
+      "SmithOption": 0.016375,
+      "TokeOption": -0.054871
+    },
+    "2": {
+      "DigOption": 0.032154,
+      "LiftOption": -0.022426,
+      "RecallOption": -0.022112,
+      "RestOption": -0.004023,
+      "SmithOption": 0.016679,
+      "TokeOption": 0.042675
+    },
+    "3": {
+      "DigOption": 0.057193,
+      "LiftOption": 0.007719,
+      "RecallOption": 0.010273,
+      "RestOption": 0.005986,
+      "SmithOption": -0.015376,
+      "TokeOption": 0.003007
+    },
+    "4": {
+      "DigOption": 0.032527,
+      "LiftOption": 0.009969,
+      "RestOption": -0.005312,
+      "SmithOption": 0.008496,
+      "TokeOption": -3.6e-05
+    }
+  }
+}
