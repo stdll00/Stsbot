@@ -16,6 +16,8 @@ from scripts.silent_ascent import A0_PRESETS, RESERVE_PRESETS, Choices
 from stsbot.a20.silent_boss import boss_release
 from stsbot.cli import positive, seed_value
 
+TEMPO_PRESETS = ("wave3", "wave4")
+
 
 def setup(folder, params):
     credit.initialize(folder, None)
@@ -30,6 +32,21 @@ def make_rescue(game, load, folder):
     # decided the first action using the complete online policy.
     follow = load(metadata(game), "silent", folder)
     return SilentRescue(game, lambda obs: credit.selected(obs, follow(obs)))
+
+
+def make_tempo(game, load, folder):
+    from stsbot.a20.silent_tempo import TimeEaterSearch
+
+    follow = load(metadata(game), "silent", folder)
+
+    def select(batch):
+        moves = []
+        for i in range(len(batch["mask"])):
+            obs = {k: v[i] for k, v in batch.items()}
+            moves.append(credit.selected(obs, follow(obs)))
+        return moves
+
+    return TimeEaterSearch(game, select)
 
 
 def run(job):
@@ -49,10 +66,10 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
         release["search"]["spearSearch"] = True
         profile.remove("spear")
     counts = {"moves": [], "elite_searches": 0}
-    rescue = "rescue" in profile
-    if rescue:
-        profile.remove("rescue")
-        counts["rescue"] = []
+    extra = next((k for k in ("rescue", "tempo") if k in profile), None)
+    if extra:
+        profile.remove(extra)
+        counts[extra] = []
     if set(RESERVE_PRESETS).intersection(profile):
         counts["combat"] = []
     prefix = []
@@ -63,7 +80,10 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
 
     def wrap(game, policy):
         rule = Choices(game.schema, "_".join(profile) or "base", gains)
-        fallback = make_rescue(game, credit.load, credit.directory) if rescue else None
+        fallback = None
+        if extra:
+            build = make_rescue if extra == "rescue" else make_tempo
+            fallback = build(game, credit.load, credit.directory)
         step = len(prefix)
         floor = game.schema.col("scalars", "floor")
 
@@ -93,8 +113,10 @@ def play_candidate(arm, level, seed, index, game_seed, before=None):
                 if safe != move and not rule.guard.restrict(obs, safe):
                     # Log only the final override. This also covers a
                     # fallback that restores the original browser choice.
-                    counts["rescue"].append([t, int(move), int(safe)])
-                    return {"rescue": {"action": int(safe)}}
+                    counts[extra].append([t, int(move), int(safe)])
+                    if extra == "rescue":
+                        return {"rescue": {"action": int(safe)}}
+                    return {"guide": int(safe)}
             if move != old:
                 counts["moves"].append([t, old, move])
                 return {"guide": move}
@@ -133,7 +155,9 @@ def main():
         default="a0_spear",
         help="A0 presets: "
         + ", ".join(A0_PRESETS)
-        + ". Append _rescue for threatened turns and _spear for Shield and Spear search"
+        + ". Append _rescue for threatened turns or _tempo for Time Eater on "
+        + ", ".join(TEMPO_PRESETS)
+        + ". Add _spear for Shield and Spear search"
         + " (default: a0_spear)",
     )
     parser.add_argument(
@@ -155,8 +179,11 @@ def main():
     preset = bool(set(parts) & set(A0_PRESETS))
     if args.output is None:
         args.output = Path("runs/silent-a0") if preset else credit.ROOT
-    if preset and args.profile.removesuffix("_spear").removesuffix("_rescue") not in A0_PRESETS:
-        parser.error("Use a single A0 preset with optional _rescue and _spear")
+    base = args.profile.removesuffix("_spear")
+    if "tempo" in parts and base.removesuffix("_tempo") not in TEMPO_PRESETS:
+        parser.error("Use _tempo after one of " + ", ".join(TEMPO_PRESETS))
+    if preset and base.removesuffix("_rescue").removesuffix("_tempo") not in A0_PRESETS:
+        parser.error("Use a single A0 preset with optional _rescue or _tempo, then _spear")
     if "rescue" in parts and not preset:
         parser.error("Rescue requires an A0 preset")
     if preset and args.ladder:
@@ -164,6 +191,7 @@ def main():
     allowed = {
         *A0_PRESETS,
         "rescue",
+        "tempo",
         "route",
         "rest",
         "key",

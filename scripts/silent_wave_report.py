@@ -11,6 +11,7 @@ import numpy as np
 from sts_env import replay_episodes
 
 from scripts.silent_ascent import A0_PRESETS, Choices
+from scripts.silent_ascent_eval import TEMPO_PRESETS, make_rescue, make_tempo
 from scripts.silent_ascent_report import compare, replay
 from scripts.silent_credit_eval import cleared, panel
 from scripts.silent_summit_report import verify_runs
@@ -19,13 +20,16 @@ from stsbot.a20.route import EVENTS
 from stsbot.a20.tactics import VERB
 from stsbot.cli import positive, seed_value
 
-PROFILES = (*A0_PRESETS, *(name + "_rescue" for name in A0_PRESETS))
+PROFILES = (
+    *A0_PRESETS,
+    *(name + "_rescue" for name in A0_PRESETS),
+    *(name + "_tempo" for name in TEMPO_PRESETS),
+)
 
 
-def verify_rescues(rows, guard):
-    """Rebuild each threatened turn and recompute both public simulations."""
+def verify_searches(rows, guard, kind):
+    """Rebuild each overridden decision and recompute the public simulation."""
     from scripts.seed_pages import bundle_students
-    from scripts.silent_ascent_eval import make_rescue
 
     cfg = config_for("silent", ascension=0)
     game = Runs(1, 0, character="silent", ascension=0)
@@ -35,15 +39,15 @@ def verify_rescues(rows, guard):
         folder = Path(temp)
         bundle_students(folder)
         load = runpy.run_path(str(folder / "policy.py"))["load_policy"]
-        rescue = make_rescue(game, load, folder)
+        search = {"rescue": make_rescue, "tempo": make_tempo}[kind](game, load, folder)
         for row in rows:
             actions = row["actions"]
-            log = row["interventions"]["rescue"]
-            if row.get("rescues") != len(log):
+            log = row["interventions"][kind]
+            if kind == "rescue" and row.get("rescues") != len(log):
                 raise ValueError("Wrong number of rescue interventions")
             for step, old, new in log:
                 if step == 0:
-                    raise ValueError("Unexpected rescue at the starting blessing")
+                    raise ValueError(f"Unexpected {kind} at the starting blessing")
                 # Loading the engine state alone leaves Runs.observe() on an
                 # older ring slot. Execute the last prefix action to refresh it.
                 states, _ = replay_episodes(
@@ -55,13 +59,13 @@ def verify_rescues(rows, guard):
                     num_threads=1,
                 )
                 if states[0] is None:
-                    raise ValueError("Invalid rescue prefix")
+                    raise ValueError(f"Invalid {kind} prefix")
                 game.env.load_episode(0, states[0])
                 if game.step([actions[step - 1]])["terminated"][0]:
-                    raise ValueError("Run ended before rescue")
+                    raise ValueError(f"Run ended before {kind}")
                 obs = {k: v[0] for k, v in game.observe().items()}
-                if rescue.choose(obs, old) != new or guard.restrict(obs, new):
-                    raise ValueError("Rescue does not reproduce the logged decision")
+                if search.choose(obs, old) != new or guard.restrict(obs, new):
+                    raise ValueError(f"{kind} does not reproduce the logged decision")
                 counts[str(int(obs["scalars"][floor]))] += 1
     return dict(counts)
 
@@ -137,8 +141,8 @@ def paired(
         raise ValueError("Expected distinct panels and two different profiles")
     schema = Runs(1, 0, character="silent", ascension=0).schema
     arms = (baseline, candidate)
-    if not search and any(name.endswith("_rescue") for name in arms):
-        raise ValueError("Rescue requires a search panel")
+    if not search and any(name.endswith(("_rescue", "_tempo")) for name in arms):
+        raise ValueError("A combat search requires a search panel")
     pooled = {name: [] for name in arms}
     data = {"search": search, "verified": verify, "episodes_per_seed": episodes, "panels": {}}
     for seed in seeds:
@@ -151,12 +155,13 @@ def paired(
             item = group[name] = compare(rows, before)
             if verify:
                 item.update(verify_runs(rows))
-                rule = Choices(schema, name.removesuffix("_rescue"))
+                rule = Choices(schema, name.removesuffix("_rescue").removesuffix("_tempo"))
                 item.update(replay(rows, rule))
-                if name.endswith("_rescue"):
-                    item["rescues_by_floor"] = verify_rescues(rows, rule.guard)
-                elif any("rescue" in r.get("interventions", {}) for r in rows):
-                    raise ValueError("Unexpected rescue intervention log")
+                for kind, key in (("rescue", "rescues_by_floor"), ("tempo", "tempo_by_floor")):
+                    if name.endswith("_" + kind):
+                        item[key] = verify_searches(rows, rule.guard, kind)
+                    elif any(kind in r.get("interventions", {}) for r in rows):
+                        raise ValueError(f"Unexpected {kind} intervention log")
             if name == baseline:
                 before = rows
             pooled[name].extend(rows)
