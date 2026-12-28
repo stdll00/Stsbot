@@ -17,6 +17,7 @@ from scripts.silent_offers import (
     attribution,
     compare,
     describe,
+    first_event_choices,
     fit,
     read_matched,
 )
@@ -24,6 +25,18 @@ from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView
 from stsbot.a20.silent_potions import POTIONS
 from stsbot.a20.tactics import CARDS, RELICS, SOURCE, VERB
+
+
+def test_first_event_skips_forced_steps_and_does_not_count_the_same_room_twice():
+    valid = np.array([False, True, True, True, True, True, True])
+    floor = np.array([2, 2, 2, 2, 5, 6, 7])
+    mask = np.zeros((len(valid), len(VERB)), dtype=bool)
+    a, b = np.flatnonzero(VERB == "CHOOSE_OPTION")[:2]
+    mask[:, a] = True
+    mask[[0, 2, 3, 4, 6], b] = True
+    mask[1, np.flatnonzero(VERB == "SKIP")[0]] = True
+    assert np.flatnonzero(first_event_choices(floor, valid, mask)).tolist() == [2, 4, 6]
+    assert not first_event_choices(floor, ~mask[:, a], mask).any()
 
 
 def record(parent=0):

@@ -28,6 +28,7 @@ KINDS = {
     "rare": "CARD_REWARD",
     "reward": "CARD_REWARD",
     "event": "EVENT",
+    "first_event": "EVENT",
     "neow": "NEOW",
     "shop": "SHOP",
     "camp": "CAMPFIRE",
@@ -192,7 +193,7 @@ def describe(kind, view, obs):
     for k in ("floor", "act", "hp", "max_hp", "energy_master", "deck_size"):
         row[k] = int(state[view.s[k]])
     moves = [int(m) for m in np.flatnonzero(obs["mask"][0]) if VERB[m] == "CHOOSE_OPTION"]
-    if kind == "event":
+    if KINDS[kind] == "EVENT":
         event = EVENTS[state[view.s["event_id"]]]
         names = [f"{event}/{SOURCE[m]}" for m in moves]
     elif kind == "neow":
@@ -206,6 +207,15 @@ def describe(kind, view, obs):
         names = [RELICS[obs["options"][0, SOURCE[m], 1]] for m in moves]
     row.update(choices=moves, names=names)
     return row
+
+
+def first_event_choices(floors, valid, mask):
+    """Keep the first real choice per floor, omitting single-button introductions."""
+    eligible = np.flatnonzero(valid & (mask[:, VERB == "CHOOSE_OPTION"].sum(1) >= 2))
+    keep = np.zeros(len(valid), dtype=bool)
+    _, first = np.unique(floors[eligible], return_index=True)
+    keep[eligible[first]] = True
+    return keep
 
 
 def offers(args, schema, parents, shard):
@@ -237,6 +247,8 @@ def offers(args, schema, parents, shard):
             valid &= ~np.isin(floor, [16, 33, 50])
         if args.kind == "event":
             valid &= np.isin(st[:, s["event_id"]], [EVENTS.index(e) for e in EVENT_SET])
+        if args.kind == "first_event":
+            valid = first_event_choices(floor, valid, obs["mask"])
         if not valid.any():
             continue
         parent = EnvEpisode(cfg, seed)
@@ -494,7 +506,15 @@ def main():
     }
     if args.kind in ("reward", "shop"):
         data["vs_skip"] = attribution(rows, args.kind, against_skip=True)
-    if args.kind in ("reward", "neow", "shop", "camp", "upgrade", "map") or args.profile not in (
+    if args.kind in (
+        "reward",
+        "neow",
+        "shop",
+        "camp",
+        "upgrade",
+        "map",
+        "first_event",
+    ) or args.profile not in (
         "a0",
         "wave",
     ):

@@ -217,6 +217,21 @@ cp "$src/fork-reward-681289-0.jsonl.gz" "$out/"
 python -m scripts.silent_offers reward --profile wave4 --seed 681289 --source "$src" --output "$out" --fit --learn
 ```
 
+## イベントの最初の選択
+
+`first_event` は全イベントを対象とし、各階で選択肢が2つ以上ある最初の判断だけを比較する。導入の「続ける」や、同じ部屋で結果を見てから選ぶ次の行動は集計に含めない。ポーション操作は選択肢の数に含めず、元の方策が実際にイベントの選択肢を選んだ局面だけを使う。従来の `event` は引き続き特定のイベントを対象とする。
+
+同じイベントでも所持金やHPで選択の意味が変わる。集計にはイベント名と選択肢の番号、幕を使うため、個々の状態で変更すべきかは別途検証する必要がある。
+
+```sh
+src=experiments/silent-wave/offers
+out=runs/silent-wave/first-event
+for i in $(seq 0 7); do
+  python -m scripts.silent_offers first_event --profile wave4 --seed 681289 --source "$src" --output "$out" --shards 8 --shard "$i"
+done
+python -m scripts.silent_offers first_event --profile wave4 --seed 681289 --source "$src" --output "$out" --shards 8 --fit
+```
+
 ## 休憩所の行動と強化対象
 
 [全17,926分岐](fork-camp-681289-0.jsonl.gz)のうち、第1～3幕で休憩と鍛冶を両方選べた局面を調べた。元の方策が休憩を選んだ3,047件で鍛冶に変えると第3幕突破が270増・332減。鍛冶を選んだ2,309件で休憩に変えると179増・241減だった。一律にどちらかへ寄せると双方で突破が減る。幕と行動だけの交差検証でも純増は5件にとどまった。
