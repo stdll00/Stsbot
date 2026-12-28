@@ -1,0 +1,510 @@
+{
+  "search": false,
+  "verified": true,
+  "episodes_per_seed": 1024,
+  "panels": {
+    "681300": {
+      "wave3": {
+        "n": 1024,
+        "metrics": {
+          "act2": {
+            "count": 921
+          },
+          "act3": {
+            "count": 690
+          },
+          "floor50": {
+            "count": 627
+          },
+          "clear": {
+            "count": 457
+          },
+          "heart": {
+            "count": 384
+          },
+          "kill": {
+            "count": 51
+          }
+        },
+        "gate": {
+          "clears": 457,
+          "episodes": 1024,
+          "lower95": 0.416098,
+          "promote": false
+        },
+        "bosses": {
+          "33": {
+            "Collector": {
+              "arrivals": 269,
+              "wins": 207
+            },
+            "Champ": {
+              "arrivals": 282,
+              "wins": 236
+            },
+            "Automaton": {
+              "arrivals": 293,
+              "wins": 247
+            }
+          },
+          "50": {
+            "Awakened One": {
+              "arrivals": 225,
+              "wins": 162
+            },
+            "Donu and Deca": {
+              "arrivals": 210,
+              "wins": 167
+            },
+            "Time Eater": {
+              "arrivals": 192,
+              "wins": 128
+            }
+          }
+        },
+        "logged_interventions": {
+          "moves": 23095,
+          "combat": 18613
+        },
+        "milestones": {
+          "emerald_key_by_act1": 921,
+          "emerald_key_by_act2": 923,
+          "first_act_skips": 1199,
+          "act3_burning": 38,
+          "act3_elite_deaths": 8,
+          "act3_burning_deaths": 3,
+          "games_changed": 1024,
+          "ruby_key_by_act1": 387,
+          "ruby_key_by_act2": 567,
+          "boss_fights": 627,
+          "hp_at_boss": 37885,
+          "deck_at_boss": 18373
+        },
+        "interventions": {
+          "MAP": 2657,
+          "CARD_REWARD": 10908,
+          "EVENT": 1524,
+          "DECK_SELECT": 1982,
+          "SHOP": 4444,
+          "BOSS_RELIC": 418,
+          "USE_POTION": 18613,
+          "CAMPFIRE": 932,
+          "COMBAT_TURN": 230
+        }
+      },
+      "wave4": {
+        "n": 1024,
+        "metrics": {
+          "act2": {
+            "count": 955,
+            "gain": 44,
+            "loss": 10,
+            "p": 3.385686e-06
+          },
+          "act3": {
+            "count": 730,
+            "gain": 110,
+            "loss": 70,
+            "p": 0.0035332037
+          },
+          "floor50": {
+            "count": 665,
+            "gain": 122,
+            "loss": 84,
+            "p": 0.0097699829
+          },
+          "clear": {
+            "count": 479,
+            "gain": 123,
+            "loss": 101,
+            "p": 0.16043024
+          },
+          "heart": {
+            "count": 394,
+            "gain": 116,
+            "loss": 106,
+            "p": 0.54591349
+          },
+          "kill": {
+            "count": 46,
+            "gain": 27,
+            "loss": 32,
+            "p": 0.6029232
+          }
+        },
+        "gate": {
+          "clears": 479,
+          "episodes": 1024,
+          "lower95": 0.437389,
+          "promote": false
+        },
+        "bosses": {
+          "33": {
+            "Champ": {
+              "arrivals": 295,
+              "wins": 248
+            },
+            "Collector": {
+              "arrivals": 291,
+              "wins": 230
+            },
+            "Automaton": {
+              "arrivals": 300,
+              "wins": 252
+            }
+          },
+          "50": {
+            "Donu and Deca": {
+              "arrivals": 220,
+              "wins": 176
+            },
+            "Awakened One": {
+              "arrivals": 229,
+              "wins": 171
+            },
+            "Time Eater": {
+              "arrivals": 216,
+              "wins": 132
+            }
+          }
+        },
+        "logged_interventions": {
+          "moves": 23036,
+          "combat": 19426
+        },
+        "milestones": {
+          "emerald_key_by_act1": 932,
+          "emerald_key_by_act2": 934,
+          "ruby_key_by_act1": 388,
+          "ruby_key_by_act2": 565,
+          "first_act_skips": 1027,
+          "act3_burning": 41,
+          "act3_elite_deaths": 14,
+          "act3_burning_deaths": 7,
+          "boss_fights": 665,
+          "hp_at_boss": 39926,
+          "deck_at_boss": 19442,
+          "games_changed": 1024
+        },
+        "interventions": {
+          "MAP": 2702,
+          "CARD_REWARD": 10445,
+          "EVENT": 1566,
+          "DECK_SELECT": 2044,
+          "SHOP": 4597,
+          "BOSS_RELIC": 442,
+          "CAMPFIRE": 961,
+          "USE_POTION": 19426,
+          "COMBAT_TURN": 279
+        }
+      }
+    },
+    "681301": {
+      "wave3": {
+        "n": 1024,
+        "metrics": {
+          "act2": {
+            "count": 909
+          },
+          "act3": {
+            "count": 677
+          },
+          "floor50": {
+            "count": 616
+          },
+          "clear": {
+            "count": 447
+          },
+          "heart": {
+            "count": 374
+          },
+          "kill": {
+            "count": 44
+          }
+        },
+        "gate": {
+          "clears": 447,
+          "episodes": 1024,
+          "lower95": 0.406439,
+          "promote": false
+        },
+        "bosses": {
+          "33": {
+            "Collector": {
+              "arrivals": 265,
+              "wins": 223
+            },
+            "Champ": {
+              "arrivals": 264,
+              "wins": 208
+            },
+            "Automaton": {
+              "arrivals": 303,
+              "wins": 246
+            }
+          },
+          "50": {
+            "Donu and Deca": {
+              "arrivals": 197,
+              "wins": 158
+            },
+            "Time Eater": {
+              "arrivals": 198,
+              "wins": 130
+            },
+            "Awakened One": {
+              "arrivals": 221,
+              "wins": 159
+            }
+          }
+        },
+        "logged_interventions": {
+          "moves": 22903,
+          "combat": 18294
+        },
+        "milestones": {
+          "emerald_key_by_act1": 909,
+          "emerald_key_by_act2": 919,
+          "first_act_skips": 1117,
+          "act3_burning": 45,
+          "act3_elite_deaths": 14,
+          "act3_burning_deaths": 9,
+          "games_changed": 1024,
+          "ruby_key_by_act1": 370,
+          "ruby_key_by_act2": 533,
+          "boss_fights": 616,
+          "hp_at_boss": 37493,
+          "deck_at_boss": 17949
+        },
+        "interventions": {
+          "CARD_REWARD": 10616,
+          "SHOP": 4483,
+          "MAP": 2657,
+          "DECK_SELECT": 1994,
+          "BOSS_RELIC": 434,
+          "EVENT": 1563,
+          "USE_POTION": 18294,
+          "COMBAT_TURN": 259,
+          "CAMPFIRE": 897
+        }
+      },
+      "wave4": {
+        "n": 1024,
+        "metrics": {
+          "act2": {
+            "count": 940,
+            "gain": 39,
+            "loss": 8,
+            "p": 5.5396216e-06
+          },
+          "act3": {
+            "count": 721,
+            "gain": 107,
+            "loss": 63,
+            "p": 0.00091874961
+          },
+          "floor50": {
+            "count": 663,
+            "gain": 119,
+            "loss": 72,
+            "p": 0.0008276084
+          },
+          "clear": {
+            "count": 474,
+            "gain": 133,
+            "loss": 106,
+            "p": 0.092399426
+          },
+          "heart": {
+            "count": 401,
+            "gain": 136,
+            "loss": 109,
+            "p": 0.096497836
+          },
+          "kill": {
+            "count": 60,
+            "gain": 41,
+            "loss": 25,
+            "p": 0.064017504
+          }
+        },
+        "gate": {
+          "clears": 474,
+          "episodes": 1024,
+          "lower95": 0.432546,
+          "promote": false
+        },
+        "bosses": {
+          "33": {
+            "Collector": {
+              "arrivals": 275,
+              "wins": 227
+            },
+            "Champ": {
+              "arrivals": 266,
+              "wins": 227
+            },
+            "Automaton": {
+              "arrivals": 317,
+              "wins": 267
+            }
+          },
+          "50": {
+            "Time Eater": {
+              "arrivals": 209,
+              "wins": 144
+            },
+            "Awakened One": {
+              "arrivals": 234,
+              "wins": 161
+            },
+            "Donu and Deca": {
+              "arrivals": 220,
+              "wins": 169
+            }
+          }
+        },
+        "logged_interventions": {
+          "moves": 22835,
+          "combat": 19325
+        },
+        "milestones": {
+          "emerald_key_by_act1": 923,
+          "emerald_key_by_act2": 928,
+          "first_act_skips": 953,
+          "act3_burning": 44,
+          "act3_elite_deaths": 12,
+          "act3_burning_deaths": 6,
+          "games_changed": 1024,
+          "ruby_key_by_act1": 365,
+          "ruby_key_by_act2": 540,
+          "boss_fights": 663,
+          "hp_at_boss": 40030,
+          "deck_at_boss": 19322
+        },
+        "interventions": {
+          "SHOP": 4714,
+          "CARD_REWARD": 10112,
+          "MAP": 2704,
+          "DECK_SELECT": 2085,
+          "BOSS_RELIC": 450,
+          "EVENT": 1607,
+          "COMBAT_TURN": 234,
+          "CAMPFIRE": 929,
+          "USE_POTION": 19325
+        }
+      }
+    }
+  },
+  "total": {
+    "wave3": {
+      "n": 2048,
+      "metrics": {
+        "act2": {
+          "count": 1830
+        },
+        "act3": {
+          "count": 1367
+        },
+        "floor50": {
+          "count": 1243
+        },
+        "clear": {
+          "count": 904
+        },
+        "heart": {
+          "count": 758
+        },
+        "kill": {
+          "count": 95
+        }
+      },
+      "gate": {
+        "clears": 904,
+        "episodes": 2048,
+        "lower95": 0.42003,
+        "promote": false
+      }
+    },
+    "wave4": {
+      "n": 2048,
+      "metrics": {
+        "act2": {
+          "count": 1895,
+          "gain": 83,
+          "loss": 18,
+          "p": 3.7288032e-11
+        },
+        "act3": {
+          "count": 1451,
+          "gain": 217,
+          "loss": 133,
+          "p": 8.3237013e-06
+        },
+        "floor50": {
+          "count": 1328,
+          "gain": 241,
+          "loss": 156,
+          "p": 2.3272919e-05
+        },
+        "clear": {
+          "count": 953,
+          "gain": 256,
+          "loss": 207,
+          "p": 0.025591765
+        },
+        "heart": {
+          "count": 795,
+          "gain": 252,
+          "loss": 215,
+          "p": 0.095631888
+        },
+        "kill": {
+          "count": 106,
+          "gain": 68,
+          "loss": 57,
+          "p": 0.37116069
+        }
+      },
+      "gate": {
+        "clears": 953,
+        "episodes": 2048,
+        "lower95": 0.443814,
+        "promote": false
+      }
+    }
+  },
+  "first_differences": {
+    "same": 370,
+    "changed": {
+      "CARD_REWARD": {
+        "runs": 1674,
+        "clear_gain": 256,
+        "clear_loss": 207,
+        "kill_gain": 68,
+        "kill_loss": 57
+      },
+      "COMBAT_TURN/18": {
+        "runs": 2,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "kill_gain": 0,
+        "kill_loss": 0
+      },
+      "COMBAT_TURN/22": {
+        "runs": 1,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "kill_gain": 0,
+        "kill_loss": 0
+      },
+      "COMBAT_TURN/42": {
+        "runs": 1,
+        "clear_gain": 0,
+        "clear_loss": 0,
+        "kill_gain": 0,
+        "kill_loss": 0
+      }
+    }
+  }
+}

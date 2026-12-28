@@ -39,22 +39,63 @@ def _event_slot(name, slots, hp, maximum, gold):
 class SilentRoute(SilentRest):
     kinds = ("MAP", "CAMPFIRE", "EVENT")
 
-    def __init__(self, schema):
+    def __init__(
+        self, schema, *, event_choices=None, early_elites=False, learned_map=None, ascension=0
+    ):
         super().__init__(schema)
+        self.ascension = ascension
         self.event = schema.code("decision_kind", "EVENT")
+        self.event_choices = event_choices or {}
+        self.early_elites = early_elites
+        self.learned_map = learned_map
+
+    def _optional_elite(self, obs, prior):
+        """Take an adjacent elite with spare HP, preserving the Act I key route."""
+        state, s = obs["scalars"], self.s
+        act = state[s["act"]]
+        hp, maximum = int(state[s["hp"]]), int(state[s["max_hp"]])
+        if act not in (1, 2) or hp < 38 or 100 * hp < 69 * maximum:
+            return prior
+
+        def path(move, column):
+            return int(obs["paths"][SOURCE[move] + 1, self.p[column]])
+
+        def elite(move):
+            return self.room[path(move, "symbol")] == "ELITE"
+
+        if elite(prior):
+            return prior
+        keep_key = act == 1 and not state[s["emerald_key"]] and path(prior, "green_key") == 1
+        options = [
+            int(a)
+            for a in np.flatnonzero(obs["mask"])
+            if VERB[a] == "CHOOSE_OPTION"
+            and elite(a)
+            and (not keep_key or path(a, "green_key") == 1)
+        ]
+        return max(
+            options,
+            key=lambda a: (path(a, "end_rest_max"), -path(a, "end_elite_min")),
+            default=prior,
+        )
 
     def choose(self, obs, prior):
         state, s = obs["scalars"], self.s
         kind = state[s["decision_kind"]]
         if (
-            state[s["ascension"]] != 0
+            state[s["ascension"]] != self.ascension
             or not state[s["final_act"]]
             or state[s["obs_overflow"]]
             or VERB[prior] != "CHOOSE_OPTION"
         ):
             return prior
         if kind != self.event and not (kind == self.fire and state[s["act"]] == 4):
-            return super().choose(obs, prior)
+            move = super().choose(obs, prior)
+            if self.early_elites and kind == self.map:
+                move = self._optional_elite(obs, move)
+            if self.learned_map and kind == self.map:
+                return self.learned_map.choose(obs, move)
+            return move
         slots = {
             int(SOURCE[a]): int(a)
             for a in np.flatnonzero(obs["mask"])
@@ -65,6 +106,8 @@ class SilentRoute(SilentRest):
         hp, maximum = int(state[s["hp"]]), int(state[s["max_hp"]])
         if kind == self.event:
             name = EVENTS[state[s["event_id"]]]
+            if name in self.event_choices:
+                return slots.get(self.event_choices[name], prior)
             slot = _event_slot(name, slots, hp, maximum, int(state[s["gold"]]))
             return slots.get(slot, prior)
 

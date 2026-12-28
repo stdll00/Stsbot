@@ -1,0 +1,481 @@
+{
+  "games": 256,
+  "profile": "wave4",
+  "records": [
+    {
+      "changed_win": 1,
+      "clock": 10,
+      "credit": 0,
+      "index": 9,
+      "new": "Catalyst",
+      "old": "Footwork",
+      "original_win": 1,
+      "step": 789,
+      "turn": 4
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 22,
+      "new": "Cloak And Dagger",
+      "old": "Masterful Stab",
+      "original_win": 1,
+      "step": 864,
+      "turn": 12
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 43,
+      "new": "Wraith Form v2",
+      "old": "Dash",
+      "original_win": 1,
+      "step": 763,
+      "turn": 9
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 49,
+      "new": "END_TURN",
+      "old": "Strike_G",
+      "original_win": 1,
+      "step": 815,
+      "turn": 7
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 63,
+      "new": "potion/Block Potion",
+      "old": "Deadly Poison",
+      "original_win": 1,
+      "step": 929,
+      "turn": 2
+    },
+    {
+      "changed_win": 0,
+      "clock": 9,
+      "credit": 0,
+      "index": 67,
+      "new": "END_TURN",
+      "old": "Neutralize",
+      "original_win": 0,
+      "step": 841,
+      "turn": 2
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 85,
+      "new": "potion/Block Potion",
+      "old": "After Image",
+      "original_win": 1,
+      "step": 744,
+      "turn": 3
+    },
+    {
+      "changed_win": 0,
+      "clock": 9,
+      "credit": 0,
+      "index": 86,
+      "new": "END_TURN",
+      "old": "Shiv",
+      "original_win": 0,
+      "step": 976,
+      "turn": 3
+    },
+    {
+      "changed_win": 0,
+      "clock": 9,
+      "credit": 0,
+      "index": 89,
+      "new": "Noxious Fumes",
+      "old": "Neutralize",
+      "original_win": 0,
+      "step": 881,
+      "turn": 6
+    },
+    {
+      "changed_win": 0,
+      "clock": 10,
+      "credit": 0,
+      "index": 89,
+      "new": "Strike_G",
+      "old": "Deadly Poison",
+      "original_win": 0,
+      "step": 882,
+      "turn": 6
+    },
+    {
+      "changed_win": 0,
+      "clock": 9,
+      "credit": 0,
+      "index": 89,
+      "new": "END_TURN",
+      "old": "Poisoned Stab",
+      "original_win": 0,
+      "step": 894,
+      "turn": 10
+    },
+    {
+      "changed_win": 0,
+      "clock": 9,
+      "credit": 0,
+      "index": 92,
+      "new": "Adrenaline",
+      "old": "Quick Slash",
+      "original_win": 0,
+      "step": 829,
+      "turn": 2
+    },
+    {
+      "changed_win": 0,
+      "clock": 9,
+      "credit": 0,
+      "index": 92,
+      "new": "Strike_G",
+      "old": "Shiv",
+      "original_win": 0,
+      "step": 869,
+      "turn": 8
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 100,
+      "new": "All Out Attack",
+      "old": "Quick Slash",
+      "original_win": 1,
+      "step": 998,
+      "turn": 1
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 100,
+      "new": "Cloak And Dagger",
+      "old": "All Out Attack",
+      "original_win": 1,
+      "step": 1054,
+      "turn": 16
+    },
+    {
+      "changed_win": 1,
+      "clock": 10,
+      "credit": 0,
+      "index": 100,
+      "new": "Cloak And Dagger",
+      "old": "Defend_G",
+      "original_win": 1,
+      "step": 1069,
+      "turn": 20
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 1,
+      "index": 116,
+      "new": "Blade Dance",
+      "old": "Noxious Fumes",
+      "original_win": 0,
+      "step": 883,
+      "turn": 3
+    },
+    {
+      "changed_win": 1,
+      "clock": 10,
+      "credit": 0,
+      "index": 116,
+      "new": "Noxious Fumes",
+      "old": "Backflip",
+      "original_win": 1,
+      "step": 884,
+      "turn": 3
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 139,
+      "new": "Blur",
+      "old": "Corpse Explosion",
+      "original_win": 1,
+      "step": 751,
+      "turn": 12
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 176,
+      "new": "potion/GhostInAJar",
+      "old": "Noxious Fumes",
+      "original_win": 1,
+      "step": 797,
+      "turn": 3
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 176,
+      "new": "Backflip",
+      "old": "Defend_G",
+      "original_win": 1,
+      "step": 811,
+      "turn": 6
+    },
+    {
+      "changed_win": 1,
+      "clock": 10,
+      "credit": 0,
+      "index": 176,
+      "new": "Defend_G",
+      "old": "A Thousand Cuts",
+      "original_win": 1,
+      "step": 812,
+      "turn": 6
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 197,
+      "new": "potion/Block Potion",
+      "old": "Cloak And Dagger",
+      "original_win": 1,
+      "step": 956,
+      "turn": 2
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 197,
+      "new": "END_TURN",
+      "old": "Shiv",
+      "original_win": 1,
+      "step": 994,
+      "turn": 9
+    },
+    {
+      "changed_win": 1,
+      "clock": 10,
+      "credit": 0,
+      "index": 197,
+      "new": "Backflip",
+      "old": "Skewer",
+      "original_win": 1,
+      "step": 996,
+      "turn": 10
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 198,
+      "new": "Cloak And Dagger",
+      "old": "Bouncing Flask",
+      "original_win": 1,
+      "step": 713,
+      "turn": 4
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 198,
+      "new": "Cloak And Dagger",
+      "old": "Corpse Explosion",
+      "original_win": 1,
+      "step": 727,
+      "turn": 7
+    },
+    {
+      "changed_win": 1,
+      "clock": 10,
+      "credit": 0,
+      "index": 207,
+      "new": "Survivor",
+      "old": "Sucker Punch",
+      "original_win": 1,
+      "step": 1007,
+      "turn": 12
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 220,
+      "new": "PiercingWail",
+      "old": "Shiv",
+      "original_win": 1,
+      "step": 846,
+      "turn": 4
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 228,
+      "new": "potion/Block Potion",
+      "old": "Bouncing Flask",
+      "original_win": 1,
+      "step": 890,
+      "turn": 2
+    },
+    {
+      "changed_win": 0,
+      "clock": 9,
+      "credit": 0,
+      "index": 238,
+      "new": "END_TURN",
+      "old": "Blade Dance",
+      "original_win": 0,
+      "step": 918,
+      "turn": 12
+    },
+    {
+      "changed_win": 0,
+      "clock": 10,
+      "credit": 0,
+      "index": 252,
+      "new": "Catalyst",
+      "old": "Footwork",
+      "original_win": 0,
+      "step": 746,
+      "turn": 3
+    },
+    {
+      "changed_win": 0,
+      "clock": 9,
+      "credit": 0,
+      "index": 252,
+      "new": "Strike_G",
+      "old": "Defend_G",
+      "original_win": 0,
+      "step": 769,
+      "turn": 8
+    },
+    {
+      "changed_win": 1,
+      "clock": 9,
+      "credit": 0,
+      "index": 254,
+      "new": "Backflip",
+      "old": "Defend_G",
+      "original_win": 1,
+      "step": 705,
+      "turn": 13
+    }
+  ],
+  "seed": 681205,
+  "summary": {
+    "by_action": {
+      "Adrenaline": {
+        "decisions": 1,
+        "gains": 0,
+        "losses": 0
+      },
+      "All Out Attack": {
+        "decisions": 1,
+        "gains": 0,
+        "losses": 0
+      },
+      "Backflip": {
+        "decisions": 3,
+        "gains": 0,
+        "losses": 0
+      },
+      "Blade Dance": {
+        "decisions": 1,
+        "gains": 1,
+        "losses": 0
+      },
+      "Blur": {
+        "decisions": 1,
+        "gains": 0,
+        "losses": 0
+      },
+      "Catalyst": {
+        "decisions": 2,
+        "gains": 0,
+        "losses": 0
+      },
+      "Cloak And Dagger": {
+        "decisions": 5,
+        "gains": 0,
+        "losses": 0
+      },
+      "Defend_G": {
+        "decisions": 1,
+        "gains": 0,
+        "losses": 0
+      },
+      "END_TURN": {
+        "decisions": 6,
+        "gains": 0,
+        "losses": 0
+      },
+      "Noxious Fumes": {
+        "decisions": 2,
+        "gains": 0,
+        "losses": 0
+      },
+      "PiercingWail": {
+        "decisions": 1,
+        "gains": 0,
+        "losses": 0
+      },
+      "Strike_G": {
+        "decisions": 3,
+        "gains": 0,
+        "losses": 0
+      },
+      "Survivor": {
+        "decisions": 1,
+        "gains": 0,
+        "losses": 0
+      },
+      "Wraith Form v2": {
+        "decisions": 1,
+        "gains": 0,
+        "losses": 0
+      },
+      "potion/Block Potion": {
+        "decisions": 4,
+        "gains": 0,
+        "losses": 0
+      },
+      "potion/GhostInAJar": {
+        "decisions": 1,
+        "gains": 0,
+        "losses": 0
+      }
+    },
+    "by_clock": {
+      "10": {
+        "decisions": 8,
+        "gains": 0,
+        "losses": 0
+      },
+      "9": {
+        "decisions": 26,
+        "gains": 1,
+        "losses": 0
+      }
+    },
+    "decisions": 34,
+    "fights": 22,
+    "gains": 1,
+    "losses": 0
+  }
+}

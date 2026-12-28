@@ -93,9 +93,16 @@ def branch(rows, profile, floor, plan, trials, turns, device, *, time_only=False
     for row, t in zip(rows, stops, strict=True):
         source = row.get("interventions", {})
         logs.append({k: [v for v in source.get(k, []) if v[0] < t] for k in ("moves", "combat")})
-    if plan == "rollout":
+    if plan in ("rollout", "turns"):
+        simulator = sim
+        if plan == "turns":
+            from scripts.silent_battles import BattleStudent
+
+            simulator = SimpleNamespace(game=game, device=device, infer=BattleStudent(sim, floor))
+            planned = np.full(len(rows), -1)
+            turn = game.schema.col("scalars", "turn")
         search = SilentRollout(
-            sim, floor, CITY_VALUE if floor == 33 else SILENT_VALUE, trials, turns
+            simulator, floor, CITY_VALUE if floor == 33 else SILENT_VALUE, trials, turns
         )
     elif plan == "finisher":
         from stsbot.a20.silent_finisher import SilentFinisher
@@ -120,9 +127,28 @@ def branch(rows, profile, floor, plan, trials, turns, device, *, time_only=False
         moves = prior.copy()
         if plan == "rollout":
             moves = search.choose(live, prior)
+        elif plan == "turns":
+            # Reconsider the plan at most once per turn, after the player has
+            # seen the next hand. Never reuse an imagined draw as a real one.
+            current = obs["scalars"][:, turn]
+            active = (
+                live
+                & (level == floor)
+                & (obs["scalars"][:, rule.kind] == search.combat)
+                & (planned != current)
+                & (obs["mask"].sum(1) > 1)
+            )
+            planned[active] = current[active]
+            moves = search.choose(active, prior)
         elif plan == "finisher":
             for i in np.flatnonzero(live & (level == floor)):
                 moves[i] = finisher.choose({k: v[i] for k, v in obs.items()}, prior[i])
+        # A floor 33 fork can still encounter ordinary Act III fights. Keep
+        # the same potion policy in both arms after leaving the boss room.
+        if rule.reserve:
+            moves = moves.copy()
+            rule.reserve.retry(obs, live, moves, sim.infer)
+            sim.guard.correct(obs, live, moves, sim.infer)
         for i in np.flatnonzero(live & (prior != moves)):
             logs[i]["combat"].append([len(actions[i]), int(prior[i]), int(moves[i])])
         for i in np.flatnonzero(live & np.isin(obs["scalars"][:, rule.kind], list(rule.policies))):
@@ -167,7 +193,12 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("dest", type=Path)
     parser.add_argument("--floor", type=int, choices=(33, 50), default=50)
-    parser.add_argument("--plan", choices=("rollout", "finisher", "none"), default="rollout")
+    parser.add_argument(
+        "--plan",
+        choices=("rollout", "turns", "finisher", "none"),
+        default="rollout",
+        help="rollout searches every choice, turns searches once per turn",
+    )
     parser.add_argument("--profile", default="rest_draft")
     parser.add_argument(
         "--time-eater", action="store_true", help="Only branch against Time Eater on floor 50"

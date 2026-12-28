@@ -28,6 +28,8 @@ python -m scripts.silent_ascent_eval --game 2X35EV6090LZK
 python -m scripts.silent_ascent --game 4Z8883R2KZSYF --device cpu
 ```
 
+[サイレント A0 の追加実験](experiments/silent-wave/README.md)では、先読みなしの同じ2,048ランで第3幕突破が `a0` の677回から、ポーションを温存して幽霊議会を断る `wave` で801回、ボスレリックの選択を学習して店と覆面の盗賊の判断を変えた `wave2` で875回（42.7%）に増えた。心臓撃破は49 → 58 → 76回。上の1行目では `--game` の前に `wave2_spear`、2行目では `wave2` を指定すると試せる。
+
 ## ウォッチャーの心臓戦に勝ち筋はあるか
 
 [同じデッキ・HP・初手で手順を探した結果](experiments/watcher-lines/README.md)、保存した408戦のうち元の10勝に加えて26敗で勝ち筋を再現できた。記録の山札順も使った事後探索を含む。公開情報だけで毎手先読みした場合は14勝、別の268戦でも14勝だった。いずれも心臓に到達した後の比較。

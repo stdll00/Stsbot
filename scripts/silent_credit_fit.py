@@ -90,29 +90,74 @@ def read(folder, seed, shards):
     return rows
 
 
-def fit(rows, ridge=32):
+def _products(rows, ids, target, encode, dimensions):
     # Center both X and Y within each offer. This removes the intercept for
     # that exact starting deck, encounter history, health and future world.
-    matrix = [design(r) for r in rows]
-    keys = sorted({k for group in matrix for x in group for k in x})
+    gram = np.zeros((len(ids), len(ids)))
+    cross = np.zeros((len(ids), dimensions))
+    for start in range(0, len(rows), 384):
+        block = rows[start : start + 384]
+        n = sum(len(r["choices"]) for r in block)
+        x = np.zeros((n, len(ids)))
+        y = np.zeros((n, dimensions))
+        i = 0
+        for row in block:
+            first = i
+            for _, features in zip(row["choices"], encode(row), strict=True):
+                for k, v in features.items():
+                    x[i, ids[k]] = v
+                i += 1
+            if i - first < 2:
+                raise ValueError("Expected at least two alternatives")
+            y[first:i] = target(row)
+            weight = np.sqrt(len(row["worlds"]) / (i - first - 1))
+            for part in (x[first:i], y[first:i]):
+                part -= part.mean(0)
+                part *= weight
+        gram += x.T @ x
+        cross += x.T @ y
+    return gram, cross
+
+
+def fit_folds(
+    groups,
+    ridge,
+    *,
+    target=targets,
+    importance=IMPORTANCE,
+    encode=design,
+    decimals=9,
+    history=(),
+    history_weight=1.0,
+):
+    """Fit each fold with optional, disjoint earlier observations shared by all folds."""
+    if not np.isfinite(history_weight) or history_weight <= 0:
+        raise ValueError("Expected a finite positive history weight")
+    keys = sorted({k for rows in (*groups, history) for r in rows for x in encode(r) for k in x})
     ids = {k: j for j, k in enumerate(keys)}
-    n = sum(map(len, matrix))
-    x = np.zeros((n, len(ids)))
-    y = np.zeros((n, len(METRICS)))
-    i = 0
-    for row, group in zip(rows, matrix, strict=True):
-        start = i
-        for features in group:
-            for k, v in features.items():
-                x[i, ids[k]] = v
-            i += 1
-        y[start:i] = targets(row)
-        weight = np.sqrt(len(row["worlds"]) / (len(group) - 1))
-        for part in (x[start:i], y[start:i]):
-            part -= part.mean(0)
-            part *= weight
-    beta = np.linalg.solve(x.T @ x + ridge * np.eye(len(ids)), x.T @ y)
-    return {key: round(float(v), 9) for key, v in zip(keys, beta @ IMPORTANCE, strict=True)}
+    products = [_products(rows, ids, target, encode, len(importance)) for rows in groups]
+    if history:
+        prior_xx, prior_xy = _products(history, ids, target, encode, len(importance))
+
+    def solve(held_out):
+        gram = ridge * np.eye(len(ids))
+        cross = np.zeros((len(ids), len(importance)))
+        if history:
+            gram += history_weight * prior_xx
+            cross += history_weight * prior_xy
+        for index, (xx, xy) in enumerate(products):
+            if index != held_out:
+                gram += xx
+                cross += xy
+        values = np.linalg.solve(gram, cross) @ importance
+        return {key: round(float(v), decimals) for key, v in zip(keys, values, strict=True)}
+
+    folds = [solve(i) for i in range(len(groups))] if len(groups) > 1 else []
+    return folds, solve(None)
+
+
+def fit(rows, ridge=32, **kwargs):
+    return fit_folds([list(rows)], ridge, **kwargs)[1]
 
 
 def measure(rows, policy):

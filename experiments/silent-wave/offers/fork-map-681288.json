@@ -1,0 +1,304 @@
+{
+  "branches": 36237,
+  "by_action": {
+    "1": {
+      "ELITE": {
+        "chosen_by_parent": 378,
+        "clear_gain": 35,
+        "clear_loss": 42,
+        "clears": 278,
+        "heart_gain": 39,
+        "heart_loss": 35,
+        "kill_gain": 11,
+        "kill_loss": 7,
+        "kills": 34,
+        "samples": 634
+      },
+      "EMERALD": {
+        "chosen_by_parent": 489,
+        "clear_gain": 3,
+        "clear_loss": 2,
+        "clears": 222,
+        "heart_gain": 2,
+        "heart_loss": 3,
+        "kill_gain": 1,
+        "kill_loss": 0,
+        "kills": 24,
+        "samples": 509
+      },
+      "EVENT": {
+        "chosen_by_parent": 1171,
+        "clear_gain": 240,
+        "clear_loss": 293,
+        "clears": 1170,
+        "heart_gain": 241,
+        "heart_loss": 262,
+        "kill_gain": 67,
+        "kill_loss": 64,
+        "kills": 119,
+        "samples": 2711
+      },
+      "MONSTER": {
+        "chosen_by_parent": 2162,
+        "clear_gain": 834,
+        "clear_loss": 960,
+        "clears": 2959,
+        "heart_gain": 809,
+        "heart_loss": 921,
+        "kill_gain": 191,
+        "kill_loss": 171,
+        "kills": 342,
+        "samples": 7116
+      },
+      "REST": {
+        "chosen_by_parent": 674,
+        "clear_gain": 78,
+        "clear_loss": 95,
+        "clears": 539,
+        "heart_gain": 77,
+        "heart_loss": 94,
+        "kill_gain": 27,
+        "kill_loss": 20,
+        "kills": 64,
+        "samples": 1223
+      },
+      "SHOP": {
+        "chosen_by_parent": 646,
+        "clear_gain": 38,
+        "clear_loss": 53,
+        "clears": 361,
+        "heart_gain": 37,
+        "heart_loss": 50,
+        "kill_gain": 10,
+        "kill_loss": 10,
+        "kills": 37,
+        "samples": 861
+      },
+      "TREASURE": {
+        "chosen_by_parent": 310,
+        "clear_gain": 49,
+        "clear_loss": 51,
+        "clears": 278,
+        "heart_gain": 48,
+        "heart_loss": 51,
+        "kill_gain": 10,
+        "kill_loss": 9,
+        "kills": 26,
+        "samples": 662
+      }
+    },
+    "2": {
+      "ELITE": {
+        "chosen_by_parent": 611,
+        "clear_gain": 24,
+        "clear_loss": 45,
+        "clears": 434,
+        "heart_gain": 27,
+        "heart_loss": 41,
+        "kill_gain": 8,
+        "kill_loss": 8,
+        "kills": 50,
+        "samples": 892
+      },
+      "EMERALD": {
+        "chosen_by_parent": 1,
+        "clear_gain": 2,
+        "clear_loss": 2,
+        "clears": 3,
+        "heart_gain": 2,
+        "heart_loss": 2,
+        "kill_gain": 1,
+        "kill_loss": 0,
+        "kills": 1,
+        "samples": 10
+      },
+      "EVENT": {
+        "chosen_by_parent": 1846,
+        "clear_gain": 147,
+        "clear_loss": 141,
+        "clears": 1406,
+        "heart_gain": 150,
+        "heart_loss": 136,
+        "kill_gain": 30,
+        "kill_loss": 33,
+        "kills": 126,
+        "samples": 2769
+      },
+      "MONSTER": {
+        "chosen_by_parent": 1361,
+        "clear_gain": 727,
+        "clear_loss": 967,
+        "clears": 3192,
+        "heart_gain": 721,
+        "heart_loss": 925,
+        "kill_gain": 211,
+        "kill_loss": 205,
+        "kills": 382,
+        "samples": 6730
+      },
+      "REST": {
+        "chosen_by_parent": 845,
+        "clear_gain": 60,
+        "clear_loss": 65,
+        "clears": 626,
+        "heart_gain": 56,
+        "heart_loss": 65,
+        "kill_gain": 10,
+        "kill_loss": 22,
+        "kills": 59,
+        "samples": 1226
+      },
+      "SHOP": {
+        "chosen_by_parent": 643,
+        "clear_gain": 41,
+        "clear_loss": 27,
+        "clears": 435,
+        "heart_gain": 35,
+        "heart_loss": 27,
+        "kill_gain": 9,
+        "kill_loss": 11,
+        "kills": 51,
+        "samples": 848
+      },
+      "TREASURE": {
+        "chosen_by_parent": 339,
+        "clear_gain": 37,
+        "clear_loss": 48,
+        "clears": 345,
+        "heart_gain": 43,
+        "heart_loss": 51,
+        "kill_gain": 11,
+        "kill_loss": 7,
+        "kills": 32,
+        "samples": 726
+      }
+    },
+    "3": {
+      "ELITE": {
+        "chosen_by_parent": 5,
+        "clear_gain": 61,
+        "clear_loss": 113,
+        "clears": 454,
+        "heart_gain": 85,
+        "heart_loss": 104,
+        "kill_gain": 32,
+        "kill_loss": 30,
+        "kills": 62,
+        "samples": 732
+      },
+      "EVENT": {
+        "chosen_by_parent": 1281,
+        "clear_gain": 66,
+        "clear_loss": 89,
+        "clears": 1361,
+        "heart_gain": 84,
+        "heart_loss": 111,
+        "kill_gain": 27,
+        "kill_loss": 27,
+        "kills": 159,
+        "samples": 1926
+      },
+      "MONSTER": {
+        "chosen_by_parent": 1342,
+        "clear_gain": 289,
+        "clear_loss": 528,
+        "clears": 3092,
+        "heart_gain": 358,
+        "heart_loss": 510,
+        "kill_gain": 124,
+        "kill_loss": 150,
+        "kills": 328,
+        "samples": 4789
+      },
+      "REST": {
+        "chosen_by_parent": 793,
+        "clear_gain": 5,
+        "clear_loss": 10,
+        "clears": 598,
+        "heart_gain": 9,
+        "heart_loss": 7,
+        "kill_gain": 3,
+        "kill_loss": 1,
+        "kills": 60,
+        "samples": 857
+      },
+      "SHOP": {
+        "chosen_by_parent": 386,
+        "clear_gain": 15,
+        "clear_loss": 28,
+        "clears": 378,
+        "heart_gain": 27,
+        "heart_loss": 29,
+        "kill_gain": 8,
+        "kill_loss": 10,
+        "kills": 41,
+        "samples": 556
+      },
+      "TREASURE": {
+        "chosen_by_parent": 218,
+        "clear_gain": 22,
+        "clear_loss": 35,
+        "clears": 306,
+        "heart_gain": 26,
+        "heart_loss": 33,
+        "kill_gain": 13,
+        "kill_loss": 8,
+        "kills": 46,
+        "samples": 460
+      }
+    }
+  },
+  "continuation": "wave3",
+  "cross_validation": {
+    "changes": 1008,
+    "clear_gain": 144,
+    "clear_loss": 151,
+    "heart_gain": 143,
+    "heart_loss": 155,
+    "kill_gain": 47,
+    "kill_loss": 46
+  },
+  "episodes": 1024,
+  "kind": "map",
+  "offers": 15501,
+  "profile": "wave3",
+  "repeats": 1,
+  "seed": 681288,
+  "values": {
+    "0": {
+      "ELITE": -0.02266,
+      "EMERALD": 0.100424,
+      "EVENT": 0.017422,
+      "MONSTER": -0.017473,
+      "REST": 0.038064,
+      "SHOP": 0.026419,
+      "TREASURE": 0.0
+    },
+    "1": {
+      "ELITE": 0.025559,
+      "EMERALD": 0.115509,
+      "EVENT": -0.002807,
+      "MONSTER": -0.012911,
+      "REST": 0.028874,
+      "SHOP": -0.012536,
+      "TREASURE": 0.0
+    },
+    "2": {
+      "ELITE": -0.020395,
+      "EMERALD": 0.079121,
+      "EVENT": 0.015778,
+      "MONSTER": -0.016048,
+      "REST": 0.034875,
+      "SHOP": 0.046159,
+      "TREASURE": -0.0
+    },
+    "3": {
+      "ELITE": -0.069684,
+      "EVENT": 0.048557,
+      "MONSTER": -0.026468,
+      "REST": 0.058214,
+      "SHOP": 0.058359,
+      "TREASURE": 0.0
+    }
+  }
+}

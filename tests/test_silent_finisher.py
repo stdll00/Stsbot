@@ -7,9 +7,9 @@ from sts_env import replay_episodes
 
 from scripts.silent_credit_eval import ROOT
 from stsbot.a20.environment import Runs, config_for
-from stsbot.a20.silent_finisher import MONSTER, SilentFinisher
+from stsbot.a20.silent_finisher import MONSTER, SilentFinisher, TimeWarp
 from stsbot.a20.silent_lethal import POWER, TARGET
-from stsbot.a20.tactics import CARDS, SOURCE
+from stsbot.a20.tactics import CARDS, SOURCE, VERB
 
 
 @pytest.fixture(scope="module")
@@ -90,3 +90,72 @@ def test_defer_to_policy_on_other_floors_kills_and_hidden_information(recorded):
         assert policy.choose(obs, prior) == prior
         for key, table in before.items():
             np.testing.assert_array_equal(obs[key], table)
+
+
+@pytest.fixture(scope="module")
+def clock():
+    return TimeWarp(Runs(1, 0, character="silent", ascension=0).schema)
+
+
+def test_time_warp_last_play_reduces_hp_loss_in_the_engine(recorded, clock):
+    _, obs, prior, first = recorded(16, 878)
+    _, _, _, other = recorded(16, 878)
+    action = clock.choose(obs, prior)
+    assert obs["mask"][action] and action != prior
+    assert not first.step(prior) and not other.step(action)
+    hp = clock.s["hp"]
+    assert first.observation()["scalars"][0, hp] < other.observation()["scalars"][0, hp]
+
+
+def test_avoid_overriding_visible_lethal_with_poison_and_enemy_block(recorded, clock):
+    _, obs, prior, _ = recorded(16, 878)
+    obs["monsters"][0, clock.armor] = 1
+    obs["monsters"][0, clock.hp] = obs["hand_dmg"][SOURCE[prior], 0] + 3
+    assert clock.choose(obs, prior) == prior
+    obs["monsters"][0, clock.hp] += 1
+    assert clock.choose(obs, prior) != prior
+
+
+def test_reset_needs_enough_distinct_affordable_cards(recorded, clock):
+    _, obs, prior, _ = recorded(16, 878)
+    end = int(np.flatnonzero(VERB == "END_TURN")[0])
+    plays = [a for a in np.flatnonzero(obs["mask"]) if VERB[a] == "PLAY"]
+    other = next(a for a in plays if SOURCE[a] != SOURCE[prior])
+    obs["mask"][:] = 0
+    obs["mask"][[end, prior, other]] = 1
+    state, s = obs["scalars"], clock.s
+    state[s["incoming_max"]] = 0
+    state[s["hp"]] = 50
+    state[s["energy"]] = 1
+    for move in (prior, other):
+        obs["cards"][SOURCE[move], 0] = CARDS.index("Strike_G")
+        obs["cards"][SOURCE[move], clock.cost] = 1
+    effects = obs["powers"]
+    ix = effects[:, 1] == POWER.index("Time Warp")
+    effects[ix, 2] = 10
+    assert clock.choose(obs, end) == end
+    state[s["energy"]] = 2
+    assert clock.choose(obs, end) in (prior, other)
+    obs["mask"][other] = 0
+    assert clock.choose(obs, end) == end
+    effects[ix, 2] = 11
+    assert clock.choose(obs, end) == prior
+    state[s["hp"]] = state[s["incoming_max"]] = 1
+    state[s["block"]] = 0
+    assert clock.choose(obs, end) == end
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("floor", 33),
+        ("ascension", 20),
+        ("runic_dome", 1),
+        ("obs_overflow", 1),
+        ("free_kill_plays_0", 1),
+    ],
+)
+def test_time_warp_ignores_ineligible_turns(recorded, clock, field, value):
+    _, obs, prior, _ = recorded(16, 878)
+    obs["scalars"][clock.s[field]] = value
+    assert clock.choose(obs, prior) == prior

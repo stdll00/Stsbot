@@ -92,8 +92,24 @@ def pick_reward(offer, prior):
 
 
 class SilentA0Draft(SilentDraft):
+    def __init__(self, schema, *, policy=None, progress=None):
+        super().__init__(schema)
+        self.policy = policy
+        self.progress = progress
+
     def choose(self, obs, prior):
         if obs["scalars"][self.kind] != self.reward:
             return prior
         offer = self.view.describe({k: v[None] for k, v in obs.items()}, 0)
-        return pick_reward(offer, prior) if offer else prior
+        if not offer:
+            return prior
+        move = pick_reward(offer, prior)
+        if self.policy is None or offer["floor"] in (16, 33):
+            return move
+        from .silent_credit import recommend
+
+        move = recommend(offer, move, self.policy)[0]
+        # The second model was trained on parents already using the first.
+        if self.progress is not None and offer["act"] <= 3 and offer["floor"] != 50:
+            move = recommend(offer, move, self.progress)[0]
+        return move

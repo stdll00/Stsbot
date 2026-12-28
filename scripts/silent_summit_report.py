@@ -17,7 +17,7 @@ from stsbot.cli import seed_value
 
 def check_log(row, mask):
     used = set()
-    for key in ("moves", "combat"):
+    for key in ("moves", "combat", "rescue", "tempo"):
         previous = -1
         for t, old, new in row.get("interventions", {}).get(key, []):
             if (
@@ -55,13 +55,16 @@ def check_fork(row, control, floor, start):
         start is None
         or row.get("fork") != start
         or row["actions"][:start] != control["actions"][:start]
-        or any(prefix(row, key) != prefix(control, key) for key in ("moves", "combat"))
+        or any(
+            prefix(row, key) != prefix(control, key)
+            for key in ("moves", "combat", "rescue", "tempo")
+        )
     ):
         raise ValueError(f"Wrong floor {floor} prefix at game {row['index']}")
 
 
-def verify_runs(rows, control=None, fork=None):
-    game = Runs(1, 0, character="silent", ascension=0)
+def verify_runs(rows, control=None, fork=None, *, ascension=0):
+    game = Runs(1, 0, character="silent", ascension=ascension)
     schema = game.schema
     s = {c.name: c.offset for c in schema["scalars"].columns}
     potion = schema.col("potions", "potion_id")
@@ -75,7 +78,7 @@ def verify_runs(rows, control=None, fork=None):
         if any(type(a) is not int for a in actions) or np.any(np.diff(offsets) == 0):
             raise ValueError("Expected nonempty action lists of integers")
         args = (
-            config_for("silent", ascension=0),
+            config_for("silent", ascension=ascension),
             [int(r["game_seed"]) for r in group],
             actions,
             offsets,
@@ -105,8 +108,11 @@ def verify_runs(rows, control=None, fork=None):
             check_log(row, obs["mask"][part])
             for key in ("moves", "combat"):
                 interventions[key] += len(row.get("interventions", {}).get(key, []))
+            for key in ("rescue", "tempo"):
+                if key in row.get("interventions", {}):
+                    interventions[key] += len(row["interventions"][key])
             if "heart_start_hp" in row:
-                at = np.flatnonzero(levels == 55)
+                at = np.flatnonzero(levels == (56 if ascension == 20 else 55))
                 heart = (
                     (
                         int(st[at[0], s["hp"]]),

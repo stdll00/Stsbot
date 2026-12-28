@@ -1,0 +1,256 @@
+{
+  "seed": 681235,
+  "games": 1024,
+  "trials": 12,
+  "policy": {
+    "Champ": {
+      "minimum": 1,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 83,
+          "gain": 10,
+          "loss": 7
+        },
+        {
+          "minimum": 2,
+          "changes": 45,
+          "gain": 4,
+          "loss": 5
+        },
+        {
+          "minimum": 3,
+          "changes": 23,
+          "gain": 2,
+          "loss": 3
+        },
+        {
+          "minimum": 4,
+          "changes": 8,
+          "gain": 1,
+          "loss": 0
+        },
+        {
+          "minimum": 5,
+          "changes": 3,
+          "gain": 1,
+          "loss": 0
+        },
+        {
+          "minimum": 6,
+          "changes": 1,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 7,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 8,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 9,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 10,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 11,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 12,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 13,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    },
+    "Automaton": {
+      "minimum": 1,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 116,
+          "gain": 21,
+          "loss": 11
+        },
+        {
+          "minimum": 2,
+          "changes": 65,
+          "gain": 15,
+          "loss": 7
+        },
+        {
+          "minimum": 3,
+          "changes": 35,
+          "gain": 12,
+          "loss": 4
+        },
+        {
+          "minimum": 4,
+          "changes": 15,
+          "gain": 7,
+          "loss": 2
+        },
+        {
+          "minimum": 5,
+          "changes": 7,
+          "gain": 4,
+          "loss": 1
+        },
+        {
+          "minimum": 6,
+          "changes": 3,
+          "gain": 2,
+          "loss": 1
+        },
+        {
+          "minimum": 7,
+          "changes": 2,
+          "gain": 1,
+          "loss": 1
+        },
+        {
+          "minimum": 8,
+          "changes": 2,
+          "gain": 1,
+          "loss": 1
+        },
+        {
+          "minimum": 9,
+          "changes": 2,
+          "gain": 1,
+          "loss": 1
+        },
+        {
+          "minimum": 10,
+          "changes": 1,
+          "gain": 1,
+          "loss": 0
+        },
+        {
+          "minimum": 11,
+          "changes": 1,
+          "gain": 1,
+          "loss": 0
+        },
+        {
+          "minimum": 12,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 13,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    },
+    "Time Eater": {
+      "minimum": 13,
+      "grid": [
+        {
+          "minimum": 1,
+          "changes": 67,
+          "gain": 4,
+          "loss": 5
+        },
+        {
+          "minimum": 2,
+          "changes": 38,
+          "gain": 2,
+          "loss": 5
+        },
+        {
+          "minimum": 3,
+          "changes": 25,
+          "gain": 1,
+          "loss": 4
+        },
+        {
+          "minimum": 4,
+          "changes": 12,
+          "gain": 1,
+          "loss": 3
+        },
+        {
+          "minimum": 5,
+          "changes": 6,
+          "gain": 0,
+          "loss": 3
+        },
+        {
+          "minimum": 6,
+          "changes": 3,
+          "gain": 0,
+          "loss": 1
+        },
+        {
+          "minimum": 7,
+          "changes": 1,
+          "gain": 0,
+          "loss": 1
+        },
+        {
+          "minimum": 8,
+          "changes": 1,
+          "gain": 0,
+          "loss": 1
+        },
+        {
+          "minimum": 9,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 10,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 11,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 12,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        },
+        {
+          "minimum": 13,
+          "changes": 0,
+          "gain": 0,
+          "loss": 0
+        }
+      ]
+    }
+  }
+}
