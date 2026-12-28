@@ -11,7 +11,10 @@ import torch
 
 from scripts.silent_battles import BattleStudent, entrances
 from scripts.silent_credit_train import Simulator
-from scripts.silent_offers import attribution, compare, fit, read_matched
+from scripts.silent_offers import attribution, compare, describe, fit, read_matched
+from stsbot.a20.environment import Runs
+from stsbot.a20.silent_credit import RewardView
+from stsbot.a20.tactics import SOURCE
 
 
 def record(parent=0):
@@ -59,6 +62,36 @@ def test_action_credit_includes_skip_and_counts_both_directions():
     assert data["neutral"]["clear_gain"] == data["neutral"]["kill_loss"] == 1
 
 
+def test_reward_credit_against_skip_is_independent_of_the_original_choice():
+    row = record()
+    row["prior"] = 34
+    ordinary = attribution([row], "reward")["2"]
+    vs_skip = attribution([row], "reward", against_skip=True)["2"]
+    assert ordinary["neutral"]["kill_loss"] == 1
+    assert "skip" not in vs_skip
+    assert vs_skip["good"]["chosen_by_parent"] == 1
+    assert vs_skip["good"]["clear_gain"] == vs_skip["good"]["kill_gain"] == 1
+    assert vs_skip["neutral"]["clear_gain"] == 1
+    assert vs_skip["neutral"]["kill_loss"] == 0
+
+
+def test_neow_labels_include_public_drawbacks_and_exclude_the_greeting():
+    game = Runs(1, 0, character="silent", ascension=0)
+    view = RewardView(game.schema)
+    obs = game.observe()
+    assert describe("neow", view, obs) is None
+    game.step(obs["mask"].argmax(1))
+    obs = game.observe()
+    offer = describe("neow", view, obs)
+    assert len(offer["names"]) == 4
+    assert offer["names"][-1] == "BOSS_RELIC/NONE"
+    assert offer["names"][2].split("/")[1] not in ("", "NONE")
+    obs["mask"][0, offer["choices"][2]] = 0
+    remaining = describe("neow", view, obs)
+    assert remaining["names"] == offer["names"][:2] + offer["names"][3:]
+    assert SOURCE[remaining["choices"][-1]] == 3
+
+
 def test_checked_labels_reject_bad_prefix_and_changed_rng(tmp_path):
     path = tmp_path / "rows.jsonl.gz"
     row = record()
@@ -94,10 +127,13 @@ def test_checked_labels_reject_bad_prefix_and_changed_rng(tmp_path):
             load(other)
 
 
-@pytest.mark.parametrize("kind", ["event", "relic", "rare"])
-def test_archived_offer_tables_are_derived_from_matched_outcomes(kind):
+@pytest.mark.parametrize(
+    ("kind", "seed"),
+    [("event", 681284), ("relic", 681284), ("rare", 681284), ("reward", 681286), ("neow", 681287)],
+)
+def test_archived_offer_tables_are_derived_from_matched_outcomes(kind, seed):
     root = Path("experiments/silent-wave/offers")
-    prefix = f"fork-{kind}-681284"
+    prefix = f"fork-{kind}-{seed}"
     summary = json.loads((root / f"{prefix}.json").read_text(encoding="utf8"))
     with gzip.open(root / f"{prefix}-0.jsonl.gz", "rt", encoding="utf8") as stream:
         rows = list(map(json.loads, stream))
@@ -106,6 +142,8 @@ def test_archived_offer_tables_are_derived_from_matched_outcomes(kind):
     assert attribution(rows, kind) == summary["by_action"]
     assert fit(rows, kind) == summary["values"]
     assert compare(rows, kind) == summary["cross_validation"]
+    if kind == "reward":
+        assert attribution(rows, kind, against_skip=True) == summary["vs_skip"]
 
 
 @torch.inference_mode()

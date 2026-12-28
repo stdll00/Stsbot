@@ -15,12 +15,18 @@ from scripts.silent_ascent import Choices
 from scripts.silent_battles import BattleStudent, training_runs
 from scripts.silent_credit_train import Simulator, siblings, simulate
 from stsbot.a20.environment import Runs, config_for
-from stsbot.a20.route import EVENTS
+from stsbot.a20.route import COST, EVENTS, NEOW
 from stsbot.a20.silent_credit import RewardView
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
-KINDS = {"relic": "BOSS_RELIC", "rare": "CARD_REWARD", "reward": "CARD_REWARD", "event": "EVENT"}
+KINDS = {
+    "relic": "BOSS_RELIC",
+    "rare": "CARD_REWARD",
+    "reward": "CARD_REWARD",
+    "event": "EVENT",
+    "neow": "NEOW",
+}
 EVENT_SET = (
     "MindBloom",
     "Winding Halls",
@@ -31,12 +37,16 @@ EVENT_SET = (
 )
 
 
+def continuation_profile(profile):
+    return "wave" if profile == "a0" else profile
+
+
 class Continuation(Simulator):
     """Pack legal moves for training only. Evaluate policies separately on unmodified runs."""
 
     def __init__(self, args):
         super().__init__(args)
-        self.rule = Choices(self.game.schema, "wave")
+        self.rule = Choices(self.game.schema, continuation_profile(args.profile))
         self.student = BattleStudent(self)
 
     def infer(self, obs):
@@ -70,6 +80,13 @@ def describe(kind, view, obs):
     if kind == "event":
         event = EVENTS[state[view.s["event_id"]]]
         names = [f"{event}/{SOURCE[m]}" for m in moves]
+    elif kind == "neow":
+        options = obs["options"][0]
+        # Keep the cost in the label. The same rare blessing can have
+        # different drawbacks in different games.
+        names = [f"{NEOW[options[SOURCE[m], 1]]}/{COST[options[SOURCE[m], 2]]}" for m in moves]
+        if any(n.startswith("/") for n in names):
+            return None
     else:
         names = [RELICS[obs["options"][0, SOURCE[m], 1]] for m in moves]
     row.update(choices=moves, names=names)
@@ -160,6 +177,8 @@ def outcomes(world):
 
 
 def stage(row, kind):
+    if kind == "neow":
+        return "start"
     return str(row["act"] if kind in ("reward", "event") else row["floor"])
 
 
@@ -189,21 +208,24 @@ def differences(counts, before, after):
         counts[key + "_loss"] += int(after[j] < before[j])
 
 
-def attribution(rows, kind):
-    """Show both directions of a win flip, including the cost of replacing the prior."""
+def attribution(rows, kind, *, against_skip=False):
+    """Measure both directions of a win flip against one choice in the same offer."""
     data = {}
     for row in rows:
         group = data.setdefault(stage(row, kind), {})
         prior = row["choices"].index(row["prior"])
+        reference = row["names"].index("") if against_skip else prior
         for world in row["worlds"]:
             y = outcomes(world)
             for i, name in enumerate(row["names"]):
+                if against_skip and i == reference:
+                    continue
                 counts = group.setdefault(name or "skip", Counter())
                 counts["samples"] += 1
                 counts["chosen_by_parent"] += int(i == prior)
                 counts["clears"] += y[i][0]
                 counts["kills"] += y[i][2]
-                differences(counts, y[prior], y[i])
+                differences(counts, y[reference], y[i])
     return data
 
 
@@ -233,7 +255,7 @@ def main():
     p.add_argument("kind", choices=KINDS)
     p.add_argument("--seed", type=seed_value, default=681284)
     p.add_argument("--source", type=Path, required=True)
-    p.add_argument("--profile", choices=("a0", "wave"), default="a0")
+    p.add_argument("--profile", choices=("a0", "wave", "wave2"), default="a0")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--games", type=positive, default=1024)
     p.add_argument("--repeats", type=int, choices=range(1, 9), default=1)
@@ -278,6 +300,10 @@ def main():
         "by_action": attribution(rows, args.kind),
         "values": fit(rows, args.kind),
     }
+    if args.kind == "reward":
+        data["vs_skip"] = attribution(rows, args.kind, against_skip=True)
+    if args.kind in ("reward", "neow") or args.profile == "wave2":
+        data["continuation"] = continuation_profile(args.profile)
     (args.output / f"{prefix}.json").write_text(
         json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf8"
     )
