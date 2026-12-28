@@ -195,14 +195,24 @@ python -m scripts.silent_wave_report --root runs/silent-wave --seeds 681300 6813
 
 [`wave3_spear` の全件再生と集計](search3.json)では、第3幕突破は41増・44減（47.07%、p=0.828）。先読みなしで見えた改善はこの2群の合計では再現しなかった。最初の行動差が経路だった283ランで41増・43減、50階の戦闘だった17ランで1減。残り212ランは行動が一致した。これは最初に違いが出た場面による分類なので、その一手だけの効果は分からない。
 
+| 同じ群で `wave3_spear` → `wave4_spear` | 第3幕到達 | 50階到達 | 第3幕突破 | 心臓到達 | 心臓撃破 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 681205 | 181 → 193 | 156 → 174 | 126 → 138 | 117 → 132 | 16 → 18 |
+| 761994 | 171 → 182 | 151 → 168 | 115 → 121 | 105 → 112 | 13 → 17 |
+| 計512ラン | 352 → 375 | 307 → 342 | 241 → 259 | 222 → 244 | 29 → 35 |
+
+[`wave4_spear` の全件再生と集計](search4.json)では、第3幕突破は74増・56減（50.59%、p=0.136）、心臓撃破は24増・18減（p=0.441）。通常報酬の変更で両群とも増えたが、突破率の95% Wilson下限は46.27%だった。行動が異なる437ランはすべて最初の差がカード報酬だった。先読みなしの2,048ランでは、変更した[一手ごとの勝敗の寄与](offers/README.md#どの報酬選択が勝敗に寄与したか)も別途調べた。
+
 ```sh
 python -m scripts.silent_wave_report --seeds 681205 761994 --episodes 256 --search --control-root experiments/silent-a0 --verify
 python -m scripts.silent_wave_report --baseline wave --candidate wave2 --seeds 681205 761994 --episodes 256 --search --verify --changes
 python -m scripts.silent_wave_report --baseline wave2 --candidate wave3 --seeds 681205 761994 --episodes 256 --search --verify --changes
+python -m scripts.silent_wave_report --baseline wave3 --candidate wave4 --seeds 681205 761994 --episodes 256 --search --verify --changes
 for seed in 681205 761994; do
   python -m scripts.silent_ascent_eval wave_spear --episodes 256 --seed "$seed" --output runs/silent-wave
   python -m scripts.silent_ascent_eval wave2_spear --episodes 256 --seed "$seed" --output runs/silent-wave
   python -m scripts.silent_ascent_eval wave3_spear --episodes 256 --seed "$seed" --output runs/silent-wave
+  python -m scripts.silent_ascent_eval wave4_spear --episodes 256 --seed "$seed" --output runs/silent-wave
 done
 ```
 
