@@ -1,0 +1,6192 @@
+{
+  "legal": 4364,
+  "wins": 8,
+  "rescued": 5,
+  "forks": 37,
+  "won_at_fork": 0,
+  "picked_wide": 4,
+  "picked_if_rescored": 25,
+  "shared": {
+    "samples": {
+      "missing": 83,
+      "live": 11,
+      "loss_only": 17
+    },
+    "live_in_at_least_one": 9,
+    "live_in_all": 1
+  },
+  "wide": {
+    "samples": {
+      "live": 21,
+      "missing": 69,
+      "loss_only": 21
+    },
+    "live_in_at_least_one": 13,
+    "live_in_all": 2
+  },
+  "isolated": {
+    "samples": {
+      "live": 72,
+      "loss_only": 39
+    },
+    "live_in_at_least_one": 29,
+    "live_in_all": 16
+  },
+  "cases": [
+    {
+      "seed": "7902074621318225599",
+      "legal": 140,
+      "wins": 3,
+      "turns": [
+        1,
+        3
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "6409422334953596739",
+      "legal": 77,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "5285447191273682778",
+      "legal": 111,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "8940703752376051039",
+      "legal": 103,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "6014861972494799938",
+      "legal": 102,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "2759806142883371197",
+      "legal": 164,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "7936434136900844477",
+      "legal": 76,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "5819193333027507417",
+      "legal": 174,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "5056409224158373417",
+      "legal": 163,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "3492713728505805077",
+      "legal": 80,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "1460637644365481899",
+      "legal": 137,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "1800265415598321838",
+      "legal": 116,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "7916345439948881638",
+      "legal": 103,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "218901782568424179",
+      "legal": 70,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "2527749353534631879",
+      "legal": 120,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "4346385719983257517",
+      "legal": 105,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "8628689458654738099",
+      "legal": 145,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "5238161514815389819",
+      "legal": 94,
+      "wins": 2,
+      "turns": [
+        1
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "1914755788750910479",
+      "legal": 139,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "7417417036143562798",
+      "legal": 104,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "941938016177632877",
+      "legal": 68,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "820043878115352877",
+      "legal": 133,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "16258702343531211975",
+      "legal": 95,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "11435780031304532747",
+      "legal": 224,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "16571009774443861744",
+      "legal": 78,
+      "wins": 1,
+      "turns": [
+        2
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "9886459722494012913",
+      "legal": 261,
+      "wins": 1,
+      "turns": [
+        3
+      ],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "16753721786301798225",
+      "legal": 127,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "13837969727857251194",
+      "legal": 64,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "16461073673250207260",
+      "legal": 60,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "11449145979907748346",
+      "legal": 75,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "9333674247653977681",
+      "legal": 229,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "11617906719180043975",
+      "legal": 160,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "16843703588526179228",
+      "legal": 106,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "12071248364781623625",
+      "legal": 126,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "16619572691598330238",
+      "legal": 97,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "14338167579637724329",
+      "legal": 75,
+      "wins": 0,
+      "turns": [],
+      "won_at_fork": 0
+    },
+    {
+      "seed": "13527708560477848034",
+      "legal": 63,
+      "wins": 1,
+      "turns": [
+        1
+      ],
+      "won_at_fork": 0
+    }
+  ],
+  "branches": [
+    {
+      "seed": "7902074621318225599",
+      "hp": 64,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 23,
+      "name": "Wallop+>CorruptHeart",
+      "alternative": 50,
+      "target": "Vault+",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -329.91,
+          -452.35,
+          -432.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            328,
+            250,
+            229
+          ],
+          "depth_duplicate": [
+            24,
+            38,
+            58
+          ],
+          "carry_width": [
+            102,
+            83,
+            118
+          ],
+          "carry_duplicate": [
+            0,
+            22,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            0,
+            0,
+            0
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            1,
+            1,
+            1
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "missing",
+          "live"
+        ],
+        "scores": [
+          -447.91,
+          null,
+          -400.91
+        ],
+        "regret": 99.833,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            65,
+            51,
+            96
+          ],
+          "depth_duplicate": [
+            0,
+            4,
+            23
+          ],
+          "carry_width": [
+            39,
+            28,
+            56
+          ],
+          "carry_duplicate": [
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -353.91,
+          -478.35,
+          -368.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            278,
+            187,
+            196
+          ],
+          "depth_duplicate": [
+            33,
+            35,
+            84
+          ],
+          "carry_width": [
+            85,
+            42,
+            98
+          ],
+          "carry_duplicate": [
+            3,
+            36,
+            1
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "6409422334953596739",
+      "hp": 20,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 30,
+      "name": "Eruption>CorruptHeart",
+      "alternative": 78,
+      "target": "ColorlessPotion",
+      "selected": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2919.0,
+          -2920.0,
+          -2891.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            213,
+            495,
+            399
+          ],
+          "depth_duplicate": [
+            14,
+            14,
+            7
+          ],
+          "carry_width": [
+            13,
+            13,
+            13
+          ],
+          "carry_duplicate": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            11,
+            11,
+            11
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            1,
+            1,
+            1
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            34,
+            27,
+            27
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            4,
+            3,
+            3
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2891.0,
+          -2894.0,
+          -2904.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            493,
+            831,
+            454
+          ],
+          "depth_duplicate": [
+            26,
+            12,
+            19
+          ],
+          "carry_width": [
+            76,
+            86,
+            63
+          ],
+          "carry_duplicate": [
+            5,
+            3,
+            18
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "5285447191273682778",
+      "hp": 50,
+      "step": 8,
+      "turn": 2,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 2,
+      "name": "Smite>CorruptHeart",
+      "alternative": 16,
+      "target": "LessonLearned+>CorruptHeart",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -155.7,
+          -28.41,
+          -20.41
+        ],
+        "regret": 6.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            4,
+            13,
+            16
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            2,
+            2,
+            2
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -160.7,
+          -128.85,
+          -55.91
+        ],
+        "regret": 52.98,
+        "rank": 5,
+        "cuts": {
+          "depth_width": [
+            1,
+            13,
+            13
+          ],
+          "depth_duplicate": [
+            1,
+            0,
+            0
+          ],
+          "carry_width": [
+            0,
+            0,
+            0
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -160.7,
+          -24.91,
+          -55.91
+        ],
+        "regret": 19.5,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            1,
+            21,
+            17
+          ],
+          "depth_duplicate": [
+            1,
+            0,
+            0
+          ],
+          "carry_width": [
+            0,
+            0,
+            0
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -160.7,
+          -24.91,
+          -40.41
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            0,
+            22,
+            26
+          ],
+          "depth_duplicate": [
+            1,
+            2,
+            4
+          ],
+          "carry_width": [
+            0,
+            0,
+            0
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "8940703752376051039",
+      "hp": 68,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 44,
+      "name": "WheelKick>CorruptHeart",
+      "alternative": 51,
+      "target": "Tantrum>CorruptHeart",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -336.91,
+          -442.85,
+          -361.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            221,
+            264,
+            270
+          ],
+          "depth_duplicate": [
+            73,
+            114,
+            100
+          ],
+          "carry_width": [
+            149,
+            166,
+            137
+          ],
+          "carry_duplicate": [
+            15,
+            61,
+            69
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            21,
+            3,
+            27
+          ],
+          "depth_duplicate": [
+            4,
+            3,
+            5
+          ],
+          "carry_width": [
+            26,
+            2,
+            21
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            17,
+            5,
+            24
+          ],
+          "depth_duplicate": [
+            8,
+            4,
+            9
+          ],
+          "carry_width": [
+            34,
+            4,
+            27
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -399.91,
+          -2435.0,
+          -189.41
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            154,
+            129,
+            228
+          ],
+          "depth_duplicate": [
+            70,
+            117,
+            108
+          ],
+          "carry_width": [
+            117,
+            104,
+            139
+          ],
+          "carry_duplicate": [
+            28,
+            58,
+            18
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "6014861972494799938",
+      "hp": 18,
+      "step": 8,
+      "turn": 2,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 8,
+      "name": "Miracle+",
+      "alternative": 23,
+      "target": "Tantrum+>CorruptHeart",
+      "selected": {
+        "status": [
+          "live",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -531.0,
+          -2807.0,
+          -2861.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            118,
+            241,
+            219
+          ],
+          "depth_duplicate": [
+            13,
+            48,
+            7
+          ],
+          "carry_width": [
+            93,
+            75,
+            74
+          ],
+          "carry_duplicate": [
+            0,
+            1,
+            3
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            16,
+            16,
+            16
+          ],
+          "depth_duplicate": [
+            8,
+            8,
+            8
+          ],
+          "carry_width": [
+            7,
+            7,
+            7
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            21,
+            22,
+            21
+          ],
+          "depth_duplicate": [
+            16,
+            16,
+            16
+          ],
+          "carry_width": [
+            14,
+            14,
+            14
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -528.5,
+          -2844.0,
+          -2850.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            87,
+            369,
+            292
+          ],
+          "depth_duplicate": [
+            40,
+            93,
+            28
+          ],
+          "carry_width": [
+            79,
+            67,
+            73
+          ],
+          "carry_duplicate": [
+            3,
+            4,
+            5
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "2759806142883371197",
+      "hp": 59,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 71,
+      "name": "LiquidBronze",
+      "alternative": 57,
+      "target": "Vigilance",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -178.4,
+          -181.85,
+          -179.4
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            669,
+            594,
+            386
+          ],
+          "depth_duplicate": [
+            49,
+            54,
+            19
+          ],
+          "carry_width": [
+            256,
+            304,
+            240
+          ],
+          "carry_duplicate": [
+            2,
+            3,
+            3
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            34,
+            34,
+            34
+          ],
+          "depth_duplicate": [
+            8,
+            8,
+            8
+          ],
+          "carry_width": [
+            8,
+            8,
+            6
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            49,
+            60,
+            47
+          ],
+          "depth_duplicate": [
+            14,
+            14,
+            12
+          ],
+          "carry_width": [
+            14,
+            16,
+            12
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -178.4,
+          -198.85,
+          -179.4
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            681,
+            556,
+            416
+          ],
+          "depth_duplicate": [
+            50,
+            38,
+            29
+          ],
+          "carry_width": [
+            252,
+            262,
+            248
+          ],
+          "carry_duplicate": [
+            4,
+            0,
+            3
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "7936434136900844477",
+      "hp": 2,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 112,
+      "name": "Adaptation+",
+      "alternative": 239,
+      "target": "CONFIRM",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -323.91,
+          -293.85,
+          -123.55
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            87,
+            513,
+            200
+          ],
+          "depth_duplicate": [
+            19,
+            43,
+            32
+          ],
+          "carry_width": [
+            33,
+            139,
+            128
+          ],
+          "carry_duplicate": [
+            3,
+            18,
+            7
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -360.91,
+          null,
+          null
+        ],
+        "regret": 129.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            223,
+            108,
+            75
+          ],
+          "depth_duplicate": [
+            9,
+            3,
+            3
+          ],
+          "carry_width": [
+            78,
+            49,
+            47
+          ],
+          "carry_duplicate": [
+            10,
+            2,
+            1
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -359.91,
+          null,
+          null
+        ],
+        "regret": 134.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            268,
+            189,
+            176
+          ],
+          "depth_duplicate": [
+            9,
+            8,
+            8
+          ],
+          "carry_width": [
+            123,
+            82,
+            118
+          ],
+          "carry_duplicate": [
+            15,
+            4,
+            11
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -340.41,
+          -2642.0,
+          -240.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            295,
+            581,
+            291
+          ],
+          "depth_duplicate": [
+            24,
+            61,
+            25
+          ],
+          "carry_width": [
+            128,
+            182,
+            191
+          ],
+          "carry_duplicate": [
+            15,
+            25,
+            32
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "5819193333027507417",
+      "hp": 86,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 123,
+      "name": "Finesse",
+      "alternative": 121,
+      "target": "Transmutation",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -123.35,
+          -125.35,
+          -107.05
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            389,
+            403,
+            451
+          ],
+          "depth_duplicate": [
+            46,
+            25,
+            52
+          ],
+          "carry_width": [
+            214,
+            216,
+            197
+          ],
+          "carry_duplicate": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            337,
+            297,
+            258
+          ],
+          "depth_duplicate": [
+            9,
+            8,
+            9
+          ],
+          "carry_width": [
+            102,
+            56,
+            35
+          ],
+          "carry_duplicate": [
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            675,
+            919,
+            487
+          ],
+          "depth_duplicate": [
+            36,
+            24,
+            17
+          ],
+          "carry_width": [
+            238,
+            229,
+            75
+          ],
+          "carry_duplicate": [
+            15,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -159.35,
+          -229.35,
+          -130.41
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            769,
+            923,
+            809
+          ],
+          "depth_duplicate": [
+            49,
+            19,
+            45
+          ],
+          "carry_width": [
+            292,
+            274,
+            255
+          ],
+          "carry_duplicate": [
+            11,
+            12,
+            5
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "5056409224158373417",
+      "hp": 16,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 122,
+      "name": "Secret Technique",
+      "alternative": 123,
+      "target": "Panacea",
+      "selected": {
+        "status": [
+          "live",
+          "missing",
+          "live"
+        ],
+        "scores": [
+          -453.41,
+          null,
+          -448.55
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            94,
+            40,
+            129
+          ],
+          "depth_duplicate": [
+            19,
+            1,
+            10
+          ],
+          "carry_width": [
+            69,
+            10,
+            135
+          ],
+          "carry_duplicate": [
+            61,
+            0,
+            2
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -564.91,
+          null,
+          null
+        ],
+        "regret": 153.833,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            57,
+            36,
+            103
+          ],
+          "depth_duplicate": [
+            3,
+            2,
+            7
+          ],
+          "carry_width": [
+            21,
+            11,
+            35
+          ],
+          "carry_duplicate": [
+            7,
+            0,
+            4
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -544.91,
+          null,
+          null
+        ],
+        "regret": 147.167,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            104,
+            103,
+            137
+          ],
+          "depth_duplicate": [
+            8,
+            10,
+            21
+          ],
+          "carry_width": [
+            48,
+            44,
+            52
+          ],
+          "carry_duplicate": [
+            33,
+            2,
+            5
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -544.91,
+          -517.0,
+          -302.5
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            106,
+            192,
+            193
+          ],
+          "depth_duplicate": [
+            27,
+            35,
+            47
+          ],
+          "carry_width": [
+            77,
+            83,
+            91
+          ],
+          "carry_duplicate": [
+            67,
+            26,
+            17
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "3492713728505805077",
+      "hp": 66,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 29,
+      "name": "Fasting2",
+      "alternative": 15,
+      "target": "Evaluate+",
+      "selected": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -340.73,
+          -2441.0,
+          -236.73
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            89,
+            91,
+            261
+          ],
+          "depth_duplicate": [
+            6,
+            5,
+            23
+          ],
+          "carry_width": [
+            81,
+            79,
+            218
+          ],
+          "carry_duplicate": [
+            1,
+            9,
+            2
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "loss_only",
+          "missing"
+        ],
+        "scores": [
+          null,
+          -3000.0,
+          null
+        ],
+        "regret": 190.0,
+        "rank": 7,
+        "cuts": {
+          "depth_width": [
+            7,
+            10,
+            7
+          ],
+          "depth_duplicate": [
+            2,
+            2,
+            2
+          ],
+          "carry_width": [
+            13,
+            9,
+            13
+          ],
+          "carry_duplicate": [
+            1,
+            3,
+            1
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "loss_only",
+          "missing"
+        ],
+        "scores": [
+          null,
+          -3000.0,
+          null
+        ],
+        "regret": 190.0,
+        "rank": 7,
+        "cuts": {
+          "depth_width": [
+            38,
+            32,
+            33
+          ],
+          "depth_duplicate": [
+            3,
+            3,
+            3
+          ],
+          "carry_width": [
+            20,
+            18,
+            20
+          ],
+          "carry_duplicate": [
+            5,
+            5,
+            5
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -239.23,
+          -300.95,
+          -187.73
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            359,
+            309,
+            384
+          ],
+          "depth_duplicate": [
+            21,
+            25,
+            16
+          ],
+          "carry_width": [
+            155,
+            162,
+            121
+          ],
+          "carry_duplicate": [
+            8,
+            8,
+            10
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "1460637644365481899",
+      "hp": 65,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 58,
+      "name": "Eruption>CorruptHeart",
+      "alternative": 8,
+      "target": "SpiritShield",
+      "selected": {
+        "status": [
+          "missing",
+          "live",
+          "live"
+        ],
+        "scores": [
+          null,
+          -319.85,
+          -284.58
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            81,
+            245,
+            107
+          ],
+          "depth_duplicate": [
+            1,
+            26,
+            20
+          ],
+          "carry_width": [
+            50,
+            124,
+            42
+          ],
+          "carry_duplicate": [
+            0,
+            29,
+            20
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            31,
+            35,
+            29
+          ],
+          "depth_duplicate": [
+            0,
+            1,
+            0
+          ],
+          "carry_width": [
+            12,
+            7,
+            8
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "live",
+          "missing"
+        ],
+        "scores": [
+          -298.0,
+          -317.85,
+          null
+        ],
+        "regret": 61.333,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            102,
+            295,
+            63
+          ],
+          "depth_duplicate": [
+            7,
+            38,
+            3
+          ],
+          "carry_width": [
+            80,
+            166,
+            19
+          ],
+          "carry_duplicate": [
+            8,
+            16,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -280.0,
+          -317.85,
+          -279.58
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            267,
+            363,
+            232
+          ],
+          "depth_duplicate": [
+            35,
+            47,
+            53
+          ],
+          "carry_width": [
+            200,
+            193,
+            129
+          ],
+          "carry_duplicate": [
+            18,
+            18,
+            21
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "1800265415598321838",
+      "hp": 66,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 29,
+      "name": "Omniscience+",
+      "alternative": 8,
+      "target": "Vigilance+",
+      "selected": {
+        "status": [
+          "loss_only",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -2474.0,
+          30.45,
+          -22.87
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            621,
+            394,
+            202
+          ],
+          "depth_duplicate": [
+            126,
+            82,
+            23
+          ],
+          "carry_width": [
+            75,
+            216,
+            168
+          ],
+          "carry_duplicate": [
+            0,
+            6,
+            1
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            18,
+            18,
+            18
+          ],
+          "depth_duplicate": [
+            1,
+            1,
+            1
+          ],
+          "carry_width": [
+            4,
+            4,
+            4
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            20,
+            20,
+            20
+          ],
+          "depth_duplicate": [
+            2,
+            2,
+            2
+          ],
+          "carry_width": [
+            5,
+            5,
+            5
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -2474.0,
+          137.95,
+          22.13
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            626,
+            385,
+            257
+          ],
+          "depth_duplicate": [
+            150,
+            108,
+            19
+          ],
+          "carry_width": [
+            101,
+            208,
+            169
+          ],
+          "carry_duplicate": [
+            1,
+            15,
+            8
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "7916345439948881638",
+      "hp": 26,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 116,
+      "name": "FlurryOfBlows+",
+      "alternative": 112,
+      "target": "Eruption+",
+      "selected": {
+        "status": [
+          "loss_only",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          -2403.0,
+          null,
+          -2384.0
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            560,
+            32,
+            451
+          ],
+          "depth_duplicate": [
+            56,
+            1,
+            153
+          ],
+          "carry_width": [
+            61,
+            9,
+            42
+          ],
+          "carry_duplicate": [
+            2,
+            0,
+            1
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            33,
+            60,
+            80
+          ],
+          "depth_duplicate": [
+            9,
+            2,
+            6
+          ],
+          "carry_width": [
+            18,
+            12,
+            21
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 4,
+        "cuts": {
+          "depth_width": [
+            152,
+            84,
+            110
+          ],
+          "depth_duplicate": [
+            19,
+            3,
+            11
+          ],
+          "carry_width": [
+            77,
+            13,
+            30
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2443.0,
+          -2752.0,
+          -2513.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            859,
+            915,
+            538
+          ],
+          "depth_duplicate": [
+            151,
+            50,
+            168
+          ],
+          "carry_width": [
+            214,
+            107,
+            168
+          ],
+          "carry_duplicate": [
+            7,
+            0,
+            9
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "218901782568424179",
+      "hp": 38,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 15,
+      "name": "Omniscience+",
+      "alternative": 58,
+      "target": "Tantrum+>CorruptHeart",
+      "selected": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2296.0,
+          -2676.0,
+          -2263.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            541,
+            255,
+            568
+          ],
+          "depth_duplicate": [
+            66,
+            30,
+            62
+          ],
+          "carry_width": [
+            78,
+            80,
+            105
+          ],
+          "carry_duplicate": [
+            16,
+            6,
+            8
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            7,
+            7,
+            7
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            1,
+            1,
+            1
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            16,
+            16,
+            16
+          ],
+          "depth_duplicate": [
+            1,
+            1,
+            1
+          ],
+          "carry_width": [
+            3,
+            3,
+            3
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2780.0,
+          -2816.0,
+          -2740.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            237,
+            213,
+            245
+          ],
+          "depth_duplicate": [
+            41,
+            44,
+            62
+          ],
+          "carry_width": [
+            79,
+            73,
+            78
+          ],
+          "carry_duplicate": [
+            5,
+            5,
+            6
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "2527749353534631879",
+      "hp": 57,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 111,
+      "name": "BattleHymn+",
+      "alternative": 112,
+      "target": "Nirvana+",
+      "selected": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -186.55,
+          null,
+          null
+        ],
+        "regret": 116.667,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            277,
+            50,
+            130
+          ],
+          "depth_duplicate": [
+            30,
+            0,
+            1
+          ],
+          "carry_width": [
+            123,
+            28,
+            59
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          null,
+          -2540.0,
+          -116.91
+        ],
+        "regret": 131.667,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            93,
+            210,
+            350
+          ],
+          "depth_duplicate": [
+            10,
+            27,
+            48
+          ],
+          "carry_width": [
+            52,
+            143,
+            127
+          ],
+          "carry_duplicate": [
+            1,
+            3,
+            4
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -162.55,
+          -295.73,
+          -116.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            461,
+            718,
+            649
+          ],
+          "depth_duplicate": [
+            68,
+            126,
+            96
+          ],
+          "carry_width": [
+            132,
+            308,
+            211
+          ],
+          "carry_duplicate": [
+            1,
+            5,
+            7
+          ]
+        }
+      },
+      "picked_wide": true,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -186.55,
+          -250.5,
+          -127.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            419,
+            530,
+            525
+          ],
+          "depth_duplicate": [
+            50,
+            91,
+            70
+          ],
+          "carry_width": [
+            218,
+            239,
+            227
+          ],
+          "carry_duplicate": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "4346385719983257517",
+      "hp": 82,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 111,
+      "name": "AscendersBane",
+      "alternative": 239,
+      "target": "CONFIRM",
+      "selected": {
+        "status": [
+          "loss_only",
+          "live",
+          "missing"
+        ],
+        "scores": [
+          -2380.0,
+          -100.5,
+          null
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            245,
+            341,
+            57
+          ],
+          "depth_duplicate": [
+            28,
+            19,
+            1
+          ],
+          "carry_width": [
+            70,
+            52,
+            8
+          ],
+          "carry_duplicate": [
+            1,
+            9,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "live"
+        ],
+        "scores": [
+          null,
+          null,
+          374.5
+        ],
+        "regret": 116.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            52,
+            47,
+            452
+          ],
+          "depth_duplicate": [
+            3,
+            4,
+            58
+          ],
+          "carry_width": [
+            14,
+            11,
+            149
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            5
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "live"
+        ],
+        "scores": [
+          null,
+          null,
+          374.5
+        ],
+        "regret": 116.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            102,
+            65,
+            754
+          ],
+          "depth_duplicate": [
+            8,
+            9,
+            115
+          ],
+          "carry_width": [
+            44,
+            17,
+            271
+          ],
+          "carry_duplicate": [
+            3,
+            0,
+            8
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -2363.0,
+          178.0,
+          374.5
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            300,
+            536,
+            566
+          ],
+          "depth_duplicate": [
+            45,
+            80,
+            71
+          ],
+          "carry_width": [
+            226,
+            213,
+            186
+          ],
+          "carry_duplicate": [
+            6,
+            6,
+            3
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "8628689458654738099",
+      "hp": 9,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 111,
+      "name": "Scrawl",
+      "alternative": 113,
+      "target": "Defend_P+",
+      "selected": {
+        "status": [
+          "loss_only",
+          "live",
+          "missing"
+        ],
+        "scores": [
+          -2537.0,
+          -480.3,
+          null
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            870,
+            732,
+            143
+          ],
+          "depth_duplicate": [
+            44,
+            78,
+            4
+          ],
+          "carry_width": [
+            166,
+            98,
+            19
+          ],
+          "carry_duplicate": [
+            4,
+            8,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          null,
+          null,
+          -2828.0
+        ],
+        "regret": 116.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            107,
+            275,
+            294
+          ],
+          "depth_duplicate": [
+            7,
+            12,
+            30
+          ],
+          "carry_width": [
+            63,
+            45,
+            38
+          ],
+          "carry_duplicate": [
+            0,
+            10,
+            1
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            170,
+            257,
+            131
+          ],
+          "depth_duplicate": [
+            8,
+            14,
+            5
+          ],
+          "carry_width": [
+            97,
+            47,
+            22
+          ],
+          "carry_duplicate": [
+            9,
+            8,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "live",
+          "loss_only"
+        ],
+        "scores": [
+          -2589.0,
+          -453.85,
+          -2554.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            767,
+            1229,
+            941
+          ],
+          "depth_duplicate": [
+            31,
+            76,
+            56
+          ],
+          "carry_width": [
+            228,
+            257,
+            86
+          ],
+          "carry_duplicate": [
+            9,
+            13,
+            2
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "5238161514815389819",
+      "hp": 29,
+      "step": 4,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 16,
+      "name": "WheelKick+>CorruptHeart",
+      "alternative": 23,
+      "target": "CarveReality>CorruptHeart",
+      "selected": {
+        "status": [
+          "missing",
+          "live",
+          "live"
+        ],
+        "scores": [
+          null,
+          -345.0,
+          -308.5
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            94,
+            456,
+            293
+          ],
+          "depth_duplicate": [
+            17,
+            95,
+            70
+          ],
+          "carry_width": [
+            81,
+            130,
+            145
+          ],
+          "carry_duplicate": [
+            0,
+            20,
+            27
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "loss_only",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -2604.0,
+          null,
+          null
+        ],
+        "regret": 116.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            227,
+            24,
+            25
+          ],
+          "depth_duplicate": [
+            43,
+            4,
+            2
+          ],
+          "carry_width": [
+            75,
+            6,
+            5
+          ],
+          "carry_duplicate": [
+            6,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "loss_only",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -2605.0,
+          null,
+          null
+        ],
+        "regret": 117.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            157,
+            44,
+            43
+          ],
+          "depth_duplicate": [
+            38,
+            11,
+            7
+          ],
+          "carry_width": [
+            51,
+            12,
+            13
+          ],
+          "carry_duplicate": [
+            2,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -2604.0,
+          -345.0,
+          -308.5
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            297,
+            462,
+            288
+          ],
+          "depth_duplicate": [
+            58,
+            90,
+            64
+          ],
+          "carry_width": [
+            152,
+            132,
+            157
+          ],
+          "carry_duplicate": [
+            6,
+            21,
+            27
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "1914755788750910479",
+      "hp": 57,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 16,
+      "name": "FearNoEvil+>CorruptHeart",
+      "alternative": 30,
+      "target": "CutThroughFate+>CorruptHeart",
+      "selected": {
+        "status": [
+          "live",
+          "loss_only",
+          "missing"
+        ],
+        "scores": [
+          -559.41,
+          -2634.0,
+          null
+        ],
+        "regret": 60.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            94,
+            349,
+            93
+          ],
+          "depth_duplicate": [
+            20,
+            93,
+            12
+          ],
+          "carry_width": [
+            104,
+            156,
+            78
+          ],
+          "carry_duplicate": [
+            3,
+            6,
+            2
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "live"
+        ],
+        "scores": [
+          null,
+          null,
+          -566.91
+        ],
+        "regret": 116.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            23,
+            71,
+            143
+          ],
+          "depth_duplicate": [
+            4,
+            5,
+            13
+          ],
+          "carry_width": [
+            20,
+            15,
+            71
+          ],
+          "carry_duplicate": [
+            1,
+            1,
+            2
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -553.41,
+          -2659.0,
+          -454.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            350,
+            791,
+            690
+          ],
+          "depth_duplicate": [
+            39,
+            64,
+            45
+          ],
+          "carry_width": [
+            186,
+            297,
+            304
+          ],
+          "carry_duplicate": [
+            6,
+            7,
+            6
+          ]
+        }
+      },
+      "picked_wide": true,
+      "isolated": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -607.41,
+          -2659.0,
+          -454.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            270,
+            597,
+            473
+          ],
+          "depth_duplicate": [
+            17,
+            38,
+            20
+          ],
+          "carry_width": [
+            181,
+            231,
+            223
+          ],
+          "carry_duplicate": [
+            6,
+            6,
+            6
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "7417417036143562798",
+      "hp": 3,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 111,
+      "name": "Fasting2+",
+      "alternative": 115,
+      "target": "FlyingSleeves+",
+      "selected": {
+        "status": [
+          "missing",
+          "missing",
+          "live"
+        ],
+        "scores": [
+          null,
+          null,
+          -421.0
+        ],
+        "regret": 116.667,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            22,
+            16,
+            428
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            82
+          ],
+          "carry_width": [
+            4,
+            2,
+            265
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2915.0,
+          -3282.0,
+          -2996.0
+        ],
+        "regret": 220.0,
+        "rank": 4,
+        "cuts": {
+          "depth_width": [
+            25,
+            102,
+            19
+          ],
+          "depth_duplicate": [
+            1,
+            14,
+            0
+          ],
+          "carry_width": [
+            2,
+            52,
+            3
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2595.0,
+          -2458.0,
+          -2448.0
+        ],
+        "regret": 80.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            33,
+            219,
+            335
+          ],
+          "depth_duplicate": [
+            15,
+            46,
+            117
+          ],
+          "carry_width": [
+            70,
+            106,
+            188
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            6
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2660.0,
+          -2458.0,
+          -2540.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            168,
+            567,
+            270
+          ],
+          "depth_duplicate": [
+            11,
+            73,
+            22
+          ],
+          "carry_width": [
+            34,
+            270,
+            147
+          ],
+          "carry_duplicate": [
+            12,
+            3,
+            16
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "941938016177632877",
+      "hp": 17,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 57,
+      "name": "Ragnarok+",
+      "alternative": 16,
+      "target": "FlurryOfBlows+>CorruptHeart",
+      "selected": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -372.16,
+          -2762.0,
+          -298.16
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            143,
+            97,
+            107
+          ],
+          "depth_duplicate": [
+            33,
+            59,
+            14
+          ],
+          "carry_width": [
+            57,
+            16,
+            26
+          ],
+          "carry_duplicate": [
+            6,
+            6,
+            6
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            10,
+            10,
+            10
+          ],
+          "depth_duplicate": [
+            6,
+            6,
+            6
+          ],
+          "carry_width": [
+            3,
+            3,
+            3
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 4,
+        "cuts": {
+          "depth_width": [
+            21,
+            21,
+            21
+          ],
+          "depth_duplicate": [
+            9,
+            9,
+            9
+          ],
+          "carry_width": [
+            6,
+            6,
+            6
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -362.16,
+          -2762.0,
+          -298.16
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            281,
+            181,
+            228
+          ],
+          "depth_duplicate": [
+            50,
+            88,
+            23
+          ],
+          "carry_width": [
+            127,
+            53,
+            69
+          ],
+          "carry_duplicate": [
+            11,
+            11,
+            12
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "820043878115352877",
+      "hp": 53,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 1,
+      "name": "Omniscience+",
+      "alternative": 50,
+      "target": "MentalFortress+",
+      "selected": {
+        "status": [
+          "loss_only",
+          "live",
+          "loss_only"
+        ],
+        "scores": [
+          -2370.0,
+          -59.5,
+          -2778.0
+        ],
+        "regret": 73.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            439,
+            653,
+            102
+          ],
+          "depth_duplicate": [
+            114,
+            169,
+            49
+          ],
+          "carry_width": [
+            156,
+            248,
+            62
+          ],
+          "carry_duplicate": [
+            27,
+            33,
+            2
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            44,
+            44,
+            44
+          ],
+          "depth_duplicate": [
+            3,
+            3,
+            3
+          ],
+          "carry_width": [
+            6,
+            6,
+            6
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            84,
+            84,
+            84
+          ],
+          "depth_duplicate": [
+            8,
+            8,
+            8
+          ],
+          "carry_width": [
+            12,
+            12,
+            12
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -282.0,
+          -50.0,
+          -122.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            876,
+            862,
+            964
+          ],
+          "depth_duplicate": [
+            149,
+            166,
+            200
+          ],
+          "carry_width": [
+            267,
+            316,
+            215
+          ],
+          "carry_duplicate": [
+            30,
+            14,
+            4
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "16258702343531211975",
+      "hp": 28,
+      "step": 5,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 78,
+      "name": "Swift Potion",
+      "alternative": 2,
+      "target": "BowlingBash+>CorruptHeart",
+      "selected": {
+        "status": [
+          "loss_only",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          -2415.0,
+          null,
+          -2340.0
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            36,
+            2,
+            47
+          ],
+          "depth_duplicate": [
+            4,
+            4,
+            26
+          ],
+          "carry_width": [
+            94,
+            11,
+            122
+          ],
+          "carry_duplicate": [
+            7,
+            0,
+            8
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "loss_only",
+          "missing"
+        ],
+        "scores": [
+          null,
+          -2494.0,
+          null
+        ],
+        "regret": 116.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            11,
+            95,
+            7
+          ],
+          "depth_duplicate": [
+            3,
+            42,
+            0
+          ],
+          "carry_width": [
+            16,
+            56,
+            12
+          ],
+          "carry_duplicate": [
+            1,
+            6,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          null,
+          -2404.0,
+          -2341.0
+        ],
+        "regret": 58.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            22,
+            139,
+            12
+          ],
+          "depth_duplicate": [
+            3,
+            65,
+            5
+          ],
+          "carry_width": [
+            15,
+            86,
+            34
+          ],
+          "carry_duplicate": [
+            3,
+            18,
+            1
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2497.0,
+          -2494.0,
+          -2340.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            133,
+            164,
+            31
+          ],
+          "depth_duplicate": [
+            10,
+            54,
+            25
+          ],
+          "carry_width": [
+            59,
+            92,
+            118
+          ],
+          "carry_duplicate": [
+            5,
+            12,
+            7
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "11435780031304532747",
+      "hp": 27,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 29,
+      "name": "Halt+",
+      "alternative": 71,
+      "target": "ColorlessPotion",
+      "selected": {
+        "status": [
+          "missing",
+          "live",
+          "live"
+        ],
+        "scores": [
+          null,
+          -472.0,
+          -524.0
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            32,
+            254,
+            304
+          ],
+          "depth_duplicate": [
+            9,
+            92,
+            43
+          ],
+          "carry_width": [
+            23,
+            204,
+            32
+          ],
+          "carry_duplicate": [
+            0,
+            1,
+            4
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -406.3,
+          null,
+          null
+        ],
+        "regret": 116.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            219,
+            18,
+            18
+          ],
+          "depth_duplicate": [
+            69,
+            0,
+            0
+          ],
+          "carry_width": [
+            234,
+            6,
+            6
+          ],
+          "carry_duplicate": [
+            8,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -406.3,
+          null,
+          null
+        ],
+        "regret": 116.667,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            427,
+            36,
+            18
+          ],
+          "depth_duplicate": [
+            124,
+            0,
+            0
+          ],
+          "carry_width": [
+            383,
+            12,
+            6
+          ],
+          "carry_duplicate": [
+            11,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -406.3,
+          -629.91,
+          -524.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            296,
+            347,
+            324
+          ],
+          "depth_duplicate": [
+            97,
+            67,
+            67
+          ],
+          "carry_width": [
+            282,
+            166,
+            119
+          ],
+          "carry_duplicate": [
+            8,
+            13,
+            15
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "16571009774443861744",
+      "hp": 11,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 8,
+      "name": "Ghostly+",
+      "alternative": 1,
+      "target": "BattleHymn+",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "loss_only"
+        ],
+        "scores": [
+          -483.91,
+          -331.23,
+          -2798.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            230,
+            171,
+            160
+          ],
+          "depth_duplicate": [
+            66,
+            37,
+            34
+          ],
+          "carry_width": [
+            68,
+            109,
+            4
+          ],
+          "carry_duplicate": [
+            14,
+            19,
+            12
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "loss_only",
+          "live",
+          "loss_only"
+        ],
+        "scores": [
+          -3020.0,
+          -367.73,
+          -3008.0
+        ],
+        "regret": 155.5,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            25,
+            60,
+            16
+          ],
+          "depth_duplicate": [
+            4,
+            9,
+            4
+          ],
+          "carry_width": [
+            0,
+            34,
+            0
+          ],
+          "carry_duplicate": [
+            4,
+            4,
+            4
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "loss_only",
+          "live",
+          "loss_only"
+        ],
+        "scores": [
+          -2971.0,
+          -334.23,
+          -2967.0
+        ],
+        "regret": 132.5,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            157,
+            237,
+            100
+          ],
+          "depth_duplicate": [
+            58,
+            39,
+            13
+          ],
+          "carry_width": [
+            65,
+            146,
+            0
+          ],
+          "carry_duplicate": [
+            8,
+            19,
+            8
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "loss_only"
+        ],
+        "scores": [
+          -483.91,
+          -331.23,
+          -2798.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            355,
+            338,
+            259
+          ],
+          "depth_duplicate": [
+            96,
+            44,
+            38
+          ],
+          "carry_width": [
+            107,
+            165,
+            0
+          ],
+          "carry_duplicate": [
+            25,
+            28,
+            25
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "9886459722494012913",
+      "hp": 17,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 122,
+      "name": "Finesse",
+      "alternative": 123,
+      "target": "Mayhem",
+      "selected": {
+        "status": [
+          "loss_only",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          -2872.0,
+          null,
+          -2905.0
+        ],
+        "regret": 67.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            673,
+            231,
+            249
+          ],
+          "depth_duplicate": [
+            153,
+            10,
+            44
+          ],
+          "carry_width": [
+            62,
+            26,
+            67
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          null,
+          null,
+          -2879.0
+        ],
+        "regret": 116.667,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            21,
+            12,
+            181
+          ],
+          "depth_duplicate": [
+            1,
+            1,
+            37
+          ],
+          "carry_width": [
+            3,
+            1,
+            3
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "loss_only",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          -2948.0,
+          null,
+          -2918.0
+        ],
+        "regret": 177.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            131,
+            177,
+            323
+          ],
+          "depth_duplicate": [
+            6,
+            6,
+            23
+          ],
+          "carry_width": [
+            21,
+            18,
+            12
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2862.0,
+          -2795.0,
+          -2874.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            942,
+            1115,
+            524
+          ],
+          "depth_duplicate": [
+            144,
+            107,
+            95
+          ],
+          "carry_width": [
+            98,
+            98,
+            88
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "16753721786301798225",
+      "hp": 53,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 1,
+      "name": "Omniscience+",
+      "alternative": 15,
+      "target": "Vigilance+",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -155.3,
+          -163.37,
+          -162.3
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            182,
+            288,
+            270
+          ],
+          "depth_duplicate": [
+            10,
+            58,
+            62
+          ],
+          "carry_width": [
+            145,
+            244,
+            271
+          ],
+          "carry_duplicate": [
+            1,
+            2,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            26,
+            23,
+            21
+          ],
+          "depth_duplicate": [
+            1,
+            0,
+            0
+          ],
+          "carry_width": [
+            14,
+            12,
+            12
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            52,
+            49,
+            31
+          ],
+          "depth_duplicate": [
+            2,
+            1,
+            0
+          ],
+          "carry_width": [
+            30,
+            28,
+            20
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -59.05,
+          -125.87,
+          -145.8
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            298,
+            431,
+            363
+          ],
+          "depth_duplicate": [
+            17,
+            94,
+            83
+          ],
+          "carry_width": [
+            184,
+            248,
+            276
+          ],
+          "carry_duplicate": [
+            4,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "13837969727857251194",
+      "hp": 16,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 8,
+      "name": "ForeignInfluence+",
+      "alternative": 15,
+      "target": "Vigilance+",
+      "selected": {
+        "status": [
+          "live",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -570.0,
+          -2981.0,
+          -2925.0
+        ],
+        "regret": 73.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            113,
+            16,
+            74
+          ],
+          "depth_duplicate": [
+            32,
+            3,
+            28
+          ],
+          "carry_width": [
+            97,
+            13,
+            9
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "loss_only",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          -3005.0,
+          null,
+          -2995.0
+        ],
+        "regret": 155.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            1,
+            0,
+            13
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            5
+          ],
+          "carry_width": [
+            3,
+            1,
+            0
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -3005.0,
+          -2980.0,
+          -2995.0
+        ],
+        "regret": 170.0,
+        "rank": 4,
+        "cuts": {
+          "depth_width": [
+            1,
+            23,
+            18
+          ],
+          "depth_duplicate": [
+            0,
+            4,
+            5
+          ],
+          "carry_width": [
+            3,
+            7,
+            0
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "loss_only"
+        ],
+        "scores": [
+          -680.0,
+          -680.41,
+          -2959.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            37,
+            94,
+            68
+          ],
+          "depth_duplicate": [
+            18,
+            144,
+            107
+          ],
+          "carry_width": [
+            0,
+            52,
+            0
+          ],
+          "carry_duplicate": [
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "16461073673250207260",
+      "hp": 40,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 16,
+      "name": "Eruption+>CorruptHeart",
+      "alternative": 36,
+      "target": "Vigilance+",
+      "selected": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -390.41,
+          -2790.0,
+          -381.91
+        ],
+        "regret": 73.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            92,
+            21,
+            126
+          ],
+          "depth_duplicate": [
+            35,
+            11,
+            96
+          ],
+          "carry_width": [
+            24,
+            30,
+            20
+          ],
+          "carry_duplicate": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            2,
+            3,
+            2
+          ],
+          "depth_duplicate": [
+            3,
+            2,
+            3
+          ],
+          "carry_width": [
+            1,
+            1,
+            1
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "missing",
+          "live"
+        ],
+        "scores": [
+          -360.15,
+          null,
+          -344.91
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            18,
+            6,
+            131
+          ],
+          "depth_duplicate": [
+            67,
+            9,
+            182
+          ],
+          "carry_width": [
+            13,
+            15,
+            18
+          ],
+          "carry_duplicate": [
+            2,
+            0,
+            3
+          ]
+        }
+      },
+      "picked_wide": true,
+      "isolated": {
+        "status": [
+          "live",
+          "loss_only",
+          "live"
+        ],
+        "scores": [
+          -360.15,
+          -2457.0,
+          -409.41
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            51,
+            49,
+            140
+          ],
+          "depth_duplicate": [
+            88,
+            86,
+            155
+          ],
+          "carry_width": [
+            57,
+            75,
+            37
+          ],
+          "carry_duplicate": [
+            4,
+            9,
+            6
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "11449145979907748346",
+      "hp": 62,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 8,
+      "name": "BattleHymn+",
+      "alternative": 0,
+      "target": "END_TURN",
+      "selected": {
+        "status": [
+          "missing",
+          "loss_only",
+          "missing"
+        ],
+        "scores": [
+          null,
+          -2362.0,
+          null
+        ],
+        "regret": 116.667,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            63,
+            367,
+            42
+          ],
+          "depth_duplicate": [
+            2,
+            33,
+            8
+          ],
+          "carry_width": [
+            48,
+            90,
+            41
+          ],
+          "carry_duplicate": [
+            0,
+            3,
+            2
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 5,
+        "cuts": {
+          "depth_width": [
+            0,
+            0,
+            0
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            1,
+            1,
+            1
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 5,
+        "cuts": {
+          "depth_width": [
+            0,
+            0,
+            0
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            1,
+            1,
+            1
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "loss_only"
+        ],
+        "scores": [
+          -297.41,
+          -145.0,
+          -2597.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            259,
+            428,
+            276
+          ],
+          "depth_duplicate": [
+            18,
+            56,
+            24
+          ],
+          "carry_width": [
+            106,
+            106,
+            101
+          ],
+          "carry_duplicate": [
+            0,
+            3,
+            4
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "9333674247653977681",
+      "hp": 75,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 9,
+      "name": "SandsOfTime+>CorruptHeart",
+      "alternative": 37,
+      "target": "EmptyFist+>CorruptHeart",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "missing"
+        ],
+        "scores": [
+          39.5,
+          -4.5,
+          null
+        ],
+        "regret": 58.333,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            146,
+            153,
+            76
+          ],
+          "depth_duplicate": [
+            29,
+            3,
+            7
+          ],
+          "carry_width": [
+            69,
+            83,
+            68
+          ],
+          "carry_duplicate": [
+            3,
+            6,
+            1
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 4,
+        "cuts": {
+          "depth_width": [
+            10,
+            10,
+            10
+          ],
+          "depth_duplicate": [
+            2,
+            2,
+            2
+          ],
+          "carry_width": [
+            2,
+            2,
+            2
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 4,
+        "cuts": {
+          "depth_width": [
+            10,
+            19,
+            12
+          ],
+          "depth_duplicate": [
+            5,
+            3,
+            4
+          ],
+          "carry_width": [
+            5,
+            5,
+            4
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -88.95,
+          -293.07,
+          -230.53
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            119,
+            129,
+            118
+          ],
+          "depth_duplicate": [
+            16,
+            13,
+            41
+          ],
+          "carry_width": [
+            75,
+            114,
+            138
+          ],
+          "carry_duplicate": [
+            11,
+            29,
+            5
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "11617906719180043975",
+      "hp": 64,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 23,
+      "name": "Strike_P+>CorruptHeart",
+      "alternative": 51,
+      "target": "Tantrum+>CorruptHeart",
+      "selected": {
+        "status": [
+          "missing",
+          "loss_only",
+          "missing"
+        ],
+        "scores": [
+          null,
+          -2805.0,
+          null
+        ],
+        "regret": 116.667,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            74,
+            652,
+            63
+          ],
+          "depth_duplicate": [
+            0,
+            48,
+            1
+          ],
+          "carry_width": [
+            10,
+            30,
+            7
+          ],
+          "carry_duplicate": [
+            0,
+            5,
+            0
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          null,
+          null,
+          -2465.0
+        ],
+        "regret": 116.667,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            96,
+            317,
+            1046
+          ],
+          "depth_duplicate": [
+            1,
+            34,
+            72
+          ],
+          "carry_width": [
+            13,
+            42,
+            151
+          ],
+          "carry_duplicate": [
+            1,
+            0,
+            12
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "loss_only"
+        ],
+        "scores": [
+          null,
+          null,
+          -2462.0
+        ],
+        "regret": 116.667,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            107,
+            282,
+            2195
+          ],
+          "depth_duplicate": [
+            1,
+            25,
+            175
+          ],
+          "carry_width": [
+            16,
+            36,
+            266
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            18
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2545.0,
+          -2799.0,
+          -2498.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            1260,
+            1029,
+            1342
+          ],
+          "depth_duplicate": [
+            119,
+            103,
+            108
+          ],
+          "carry_width": [
+            149,
+            80,
+            171
+          ],
+          "carry_duplicate": [
+            12,
+            1,
+            20
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "16843703588526179228",
+      "hp": 38,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 8,
+      "name": "Crescendo",
+      "alternative": 36,
+      "target": "EmptyBody+",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -231.0,
+          -179.4,
+          -51.5
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            310,
+            93,
+            182
+          ],
+          "depth_duplicate": [
+            95,
+            50,
+            69
+          ],
+          "carry_width": [
+            169,
+            156,
+            147
+          ],
+          "carry_duplicate": [
+            5,
+            0,
+            7
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            10,
+            13,
+            10
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            3,
+            4,
+            3
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            16,
+            20,
+            18
+          ],
+          "depth_duplicate": [
+            0,
+            3,
+            0
+          ],
+          "carry_width": [
+            5,
+            9,
+            6
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -46.5,
+          -178.5,
+          -105.5
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            429,
+            121,
+            150
+          ],
+          "depth_duplicate": [
+            127,
+            31,
+            25
+          ],
+          "carry_width": [
+            206,
+            177,
+            117
+          ],
+          "carry_duplicate": [
+            2,
+            4,
+            13
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    },
+    {
+      "seed": "12071248364781623625",
+      "hp": 68,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 30,
+      "name": "WheelKick>CorruptHeart",
+      "alternative": 16,
+      "target": "CutThroughFate>CorruptHeart",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -186.7,
+          -264.55,
+          -133.35
+        ],
+        "regret": 22.5,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            249,
+            164,
+            254
+          ],
+          "depth_duplicate": [
+            35,
+            22,
+            61
+          ],
+          "carry_width": [
+            121,
+            127,
+            212
+          ],
+          "carry_duplicate": [
+            6,
+            6,
+            13
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            5,
+            5,
+            5
+          ],
+          "depth_duplicate": [
+            0,
+            0,
+            0
+          ],
+          "carry_width": [
+            0,
+            0,
+            0
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -203.35,
+          null,
+          null
+        ],
+        "regret": 120.0,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            259,
+            9,
+            6
+          ],
+          "depth_duplicate": [
+            102,
+            3,
+            3
+          ],
+          "carry_width": [
+            110,
+            1,
+            6
+          ],
+          "carry_duplicate": [
+            2,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -203.35,
+          -257.41,
+          -126.85
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            269,
+            62,
+            289
+          ],
+          "depth_duplicate": [
+            74,
+            50,
+            35
+          ],
+          "carry_width": [
+            111,
+            145,
+            205
+          ],
+          "carry_duplicate": [
+            4,
+            11,
+            9
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "16619572691598330238",
+      "hp": 35,
+      "step": 2,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 9,
+      "name": "WheelKick>CorruptHeart",
+      "alternative": 23,
+      "target": "Strike_P>CorruptHeart",
+      "selected": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -504.91,
+          -394.2,
+          -172.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            73,
+            343,
+            383
+          ],
+          "depth_duplicate": [
+            26,
+            109,
+            89
+          ],
+          "carry_width": [
+            26,
+            115,
+            102
+          ],
+          "carry_duplicate": [
+            17,
+            51,
+            30
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "missing",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "regret": 175.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            5,
+            5,
+            5
+          ],
+          "depth_duplicate": [
+            3,
+            3,
+            3
+          ],
+          "carry_width": [
+            3,
+            3,
+            3
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "missing"
+        ],
+        "scores": [
+          -3011.0,
+          -3005.0,
+          null
+        ],
+        "regret": 205.0,
+        "rank": 5,
+        "cuts": {
+          "depth_width": [
+            5,
+            12,
+            0
+          ],
+          "depth_duplicate": [
+            7,
+            7,
+            7
+          ],
+          "carry_width": [
+            3,
+            5,
+            5
+          ],
+          "carry_duplicate": [
+            2,
+            3,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -504.91,
+          -394.2,
+          -192.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            73,
+            290,
+            269
+          ],
+          "depth_duplicate": [
+            26,
+            104,
+            58
+          ],
+          "carry_width": [
+            6,
+            101,
+            52
+          ],
+          "carry_duplicate": [
+            19,
+            41,
+            21
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "14338167579637724329",
+      "hp": 10,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 1,
+      "name": "Vigilance+",
+      "alternative": 22,
+      "target": "Omniscience+",
+      "selected": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2874.0,
+          -2756.0,
+          -2746.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            49,
+            334,
+            306
+          ],
+          "depth_duplicate": [
+            124,
+            144,
+            87
+          ],
+          "carry_width": [
+            99,
+            48,
+            80
+          ],
+          "carry_duplicate": [
+            0,
+            15,
+            1
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2921.0,
+          -2960.0,
+          -2960.0
+        ],
+        "regret": 155.0,
+        "rank": 2,
+        "cuts": {
+          "depth_width": [
+            119,
+            29,
+            33
+          ],
+          "depth_duplicate": [
+            2,
+            1,
+            1
+          ],
+          "carry_width": [
+            49,
+            53,
+            53
+          ],
+          "carry_duplicate": [
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2760.0,
+          -2765.0,
+          -2705.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            616,
+            973,
+            656
+          ],
+          "depth_duplicate": [
+            140,
+            304,
+            247
+          ],
+          "carry_width": [
+            166,
+            151,
+            210
+          ],
+          "carry_duplicate": [
+            2,
+            15,
+            15
+          ]
+        }
+      },
+      "picked_wide": true,
+      "isolated": {
+        "status": [
+          "loss_only",
+          "loss_only",
+          "loss_only"
+        ],
+        "scores": [
+          -2921.0,
+          -2821.0,
+          -2705.0
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            189,
+            538,
+            360
+          ],
+          "depth_duplicate": [
+            15,
+            143,
+            100
+          ],
+          "carry_width": [
+            49,
+            99,
+            110
+          ],
+          "carry_duplicate": [
+            2,
+            5,
+            6
+          ]
+        }
+      },
+      "picked_if_rescored": false
+    },
+    {
+      "seed": "13527708560477848034",
+      "hp": 65,
+      "step": 1,
+      "turn": 1,
+      "sources": [
+        "frontier"
+      ],
+      "chosen": 9,
+      "name": "Eruption>CorruptHeart",
+      "alternative": 23,
+      "target": "EmptyFist>CorruptHeart",
+      "selected": {
+        "status": [
+          "missing",
+          "missing",
+          "live"
+        ],
+        "scores": [
+          null,
+          null,
+          -207.05
+        ],
+        "regret": 116.667,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            135,
+            29,
+            435
+          ],
+          "depth_duplicate": [
+            6,
+            1,
+            42
+          ],
+          "carry_width": [
+            71,
+            24,
+            178
+          ],
+          "carry_duplicate": [
+            0,
+            0,
+            9
+          ]
+        }
+      },
+      "shared": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -211.41,
+          null,
+          null
+        ],
+        "regret": 116.667,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            150,
+            20,
+            14
+          ],
+          "depth_duplicate": [
+            12,
+            0,
+            1
+          ],
+          "carry_width": [
+            62,
+            11,
+            8
+          ],
+          "carry_duplicate": [
+            5,
+            0,
+            0
+          ]
+        }
+      },
+      "wide": {
+        "status": [
+          "live",
+          "missing",
+          "missing"
+        ],
+        "scores": [
+          -220.41,
+          null,
+          null
+        ],
+        "regret": 116.667,
+        "rank": 3,
+        "cuts": {
+          "depth_width": [
+            248,
+            35,
+            40
+          ],
+          "depth_duplicate": [
+            34,
+            1,
+            5
+          ],
+          "carry_width": [
+            114,
+            20,
+            23
+          ],
+          "carry_duplicate": [
+            11,
+            0,
+            0
+          ]
+        }
+      },
+      "picked_wide": false,
+      "isolated": {
+        "status": [
+          "live",
+          "live",
+          "live"
+        ],
+        "scores": [
+          -211.41,
+          -229.35,
+          -252.91
+        ],
+        "regret": 0.0,
+        "rank": 1,
+        "cuts": {
+          "depth_width": [
+            243,
+            513,
+            515
+          ],
+          "depth_duplicate": [
+            12,
+            20,
+            63
+          ],
+          "carry_width": [
+            163,
+            215,
+            226
+          ],
+          "carry_duplicate": [
+            8,
+            9,
+            10
+          ]
+        }
+      },
+      "picked_if_rescored": true
+    }
+  ]
+}

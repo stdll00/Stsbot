@@ -5,23 +5,34 @@ import pytest
 import torch
 
 from scripts import watcher_lines as study
+from scripts.seed_audit import read_rows
 from scripts.verify_watcher_bounds import certify, check_attempts
 from scripts.verify_watcher_coverage import MODES, original_stats
-from scripts.verify_watcher_forks import summarize, verify_case
+from scripts.verify_watcher_forks import summarize, validate, verify_case
 from scripts.verify_watcher_frontier import check_attempts as check_frontier
 from scripts.verify_watcher_frontier import check_short
+from scripts.verify_watcher_handoff import summarize as summarize_handoffs
+from scripts.verify_watcher_handoff import verify_case as verify_handoff
 from scripts.verify_watcher_lines import DATA, paired, records, replay
 from scripts.watcher_archive import primary as primary_cases
 from scripts.watcher_coverage import planner
 from scripts.watcher_exhaust import explore, select
 from scripts.watcher_forks import diagnose
 from scripts.watcher_fresh import PLAN
-from scripts.watcher_frontier import Frontier
-from scripts.watcher_interventions import one_move
+from scripts.watcher_frontier import CLOSING, RESTARTS, Frontier, close_fight, remaining, restart
+from scripts.watcher_handoff import STAGES, jobs
+from scripts.watcher_interventions import frontier_cases, one_move
 from scripts.watcher_misses import forks, losses
 from scripts.watcher_paths import PROFILES, AlternateLines
 from scripts.watcher_recorded_lines import RecordedLines
-from scripts.watcher_witness import bounds_catalog, catalog, initial_catalog
+from scripts.watcher_witness import (
+    bounds_catalog,
+    catalog,
+    frontier_catalog,
+    initial_catalog,
+    restart_catalog,
+    statuses,
+)
 from stsbot.a20.heart_beam import CoveredBeam
 from stsbot.a20.spear import DEATH, _review_end
 
@@ -91,7 +102,7 @@ def test_win_loss_and_unresolved_entrances_are_disjoint():
     frontier = records(DATA / "frontier.jsonl.gz")
     assert frontier.keys() == undecided
     additions = {s for s, r in frontier.items() if r["actions"]}
-    assert set(catalog()) == wins | additions
+    assert set(frontier_catalog()) == wins | additions
     report = load_report("frontier.json")
     assert set(report["new"]) == additions
     assert report["groups"]["all"]["wins"] == len(wins) + len(additions)
@@ -99,6 +110,34 @@ def test_win_loss_and_unresolved_entrances_are_disjoint():
     assert report["groups"]["all"]["death"] == len(forced)
     assert report["short"] == check_short(DATA, trees)
     assert len(report["short"]["seeds"]) == 14
+    restarts = records(DATA / "restarts.jsonl.gz")
+    assert restarts.keys() == undecided - additions
+    latest = {s for s, r in restarts.items() if r["actions"]}
+    assert set(restart_catalog()) == wins | additions | latest
+    report = load_report("restarts.json")
+    assert set(report["new"]) == latest
+    assert sum(r["wins"] for r in report["by_prior_turn"].values()) == len(latest)
+    assert report["groups"]["all"]["wins"] == len(restart_catalog())
+    assert report["groups"]["all"]["open"] == len(restarts) - len(latest)
+    closing = records(DATA / "closing.jsonl.gz")
+    assert closing.keys() == {
+        s
+        for s, row in restarts.items()
+        if not row["actions"] and max(row["prior_turn"], max(t for _, t in row["attempts"])) >= 5
+    }
+    extra = {s for s, r in closing.items() if r["actions"]}
+    report = load_report("closing.json")
+    assert len(closing) == 143 and set(report["new"]) == extra
+    last = catalog()
+    assert set(last) == wins | additions | latest | extra
+    assert report["groups"]["all"]["wins"] == len(last)
+    assert report["groups"]["all"]["open"] == len(restarts) - len(latest) - len(extra)
+    states = statuses(last)
+    assert {s for s, status in states.items() if status == "death"} == forced
+    assert {
+        s for s, status in states.items() if status == "open"
+    } == restarts.keys() - latest - extra
+    assert {s for s, status in states.items() if status == "win"} == set(last)
 
 
 def test_frontier_can_keep_a_defensive_line_and_requires_all_missed_passes(entry):
@@ -124,6 +163,75 @@ def test_frontier_reproduces_a_newly_confirmed_win(entry):
     assert moves == catalog()[seed]["frontier"]
     assert not beam.invalid and not study.game.env.pool_live
     assert replay(study.game, ep, moves, "frontier")[0] == 1
+
+
+def test_restart_stream_and_turn_are_reproducible(entry):
+    seed = "11394459635064267458"
+    job = next(job for job in remaining() if job[2]["seed"] == seed)
+    expected = records(DATA / "restarts.jsonl.gz")[seed]
+    assert job[0] == expected["prior_turn"] == 13
+    assert restart(job) == expected
+    assert check_frontier(expected, RESTARTS) == 1
+    with pytest.raises(ValueError, match="Unfinished"):
+        check_frontier(dict(expected, actions=[]), RESTARTS)
+
+
+def test_handoff_covers_all_new_witnesses_once():
+    report = load_report("handoff.json")
+    cases = report["cases"]
+    assert report["groups"]["all"] == summarize_handoffs(cases)
+    covered = {r["seed"] for r in cases}
+    assert len(covered) == len(cases)
+    assert covered == set(catalog()) - initial_catalog().keys()
+    for stage in STAGES:
+        rows = records(DATA / f"handoff-{stage}.jsonl.gz")
+        matching = [r for r in cases if r["seed"] in rows]
+        assert len(matching) == len(rows)
+        assert report["groups"][stage] == summarize_handoffs(matching)
+
+
+def test_broader_search_reproduces_a_turn_five_or_later_win(entry):
+    seed = "3555401392246420938"
+    job = next(j for j in remaining(closing=True) if j[2]["seed"] == seed)
+    expected = records(DATA / "closing.jsonl.gz")[seed]
+    assert job[0] >= 5 and check_frontier(expected, CLOSING) == 1
+    assert close_fight(job) == expected
+
+
+def test_handoff_checks_first_disagreement_and_recomputes_public_policy(entry):
+    seed = "2424818338178304339"
+    job = next(j for j in jobs("bounds") if j[1]["seed"] == seed)
+    row = records(DATA / "handoff-bounds.jsonl.gz")[seed]
+    case = verify_handoff(job, row, recompute=True)
+    assert (case["corrections"], case["last_turn"]) == (2, 1)
+    with pytest.raises(ValueError, match="disagreement"):
+        verify_handoff(job, dict(row, attempts=[dict(row["attempts"][0], step=2)]))
+    with pytest.raises(ValueError, match="first winning handoff"):
+        verify_handoff(job, dict(row, attempts=row["attempts"][:1]))
+
+
+def test_all_single_overrides_of_frontier_losses_have_replayable_tails(entry):
+    rows = list(read_rows(DATA / "frontier-interventions.jsonl.gz"))
+    cases = {r["seed"]: r for r in frontier_cases(DATA)}
+    assert set(cases) == set(load_report("frontier.json")["new"])
+    report = load_report("frontier-diagnosis.json")
+    assert report["legal"] == len(rows) == 4364
+    assert all(isinstance(r["tail"], list) for r in rows)
+    won = [r for r in rows if r["win"]]
+    assert len(won) == report["wins"]
+    assert len({r["seed"] for r in won}) == report["rescued"]
+    wins = catalog()
+    for row in won:
+        played = cases[row["seed"]]["played"]
+        key = f"step-{row['step']}-{row['action']}"
+        moves = [*played[: row["step"] - 1], row["action"], *row["tail"]]
+        assert wins[row["seed"]][key] == moves
+    sample = won[0]
+    case = cases[sample["seed"]]
+    ep = study.entrance(case["source"])
+    validate(ep, case["played"], sample, True)
+    with pytest.raises(ValueError, match="Wrong intervention outcome"):
+        validate(ep, case["played"], dict(sample, win=0), False)
 
 
 def test_coverage_preserves_each_world_without_displacing_shared_paths(entry):
