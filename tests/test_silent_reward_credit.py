@@ -164,3 +164,31 @@ def test_duplicate_strikes_are_separate_from_route_credit():
     assert summary["duplicate_plays"]["clear"]["gain"] == 1
     assert summary["total"]["clear"] == {"gain": 0, "loss": 1}
     assert summary["reversals"]["clear"] == 0
+
+
+def test_duplicate_hand_selection_cannot_hide_a_different_card_or_a_reward():
+    schema = Runs(1, 0, character="silent", ascension=0).schema
+    batch = schema.alloc_rows(1, tables=("scalars", "cards", "hand_dmg"))
+    old, new = np.flatnonzero((VERB == "SELECT_CARD") & (SOURCE < 3))[:2]
+    kind = schema.col("scalars", "decision_kind")
+    batch["scalars"][0, kind] = schema.code("decision_kind", "HAND_SELECT")
+    batch["hand_dmg"].fill(0)
+    cards = batch["cards"][0]
+    cards.fill(0)
+    for move in (old, new):
+        cards[SOURCE[move], 0] = CARDS.index("Defend_G")
+        cards[SOURCE[move], schema.col("cards", "loc")] = schema.code("loc", "HAND")
+        cards[SOURCE[move], schema.col("cards", "pos")] = SOURCE[move]
+    name = duplicate_play(schema, batch, old, new, selection=True)
+    assert name == "Defend_G"
+    cards[SOURCE[new], schema.col("cards", "upgrades")] = 1
+    with pytest.raises(ValueError, match="attributes"):
+        duplicate_play(schema, batch, old, new, selection=True)
+    cards[SOURCE[new], schema.col("cards", "upgrades")] = 0
+    batch["scalars"][0, kind] = schema.code("decision_kind", "CARD_REWARD")
+    with pytest.raises(ValueError, match="current hand"):
+        duplicate_play(schema, batch, old, new, selection=True)
+    entries = [{"duplicate": name, "selection": True, "gain": [1, 0, 0]}]
+    info = summarize([{"changes": entries}], "progress")
+    assert info["duplicate_selections"]["decisions"] == 1
+    assert info["total"]["clear"]["gain"] == 0

@@ -114,17 +114,24 @@ def retry_difference(control, candidate):
     return first
 
 
-def duplicate_play(schema, batch, old, new):
+def duplicate_play(schema, batch, old, new, *, selection=False):
     """Require matching public card rows except for their positions in hand."""
+    verb = "SELECT_CARD" if selection else "PLAY"
     if (
-        VERB[old] != "PLAY"
-        or VERB[new] != "PLAY"
+        VERB[old] != verb
+        or VERB[new] != verb
         or SOURCE[old] == SOURCE[new]
         or TARGET[old] != TARGET[new]
     ):
         raise ValueError("Unexplained difference outside the candidate policy")
     slots = SOURCE[[old, new]]
     cards = batch["cards"][0, slots].copy()
+    if selection and (
+        batch["scalars"][0, schema.col("scalars", "decision_kind")]
+        != schema.code("decision_kind", "HAND_SELECT")
+        or not (cards[:, schema.col("cards", "loc")] == schema.code("loc", "HAND")).all()
+    ):
+        raise ValueError("Expected a selection from the current hand")
     cards[:, schema.col("cards", "pos")] = 0
     damage = batch["hand_dmg"][0, slots]
     if not np.array_equal(*cards) or not np.array_equal(*damage):
@@ -183,7 +190,9 @@ def offers(schema, before, after, records, kind="reward"):
         # Different batch shapes can break a tie between copies of one card.
         # Keep that first action in the trajectory, outside the policy credit.
         if first is not None and not eligible[first]:
-            if state[first, view.s["decision_kind"]] != base.guard.choices["COMBAT_TURN"]:
+            screen_kind = state[first, view.s["decision_kind"]]
+            selecting = screen_kind == schema.code("decision_kind", "HAND_SELECT")
+            if not selecting and screen_kind != base.guard.choices["COMBAT_TURN"]:
                 raise ValueError("Unexpected first difference outside combat")
             entry = {
                 "step": first,
@@ -191,7 +200,7 @@ def offers(schema, before, after, records, kind="reward"):
                 "old": old["actions"][first],
                 "new": actions[first],
             }
-            if retry is not None:
+            if retry is not None and not selecting:
                 entry["retry"] = True
             else:
                 if any(
@@ -203,8 +212,10 @@ def offers(schema, before, after, records, kind="reward"):
                     if prefix.step(action):
                         raise ValueError("Invalid duplicate card prefix")
                 entry["duplicate"] = duplicate_play(
-                    schema, prefix.observation(), entry["old"], entry["new"]
+                    schema, prefix.observation(), entry["old"], entry["new"], selection=selecting
                 )
+                if selecting:
+                    entry["selection"] = True
             choices.append(entry)
         episode = EnvEpisode(cfg, seed)
         cursor = 0
@@ -342,8 +353,11 @@ def summarize(records, kind="reward", metrics=METRICS):
         "by_act": group_by(lambda c: str(c["act"])),
         "by_pair": group_by(lambda c: c["from"] + " -> " + c["to"]),
     }
-    if copies := [c for c in entries if c.get("duplicate")]:
-        summary["duplicate_plays"] = counts(copies)
+    copies = [c for c in entries if c.get("duplicate")]
+    if plays := [c for c in copies if not c.get("selection")]:
+        summary["duplicate_plays"] = counts(plays)
+    if selections := [c for c in copies if c.get("selection")]:
+        summary["duplicate_selections"] = counts(selections)
     return summary
 
 
