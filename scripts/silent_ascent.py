@@ -14,8 +14,8 @@ from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
-A0_PRESETS = ("a0", "wave", "wave2", "wave3")
-RESERVE_PRESETS = ("wave", "wave2", "wave3")
+RESERVE_PRESETS = ("wave", "wave2", "wave3", "wave4")
+A0_PRESETS = ("a0", *RESERVE_PRESETS)
 OFFER_SCORES = Path(__file__).resolve().parents[1] / "experiments" / "silent-wave" / "offers"
 
 
@@ -45,7 +45,7 @@ class Choices:
         self.a0 = profile in A0_PRESETS
         self.reserve = None
         self.policies = {}
-        self.clock = profile == "wave3"
+        self.clock = profile in ("wave3", "wave4")
 
         def add(policy, *kinds):
             for k in kinds:
@@ -65,7 +65,7 @@ class Choices:
 
                 self.reserve = SilentReserve(schema)
                 events["Ghosts"] = 1
-            stock_up = profile in ("wave2", "wave3")
+            stock_up = profile == "wave2" or self.clock
             if stock_up:
                 events["Masked Bandits"] = 1
                 path = OFFER_SCORES / "fork-relic-681284.json"
@@ -75,11 +75,15 @@ class Choices:
                 from stsbot.a20.silent_finisher import TimeWarp
 
                 add(TimeWarp(schema), "COMBAT_TURN")
-            route = SilentRoute(schema, event_choices=events, early_elites=profile == "wave3")
+            rewards = None
+            if profile == "wave4":
+                path = OFFER_SCORES / "reward-model-681286.json"
+                rewards = json.loads(path.read_text(encoding="utf8"))["policy"]
+            route = SilentRoute(schema, event_choices=events, early_elites=self.clock)
             craft = SilentCraft(schema, lean=True, stock_up=stock_up)
             add(route, *route.kinds)
             add(craft, *craft.kinds)
-            add(SilentA0Draft(schema), "CARD_REWARD")
+            add(SilentA0Draft(schema, policy=rewards), "CARD_REWARD")
             return
 
         for name in profile.split("_"):

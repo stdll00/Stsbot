@@ -92,8 +92,19 @@ def pick_reward(offer, prior):
 
 
 class SilentA0Draft(SilentDraft):
+    def __init__(self, schema, *, policy=None):
+        super().__init__(schema)
+        self.policy = policy
+
     def choose(self, obs, prior):
         if obs["scalars"][self.kind] != self.reward:
             return prior
         offer = self.view.describe({k: v[None] for k, v in obs.items()}, 0)
-        return pick_reward(offer, prior) if offer else prior
+        if not offer:
+            return prior
+        move = pick_reward(offer, prior)
+        if self.policy is None or offer["floor"] in (16, 33):
+            return move
+        from .silent_credit import recommend
+
+        return recommend(offer, move, self.policy)[0]

@@ -1,11 +1,15 @@
+import gzip
+import json
 import sys
+from itertools import islice
 
 import numpy as np
 import pytest
+from sts_env import replay_episodes
 
 from scripts import silent_ascent, silent_ascent_eval
 from scripts.silent_ascent import Choices
-from stsbot.a20.environment import Runs
+from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.silent_a0 import BASE, OPENING, pick_reward
 from stsbot.a20.tactics import CARDS, SOURCE, VERB
 
@@ -46,6 +50,43 @@ def test_offers_use_poison_sources_duplicates_and_upgrades():
     assert pick_reward(offer("Accuracy", deck={"Blade Dance": 2}), 2) == 1
     assert pick_reward(offer("Accuracy", deck={"Blade Dance": 1}), 1) == 2
     assert (BASE.keys() | OPENING.keys()) <= set(CARDS)
+
+
+@pytest.mark.parametrize(
+    ("parent", "step", "old_card", "new_card"),
+    [
+        (1, 391, "Infinite Blades", ""),
+        (2, 715, "Dodge and Roll", "Well Laid Plans"),
+        (3, 105, "", "Terror"),
+    ],
+)
+def test_wave4_can_skip_switch_or_take_on_real_offers(parent, step, old_card, new_card):
+    root = silent_ascent.OFFER_SCORES
+    with gzip.open(root / "wave-681286-1024.jsonl.gz", "rt") as data:
+        row = json.loads(next(islice(data, parent, parent + 1)))
+    actions = row["actions"]
+    episode = replay_episodes(
+        config_for("silent", ascension=0),
+        [int(row["game_seed"])],
+        actions,
+        [0, len(actions)],
+        [step],
+        num_threads=1,
+    )[0][0]
+    schema = Runs(1, 0, character="silent", ascension=0).schema
+    obs = {k: v[0].copy() for k, v in episode.observation().items()}
+    before, after = Choices(schema, "wave3"), Choices(schema, "wave4")
+    old = actions[step]
+    assert before.choose(obs, old) == old
+
+    def card(move):
+        return "" if VERB[move] == "SKIP" else CARDS[obs["cards"][SOURCE[move], 0]]
+
+    assert card(old) == old_card
+    assert card(after.choose(obs, old)) == new_card
+    for floor in (16, 33):
+        obs["scalars"][schema.col("scalars", "floor")] = floor
+        assert after.choose(obs, old) == before.choose(obs, old)
 
 
 def test_shop_prefers_removal_after_first_fights_and_protects_final_deck():

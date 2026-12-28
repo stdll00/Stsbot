@@ -16,7 +16,7 @@ from scripts.silent_battles import BattleStudent, training_runs
 from scripts.silent_credit_train import Simulator, siblings, simulate
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.route import COST, EVENTS, NEOW
-from stsbot.a20.silent_credit import RewardView
+from stsbot.a20.silent_credit import RewardView, recommend
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
@@ -63,7 +63,7 @@ class Continuation(Simulator):
         rule = self.rule
         rule.reserve.retry(obs, active, moves, self.infer)
         self.guard.correct(obs, active, moves, self.infer)
-        enabled = np.isin(obs["scalars"][:, rule.kind], list(rule.policies))
+        enabled = rule.eligible(obs)
         for i in np.flatnonzero(active & enabled):
             moves[i] = rule.choose({k: v[i] for k, v in obs.items()}, moves[i])
         return moves
@@ -250,6 +250,50 @@ def compare(rows, kind, margin=0.04):
     return dict(totals)
 
 
+def reward_policy(rows, ridge=48, margin=4):
+    """Use the same milestones as fit(), conditioned on the visible deck and offer."""
+    from scripts.silent_credit_fit import fit as fit_context
+
+    def average(row):
+        return np.mean([outcomes(world) for world in row["worlds"]], axis=0)
+
+    weights = fit_context(rows, ridge, target=average, importance=np.array([1.0, 0.2, 0.5]))
+    # recommend() returns scores in hundredths of a unit.
+    return {"first_floor": 1, "margin": margin, "ridge": ridge, "weights": weights}
+
+
+def learn_rewards(rows):
+    """Hold out all offers of a parent together and score one change at a time."""
+    totals = Counter()
+    by_act = {}
+    changes = {}
+    for fold in range(5):
+        policy = reward_policy([r for r in rows if r["parent"] % 5 != fold])
+        for r in rows:
+            if r["parent"] % 5 != fold:
+                continue
+            move, _ = recommend(r, r["prior"], policy)
+            if move == r["prior"]:
+                continue
+            prior = r["choices"].index(r["prior"])
+            chosen = r["choices"].index(move)
+            group = by_act.setdefault(str(r["act"]), Counter())
+            old = r["names"][prior] or "skip"
+            new = r["names"][chosen] or "skip"
+            pair = changes.setdefault(old, {}).setdefault(new, Counter())
+            for world in r["worlds"]:
+                y = outcomes(world)
+                for counts in (totals, group, pair):
+                    counts["changes"] += 1
+                    differences(counts, y[prior], y[chosen])
+    return {
+        "cross_validation": totals,
+        "by_act": by_act,
+        "by_change": changes,
+        "policy": reward_policy(rows),
+    }
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("kind", choices=KINDS)
@@ -265,7 +309,12 @@ def main():
     p.add_argument(
         "--fit", action="store_true", help="Check all shards against their parents and fit scores"
     )
+    p.add_argument(
+        "--learn", action="store_true", help="Also fit a deck-dependent model for regular rewards"
+    )
     args = p.parse_args()
+    if args.learn and (not args.fit or args.kind != "reward"):
+        p.error("--learn requires reward --fit")
     if not 0 <= args.shard < args.shards or args.shards > args.games:
         p.error("Invalid shard number or shard count")
     args.device = "cpu"
@@ -308,6 +357,13 @@ def main():
         json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf8"
     )
     print(len(rows), data["cross_validation"])
+    if args.learn:
+        if len({r["parent"] % 5 for r in rows}) != 5:
+            p.error("Expected training parents in all five folds")
+        learned = learn_rewards(rows)
+        dest = args.output / f"reward-model-{args.seed}.json"
+        dest.write_text(json.dumps(learned, indent=2, sort_keys=True) + "\n", encoding="utf8")
+        print("Context", learned["cross_validation"], flush=True)
 
 
 if __name__ == "__main__":

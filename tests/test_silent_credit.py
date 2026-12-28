@@ -9,6 +9,7 @@ from sts_env import eval_seed
 
 from scripts.silent_credit_fit import fit, measure, pairs, read, targets
 from scripts.silent_credit_train import ROOT, forks
+from scripts.silent_offers import learn_rewards, reward_policy
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView, advantages, design, recommend
 
@@ -34,6 +35,31 @@ def offer(*results):
         "prior": 122,
         "worlds": [{"results": list(results)}],
     }
+
+
+def test_new_reward_policy_uses_the_clear_and_heart_objective():
+    row = offer(CLEAR, LOSS, [55, 4, "VICTORY", 1])
+    policy = reward_policy([row], ridge=1, margin=0)
+    assert recommend(row, row["prior"], policy)[0] == row["choices"][2]
+    # All actions reach the same milestone if the runs are equally good.
+    tied = offer(CLEAR, CLEAR, CLEAR)
+    assert not any(reward_policy([tied])["weights"].values())
+
+
+def test_new_reward_policy_holds_out_all_actions_of_a_parent():
+    rows = [dict(offer(CLEAR, LOSS, LOSS), parent=i) for i in range(20)]
+    data = learn_rewards(rows)
+    assert data["cross_validation"]["clear_gain"] == len(rows)
+    assert data["by_act"]["2"]["clear_loss"] == 0
+    assert data["by_change"]["Poisoned Stab"]["Backflip"] == data["cross_validation"]
+    assert data["policy"]["margin"] == 4
+    # Repeated evidence confined to one parent must not predict that
+    # parent's own rewards. Other parents have no win differences.
+    repeated = [dict(offer(CLEAR, LOSS, LOSS), parent=0) for _ in range(20)]
+    tied = [dict(offer(LOSS, LOSS, LOSS), parent=i) for i in range(1, 5)]
+    held_out = learn_rewards(repeated + tied)
+    assert not held_out["cross_validation"]["clear_gain"]
+    assert any(held_out["policy"]["weights"].values())
 
 
 @pytest.mark.parametrize("winner", [0, 1, 2])

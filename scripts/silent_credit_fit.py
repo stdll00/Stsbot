@@ -90,7 +90,7 @@ def read(folder, seed, shards):
     return rows
 
 
-def fit(rows, ridge=32):
+def fit(rows, ridge=32, *, target=targets, importance=IMPORTANCE):
     # Center both X and Y within each offer. This removes the intercept for
     # that exact starting deck, encounter history, health and future world.
     matrix = [design(r) for r in rows]
@@ -98,7 +98,7 @@ def fit(rows, ridge=32):
     ids = {k: j for j, k in enumerate(keys)}
     n = sum(map(len, matrix))
     x = np.zeros((n, len(ids)))
-    y = np.zeros((n, len(METRICS)))
+    y = np.zeros((n, len(importance)))
     i = 0
     for row, group in zip(rows, matrix, strict=True):
         start = i
@@ -106,13 +106,13 @@ def fit(rows, ridge=32):
             for k, v in features.items():
                 x[i, ids[k]] = v
             i += 1
-        y[start:i] = targets(row)
+        y[start:i] = target(row)
         weight = np.sqrt(len(row["worlds"]) / (len(group) - 1))
         for part in (x[start:i], y[start:i]):
             part -= part.mean(0)
             part *= weight
     beta = np.linalg.solve(x.T @ x + ridge * np.eye(len(ids)), x.T @ y)
-    return {key: round(float(v), 9) for key, v in zip(keys, beta @ IMPORTANCE, strict=True)}
+    return {key: round(float(v), 9) for key, v in zip(keys, beta @ importance, strict=True)}
 
 
 def measure(rows, policy):

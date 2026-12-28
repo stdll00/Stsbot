@@ -4,6 +4,14 @@
 
 ## 新しい方策を試す
 
+`wave4` は [通常のカード報酬をデッキに応じて学習する](offers/README.md)候補。ボス報酬、店、経路、戦闘は `wave3` のままにした。先読みなしの例を試すには次を実行する。
+
+```sh
+python -m scripts.silent_ascent wave4 --game 2X35EV6090LZK --device cpu
+```
+
+店とボスレリックを変えた段階の `wave2` と、先読みの有無を比べるには次を実行する。
+
 ```sh
 python -m scripts.silent_ascent wave2 --game 2X35EV6090LZK --device cpu
 python -m scripts.silent_ascent_eval wave2_spear --game 2X35EV6090LZK
