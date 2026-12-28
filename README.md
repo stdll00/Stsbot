@@ -21,6 +21,8 @@
 
 [保存済みの心臓戦676戦](experiments/watcher-lines/hand-value.md)のうち、**258戦で勝ち手順を再生できた**。28戦は全合法手をたどると必ず死亡し、390戦は未確定。ここには保存した山札順を使う事後探索も含む。[公開情報だけでの比較](experiments/watcher-lines/forks.md)では従来28勝、探索幅を倍にすると32勝。いずれも心臓到達後の成績。
 
+[別の131,072ランでの検証](experiments/watcher-fresh/README.md)では心臓に到達した372戦のうち、**161戦に勝ち手順があり、12戦は全手順で死亡、199戦は未確定**。公開情報による主比較では通常幅と倍幅がともに15勝で、7戦ずつ勝敗が入れ替わった。初手を Swift Potion に変えるだけで勝てた例もシードから再生できる。
+
 ## ディフェクトのデッキ構築とボス戦
 
 Python の `--strategy defect-act1` では、[第1幕ボスに合わせたデッキ構築](experiments/defect-act1/boss/README.md)と[撃破後のカード選択](experiments/defect-deck/README.md)に加え、鍵を取る経路と焚き火での判断を調整し、特定のボス戦で1ターン先を読む。[各難度1,024ランの比較](experiments/defect-beyond/README.md)では、A0 の第3幕突破が287件から423件に、A20 の第2幕ボス撃破が175件から214件に増えた。A20 の第3幕突破は2件のままだった。

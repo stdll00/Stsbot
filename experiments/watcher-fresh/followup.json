@@ -1,0 +1,312 @@
+{
+  "heart_entrances": 372,
+  "prior_wins": 103,
+  "additions": 57,
+  "verified_wins": 160,
+  "forced_deaths": 2,
+  "unresolved": 210,
+  "stages": {
+    "frontier": {
+      "starts": 267,
+      "nodes": 15319345,
+      "wins": 30
+    },
+    "restarts": {
+      "starts": 237,
+      "nodes": 39802460,
+      "wins": 13
+    },
+    "closing": {
+      "starts": 85,
+      "nodes": 30256814,
+      "wins": 14
+    }
+  },
+  "examples": [
+    {
+      "seed": "14120375998746119110",
+      "index": 2315,
+      "method": "closing"
+    },
+    {
+      "seed": "14606994710480276519",
+      "index": 2532,
+      "method": "frontier"
+    },
+    {
+      "seed": "11048802559528174036",
+      "index": 5218,
+      "method": "restarts"
+    },
+    {
+      "seed": "18242004390121885116",
+      "index": 7962,
+      "method": "frontier"
+    },
+    {
+      "seed": "17754158717140510476",
+      "index": 8988,
+      "method": "frontier"
+    },
+    {
+      "seed": "9457158776257517896",
+      "index": 10525,
+      "method": "frontier"
+    },
+    {
+      "seed": "10476805811383435613",
+      "index": 21086,
+      "method": "closing"
+    },
+    {
+      "seed": "17271009139674620007",
+      "index": 22869,
+      "method": "frontier"
+    },
+    {
+      "seed": "10031910020897662292",
+      "index": 23056,
+      "method": "frontier"
+    },
+    {
+      "seed": "9569741820299213094",
+      "index": 23563,
+      "method": "restarts"
+    },
+    {
+      "seed": "16918021622781892370",
+      "index": 24920,
+      "method": "frontier"
+    },
+    {
+      "seed": "10734200295610658151",
+      "index": 25083,
+      "method": "frontier"
+    },
+    {
+      "seed": "16912666541510237109",
+      "index": 29048,
+      "method": "restarts"
+    },
+    {
+      "seed": "13376438763709715976",
+      "index": 29440,
+      "method": "closing"
+    },
+    {
+      "seed": "10343802353015175645",
+      "index": 29610,
+      "method": "restarts"
+    },
+    {
+      "seed": "14835176902107068555",
+      "index": 35564,
+      "method": "closing"
+    },
+    {
+      "seed": "17037404592730295479",
+      "index": 35593,
+      "method": "frontier"
+    },
+    {
+      "seed": "16098625710856236791",
+      "index": 37360,
+      "method": "restarts"
+    },
+    {
+      "seed": "14376424329086606855",
+      "index": 37402,
+      "method": "frontier"
+    },
+    {
+      "seed": "13761400995214676091",
+      "index": 40711,
+      "method": "closing"
+    },
+    {
+      "seed": "15402768970568752721",
+      "index": 42224,
+      "method": "closing"
+    },
+    {
+      "seed": "15182008019714645394",
+      "index": 43672,
+      "method": "frontier"
+    },
+    {
+      "seed": "14490892933285150053",
+      "index": 49128,
+      "method": "frontier"
+    },
+    {
+      "seed": "17120873606176866216",
+      "index": 53710,
+      "method": "frontier"
+    },
+    {
+      "seed": "16080945755563916463",
+      "index": 55463,
+      "method": "frontier"
+    },
+    {
+      "seed": "9893147128096084248",
+      "index": 56650,
+      "method": "restarts"
+    },
+    {
+      "seed": "16023770721627267207",
+      "index": 62140,
+      "method": "closing"
+    },
+    {
+      "seed": "15114739450947843510",
+      "index": 65020,
+      "method": "frontier"
+    },
+    {
+      "seed": "14082067579105583154",
+      "index": 66975,
+      "method": "restarts"
+    },
+    {
+      "seed": "15342453189654396794",
+      "index": 67877,
+      "method": "frontier"
+    },
+    {
+      "seed": "14903837631526490506",
+      "index": 69254,
+      "method": "frontier"
+    },
+    {
+      "seed": "10705652991028874837",
+      "index": 70240,
+      "method": "closing"
+    },
+    {
+      "seed": "17751627989142684487",
+      "index": 70995,
+      "method": "closing"
+    },
+    {
+      "seed": "11225003841741735239",
+      "index": 71784,
+      "method": "frontier"
+    },
+    {
+      "seed": "12792594084756940470",
+      "index": 72977,
+      "method": "frontier"
+    },
+    {
+      "seed": "10651761013806114851",
+      "index": 80316,
+      "method": "frontier"
+    },
+    {
+      "seed": "12611836266971482291",
+      "index": 81242,
+      "method": "frontier"
+    },
+    {
+      "seed": "14107335717297366637",
+      "index": 83711,
+      "method": "restarts"
+    },
+    {
+      "seed": "16612033927688783496",
+      "index": 85790,
+      "method": "closing"
+    },
+    {
+      "seed": "11641650024393706555",
+      "index": 91985,
+      "method": "frontier"
+    },
+    {
+      "seed": "10405843343871157645",
+      "index": 93758,
+      "method": "restarts"
+    },
+    {
+      "seed": "10777544695215681256",
+      "index": 94494,
+      "method": "restarts"
+    },
+    {
+      "seed": "13554131530385900986",
+      "index": 96117,
+      "method": "frontier"
+    },
+    {
+      "seed": "9756763009560792666",
+      "index": 99126,
+      "method": "frontier"
+    },
+    {
+      "seed": "13421406053133980691",
+      "index": 101517,
+      "method": "frontier"
+    },
+    {
+      "seed": "16135761047057169829",
+      "index": 103338,
+      "method": "frontier"
+    },
+    {
+      "seed": "15152836836945299993",
+      "index": 104150,
+      "method": "frontier"
+    },
+    {
+      "seed": "9300614627378950096",
+      "index": 107765,
+      "method": "frontier"
+    },
+    {
+      "seed": "12397532299514226492",
+      "index": 109853,
+      "method": "restarts"
+    },
+    {
+      "seed": "13601494185635314263",
+      "index": 116333,
+      "method": "closing"
+    },
+    {
+      "seed": "16133339946342572921",
+      "index": 122690,
+      "method": "closing"
+    },
+    {
+      "seed": "10285866891560216451",
+      "index": 122778,
+      "method": "frontier"
+    },
+    {
+      "seed": "16015321099103056253",
+      "index": 123249,
+      "method": "closing"
+    },
+    {
+      "seed": "13805831435773151713",
+      "index": 125248,
+      "method": "closing"
+    },
+    {
+      "seed": "9510480254634855535",
+      "index": 125637,
+      "method": "restarts"
+    },
+    {
+      "seed": "17822919234189690008",
+      "index": 128444,
+      "method": "frontier"
+    },
+    {
+      "seed": "17760463615941943677",
+      "index": 129560,
+      "method": "restarts"
+    }
+  ]
+}

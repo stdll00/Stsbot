@@ -121,7 +121,7 @@ def show(source, paths, method):
     )
     name = method or next(iter(paths))
     print(f"{seed}  HP {hp}  {name}  [{', '.join(paths)}]")
-    witness = moves[start:] if name == "baseline" else paths[name]
+    witness = moves[start:] if name in ("baseline", "keyed") else paths[name]
     if not replay(game, entry, witness, name, show=True)[0]:
         raise ValueError("Expected a verified victory")
 
@@ -131,14 +131,21 @@ def main():
     parser.add_argument("--seed", help="Select one decimal seed")
     parser.add_argument("--method", help="Pick a method listed next to the seed")
     parser.add_argument("--status", action="store_true", help="Report win, death or open")
+    parser.add_argument("--fresh", action="store_true", help="Use the separate Neow evaluation")
     args = parser.parse_args()
-    wins = catalog()
+    if args.fresh:
+        from scripts.watcher_fresh_remaining import lookup
+
+        entries, wins, states = lookup()
+    else:
+        entries = None
+        wins = catalog()
+        states = statuses(wins)
     if args.status or (args.seed and args.seed not in wins):
         if args.method:
             parser.error("--method requires a winning replay")
-        states = statuses(wins)
         if args.seed and args.seed not in states:
-            parser.error("Unknown archive seed")
+            parser.error("Unknown seed in this cohort")
         for seed in [args.seed] if args.seed else sorted(states, key=int):
             print(seed, states[seed])
         return
@@ -151,7 +158,11 @@ def main():
     paths = wins[args.seed]
     if args.method and args.method not in paths:
         parser.error("Available methods: " + ", ".join(paths))
-    source = next(row for _, row in sources() if row["seed"] == args.seed)
+    source = (
+        entries[args.seed]
+        if entries is not None
+        else next(row for _, row in sources() if row["seed"] == args.seed)
+    )
     show(source, paths, args.method)
 
 

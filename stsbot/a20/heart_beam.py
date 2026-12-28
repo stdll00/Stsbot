@@ -261,3 +261,47 @@ class CoveredBeam(HeartBeam):
         order = missing[np.argsort(-scores[missing], kind="stable")]
         _, first = np.unique(group[order], return_index=True)
         return np.concatenate([keep, order[np.sort(first)]])
+
+
+def hand_buckets(out, base):
+    """Group similar hands for pruning. The group is not a test for state equality."""
+    s = out["scalars"]
+    hand = out["cards"][:, :10]
+    cards = np.where(hand[:, :, 1] == 1, hand[:, :, 0], 0).astype(np.int64)
+    group = ((cards * cards).sum(1) * 127 + s[:, 13]) * 8 + s[:, 61]
+    return np.column_stack((base, group))
+
+
+def spread_order(scores, keys, width):
+    """Keep the best half, then different hands, then backfill in original score order."""
+    order = np.argsort(-scores, kind="stable")
+    _, first = np.unique(keys[order, 0], return_index=True)
+    order = order[np.sort(first)]
+    if len(order) <= width:
+        return order
+    _, first = np.unique(keys[order, 1], return_index=True)
+    priority = np.full(len(order), 2)
+    priority[first] = 1
+    priority[: width // 2] = 0
+    chosen = np.argsort(priority, kind="stable")[:width]
+    return order[np.sort(chosen)]
+
+
+class SpreadBeam(HeartBeam):
+    """Prefer different future hands within a fixed width per public sample."""
+
+    def __init__(self, game, width):
+        super().__init__(game, "deep")
+        self.width = width
+        self.carry_width = width // 2
+
+    def _bucket(self, out, value):
+        return hand_buckets(out, super()._bucket(out, value))
+
+    def _prune(self, sample, scores, bucket, opening, *, carry):
+        width = self.carry_width if carry else self.width
+        groups = []
+        for t in range(self.trials):
+            i = np.flatnonzero(sample == t)
+            groups.append(i[spread_order(scores[i], bucket[i], width)])
+        return np.concatenate(groups)

@@ -14,7 +14,7 @@ from scripts import watcher_lines as study
 from scripts.verify_watcher_lines import DATA, records, replay
 from scripts.watcher_coverage import sources
 from scripts.watcher_recorded_lines import RecordedLines
-from stsbot.a20.heart_beam import HeartBeam
+from stsbot.a20.heart_beam import HeartBeam, hand_buckets, spread_order
 from stsbot.a20.review import restore
 
 # HP, persistent effects, incoming damage, energy, reserve slots for different hands.
@@ -46,11 +46,7 @@ class Rescore(HeartBeam):
         base = super()._bucket(out, value)
         if not self.spread:
             return base
-        s = out["scalars"]
-        hand = out["cards"][:, :10]
-        cards = np.where(hand[:, :, 1] == 1, hand[:, :, 0], 0).astype(np.int64)
-        group = ((cards * cards).sum(1) * 127 + s[:, 13]) * 8 + s[:, 61]
-        return np.column_stack((base, group))
+        return hand_buckets(out, base)
 
 
 class AlternateLines(RecordedLines):
@@ -62,19 +58,7 @@ class AlternateLines(RecordedLines):
     def distinct(scores, keys, width):
         if keys.ndim == 1:
             return RecordedLines.distinct(scores, keys, width)
-        order = RecordedLines.distinct(scores, keys[:, 0], len(scores))
-        if len(order) <= width:
-            return order
-        # Reserve half of the slots for the original ranking. Fill the rest with different
-        # hands, then the best remaining scores if too few hands were available.
-        _, first = np.unique(keys[order, 1], return_index=True)
-        reserve = width // 2
-        rank = np.arange(len(order))
-        priority = np.full(len(order), 2)
-        priority[first] = 1
-        priority[:reserve] = 0
-        chosen = np.lexsort((rank, priority))[:width]
-        return order[np.sort(chosen)]
+        return spread_order(scores, keys, width)
 
 
 def search(job):

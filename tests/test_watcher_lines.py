@@ -15,8 +15,10 @@ from scripts.verify_watcher_handoff import summarize as summarize_handoffs
 from scripts.verify_watcher_handoff import verify_case as verify_handoff
 from scripts.verify_watcher_lines import DATA, paired, records, replay
 from scripts.watcher_archive import primary as primary_cases
+from scripts.watcher_coverage import planner
 from scripts.watcher_exhaust import explore, select
 from scripts.watcher_forks import diagnose
+from scripts.watcher_fresh import PLAN
 from scripts.watcher_frontier import CLOSING, RESTARTS, Frontier, close_fight, remaining, restart
 from scripts.watcher_hand_value import HandRank
 from scripts.watcher_hand_value import jobs as hand_jobs
@@ -441,6 +443,12 @@ def test_no_hidden_state_in_public_search(monkeypatch, entry):
     assert moves == records(DATA / "continued.jsonl.gz")[SEED]["continued"]
     assert env.pool_live == 0
     replay(game, ep, moves, "continued", result)
+    for name in ("spread12", "spread24"):
+        row = records(PLAN.parent / (name + ".jsonl.gz"))[SEED]
+        moves, result = study.play(ep, public=True, later=True, planner=planner(name))
+        assert moves == row["moves"] and result["nodes"] == row["stats"]["nodes"]
+        assert env.pool_live == 0
+        replay(game, ep, moves, name, row["stats"])
     with pytest.raises(ValueError, match="illegal action"):
         replay(game, ep, [-1], "invalid")
 
