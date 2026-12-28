@@ -27,12 +27,16 @@ python -m scripts.silent_wave_report --control-root experiments/silent-a0 --base
 | [`wave4_spear`](search4.json) | 375 | 342 | 259 | — | 244 | 35 |
 | [`wave5_spear`](search5.json) | 371 | 335 | 263 | +13 / −9 | 245 | 39 |
 | [`wave6_spear`](search6.json) | 384 | 352 | 284 | +66 / −45 | 253 | 31 |
+| [`wave7_spear`](search7.json) | 392 | 354 | 291 | +60 / −53 | 267 | 39 |
 
 標的変更で第3幕突破は4増（p=0.523）、心臓撃破は4増・0減だった。次の経路変更では、第3幕突破が681205で10回、761994で11回増えた（合計 p=0.057）。心臓撃破は12増・20減（p=0.215）。いずれも変更を1つずつ重ねた順序での差である。
+
+通常報酬を学び直した `wave7_spear` の第3幕突破は681205で147 → 146、761994で137 → 145。計56.84%（95% Wilson下限52.51%）で、`wave6_spear` との差は p=0.573。心臓撃破は16 → 22、15 → 17（合計28増・20減、p=0.312）だった。勝敗が変わったランの最初の差はすべてカード報酬。第3幕を突破できなかった221ランのうち52ランは33階、63ランは50階で終了した。途中のターン上限7件も分母に含めている。
 
 ```sh
 python -m scripts.silent_wave_report --baseline wave4 --candidate wave5 --seeds 681205 761994 --episodes 256 --search --verify --changes
 python -m scripts.silent_wave_report --baseline wave5 --candidate wave6 --seeds 681205 761994 --episodes 256 --search --verify --changes
+python -m scripts.silent_wave_report --baseline wave6 --candidate wave7 --seeds 681205 761994 --episodes 256 --search --verify --changes
 ```
 
 `wave4` は [通常のカード報酬をデッキに応じて学習する](offers/README.md)候補。ボス報酬、店、経路、戦闘は `wave3` のままにした。先読みなしの例を試すには次を実行する。
