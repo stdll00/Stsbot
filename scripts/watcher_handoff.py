@@ -17,6 +17,7 @@ STAGES = {
     "frontier": ("frontier",),
     "restarts": ("restarts",),
     "closing": ("closing",),
+    "hand-value": ("hand-value",),
 }
 
 

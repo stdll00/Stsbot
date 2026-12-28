@@ -86,8 +86,12 @@ def closing_catalog(root=DATA):
     return wins
 
 
-def catalog(root=DATA):
+def enumerated_catalog(root=DATA):
     return add_witnesses(closing_catalog(root), root, ("enumerated",))
+
+
+def catalog(root=DATA):
+    return add_witnesses(enumerated_catalog(root), root, ("hand-value",))
 
 
 def statuses(wins):

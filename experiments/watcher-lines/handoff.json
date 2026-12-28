@@ -105,24 +105,37 @@
       "first_after_turn_3": 0,
       "one_change": []
     },
+    "hand-value": {
+      "n": 4,
+      "corrections": {
+        "6": 1,
+        "9": 1,
+        "13": 1,
+        "15": 1
+      },
+      "median": 11.0,
+      "last_by_turn_3": 1,
+      "first_after_turn_3": 0,
+      "one_change": []
+    },
     "all": {
-      "n": 146,
+      "n": 150,
       "corrections": {
         "1": 3,
         "2": 2,
         "3": 7,
         "4": 6,
         "5": 7,
-        "6": 7,
+        "6": 8,
         "7": 9,
         "8": 5,
-        "9": 16,
+        "9": 17,
         "10": 10,
         "11": 11,
         "12": 8,
-        "13": 4,
+        "13": 5,
         "14": 7,
-        "15": 6,
+        "15": 7,
         "16": 6,
         "17": 9,
         "18": 5,
@@ -137,7 +150,7 @@
         "31": 1
       },
       "median": 11.0,
-      "last_by_turn_3": 37,
+      "last_by_turn_3": 38,
       "first_after_turn_3": 1,
       "one_change": [
         "479039263835443179",
@@ -1314,6 +1327,38 @@
       "first_turn": 1,
       "last_turn": 7,
       "hp": 45
+    },
+    {
+      "seed": "7682098723189688519",
+      "panel": "primary",
+      "corrections": 6,
+      "first_turn": 1,
+      "last_turn": 3,
+      "hp": 28
+    },
+    {
+      "seed": "8981813821835538458",
+      "panel": "primary",
+      "corrections": 9,
+      "first_turn": 1,
+      "last_turn": 6,
+      "hp": 55
+    },
+    {
+      "seed": "12659334872257866011",
+      "panel": "repeat",
+      "corrections": 13,
+      "first_turn": 1,
+      "last_turn": 4,
+      "hp": 26
+    },
+    {
+      "seed": "11279229411833750732",
+      "panel": "repeat",
+      "corrections": 15,
+      "first_turn": 1,
+      "last_turn": 4,
+      "hp": 20
     }
   ]
 }
