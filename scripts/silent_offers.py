@@ -366,27 +366,37 @@ def compare(rows, kind, margin=0.04):
     return dict(totals)
 
 
-def context_weights(rows, ridge, **kwargs):
+def context_weights(groups, ridge, **kwargs):
     """Use the same milestones as fit(), conditioned on the public state."""
-    from scripts.silent_credit_fit import fit as fit_context
+    from scripts.silent_credit_fit import fit_folds
 
     def average(row):
         return np.mean([outcomes(world) for world in row["worlds"]], axis=0)
 
-    return fit_context(rows, ridge, target=average, importance=np.array([1.0, 0.2, 0.5]), **kwargs)
+    return fit_folds(groups, ridge, target=average, importance=np.array([1.0, 0.2, 0.5]), **kwargs)
+
+
+def reward_models(groups, ridge=48, margin=4):
+    folds, weights = context_weights(groups, ridge)
+    # recommend() returns scores in hundredths of a unit.
+    spec = {"first_floor": 1, "margin": margin, "ridge": ridge}
+    return [dict(spec, weights=w) for w in folds], dict(spec, weights=weights)
 
 
 def reward_policy(rows, ridge=48, margin=4):
-    weights = context_weights(rows, ridge)
-    # recommend() returns scores in hundredths of a unit.
-    return {"first_floor": 1, "margin": margin, "ridge": ridge, "weights": weights}
+    return reward_models([rows], ridge, margin)[1]
+
+
+def map_models(groups, columns, ridge=32, margin=0.04):
+    folds, weights = context_weights(
+        groups, ridge, encode=lambda row: silent_map.design(row, columns), decimals=8
+    )
+    spec = {"columns": columns, "margin": margin, "ridge": ridge}
+    return [dict(spec, weights=w) for w in folds], dict(spec, weights=weights)
 
 
 def map_policy(rows, columns, ridge=32, margin=0.04):
-    weights = context_weights(
-        rows, ridge, encode=lambda row: silent_map.design(row, columns), decimals=8
-    )
-    return {"columns": columns, "margin": margin, "ridge": ridge, "weights": weights}
+    return map_models([rows], columns, ridge, margin)[1]
 
 
 def learn_rewards(rows, *, path_columns=None):
@@ -395,16 +405,13 @@ def learn_rewards(rows, *, path_columns=None):
     by_act = {}
     changes = {}
 
-    def train(examples):
-        if path_columns is not None:
-            return map_policy(examples, path_columns)
-        return reward_policy(examples)
-
-    for fold in range(5):
-        policy = train([r for r in rows if r["parent"] % 5 != fold])
-        for r in rows:
-            if r["parent"] % 5 != fold:
-                continue
+    groups = [[r for r in rows if r["parent"] % 5 == i] for i in range(5)]
+    if path_columns is not None:
+        models, final = map_models(groups, path_columns)
+    else:
+        models, final = reward_models(groups)
+    for group_rows, policy in zip(groups, models, strict=True):
+        for r in group_rows:
             if path_columns is not None:
                 move = silent_map.recommend(r, r["prior"], policy)
             else:
@@ -426,7 +433,7 @@ def learn_rewards(rows, *, path_columns=None):
         "cross_validation": totals,
         "by_act": by_act,
         "by_change": changes,
-        "policy": train(rows),
+        "policy": final,
     }
 
 

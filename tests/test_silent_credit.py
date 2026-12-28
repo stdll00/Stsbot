@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from sts_env import eval_seed
 
-from scripts.silent_credit_fit import fit, measure, pairs, read, targets
+from scripts.silent_credit_fit import fit, fit_folds, measure, pairs, read, targets
 from scripts.silent_credit_train import ROOT, forks
 from scripts.silent_offers import learn_rewards, reward_policy
 from stsbot.a20.environment import Runs
@@ -60,6 +60,27 @@ def test_new_reward_policy_holds_out_all_actions_of_a_parent():
     held_out = learn_rewards(repeated + tied)
     assert not held_out["cross_validation"]["clear_gain"]
     assert any(held_out["policy"]["weights"].values())
+
+
+def test_chunked_fits_match_the_direct_solution_with_unequal_world_counts():
+    rows = [offer(CLEAR, LOSS, LOSS), offer(LOSS, LOSS, CLEAR)]
+    rows[0]["worlds"] *= 2
+    groups = [[rows[0]] * 385, [rows[1]] * 16]
+
+    def encode(row):
+        return [{"take": 1.0}, {}, {"skip": 1.0}]
+
+    folds, full = fit_folds(groups, 2, encode=encode)
+    assert folds == [fit(group, 2, encode=encode) for group in groups[::-1]]
+    # Build the unsplit, explicitly repeated design as an independent reference.
+    x = np.array([[1, 0], [0, 0], [0, 1]], dtype=float)
+    x -= x.mean(0)
+    y = np.array([1, 0, 0]) * (385 * 2) + np.array([0, 0, 1]) * 16
+    expected = np.linalg.solve((385 * 2 + 16) * x.T @ x + 4 * np.eye(2), 0.9 * x.T @ y)
+    assert [full["take"], full["skip"]] == pytest.approx(expected)
+
+    with pytest.raises(ValueError, match="alternatives"):
+        fit([dict(rows[0], choices=[121])], encode=lambda row: [{"take": 1}])
 
 
 @pytest.mark.parametrize("winner", [0, 1, 2])
