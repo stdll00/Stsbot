@@ -65,7 +65,7 @@ python -m scripts.silent_wave_report --root "$out" --candidate "$candidate" --se
 
 `_rescue` を付けると、現在のブロックを差し引いた予告ダメージが残りHP以上のときに[防御を再検討する](../../stsbot/a20/silent_rescue.py)。元の判断を公開情報から再抽選した仮想状態で実行し、そのターンの残りの手をモデルに選ばせる。実際の山札順やゲームシードは渡さない。予測上そのターンに死亡するときだけ、別に抽選した状態から幅5・深さ8のビーム探索で別の手を探す。先読みを重ねて呼び出さないため、予測中は探索なしのモデルを使う。鍵を放棄する手は使わない。
 
-予測に使う状態は1通りで、生存を保証する手順ではない。ルーニックドーム、観測欠損、単一の合法手、判定できなかった場合は変更しない。`interventions.rescue` は行動番号、変更前の手、実行した手を記録する。再生時に合計回数と合法性を検査し、すべての変更局面を復元して死亡予測と代替手の探索を再実行する。使えるのはローカルの A0 評価器で、公開サイトは従来どおり。
+予測に使う状態は1通りで、生存を保証する手順ではない。ルーニックドーム、観測欠損、単一の合法手、判定できなかった場合は変更しない。`interventions.rescue` は行動番号、変更前の手、実行した手を記録する。再生時に合計回数と合法性を検査し、すべての変更局面を復元して死亡予測と代替手の探索を再実行する。ローカルの評価器で利用でき、公開サイトは従来どおり。
 
 ```sh
 python -m scripts.silent_ascent_eval wave4_rescue_spear --game 2X35EV6090LZK
@@ -75,11 +75,14 @@ python -m scripts.silent_ascent_eval wave4_rescue_spear --game 2X35EV6090LZK
 
 [`wave4_spear` での全件再生](search4-rescue.json)では、同じ512ランのうち337ランで計894手を変更した。第3幕突破は259 → 263（4増・0減、p=0.125）。最初の変更が48階だったランで1回、50階で3回増えた。心臓到達は244 → 245（2増・1減）、撃破は同じ35ラン。第3幕突破率は51.37%、95% Wilson下限は47.04%だった。
 
+[`wave6_spear` での全件再生](search6-rescue.json)では、同じ512ランのうち328ランで計846手を変更した。第3幕突破は284 → 287（3増・0減、p=0.25）。最初の変更が13階、48階、50階だったランで各1回増えた。心臓到達は253 → 255、撃破は31 → 33（2増・0減、p=0.5）。いずれの撃破も最初に手を変えたのは55階。第3幕突破率は56.05%、95% Wilson下限は51.73%だった。3方策で同じ開始を共有しているため、改善件数は合算しない。
+
 初期の記録では介入ログを残しても、`rescues` が0のままだった。681205の `wave3` で179ラン、`wave4` で168ランはログの件数をこの集計欄に転記し、行動列や勝敗を含めほかの項目が一致することを確認した。現行版では実行時に集計する。
 
 ```sh
 python -m scripts.silent_wave_report --baseline wave3 --candidate wave3_rescue --seeds 681205 761994 --episodes 256 --search --verify --changes
 python -m scripts.silent_wave_report --baseline wave4 --candidate wave4_rescue --seeds 681205 761994 --episodes 256 --search --verify --changes
+python -m scripts.silent_wave_report --baseline wave6 --candidate wave6_rescue --seeds 681205 761994 --episodes 256 --search --verify --changes
 ```
 
 ### タイムイーターで残り2～3枚をどう使うか
