@@ -29,6 +29,14 @@ python -m scripts.silent_ascent_eval wave2_spear --game 2X35EV6090LZK
 python -m scripts.silent_ascent_eval wave4_rescue_spear --game 2X35EV6090LZK
 ```
 
+[`wave3_spear` での全件再生](search3-rescue.json)では、開発用512ランのうち345ランで計939手を変更した。50階到達は307 → 313、第3幕突破は241 → 243（3増・1減、p=0.625）。最初の変更が23階、28階だったランで各1回増え、50階の変更では1増・1減だった。心臓到達は222回（2増・2減）、撃破は同じ29ラン。最終的な勝率への効果はまだ判断できない。
+
+初期の記録では介入ログを残しても、`rescues` が0のままだった。681205の179ランではログの件数をこの集計欄に転記し、行動列や勝敗を含めほかの項目が一致することを確認した。現行版では実行時に集計する。
+
+```sh
+python -m scripts.silent_wave_report --baseline wave3 --candidate wave3_rescue --seeds 681205 761994 --episodes 256 --search --verify --changes
+```
+
 ### タイムイーターで残り2～3枚をどう使うか
 
 `wave3` と `wave4` に `_tempo` を付けると、[タイムワープのカウンターが9か10のときに先を読む](../../stsbot/a20/silent_tempo.py)。通常の先読みと12枚目の判断を終えた後にカードを出そうとする局面で、カード・ポーション・ターン終了を同じ3通りの仮想状態で比較する。次の手からはモデルだけで進める。実際の山札順やランのシードは渡さない。
