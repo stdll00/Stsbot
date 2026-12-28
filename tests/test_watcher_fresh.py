@@ -12,6 +12,7 @@ from scripts.watcher_fresh import block_tag, save, seeds_for
 from scripts.watcher_fresh_battles import PUBLIC, cohort, load_plan, score_blocks
 from scripts.watcher_fresh_followup import lookup, unresolved, validate
 from scripts.watcher_fresh_handoff import jobs as handoffs
+from scripts.watcher_fresh_handoff import selected
 from scripts.watcher_fresh_remaining import classify
 from scripts.watcher_fresh_remaining import lookup as final_lookup
 from scripts.watcher_fresh_remaining import summarize as final_summary
@@ -101,6 +102,21 @@ def test_later_checks_only_cover_remaining_entrances():
         assert len(row["attempts"]) == case["corrections"]
         assert row["attempts"][-1]["turn"] == case["last_turn"]
     assert not missed
+
+
+def test_late_handoffs_are_separate_from_the_original_missed_wins():
+    prior = {r["seed"] for r in read_rows(DATA / "handoff.jsonl.gz")}
+    wins = json.loads((DATA / "late.json").read_text(encoding="utf8"))["new"]
+    report = json.loads((DATA / "handoff-late.json").read_text(encoding="utf8"))
+    assert report["summary"] == summarize_handoffs(report["cases"])
+    assert wins and not prior.intersection(wins)
+    assert [c["seed"] for c in report["cases"]] == wins
+    rows = read_rows(DATA / "handoff-late.jsonl.gz")
+    for job, row, case in zip(selected(DATA, True), rows, report["cases"], strict=True):
+        assert row["seed"] == job[1]["seed"] == case["seed"]
+        assert row["guide"] == job[2] == "late"
+        assert len(row["attempts"]) == case["corrections"]
+        assert row["attempts"][-1]["turn"] == case["last_turn"]
 
 
 def test_probe_without_full_enumeration_is_never_a_loss():

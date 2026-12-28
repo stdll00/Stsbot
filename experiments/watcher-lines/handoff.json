@@ -118,8 +118,25 @@
       "first_after_turn_3": 0,
       "one_change": []
     },
+    "late": {
+      "n": 11,
+      "corrections": {
+        "12": 4,
+        "13": 1,
+        "15": 1,
+        "16": 1,
+        "17": 1,
+        "19": 1,
+        "20": 1,
+        "28": 1
+      },
+      "median": 15,
+      "last_by_turn_3": 0,
+      "first_after_turn_3": 0,
+      "one_change": []
+    },
     "all": {
-      "n": 150,
+      "n": 161,
       "corrections": {
         "1": 3,
         "2": 2,
@@ -132,24 +149,25 @@
         "9": 17,
         "10": 10,
         "11": 11,
-        "12": 8,
-        "13": 5,
+        "12": 12,
+        "13": 6,
         "14": 7,
-        "15": 7,
-        "16": 6,
-        "17": 9,
+        "15": 8,
+        "16": 7,
+        "17": 10,
         "18": 5,
-        "19": 2,
-        "20": 2,
+        "19": 3,
+        "20": 3,
         "21": 3,
         "22": 2,
         "24": 2,
         "25": 2,
         "26": 3,
         "27": 1,
+        "28": 1,
         "31": 1
       },
-      "median": 11.0,
+      "median": 11,
       "last_by_turn_3": 38,
       "first_after_turn_3": 1,
       "one_change": [
@@ -1359,6 +1377,94 @@
       "first_turn": 1,
       "last_turn": 4,
       "hp": 20
+    },
+    {
+      "seed": "7136414785910788718",
+      "panel": "primary",
+      "corrections": 12,
+      "first_turn": 1,
+      "last_turn": 6,
+      "hp": 23
+    },
+    {
+      "seed": "4531878870139659119",
+      "panel": "primary",
+      "corrections": 20,
+      "first_turn": 1,
+      "last_turn": 7,
+      "hp": 61
+    },
+    {
+      "seed": "8317119299829132557",
+      "panel": "primary",
+      "corrections": 16,
+      "first_turn": 1,
+      "last_turn": 5,
+      "hp": 52
+    },
+    {
+      "seed": "5314103573136320898",
+      "panel": "primary",
+      "corrections": 15,
+      "first_turn": 1,
+      "last_turn": 6,
+      "hp": 87
+    },
+    {
+      "seed": "6417646715775368718",
+      "panel": "primary",
+      "corrections": 12,
+      "first_turn": 1,
+      "last_turn": 4,
+      "hp": 34
+    },
+    {
+      "seed": "8057897826021585278",
+      "panel": "primary",
+      "corrections": 17,
+      "first_turn": 1,
+      "last_turn": 5,
+      "hp": 68
+    },
+    {
+      "seed": "2653884454521102898",
+      "panel": "primary",
+      "corrections": 12,
+      "first_turn": 1,
+      "last_turn": 10,
+      "hp": 32
+    },
+    {
+      "seed": "5318507622731321318",
+      "panel": "primary",
+      "corrections": 19,
+      "first_turn": 1,
+      "last_turn": 5,
+      "hp": 66
+    },
+    {
+      "seed": "15110773239467653370",
+      "panel": "repeat",
+      "corrections": 28,
+      "first_turn": 1,
+      "last_turn": 5,
+      "hp": 70
+    },
+    {
+      "seed": "13957721418916481137",
+      "panel": "repeat",
+      "corrections": 12,
+      "first_turn": 1,
+      "last_turn": 5,
+      "hp": 82
+    },
+    {
+      "seed": "17695662249413292402",
+      "panel": "repeat",
+      "corrections": 13,
+      "first_turn": 1,
+      "last_turn": 7,
+      "hp": 48
     }
   ]
 }

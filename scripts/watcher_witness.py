@@ -90,8 +90,24 @@ def enumerated_catalog(root=DATA):
     return add_witnesses(closing_catalog(root), root, ("enumerated",))
 
 
-def catalog(root=DATA):
+def hand_catalog(root=DATA):
     return add_witnesses(enumerated_catalog(root), root, ("hand-value",))
+
+
+def catalog(root=DATA):
+    return add_witnesses(hand_catalog(root), root, ("late",))
+
+
+def include_fresh_late(panel, path):
+    """Allow other studies on the same frozen panel to add methods for the same seed."""
+    entries, wins, states = panel
+    for seed, row in records(path).items():
+        if row["panel"] != "fresh" or seed not in entries or states[seed] == "death":
+            raise ValueError("Wrong late entrance")
+        if row["actions"]:
+            wins.setdefault(seed, {})["late"] = row["actions"]
+            states[seed] = "win"
+    return entries, wins, states
 
 
 def statuses(wins):
@@ -134,9 +150,10 @@ def main():
     parser.add_argument("--fresh", action="store_true", help="Use the separate Neow evaluation")
     args = parser.parse_args()
     if args.fresh:
+        from scripts.watcher_fresh import PLAN
         from scripts.watcher_fresh_remaining import lookup
 
-        entries, wins, states = lookup()
+        entries, wins, states = include_fresh_late(lookup(), PLAN.parent / "late.jsonl.gz")
     else:
         entries = None
         wins = catalog()

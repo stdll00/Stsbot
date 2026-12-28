@@ -1,0 +1,137 @@
+{
+  "groups": {
+    "all": {
+      "open": 379,
+      "total": 676,
+      "previous": 108,
+      "wins": 269,
+      "paths": 69,
+      "trees": 1,
+      "death": 28,
+      "frontier": 37,
+      "restarts": 27,
+      "closing": 12
+    },
+    "primary": {
+      "open": 242,
+      "total": 408,
+      "previous": 56,
+      "wins": 152,
+      "paths": 41,
+      "trees": 1,
+      "death": 14,
+      "frontier": 22,
+      "restarts": 14,
+      "closing": 8
+    },
+    "60+": {
+      "open": 63,
+      "total": 181,
+      "previous": 50,
+      "wins": 116,
+      "paths": 29,
+      "frontier": 12,
+      "restarts": 17,
+      "closing": 2,
+      "death": 2
+    },
+    "20-39": {
+      "open": 109,
+      "total": 174,
+      "previous": 22,
+      "wins": 59,
+      "paths": 13,
+      "frontier": 8,
+      "restarts": 5,
+      "closing": 5,
+      "death": 6
+    },
+    "1-19": {
+      "open": 146,
+      "total": 193,
+      "trees": 1,
+      "wins": 29,
+      "previous": 7,
+      "death": 18,
+      "paths": 5,
+      "frontier": 10,
+      "restarts": 3,
+      "closing": 3
+    },
+    "40-59": {
+      "previous": 29,
+      "total": 128,
+      "wins": 65,
+      "paths": 22,
+      "open": 61,
+      "frontier": 7,
+      "restarts": 2,
+      "closing": 2,
+      "death": 2
+    },
+    "repeat": {
+      "previous": 52,
+      "total": 268,
+      "wins": 117,
+      "paths": 28,
+      "open": 137,
+      "death": 14,
+      "frontier": 15,
+      "restarts": 13,
+      "closing": 4
+    }
+  },
+  "search": {
+    "starts": 390,
+    "draw_nodes": 35039393,
+    "revisited": 60,
+    "tree_nodes": 4572313,
+    "closed_prefixes": 60,
+    "suffix_nodes": 7355383,
+    "suffix_wins": 6,
+    "draw_wins": 5
+  },
+  "prior_turn": {
+    "1-3": {
+      "starts": 188,
+      "draw_nodes": 10561964,
+      "revisited": 1,
+      "tree_nodes": 67074,
+      "closed_prefixes": 1,
+      "suffix_nodes": 106944
+    },
+    "4-7": {
+      "starts": 162,
+      "draw_nodes": 18686291,
+      "revisited": 38,
+      "tree_nodes": 3182138,
+      "closed_prefixes": 33,
+      "suffix_nodes": 4423179,
+      "draw_wins": 3,
+      "suffix_wins": 3
+    },
+    "8+": {
+      "starts": 40,
+      "draw_nodes": 5791138,
+      "revisited": 21,
+      "tree_nodes": 1323101,
+      "closed_prefixes": 26,
+      "suffix_nodes": 2825260,
+      "suffix_wins": 3,
+      "draw_wins": 2
+    }
+  },
+  "new": [
+    "7136414785910788718",
+    "4531878870139659119",
+    "8317119299829132557",
+    "5314103573136320898",
+    "6417646715775368718",
+    "8057897826021585278",
+    "2653884454521102898",
+    "5318507622731321318",
+    "15110773239467653370",
+    "13957721418916481137",
+    "17695662249413292402"
+  ]
+}
