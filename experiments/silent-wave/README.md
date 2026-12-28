@@ -60,10 +60,25 @@ python -m scripts.silent_ascent_eval wave4_tempo_spear --game 2X35EV6090LZK
 
 次に手を変える局面まで、通常の先読みが同じ手順を選ぶことも検証する。この一致により、ある手を変更した後の勝敗を、次の手を変更する前の勝敗と共有できる。1戦中に +1 と −1 があれば両方を記録し、合計は元の方策と候補の勝敗差に一致する。実際のドロー順はこの事後検証でのみ使う。1回の結果はその局面とドロー順に対する効果で、カード一般の勝率ではない。
 
-同じシードで `wave4_spear` と `wave4_tempo_spear` をそれぞれ256ラン記録した後、次のコマンドで検証できる。
+[`wave4_spear` と `wave4_tempo_spear` の全件再生](search4-tempo.json)では、開発用512ランの第3幕突破は259 → 260（3増・2減、p=1.0）。心臓到達は244 → 243、撃破は35 → 36。突破率の95% Wilson下限は46.46%だった。追加の探索にかかる時間に対して改善が小さく、次の候補への常時適用は見送った。
+
+[681205の22戦34手](timing/credit-681205.json)と[761994の20戦31手](timing/credit-761994.json)のうち、勝敗を変えたのは計5手。いずれも同じ戦闘を両方の手から再開し、以降を通常の先読みに任せた結果である。
+
+| シード群／ラン番号 | ターン | それまでの枚数 | 変更前 | 変更後 | 第3幕突破の変化 |
+| --- | ---: | ---: | --- | --- | ---: |
+| 681205／116 | 3 | 9 | 有毒ガス | 剣の舞 | +1 |
+| 761994／63 | 2 | 9 | 無力化 | スキルポーション | +1 |
+| 761994／109 | 4 | 10 | バックフリップ | ターン終了 | −1 |
+| 761994／113 | 3 | 10 | 致死毒 | 剣の舞 | +1 |
+| 761994／176 | 4 | 9 | ナイフ | ターン終了 | −1 |
+
+ターン終了に変更した14手のうち2手で勝ちを失った。剣の舞に変更したのは2手だけで、どちらも勝ちに転じた。この少数例からカードの優先度を決めると過学習しやすい。同梱の各群256ランで次のように検証できる。
 
 ```sh
-python -m scripts.silent_tempo_credit --root runs/silent-wave --seed 681205 --output runs/silent-wave/credit-681205.json
+python -m scripts.silent_wave_report --baseline wave4 --candidate wave4_tempo --seeds 681205 761994 --episodes 256 --search --verify --changes
+for seed in 681205 761994; do
+  python -m scripts.silent_tempo_credit --seed "$seed" --output "runs/silent-wave/credit-$seed.json"
+done
 ```
 
 ## 通常のカード報酬で何が変わったか
