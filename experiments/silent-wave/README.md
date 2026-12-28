@@ -33,10 +33,13 @@ python -m scripts.silent_ascent_eval wave4_rescue_spear --game 2X35EV6090LZK
 
 [`wave3_spear` での全件再生](search3-rescue.json)では、開発用512ランのうち345ランで計939手を変更した。50階到達は307 → 313、第3幕突破は241 → 243（3増・1減、p=0.625）。最初の変更が23階、28階だったランで各1回増え、50階の変更では1増・1減だった。心臓到達は222回（2増・2減）、撃破は同じ29ラン。最終的な勝率への効果はまだ判断できない。
 
-初期の記録では介入ログを残しても、`rescues` が0のままだった。681205の179ランではログの件数をこの集計欄に転記し、行動列や勝敗を含めほかの項目が一致することを確認した。現行版では実行時に集計する。
+[`wave4_spear` での全件再生](search4-rescue.json)では、同じ512ランのうち337ランで計894手を変更した。第3幕突破は259 → 263（4増・0減、p=0.125）。最初の変更が48階だったランで1回、50階で3回増えた。心臓到達は244 → 245（2増・1減）、撃破は同じ35ラン。第3幕突破率は51.37%、95% Wilson下限は47.04%だった。
+
+初期の記録では介入ログを残しても、`rescues` が0のままだった。681205の `wave3` で179ラン、`wave4` で168ランはログの件数をこの集計欄に転記し、行動列や勝敗を含めほかの項目が一致することを確認した。現行版では実行時に集計する。
 
 ```sh
 python -m scripts.silent_wave_report --baseline wave3 --candidate wave3_rescue --seeds 681205 761994 --episodes 256 --search --verify --changes
+python -m scripts.silent_wave_report --baseline wave4 --candidate wave4_rescue --seeds 681205 761994 --episodes 256 --search --verify --changes
 ```
 
 ### タイムイーターで残り2～3枚をどう使うか
