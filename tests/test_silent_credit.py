@@ -78,6 +78,15 @@ def test_progress_refuses_to_score_the_same_training_seed_twice(tmp_path):
         train(tmp_path, 13, 13)
 
 
+def test_win_objective_does_not_reward_later_deaths():
+    rows = [dict(offer([50, 3, "DEATH", 0], LOSS, LOSS), parent=i) for i in range(20)]
+    history = [offer(LOSS, LOSS, LOSS)]
+    policy = learn(history, rows, objective="win")["policy"]
+    assert policy["margin"] == 1.5
+    assert not any(policy["weights"].values())
+    assert any(learn(history, rows)["policy"]["weights"].values())
+
+
 def test_new_reward_policy_holds_out_all_actions_of_a_parent():
     rows = [dict(offer(CLEAR, LOSS, LOSS), parent=i) for i in range(20)]
     data = learn_rewards(rows)

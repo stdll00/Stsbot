@@ -61,6 +61,9 @@ def test_offers_use_poison_sources_duplicates_and_upgrades():
         ("wave4-681289", "wave6", "wave7", 0, 17, "", "Caltrops"),
         ("wave4-681289", "wave6", "wave7", 0, 55, "Glass Knife", "Well Laid Plans"),
         ("wave4-681289", "wave6", "wave7", 3, 164, "Deflect", ""),
+        ("wave4-681289", "wave6", "wave8", 0, 17, "", "Calculated Gamble"),
+        ("wave4-681289", "wave6", "wave8", 1, 805, "Deadly Poison", ""),
+        ("wave4-681289", "wave6", "wave8", 5, 61, "Dagger Throw", "Well Laid Plans"),
     ],
 )
 def test_can_skip_switch_or_take_on_real_offers(

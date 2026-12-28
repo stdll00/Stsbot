@@ -24,6 +24,10 @@ IMPORTANCE = {
     "kill": 0.60,
 }
 HISTORY_WEIGHT = 0.4
+OBJECTIVES = {
+    "progress": (IMPORTANCE, 2.5),
+    "win": (dict(IMPORTANCE, act2=0.0, act3=0.0, floor50=0.0, clear=1.0, kill=0.5), 1.5),
+}
 
 
 def progress(row):
@@ -39,18 +43,19 @@ def progress(row):
     return np.mean(values, axis=0)
 
 
-def learn(history, rows):
+def learn(history, rows, *, objective="progress"):
     """Hold out whole runs of the newer generation. Only those runs are scored."""
     groups = [[r for r in rows if r["parent"] % 5 == i] for i in range(5)]
     if not history or not all(groups):
         raise ValueError("Expected history and five nonempty training folds")
-    spec = {"first_floor": 1, "margin": 2.5, "ridge": 64}
+    importance, margin = OBJECTIVES[objective]
+    spec = {"first_floor": 1, "margin": margin, "ridge": 64}
     weights, full = fit_folds(
         groups,
         spec["ridge"],
         history=history,
         history_weight=HISTORY_WEIGHT,
-        importance=np.array(list(IMPORTANCE.values())),
+        importance=np.array(list(importance.values())),
         target=progress,
     )
     models = [dict(spec, weights=w) for w in weights]
@@ -79,7 +84,7 @@ def read(source, seed, schema):
     return summary, {int(p["game_seed"]) for p in parents}, rows
 
 
-def train(source, history_seed, seed):
+def train(source, history_seed, seed, *, objective="progress"):
     if history_seed == seed:
         raise ValueError("History and training seeds must differ")
     schema = Runs(1, 0, character="silent", ascension=0).schema
@@ -87,8 +92,13 @@ def train(source, history_seed, seed):
     new, current, rows = read(source, seed, schema)
     if earlier & current:
         raise ValueError("Overlapping training parents")
-    data = learn(history, rows)
-    data.update(history=old, training=new, history_weight=HISTORY_WEIGHT, importance=IMPORTANCE)
+    data = learn(history, rows, objective=objective)
+    data.update(
+        history=old,
+        training=new,
+        history_weight=HISTORY_WEIGHT,
+        importance=OBJECTIVES[objective][0],
+    )
     return data
 
 
@@ -97,10 +107,11 @@ def main():
     p.add_argument("--source", type=Path, default=OFFER_SCORES)
     p.add_argument("--history-seed", type=seed_value, default=681286)
     p.add_argument("--seed", type=seed_value, default=681289)
+    p.add_argument("--objective", choices=OBJECTIVES, default="progress")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     torch.set_num_threads(1)
-    data = train(args.source, args.history_seed, args.seed)
+    data = train(args.source, args.history_seed, args.seed, objective=args.objective)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf8")
     print(data["history"], data["training"], data["cross_validation"])

@@ -37,6 +37,7 @@ COMPARISONS = {
     "target": ("wave4", "wave5", "COMBAT_TURN"),
     "map": ("wave5", "wave6", "MAP"),
     "progress": ("wave6", "wave7", "CARD_REWARD"),
+    "win": ("wave6", "wave8", "CARD_REWARD"),
 }
 
 
@@ -158,7 +159,7 @@ def labels(kind, view, batch, old, new):
             "new_target": int(TARGET[new]),
         }
     offer = view.describe(batch, 0)
-    if not offer or (kind in ("reward", "progress") and offer["floor"] in (16, 33, 50)):
+    if not offer or (COMPARISONS[kind][2] == "CARD_REWARD" and offer["floor"] in (16, 33, 50)):
         raise ValueError("Unexpected change outside an eligible decision")
     names = dict(zip(offer["choices"], offer["names"], strict=True))
     return {"from": names[old] or "skip", "to": names[new] or "skip"}

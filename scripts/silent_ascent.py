@@ -14,7 +14,7 @@ from stsbot.a20.keys import KeyGuard
 from stsbot.a20.tactics import RELICS, SOURCE, VERB
 from stsbot.cli import positive, seed_value
 
-PROGRESS_PRESETS = ("wave7",)
+PROGRESS_PRESETS = ("wave7", "wave8")
 MAP_PRESETS = ("wave6", *PROGRESS_PRESETS)
 TARGET_PRESETS = ("wave5", *MAP_PRESETS)
 REWARD_PRESETS = ("wave4", *TARGET_PRESETS)
@@ -94,7 +94,8 @@ class Choices:
                 rewards = json.loads(path.read_text(encoding="utf8"))["policy"]
             progress = None
             if profile in PROGRESS_PRESETS:
-                path = OFFER_SCORES / "progress-681289.json"
+                objective = "win" if profile == "wave8" else "progress"
+                path = OFFER_SCORES / f"{objective}-681289.json"
                 progress = json.loads(path.read_text(encoding="utf8"))["policy"]
             learned_map = None
             if profile in MAP_PRESETS:
