@@ -29,8 +29,22 @@ python -m scripts.silent_ascent_eval wave2_spear --game 2X35EV6090LZK
 
 [全件再生と集計](fast2.json)で、第3幕突破は299増・225減（+3.61ポイント、対応のある両側正確 McNemar 検定 p=0.00140）。心臓撃破は56増・38減（p=0.079）で不確かさが残る。突破率の95% Wilson下限は40.60%。タイムイーターに到達した時の勝利は196/387 → 242/413、目覚めし者は311/419 → 304/421だった。到達時の持ち物や生存者も変わるので、戦闘中の判断だけによる変化とはいえない。
 
+### 同じランのどこで行動が分かれたか
+
+ネオーから最初に異なる手を選ぶ直前まで再生し、両方の手が同じ観測で選べることを確認した。最初の違いごとにランを一度だけ数える。後の判断も変わるため、その一手だけの寄与は[同じ方策で最後まで進めた分岐実験](offers/README.md)で別に調べた。
+
+| 最初に異なる判断 | ラン数 | 第3幕突破に転じた | 突破を失った | 心臓撃破に転じた | 撃破を失った |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 店 | 1,014 | 168 | 126 | 35 | 26 |
+| ボスレリック | 501 | 109 | 82 | 16 | 9 |
+| 覆面の盗賊 | 125 | 21 | 17 | 5 | 3 |
+| 18階の通常戦 | 1 | 1 | 0 | 0 | 0 |
+| 終局まで同じ | 407 | 0 | 0 | 0 | 0 |
+
+681300群の番号1006では、両方とも敏捷ポーションを温存し、再評価した脚払いの対象だけが変わった（0始まりの手順207）。この1件は比較に含め、取得・購入・イベントの変更による増分とは区別した。
+
 ```sh
-python -m scripts.silent_wave_report --baseline wave --candidate wave2 --seeds 681300 681301 --verify
+python -m scripts.silent_wave_report --baseline wave --candidate wave2 --seeds 681300 681301 --verify --changes
 for seed in 681300 681301; do
   python -m scripts.silent_ascent wave wave2 --evaluate --games 1024 --seed "$seed" --device cpu --output runs/silent-wave
 done

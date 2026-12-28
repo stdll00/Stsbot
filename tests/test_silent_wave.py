@@ -217,3 +217,30 @@ def test_wave2_report_uses_all_the_same_starts_as_wave():
             assert report["panels"][seed][arm]["metrics"] == data["panels"][seed][arm]["metrics"]
     assert data["total"]["wave2"]["metrics"]["clear"]["count"] == 875
     assert data["total"]["wave2"]["metrics"]["kill"]["count"] == 76
+
+
+def test_first_difference_belongs_to_one_decision_even_after_the_policies_diverge():
+    from scripts.silent_credit_eval import panel
+    from scripts.silent_wave_report import first_differences
+
+    root = Path("experiments/silent-wave")
+    before, after = (panel(root, "fast-" + p, 0, 681300, 1024, None) for p in ("wave", "wave2"))
+    schema = Runs(1, 0, character="silent", ascension=0).schema
+    i = next(
+        i
+        for i, (a, b) in enumerate(zip(before, after, strict=True))
+        if a["act"] < 4 and b["act"] == 4
+    )
+    left = [before[0], before[i]]
+    right = [before[0], after[i]]
+    result = first_differences(schema, left, right)
+    assert result["same"] == 1
+    assert len(result["changed"]) == 1
+    key, group = next(iter(result["changed"].items()))
+    assert key in ("EVENT/Masked Bandits", "SHOP", "BOSS_RELIC")
+    assert group["runs"] == group["clear_gain"] == 1
+    assert group["clear_loss"] == 0
+    with pytest.raises(ValueError, match="identical decisions"):
+        first_differences(schema, left, [dict(before[0], act=-1), after[i]])
+    with pytest.raises(ValueError, match="Unpaired games"):
+        first_differences(schema, left, [dict(before[0], game_seed="0"), after[i]])

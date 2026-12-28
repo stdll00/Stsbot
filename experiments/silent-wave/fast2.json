@@ -467,5 +467,38 @@
         "promote": false
       }
     }
+  },
+  "first_differences": {
+    "same": 407,
+    "changed": {
+      "BOSS_RELIC": {
+        "runs": 501,
+        "clear_gain": 109,
+        "clear_loss": 82,
+        "kill_gain": 16,
+        "kill_loss": 9
+      },
+      "SHOP": {
+        "runs": 1014,
+        "clear_gain": 168,
+        "clear_loss": 126,
+        "kill_gain": 35,
+        "kill_loss": 26
+      },
+      "EVENT/Masked Bandits": {
+        "runs": 125,
+        "clear_gain": 21,
+        "clear_loss": 17,
+        "kill_gain": 5,
+        "kill_loss": 3
+      },
+      "COMBAT_TURN/18": {
+        "runs": 1,
+        "clear_gain": 1,
+        "clear_loss": 0,
+        "kill_gain": 0,
+        "kill_loss": 0
+      }
+    }
   }
 }
