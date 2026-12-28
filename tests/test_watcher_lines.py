@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 
 import numpy as np
 import pytest
@@ -13,6 +14,8 @@ from scripts.verify_watcher_frontier import check_attempts as check_frontier
 from scripts.verify_watcher_frontier import check_short
 from scripts.verify_watcher_handoff import summarize as summarize_handoffs
 from scripts.verify_watcher_handoff import verify_case as verify_handoff
+from scripts.verify_watcher_late import band, check_tails, search_counts
+from scripts.verify_watcher_late import check_one as check_late
 from scripts.verify_watcher_lines import DATA, paired, records, replay
 from scripts.watcher_archive import primary as primary_cases
 from scripts.watcher_coverage import planner
@@ -25,6 +28,8 @@ from scripts.watcher_hand_value import jobs as hand_jobs
 from scripts.watcher_hand_value import verify as verify_hand
 from scripts.watcher_handoff import STAGES, jobs
 from scripts.watcher_interventions import frontier_cases, one_move
+from scripts.watcher_late import checkpoints
+from scripts.watcher_late import jobs as late_jobs
 from scripts.watcher_misses import forks, losses
 from scripts.watcher_paths import PROFILES, AlternateLines
 from scripts.watcher_proofs import budget, check, estimate, pending, schedule
@@ -36,6 +41,7 @@ from scripts.watcher_witness import (
     closing_catalog,
     enumerated_catalog,
     frontier_catalog,
+    hand_catalog,
     initial_catalog,
     restart_catalog,
     statuses,
@@ -204,8 +210,8 @@ def test_hand_search_only_uses_the_remaining_open_fights(entry):
     }
     result = verify_hand(DATA)
     assert result == load_report("hand-value.json")
-    assert set(result["new"]) == catalog().keys() - enumerated_catalog().keys()
-    assert len(catalog()) == result["groups"]["all"]["wins"]
+    assert set(result["new"]) == hand_catalog().keys() - enumerated_catalog().keys()
+    assert len(hand_catalog()) == result["groups"]["all"]["wins"]
     assert result["groups"]["all"]["death"] == list(states.values()).count("death")
 
 
@@ -257,6 +263,73 @@ def test_handoff_covers_all_new_witnesses_once():
         matching = [r for r in cases if r["seed"] in rows]
         assert len(matching) == len(rows)
         assert report["groups"][stage] == summarize_handoffs(matching)
+
+
+def test_late_selection_covers_every_previously_open_entrance_once():
+    for fresh, size in ((False, 390), (True, 199)):
+        root = DATA.parent / "watcher-fresh" if fresh else DATA
+        selected = list(late_jobs(fresh))
+        rows = records(root / "late.jsonl.gz")
+        assert len(selected) == size
+        assert [source["seed"] for _, _, source in selected] == list(rows)
+        assert all(rows[src["seed"]]["prior_turn"] == last for last, _, src in selected)
+        report = json.loads((root / "late.json").read_text(encoding="utf8"))
+        assert report["search"]["starts"] == size
+        assert report["new"] == [s for s, row in rows.items() if row["actions"]]
+        totals = Counter()
+        by_turn = {key: Counter() for key in ("1-3", "4-7", "8+")}
+        for row in rows.values():
+            counts = search_counts(row)
+            totals.update(counts)
+            by_turn[band(row["prior_turn"])].update(counts)
+        assert by_turn == report["prior_turn"]
+        assert by_turn["8+"]["starts"] == (19 if fresh else 40)
+        assert totals == report["search"]
+        if fresh:
+            from scripts.watcher_fresh_remaining import lookup
+            from scripts.watcher_witness import include_fresh_late
+
+            panel = lookup()
+            assert rows.keys() == {s for s, state in panel[2].items() if state == "open"}
+            _, wins, states = include_fresh_late(panel, root / "late.jsonl.gz")
+            assert len(wins) == report["groups"]["all"]["win"]
+        else:
+            prior = statuses(hand_catalog())
+            assert rows.keys() == {s for s, state in prior.items() if state == "open"}
+            wins = catalog()
+            states = statuses(wins)
+            assert len(wins) == report["groups"]["all"]["wins"]
+        assert sum(v == "open" for v in states.values()) == report["groups"]["all"]["open"]
+        for s, record in rows.items():
+            if record["actions"]:
+                assert wins[s]["late"] == record["actions"]
+            else:
+                assert states[s] == "open"
+
+
+def test_a_closed_turn_eleven_prefix_can_still_be_won_by_revisiting_turn_nine(entry):
+    seed = "2653884454521102898"
+    job = next(j for j in late_jobs() if j[2]["seed"] == seed)
+    row = records(DATA / "late.jsonl.gz")[seed]
+    assert check_late(job, row) == 32
+    assert row["tails"][0]["status"] == "death"
+    assert row["tails"][0]["leaves"] == 736
+    root = study.entrance(job[2])
+    turns = checkpoints(root, row["checkpoint"], 25)
+    assert max(turns) == 11
+    assert row["actions"][:23] == turns[9][1]
+    assert row["actions"][:24] != row["checkpoint"][:24]
+    with pytest.raises(ValueError, match="prefix"):
+        check_tails(turns, row["tails"], [0, *row["actions"][1:]])
+    with pytest.raises(ValueError, match="Heart HP"):
+        checkpoints(root, row["checkpoint"], 24)
+    with pytest.raises(ValueError, match="suffix"):
+        check_tails(turns, row["tails"][:-1], row["actions"])
+    study.restore(study.game, turns[9][0])
+    beam = RecordedLines(study.game)
+    with pytest.raises(ValueError, match="requested turn"):
+        beam.finish(first_turn=8)
+    assert not study.game.env.pool_live
 
 
 def test_broader_search_reproduces_a_turn_five_or_later_win(entry):

@@ -29,11 +29,23 @@ def jobs(root, panel):
         yield "fresh", entries[seed], method, guide, public["moves"]
 
 
-def verify(root, seed=None, recompute=False):
+def selected(root, late):
+    panel = lookup(root)
+    if late:
+        entries, _, states = panel
+        rows = records(root / "late.jsonl.gz")
+        if rows.keys() != {s for s, status in states.items() if status == "open"}:
+            raise ValueError("Wrong late handoff cohort")
+        wins = {s: {"late": r["actions"]} for s, r in rows.items() if r["actions"]}
+        panel = entries, wins, states
+    return jobs(root, panel)
+
+
+def verify(root, seed=None, recompute=False, *, late=False):
     study.setup()
-    rows = records(root / "handoff.jsonl.gz")
+    rows = records(root / ("handoff-late.jsonl.gz" if late else "handoff.jsonl.gz"))
     cases = []
-    for job in jobs(root, lookup(root)):
+    for job in selected(root, late):
         key = job[1]["seed"]
         row = rows.pop(key)
         if seed and key != seed:
@@ -57,6 +69,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path)
     p.add_argument("--run", action="store_true")
+    p.add_argument("--late", action="store_true", help="Only wins from the late search")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--seed")
     p.add_argument(
@@ -65,19 +78,20 @@ def main():
     p.add_argument("--output", type=Path)
     args = p.parse_args()
     root = args.root or (ROOT if args.run else PLAN.parent)
+    name = "handoff-late" if args.late else "handoff"
     if args.run:
         if args.seed or args.recompute or args.output:
             p.error("--seed, --recompute and --output apply to verification")
         with ProcessPoolExecutor(args.workers, initializer=study.setup) as pool:
-            save(root / "handoff.jsonl.gz", pool.map(run, jobs(root, lookup(root))))
+            save(root / f"{name}.jsonl.gz", pool.map(run, selected(root, args.late)))
         return
     if args.seed and args.output:
         p.error("--output requires the full report")
-    report = verify(root, args.seed, args.recompute)
+    report = verify(root, args.seed, args.recompute, late=args.late)
     if (
         root == PLAN.parent
         and not args.seed
-        and report != json.loads((root / "handoff.json").read_text(encoding="utf8"))
+        and report != json.loads((root / f"{name}.json").read_text(encoding="utf8"))
     ):
         raise ValueError("Different correction report")
     if args.output:
