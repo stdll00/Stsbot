@@ -1,0 +1,980 @@
+{
+  "total": {
+    "cases": 372,
+    "decisions": 9097,
+    "extra_controls": 142,
+    "winning_actions": 651,
+    "winning_decisions": 393,
+    "one_change_wins": 57,
+    "first_union": 9,
+    "hindsight": 32
+  },
+  "coverage": {
+    "wide": {
+      "proposals": 905,
+      "winning_actions": 16,
+      "winning_decisions": 16,
+      "rescued": 11,
+      "public": 5,
+      "retrospective": 6
+    },
+    "spread12": {
+      "proposals": 713,
+      "winning_actions": 12,
+      "winning_decisions": 12,
+      "rescued": 8,
+      "retrospective": 2,
+      "public": 6
+    },
+    "spread24": {
+      "proposals": 1155,
+      "winning_actions": 25,
+      "winning_decisions": 25,
+      "rescued": 16,
+      "public": 10,
+      "retrospective": 6
+    },
+    "majority": {
+      "proposals": 828,
+      "winning_actions": 18,
+      "winning_decisions": 18,
+      "rescued": 12,
+      "public": 7,
+      "retrospective": 5
+    },
+    "unanimous": {
+      "proposals": 277,
+      "winning_actions": 5,
+      "winning_decisions": 5,
+      "rescued": 4,
+      "retrospective": 2,
+      "public": 2
+    },
+    "any": {
+      "proposals": 1668,
+      "winning_actions": 30,
+      "winning_decisions": 29,
+      "rescued": 17,
+      "public": 10,
+      "retrospective": 7
+    }
+  },
+  "missed": {
+    "cases": 40,
+    "all_missing": 11,
+    "live_top_two": 15,
+    "no_survivor_with_loss_scores": 7,
+    "live_below_two": 7
+  },
+  "comparison": {
+    "wide": {
+      "1": {
+        "wins": 13,
+        "gained": 3,
+        "lost": 5,
+        "p": 0.726562,
+        "changed": 325,
+        "gains": [
+          "10144650216259024541",
+          "12650347204270815948",
+          "17801618164666555049"
+        ],
+        "losses": [
+          "10904477982568496867",
+          "11534078830350597992",
+          "13308199621194739634",
+          "14992417409328373356",
+          "17128631478728493422"
+        ]
+      },
+      "2": {
+        "wins": 10,
+        "gained": 3,
+        "lost": 8,
+        "p": 0.226562,
+        "changed": 236,
+        "gains": [
+          "10802584521315823791",
+          "11790802594033985214",
+          "15114739450947843510"
+        ],
+        "losses": [
+          "10347978301687348292",
+          "10904477982568496867",
+          "11534078830350597992",
+          "12705161032496091764",
+          "13308199621194739634",
+          "14992417409328373356",
+          "18190929891916761567",
+          "18332234817745765660"
+        ]
+      },
+      "3": {
+        "wins": 14,
+        "gained": 4,
+        "lost": 5,
+        "p": 1.0,
+        "changed": 165,
+        "gains": [
+          "9498649932550419864",
+          "10089638629351264388",
+          "12650347204270815948",
+          "16766969944578833635"
+        ],
+        "losses": [
+          "10904477982568496867",
+          "11534078830350597992",
+          "12705161032496091764",
+          "17128631478728493422",
+          "18332234817745765660"
+        ]
+      }
+    },
+    "spread12": {
+      "1": {
+        "wins": 14,
+        "gained": 4,
+        "lost": 5,
+        "p": 1.0,
+        "changed": 296,
+        "gains": [
+          "10089638629351264388",
+          "12650347204270815948",
+          "15602863802418162128",
+          "16626646865630829394"
+        ],
+        "losses": [
+          "11534078830350597992",
+          "13308199621194739634",
+          "14869193063234193264",
+          "17897398761488898177",
+          "18332234817745765660"
+        ]
+      },
+      "2": {
+        "wins": 12,
+        "gained": 1,
+        "lost": 4,
+        "p": 0.375,
+        "changed": 204,
+        "gains": [
+          "15602863802418162128"
+        ],
+        "losses": [
+          "10904477982568496867",
+          "11534078830350597992",
+          "12705161032496091764",
+          "18332234817745765660"
+        ]
+      },
+      "3": {
+        "wins": 14,
+        "gained": 2,
+        "lost": 3,
+        "p": 1.0,
+        "changed": 136,
+        "gains": [
+          "12650347204270815948",
+          "16766969944578833635"
+        ],
+        "losses": [
+          "10904477982568496867",
+          "17128631478728493422",
+          "18332234817745765660"
+        ]
+      }
+    },
+    "spread24": {
+      "1": {
+        "wins": 16,
+        "gained": 7,
+        "lost": 6,
+        "p": 1.0,
+        "changed": 336,
+        "gains": [
+          "10249719757729577452",
+          "11790802594033985214",
+          "12650347204270815948",
+          "15602863802418162128",
+          "16626646865630829394",
+          "17801618164666555049",
+          "17808336506568544821"
+        ],
+        "losses": [
+          "11534078830350597992",
+          "12705161032496091764",
+          "13308199621194739634",
+          "14869193063234193264",
+          "17128631478728493422",
+          "18332234817745765660"
+        ]
+      },
+      "2": {
+        "wins": 17,
+        "gained": 7,
+        "lost": 5,
+        "p": 0.774414,
+        "changed": 281,
+        "gains": [
+          "10089638629351264388",
+          "10802584521315823791",
+          "11790802594033985214",
+          "12650347204270815948",
+          "15114739450947843510",
+          "15602863802418162128",
+          "16912666541510237109"
+        ],
+        "losses": [
+          "10904477982568496867",
+          "11534078830350597992",
+          "12705161032496091764",
+          "14992417409328373356",
+          "18332234817745765660"
+        ]
+      },
+      "3": {
+        "wins": 12,
+        "gained": 1,
+        "lost": 4,
+        "p": 0.375,
+        "changed": 213,
+        "gains": [
+          "9498649932550419864"
+        ],
+        "losses": [
+          "10904477982568496867",
+          "11534078830350597992",
+          "17128631478728493422",
+          "18332234817745765660"
+        ]
+      }
+    },
+    "majority": {
+      "1": {
+        "wins": 14,
+        "gained": 4,
+        "lost": 5,
+        "p": 1.0,
+        "changed": 312,
+        "gains": [
+          "11790802594033985214",
+          "12650347204270815948",
+          "16626646865630829394",
+          "17801618164666555049"
+        ],
+        "losses": [
+          "11534078830350597992",
+          "12705161032496091764",
+          "13308199621194739634",
+          "17128631478728493422",
+          "18332234817745765660"
+        ]
+      },
+      "2": {
+        "wins": 14,
+        "gained": 5,
+        "lost": 6,
+        "p": 1.0,
+        "changed": 229,
+        "gains": [
+          "9498649932550419864",
+          "10089638629351264388",
+          "10802584521315823791",
+          "12650347204270815948",
+          "15114739450947843510"
+        ],
+        "losses": [
+          "10904477982568496867",
+          "11534078830350597992",
+          "12705161032496091764",
+          "13308199621194739634",
+          "14992417409328373356",
+          "18332234817745765660"
+        ]
+      },
+      "3": {
+        "wins": 13,
+        "gained": 2,
+        "lost": 4,
+        "p": 0.6875,
+        "changed": 159,
+        "gains": [
+          "12650347204270815948",
+          "16766969944578833635"
+        ],
+        "losses": [
+          "10904477982568496867",
+          "11534078830350597992",
+          "17128631478728493422",
+          "18332234817745765660"
+        ]
+      }
+    },
+    "unanimous": {
+      "1": {
+        "wins": 14,
+        "gained": 2,
+        "lost": 3,
+        "p": 1.0,
+        "changed": 188,
+        "gains": [
+          "10249719757729577452",
+          "12650347204270815948"
+        ],
+        "losses": [
+          "10904477982568496867",
+          "11534078830350597992",
+          "18332234817745765660"
+        ]
+      },
+      "2": {
+        "wins": 15,
+        "gained": 1,
+        "lost": 1,
+        "p": 1.0,
+        "changed": 77,
+        "gains": [
+          "9498649932550419864"
+        ],
+        "losses": [
+          "12705161032496091764"
+        ]
+      },
+      "3": {
+        "wins": 16,
+        "gained": 1,
+        "lost": 0,
+        "p": 1.0,
+        "changed": 22,
+        "gains": [
+          "16766969944578833635"
+        ],
+        "losses": []
+      }
+    }
+  },
+  "cases": [
+    {
+      "seed": "14053091098128083216",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": []
+    },
+    {
+      "seed": "10172064219684821096",
+      "group": "public",
+      "wins": 74,
+      "matched": [
+        {
+          "step": 32,
+          "turn": 7,
+          "action": 22,
+          "methods": [
+            "spread24"
+          ]
+        },
+        {
+          "step": 35,
+          "turn": 7,
+          "action": 15,
+          "methods": [
+            "wide",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "17801618164666555049",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": [
+        {
+          "step": 1,
+          "turn": 1,
+          "action": 29,
+          "methods": [
+            "wide",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "16419593069978842925",
+      "group": "public",
+      "wins": 57,
+      "matched": []
+    },
+    {
+      "seed": "13951067868022532068",
+      "group": "public",
+      "wins": 11,
+      "matched": []
+    },
+    {
+      "seed": "16671219710306392780",
+      "group": "retrospective",
+      "wins": 5,
+      "matched": []
+    },
+    {
+      "seed": "16912666541510237109",
+      "group": "retrospective",
+      "wins": 6,
+      "matched": [
+        {
+          "step": 12,
+          "turn": 2,
+          "action": 2,
+          "methods": [
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "10343802353015175645",
+      "group": "retrospective",
+      "wins": 2,
+      "matched": []
+    },
+    {
+      "seed": "16372787654252598864",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": []
+    },
+    {
+      "seed": "17129385445719945256",
+      "group": "retrospective",
+      "wins": 3,
+      "matched": []
+    },
+    {
+      "seed": "10249719757729577452",
+      "group": "retrospective",
+      "wins": 32,
+      "matched": [
+        {
+          "step": 1,
+          "turn": 1,
+          "action": 23,
+          "methods": [
+            "spread24"
+          ]
+        },
+        {
+          "step": 20,
+          "turn": 4,
+          "action": 1,
+          "methods": [
+            "wide",
+            "spread12",
+            "spread24"
+          ]
+        },
+        {
+          "step": 38,
+          "turn": 7,
+          "action": 15,
+          "methods": [
+            "wide",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "10259073816287172511",
+      "group": "retrospective",
+      "wins": 3,
+      "matched": []
+    },
+    {
+      "seed": "16418718387598451480",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": []
+    },
+    {
+      "seed": "10802584521315823791",
+      "group": "retrospective",
+      "wins": 12,
+      "matched": [
+        {
+          "step": 5,
+          "turn": 1,
+          "action": 22,
+          "methods": [
+            "wide",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "10458393895412821324",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": []
+    },
+    {
+      "seed": "9433598267974428692",
+      "group": "retrospective",
+      "wins": 12,
+      "matched": []
+    },
+    {
+      "seed": "9642811751035313380",
+      "group": "public",
+      "wins": 4,
+      "matched": []
+    },
+    {
+      "seed": "16578648762056319545",
+      "group": "retrospective",
+      "wins": 4,
+      "matched": []
+    },
+    {
+      "seed": "17545101749441475923",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": []
+    },
+    {
+      "seed": "11029062945731605477",
+      "group": "retrospective",
+      "wins": 6,
+      "matched": []
+    },
+    {
+      "seed": "17879052031370677233",
+      "group": "retrospective",
+      "wins": 7,
+      "matched": []
+    },
+    {
+      "seed": "17808336506568544821",
+      "group": "public",
+      "wins": 13,
+      "matched": [
+        {
+          "step": 7,
+          "turn": 2,
+          "action": 9,
+          "methods": [
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "9498649932550419864",
+      "group": "public",
+      "wins": 13,
+      "matched": [
+        {
+          "step": 19,
+          "turn": 4,
+          "action": 29,
+          "methods": [
+            "wide",
+            "spread12",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "15301296084140920611",
+      "group": "retrospective",
+      "wins": 5,
+      "matched": []
+    },
+    {
+      "seed": "13806260714117997196",
+      "group": "retrospective",
+      "wins": 4,
+      "matched": []
+    },
+    {
+      "seed": "12688387018790459602",
+      "group": "public",
+      "wins": 44,
+      "matched": [
+        {
+          "step": 7,
+          "turn": 1,
+          "action": 92,
+          "methods": [
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "15114739450947843510",
+      "group": "retrospective",
+      "wins": 16,
+      "matched": [
+        {
+          "step": 12,
+          "turn": 3,
+          "action": 30,
+          "methods": [
+            "wide",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "11695438290122355042",
+      "group": "retrospective",
+      "wins": 7,
+      "matched": []
+    },
+    {
+      "seed": "14903837631526490506",
+      "group": "retrospective",
+      "wins": 2,
+      "matched": []
+    },
+    {
+      "seed": "10144650216259024541",
+      "group": "retrospective",
+      "wins": 2,
+      "matched": [
+        {
+          "step": 13,
+          "turn": 2,
+          "action": 36,
+          "methods": [
+            "wide"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "14385900464285966170",
+      "group": "public",
+      "wins": 4,
+      "matched": []
+    },
+    {
+      "seed": "16626646865630829394",
+      "group": "public",
+      "wins": 2,
+      "matched": [
+        {
+          "step": 1,
+          "turn": 1,
+          "action": 22,
+          "methods": [
+            "spread12",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "11839189381450463806",
+      "group": "public",
+      "wins": 13,
+      "matched": []
+    },
+    {
+      "seed": "9529871247138460336",
+      "group": "retrospective",
+      "wins": 3,
+      "matched": []
+    },
+    {
+      "seed": "16766969944578833635",
+      "group": "retrospective",
+      "wins": 24,
+      "matched": [
+        {
+          "step": 29,
+          "turn": 7,
+          "action": 16,
+          "methods": [
+            "wide",
+            "spread12"
+          ]
+        },
+        {
+          "step": 30,
+          "turn": 7,
+          "action": 23,
+          "methods": [
+            "wide",
+            "spread12",
+            "spread24"
+          ]
+        },
+        {
+          "step": 34,
+          "turn": 8,
+          "action": 44,
+          "methods": [
+            "wide",
+            "spread12",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "14795183880682963644",
+      "group": "public",
+      "wins": 24,
+      "matched": [
+        {
+          "step": 14,
+          "turn": 2,
+          "action": 23,
+          "methods": [
+            "spread12",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "12064629424268062515",
+      "group": "retrospective",
+      "wins": 11,
+      "matched": []
+    },
+    {
+      "seed": "17918212345990445783",
+      "group": "retrospective",
+      "wins": 2,
+      "matched": []
+    },
+    {
+      "seed": "13413041910190432852",
+      "group": "public",
+      "wins": 6,
+      "matched": []
+    },
+    {
+      "seed": "9756763009560792666",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": []
+    },
+    {
+      "seed": "11086616150497263028",
+      "group": "public",
+      "wins": 4,
+      "matched": []
+    },
+    {
+      "seed": "11783272163123324139",
+      "group": "retrospective",
+      "wins": 9,
+      "matched": []
+    },
+    {
+      "seed": "15602863802418162128",
+      "group": "public",
+      "wins": 58,
+      "matched": [
+        {
+          "step": 24,
+          "turn": 4,
+          "action": 2,
+          "methods": [
+            "spread12"
+          ]
+        },
+        {
+          "step": 24,
+          "turn": 4,
+          "action": 9,
+          "methods": [
+            "spread24"
+          ]
+        },
+        {
+          "step": 25,
+          "turn": 4,
+          "action": 9,
+          "methods": [
+            "spread12"
+          ]
+        },
+        {
+          "step": 26,
+          "turn": 4,
+          "action": 9,
+          "methods": [
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "13691775248482241768",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": []
+    },
+    {
+      "seed": "17645646350644595249",
+      "group": "retrospective",
+      "wins": 2,
+      "matched": []
+    },
+    {
+      "seed": "16221365456395394220",
+      "group": "public",
+      "wins": 2,
+      "matched": []
+    },
+    {
+      "seed": "11614980611955071168",
+      "group": "retrospective",
+      "wins": 2,
+      "matched": []
+    },
+    {
+      "seed": "15082144074688877108",
+      "group": "retrospective",
+      "wins": 6,
+      "matched": []
+    },
+    {
+      "seed": "12650347204270815948",
+      "group": "public",
+      "wins": 57,
+      "matched": [
+        {
+          "step": 4,
+          "turn": 1,
+          "action": 1,
+          "methods": [
+            "wide",
+            "spread12",
+            "spread24"
+          ]
+        },
+        {
+          "step": 7,
+          "turn": 1,
+          "action": 30,
+          "methods": [
+            "wide",
+            "spread24"
+          ]
+        },
+        {
+          "step": 14,
+          "turn": 2,
+          "action": 0,
+          "methods": [
+            "wide",
+            "spread24"
+          ]
+        },
+        {
+          "step": 26,
+          "turn": 5,
+          "action": 15,
+          "methods": [
+            "spread12",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "12532951713771626315",
+      "group": "retrospective",
+      "wins": 12,
+      "matched": []
+    },
+    {
+      "seed": "11790802594033985214",
+      "group": "public",
+      "wins": 24,
+      "matched": [
+        {
+          "step": 1,
+          "turn": 1,
+          "action": 44,
+          "methods": [
+            "spread24"
+          ]
+        },
+        {
+          "step": 2,
+          "turn": 1,
+          "action": 57,
+          "methods": [
+            "wide",
+            "spread24"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "15831718075530252888",
+      "group": "retrospective",
+      "wins": 2,
+      "matched": []
+    },
+    {
+      "seed": "13805831435773151713",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": []
+    },
+    {
+      "seed": "9408955492654531885",
+      "group": "retrospective",
+      "wins": 9,
+      "matched": []
+    },
+    {
+      "seed": "17556323103677665396",
+      "group": "retrospective",
+      "wins": 1,
+      "matched": []
+    },
+    {
+      "seed": "14616318295653371655",
+      "group": "retrospective",
+      "wins": 13,
+      "matched": []
+    },
+    {
+      "seed": "10089638629351264388",
+      "group": "public",
+      "wins": 8,
+      "matched": [
+        {
+          "step": 14,
+          "turn": 2,
+          "action": 8,
+          "methods": [
+            "wide",
+            "spread12"
+          ]
+        },
+        {
+          "step": 15,
+          "turn": 2,
+          "action": 8,
+          "methods": [
+            "spread24"
+          ]
+        }
+      ]
+    }
+  ]
+}
