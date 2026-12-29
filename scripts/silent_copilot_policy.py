@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 from scripts.silent_ascent import Choices
+from stsbot.a20.copilot_forecast import forecast
 from stsbot.a20.refinement import RichEncoder
 from stsbot.a20.silent_assist import SilentAssist
 from stsbot.a20.silent_rescue import SilentRescue
@@ -47,6 +48,11 @@ class Policy:
         # Plain model for a sampled combat continuation. Never nest a search.
         ids, scores = self._scores(obs)
         return int(ids[scores.argmax()])
+
+    @torch.inference_mode()
+    def preview(self, proposal):
+        """Sample the public turn without running a nested search."""
+        return forecast(self.game, proposal, self._follow)
 
     @torch.inference_mode()
     def suggest(self) -> tuple[int, dict[int, float]]:
