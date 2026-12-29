@@ -11,7 +11,7 @@ from stsbot.a20.heart_value import Search, ValueModel
 
 from . import battles, teacher
 from .files import Elapsed, digest, read, write
-from .fit import encode, fit
+from .fit import compare_targets, encode, fit
 from .metrics import relative_to, summarize
 from .research import (
     diagnose,
@@ -19,6 +19,8 @@ from .research import (
     leader,
     lesson,
     propose,
+    separate_targets,
+    split_source,
     verdict,
     warning_target,
     widen_on_warning,
@@ -167,6 +169,19 @@ def next_experiment(root, pool, train, dev, history, used, batch, character):
         proposal = widen_on_warning(target, pool.map(battles.warning_history, jobs))
         if proposal:
             return proposal
+    source = split_source(history, character)
+    if source:
+        starts = [
+            row
+            for i in range(source["round"] + 1)
+            for row in read(directory(root, i) / "teacher.jsonl.gz")
+        ]
+        endings = read(directory(root, source["round"]) / "endings.jsonl.gz")
+        if digest(endings) != source["endings"]:
+            raise ValueError("Changed training targets")
+        proposal = separate_targets(history, source, compare_targets(starts, endings))
+        if proposal:
+            return proposal
     return propose(train, history, used, batch, character=character)
 
 
@@ -181,13 +196,15 @@ def no_new_examples(proposal, rows):
     return "follow_round" in proposal and not any(r["labels"] for r in rows)
 
 
-def fitted(folder, character, proposal, evidence, parent, forks, middle):
+def fitted(folder, character, proposal, evidence, parent, forks, middle, *, partial_rows=None):
     """Resume a completed fit only when all inputs and the learned model still match."""
     path = folder / "fit.json"
     target = folder / "model.json"
     inputs = digest(
         [character, proposal, evidence, parent, forks, middle.export() if middle else None]
     )
+    if partial_rows is not None:
+        inputs = digest([inputs, partial_rows])
     if path.exists():
         saved = read(path)
         record = read(target)
@@ -205,6 +222,7 @@ def fitted(folder, character, proposal, evidence, parent, forks, middle):
         forks=forks,
         fixed=proposal.get("fixed_state_weights", False),
         middle=middle,
+        partial_rows=partial_rows,
     )
     seconds = round(time.perf_counter() - start, 6)
     record = model.export()
@@ -215,7 +233,19 @@ def fitted(folder, character, proposal, evidence, parent, forks, middle):
     return record, training, seconds
 
 
-def run_trial(root, pool, train, dev, character, history, evidence, proposal, incumbent):
+def run_trial(
+    root,
+    pool,
+    train,
+    dev,
+    character,
+    history,
+    evidence,
+    proposal,
+    incumbent,
+    *,
+    diagnosis_seconds=0,
+):
     index = len(history)
     folder = directory(root, index)
     commit(folder / "proposal.json", proposal)
@@ -269,14 +299,16 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         record, training, fit_seconds = parent, {"unchanged": True, "pairs": 0}, 0.0
         commit(folder / "model.json", record)
     else:
+        split = proposal.get("split_values") and learns_endings(proposal)
         record, training, fit_seconds = fitted(
             folder,
             character,
             proposal,
-            evidence + endings,
+            evidence if split else evidence + endings,
             parent,
             forks,
             specialist(root, proposal),
+            partial_rows=endings if split else None,
         )
     transfer = {}
     if checks_choices(proposal):
@@ -323,6 +355,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         "training": training,
         **teacher_counts(rows),
         "search_seconds": search_seconds,
+        **({"diagnosis_seconds": diagnosis_seconds} if proposal.get("split_values") else {}),
         "fit_seconds": fit_seconds,
         "development_seconds": development.checkpoint(done=True),
         "dev": report,
@@ -373,7 +406,9 @@ def run(
     with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
         for index in range(rounds):
             folder = directory(root, index)
+            start = time.perf_counter()
             proposal = next_experiment(root, pool, train, dev, history, used, batch, character)
+            diagnosis_seconds = round(time.perf_counter() - start, 6)
             if not proposal and (device is not None or (folder / "supply").is_dir()):
                 proposal = replenish(
                     folder,
@@ -417,7 +452,16 @@ def run(
                 evidence.extend(rows)
             else:
                 result = run_trial(
-                    root, pool, train, dev, character, history, evidence, proposal, incumbent
+                    root,
+                    pool,
+                    train,
+                    dev,
+                    character,
+                    history,
+                    evidence,
+                    proposal,
+                    incumbent,
+                    diagnosis_seconds=diagnosis_seconds,
                 )
             commit(folder / "lesson.json", review(root, history, result))
             used.update(proposal["seeds"])

@@ -119,7 +119,11 @@ def features(obs):
 
 def score(obs, weights):
     """Gather only the active features for each simulated child."""
-    dense, sparse = components(obs)
+    return _score(components(obs), weights)
+
+
+def _score(parts, weights):
+    dense, sparse = parts
     result = dense @ weights[:POWER]
     for ids, amounts in sparse:
         result += (weights[ids] * amounts).sum(1)
@@ -184,12 +188,18 @@ class ValueModel:
     search: Search
     actions: dict[str, float] | None = None
     middle: "ValueModel | None" = None
+    partial: np.ndarray | None = None
 
     def __post_init__(self):
         if self.character not in PROFILES:
             raise ValueError("Unknown character")
-        if self.weights.shape != PRIOR.shape or not np.isfinite(self.weights).all():
-            raise ValueError("Invalid Heart weights")
+        for weights in (self.weights, self.partial):
+            if weights is not None and (
+                weights.shape != PRIOR.shape or not np.isfinite(weights).all()
+            ):
+                raise ValueError("Invalid Heart weights")
+        if self.weights is None:
+            raise ValueError("Missing Heart weights")
         if (self.actions is not None) != bool(self.search.advice) or (
             self.actions and not np.isfinite(list(self.actions.values())).all()
         ):
@@ -205,11 +215,15 @@ class ValueModel:
         return self.middle if self.middle and 4 <= turn <= 6 else self
 
     def export(self):
+        def sparse(weights):
+            return {k: float(v) for k, v in zip(FEATURES, weights, strict=True) if v}
+
         return {
-            "version": 2 if self.middle else 1,
+            "version": 3 if self.partial is not None else 2 if self.middle else 1,
             "character": self.character,
             "search": self.search.export(),
-            "weights": {k: float(v) for k, v in zip(FEATURES, self.weights, strict=True) if v},
+            "weights": sparse(self.weights),
+            **({"partial": sparse(self.partial)} if self.partial is not None else {}),
             **({"actions": self.actions} if self.actions is not None else {}),
             **({"middle": self.middle.export()} if self.middle else {}),
         }
@@ -217,10 +231,12 @@ class ValueModel:
     @classmethod
     def load(cls, record):
         middle = record.get("middle")
+        partial = record.get("partial")
         if (
-            record["version"] != (2 if middle is not None else 1)
+            record["version"] != (3 if partial is not None else 2 if middle is not None else 1)
             or not record["weights"].keys() <= set(FEATURES)
-            or (middle is not None and middle.get("version") != 1)
+            or (partial is not None and not partial.keys() <= set(FEATURES))
+            or (middle is not None and middle.get("middle") is not None)
         ):
             raise ValueError("Unknown Heart model format")
         weights = np.array([record["weights"].get(k, 0) for k in FEATURES], dtype=float)
@@ -230,6 +246,9 @@ class ValueModel:
             Search(**record["search"]),
             record.get("actions"),
             cls.load(middle) if middle is not None else None,
+            np.array([partial.get(k, 0) for k in FEATURES], dtype=float)
+            if partial is not None
+            else None,
         )
 
 
@@ -301,8 +320,13 @@ class LearnedBeam(HeartBeam):
         # score already prices them, so subtract them once before returning.
         state = out["scalars"]
         incoming = np.maximum(0, state[:, 67] - state[:, 6])
-        value = score(out, self.model.weights)
+        parts = components(out)
+        value = _score(parts, self.model.weights)
         boundary = value + 0.62 * incoming - 9 * state[:, 7] - 2 * state[:, 12]
+        # Only live children compete for the within-turn beam. The decision
+        # being the last one in a real combat is never a runtime input.
+        if self.model.partial is not None:
+            value = _score(parts, self.model.partial)
         partial = value + 10 * np.minimum(state[:, 7], 9) + 3.5 * state[:, 12]
         blend = self.model.search.blend
         if blend < 1:

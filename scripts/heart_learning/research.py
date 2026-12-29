@@ -170,7 +170,45 @@ def confirmed_preference(train, history, batch):
 
 
 def inherited(proposal):
-    return {name: True for name in ("endings", "verified_actions") if proposal.get(name)}
+    return {
+        name: True for name in ("endings", "verified_actions", "split_values") if proposal.get(name)
+    }
+
+
+def split_source(history, character):
+    """Revisit the first mixed fit only after subsequent comparisons have stalled."""
+    if character != "watcher" or not history or history[-1]["incremental_kills"] > 0:
+        return None
+    if any(r["proposal"].get("split_values") for r in history):
+        return None
+    source = next((r for r in history if r.get("ending_pairs")), None)
+    if not source or len(history) < source["round"] + 4:
+        return None
+    best = leader(history)["proposal"]
+    if best.get("middle_round") is not None or best["search"].get("advice"):
+        return None
+    return source
+
+
+def separate_targets(history, source, comparison):
+    if not comparison:
+        return None
+    for name in ("starts", "endings"):
+        task = comparison[name]
+        if task["separate"]["loss"] >= task["pooled"]["loss"]:
+            return None
+    parent = leader(history)
+    return {
+        "question": "Do separate weights for unfinished turns and turn boundaries improve kills?",
+        "parent": parent["round"],
+        "evidence": {"source": source["round"], **comparison},
+        "endings": True,
+        "split_values": True,
+        "focus": None,
+        "search": parent["proposal"]["search"],
+        "penalty": 1.0,
+        "seeds": [],
+    }
 
 
 def middle_policy(history):

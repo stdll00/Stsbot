@@ -37,6 +37,7 @@ def feedback(root, character, cycle):
         result = read(root / f"study/rounds/{i:03d}/result.json")
         gains += max(0, result["incremental_kills"])
         effort += result["search_seconds"] + result["fit_seconds"] + result.get("choice_seconds", 0)
+        effort += result.get("diagnosis_seconds", 0)
         if "reused_from" not in result:
             arm = result["dev"]["candidate"]
             nodes += arm["nodes"]

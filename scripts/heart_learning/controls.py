@@ -16,7 +16,11 @@ def untrained(record):
     model = ValueModel.load(record)
     middle = ValueModel.load(untrained(record["middle"])) if model.middle else None
     return replace(
-        model, weights=PRIOR, actions={} if model.search.advice else None, middle=middle
+        model,
+        weights=PRIOR,
+        actions={} if model.search.advice else None,
+        middle=middle,
+        partial=PRIOR if model.partial is not None else None,
     ).export()
 
 

@@ -176,6 +176,16 @@ def study(root, through, development_starts=None):
                 "training_policy_calls": sum(s["calls"] for s in training_search),
                 "training_policy_seconds": round(sum(s["seconds"] for s in training_search), 6),
                 "search_seconds": result["search_seconds"],
+                **(
+                    {"diagnosis_seconds": result["diagnosis_seconds"]}
+                    if "diagnosis_seconds" in result
+                    else {}
+                ),
+                **(
+                    {"within_turn_pairs": result["training"]["partial"]["pairs"]}
+                    if "partial" in result["training"]
+                    else {}
+                ),
                 "fit_seconds": result["fit_seconds"],
                 "development_seconds": result["development_seconds"],
                 "development": outcomes(result["dev"], development_starts=development_starts),

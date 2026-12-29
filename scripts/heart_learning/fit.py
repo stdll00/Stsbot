@@ -9,6 +9,7 @@ import torch
 from stsbot.a20.heart_value import FEATURES, PRIOR, SCALE, ValueModel
 
 from .battles import phase
+from .files import digest
 
 
 def encode(example):
@@ -107,12 +108,15 @@ def fit(
     forks=None,
     fixed=False,
     middle=None,
+    partial_rows=None,
 ):
     """Bradley-Terry preference likelihood, with a prior for rare features.
 
     Continue from the parent, retaining earlier examples so a newly discovered
     path cannot erase the evidence for earlier decisions.
     """
+    if fixed and partial_rows is not None:
+        raise ValueError("Cannot fit within-turn weights in a fixed comparison")
     if middle is not None:
         if not fixed or parent is None or parent.character != character or parent.search != search:
             raise ValueError("A phase comparison requires the unchanged parent")
@@ -125,18 +129,34 @@ def fit(
     if fixed:
         if not parent or parent.character != character:
             raise ValueError("Missing state evaluation for controlled comparison")
-        return ValueModel(character, parent.weights.copy(), search, actions, parent.middle), {
+        return replace(parent, weights=parent.weights.copy(), search=search, actions=actions), {
             "fixed_state_weights": True,
             "pairs": 0,
             **extra,
         }
+    initial = parent.weights if parent else PRIOR
+    partial = None
+    if partial_rows is not None:
+        # When splitting a pooled fit for the first time, do not carry weights
+        # from the opposite task for features absent from one of the matrices.
+        previous = parent.partial if parent else None
+        if previous is None:
+            initial = previous = PRIOR
+        partial, extra["partial"] = fit_states(partial_rows, focus, penalty, previous)
+    weights, stats = fit_states(rows, focus, penalty, initial)
+    model = ValueModel(
+        character, weights, search, actions, parent.middle if parent else None, partial
+    )
+    return model, {**stats, **extra}
+
+
+def fit_states(rows, focus, penalty, initial=PRIOR):
     x, w = matrix(rows, focus)
     active = np.flatnonzero(x.any(0))
     features = torch.from_numpy(x[:, active] / 100)
     prior = torch.from_numpy(PRIOR[active])
     scale = torch.from_numpy(SCALE[active])
     weight = torch.from_numpy(w)
-    initial = parent.weights if parent else PRIOR
     offset = torch.nn.Parameter(torch.from_numpy((initial[active] - PRIOR[active]) / SCALE[active]))
     optimizer = torch.optim.LBFGS(
         [offset], max_iter=80, line_search_fn="strong_wolfe", tolerance_change=1e-10
@@ -156,9 +176,7 @@ def fit(
         raise ValueError("Fitting did not converge")
     weights = initial.copy()
     weights[active] = (prior + scale * offset).detach().numpy()
-    model = ValueModel(character, weights, search, actions, parent.middle if parent else None)
-    return model, {
-        **extra,
+    return weights, {
         "fights": len({r["seed"] for r in rows if r["pairs"]}),
         "pairs": len(x),
         "features": len(active),
@@ -166,3 +184,34 @@ def fit(
         "loss": round(after, 6),
         "pair_accuracy": round(float(np.average(x @ weights > 0, weights=w)), 6),
     }
+
+
+def compare_targets(starts, endings):
+    """Compare held-out pair rankings within training. Keep an entire fight in one fold."""
+    groups = {
+        "starts": [r for r in starts if r["pairs"]],
+        "endings": [r for r in endings if r["pairs"]],
+    }
+    seeds = {r["seed"] for group in groups.values() for r in group}
+    ordered = sorted(seeds, key=lambda s: digest(["split", s]))
+    folds = 5
+    fold = {s: i % folds for i, s in enumerate(ordered)}
+    if any(len({fold[r["seed"]] for r in rows}) < folds for rows in groups.values()):
+        return None
+    results = {"folds": folds, "fights": len(fold)}
+    totals = {k: np.zeros((2, 3)) for k in groups}
+    for i in range(folds):
+        train = {k: [r for r in rows if fold[r["seed"]] != i] for k, rows in groups.items()}
+        pooled, _ = fit_states(train["starts"] + train["endings"], None, 1.0)
+        for name, rows in groups.items():
+            separate, _ = fit_states(train[name], None, 1.0)
+            x, w = matrix([r for r in rows if fold[r["seed"]] == i], None)
+            for j, weights in enumerate((pooled, separate)):
+                odds = x @ weights / 100
+                totals[name][j] += [w.sum(), w @ np.logaddexp(0, -odds), w @ (odds > 0)]
+    for name, table in totals.items():
+        results[name] = {
+            key: {"loss": round(loss / n, 5), "accuracy": round(correct / n, 6)}
+            for key, (n, loss, correct) in zip(("pooled", "separate"), table, strict=True)
+        }
+    return results

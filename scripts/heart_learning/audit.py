@@ -273,8 +273,9 @@ def audit_study(pool, root, train, dev, character, reinfer):
             ):
                 raise ValueError("Changed a model without new training evidence")
         else:
+            split = proposal.get("split_values") and trials.learns_endings(proposal)
             learned, stats = fit(
-                evidence + endings,
+                evidence if split else evidence + endings,
                 character,
                 saved.search,
                 focus=proposal["focus"],
@@ -283,9 +284,17 @@ def audit_study(pool, root, train, dev, character, reinfer):
                 forks=forks,
                 fixed=proposal.get("fixed_state_weights", False),
                 middle=trials.specialist(root, proposal),
+                partial_rows=endings if split else None,
             )
         if (
             not np.allclose(learned.weights, saved.weights, atol=1e-5)
+            or (learned.partial is None) != (saved.partial is None)
+            or (
+                learned.partial is not None
+                and not np.allclose(learned.partial, saved.partial, atol=1e-5)
+            )
+            or stats.get("partial", {}).get("pairs")
+            != result["training"].get("partial", {}).get("pairs")
             or stats["pairs"] != result["training"]["pairs"]
             or stats.get("actions", {}).get("pairs")
             != result["training"].get("actions", {}).get("pairs")

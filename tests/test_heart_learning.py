@@ -443,6 +443,73 @@ def test_replay_labels_and_fit_a_real_watcher_loss(case):
         fit([], "watcher", Search())
 
 
+def test_two_rankings_train_on_disjoint_fights_and_must_both_improve():
+    from scripts.heart_learning.fit import compare_targets
+    from scripts.heart_learning.research import separate_targets, split_source
+
+    def observations(sign):
+        return [{"seed": str(i), "pairs": [[2, [[0, sign * 25]]]]} for i in range(10)]
+
+    starts, ends = observations(1), observations(-1)
+    assert compare_targets(starts, ends[:1]) is None
+    scores = compare_targets(starts, ends)
+    assert scores["fights"] == 10 and scores["folds"] == 5
+    assert compare_targets(starts[::-1], ends[::-1]) == scores
+    source = {
+        "round": 0,
+        "ending_pairs": 10,
+        "proposal": {"search": Search().export(), "endings": True},
+        "dev": {"net": 1, "candidate": {"nodes": 44}},
+        "incremental_kills": 1,
+    }
+    more = dict(source, ending_pairs=0, incremental_kills=0)
+    history = [source, more, more, more]
+    assert split_source(history[:3], "watcher") is None
+    assert split_source(history, "defect") is None
+    assert split_source(history, "watcher") == source
+    proposal = separate_targets(history, source, scores)
+    assert proposal["split_values"] and proposal["parent"] == 0
+    assert not split_source([*history, dict(more, proposal=proposal)], "watcher")
+    scores["starts"]["separate"] = scores["starts"]["pooled"]
+    assert separate_targets(history, source, scores) is None
+
+
+def test_within_turn_weights_apply_only_during_expansion(case):
+    row = encode(teacher.archive_example(case))
+    last = teacher.ending_pairs((case["source"], row))
+    search = Search(width=3, samples=2)
+    base, _ = fit([row], "watcher", search)
+    model, report = fit([row], "watcher", search, partial_rows=[last], parent=base)
+    assert report["partial"]["pairs"] == len(last["pairs"]) > 0
+    np.testing.assert_array_equal(base.weights, model.weights)
+    record = model.export()
+    assert record["version"] == 3 and ValueModel.load(record).export() == record
+    control = ValueModel.load(controls.untrained(record))
+    np.testing.assert_array_equal(control.partial, PRIOR)
+    np.testing.assert_array_equal(control.weights, PRIOR)
+    fixed, _ = fit([], "watcher", search, parent=model, fixed=True)
+    assert fixed.export() == record
+    with pytest.raises(ValueError, match="Unknown Heart"):
+        ValueModel.load(dict(record, partial={"seed": 1.0}))
+    with pytest.raises(ValueError, match="Unknown Heart"):
+        ValueModel.load(dict(record, version=1))
+    player = battles.battles
+    entry, _ = player.entrance(case["source"])
+    raw = entry.observation()
+    boundary, partial, _ = LearnedBeam(player.game, model)._values(raw)
+    old, original, _ = LearnedBeam(player.game, base)._values(raw)
+    np.testing.assert_array_equal(boundary, old)
+    assert not np.array_equal(partial, original)
+    choices = []
+    for seed in (14, 29, 45):
+        state = entry.copy()
+        state.determinize(seed)
+        restore(player.game, state)
+        choices.append(LearnedBeam(player.game, model).choose())
+        assert not player.game.env.pool_live
+    assert len(set(choices)) == 1 and choices[0] is not None
+
+
 def test_live_features_ignore_draw_order_and_replay_metadata(case):
     entry, _ = battles.battles.entrance(case["source"])
     obs = {k: v.copy() for k, v in entry.observation().items() if k in TABLES}
