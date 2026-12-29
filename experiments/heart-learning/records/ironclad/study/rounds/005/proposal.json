@@ -1,0 +1,24 @@
+{
+  "evidence": {
+    "assist_calls": 334,
+    "gained": 1,
+    "lost": 1,
+    "nodes": 2315388,
+    "previous_losses": 5
+  },
+  "fixed_state_weights": true,
+  "focus": null,
+  "parent": 4,
+  "penalty": 1.0,
+  "question": "Can keeping the original opening when any public line survives prevent losses?",
+  "search": {
+    "assist": "preserve",
+    "blend": 1.0,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.0,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": []
+}

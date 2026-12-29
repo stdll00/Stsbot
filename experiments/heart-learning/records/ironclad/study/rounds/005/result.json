@@ -1,0 +1,84 @@
+{
+  "dev": {
+    "boss_hp_change": -8.272727272727273,
+    "candidate": {
+      "assist_calls": 330,
+      "calls": 8273,
+      "failure_checks": 142,
+      "fallback": 3,
+      "inference_seconds": 451.2726,
+      "kills": 121,
+      "losses": {},
+      "nodes": 2301593,
+      "overflow_calls": 3,
+      "per_entrance": 1.0,
+      "per_start": null,
+      "preserved": 64,
+      "turn4": 121
+    },
+    "common_turn4": 121,
+    "entrances": 121,
+    "gained": 1,
+    "incumbent": {
+      "calls": 8444,
+      "fallback": 0,
+      "inference_seconds": 278.06974,
+      "kills": 120,
+      "losses": {
+        "finish": 1
+      },
+      "nodes": 0,
+      "overflow_calls": 6,
+      "per_entrance": 0.9917355371900827,
+      "per_start": null,
+      "turn4": 121
+    },
+    "lost": 0,
+    "net": 1,
+    "p": 1.0,
+    "player_hp_change": 0.19834710743801653,
+    "starts": null
+  },
+  "development": "e31f250e83d9f9d298ba4e687a813e83eafb87ffc779875795a114c47231dec3",
+  "development_seconds": 234.134528,
+  "discoveries": 0,
+  "fit_seconds": 0.000384,
+  "incremental_kills": 1,
+  "labels": 0,
+  "model": "efae575115eb1e7cd5d5c23952d38aa2420b33314ae5ff52e1bad09ef73df75b",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "assist_calls": 334,
+      "gained": 1,
+      "lost": 1,
+      "nodes": 2315388,
+      "previous_losses": 5
+    },
+    "fixed_state_weights": true,
+    "focus": null,
+    "parent": 4,
+    "penalty": 1.0,
+    "question": "Can keeping the original opening when any public line survives prevent losses?",
+    "search": {
+      "assist": "preserve",
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": []
+  },
+  "reason": "development gain only",
+  "round": 5,
+  "search_seconds": 0.003581,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "fixed_state_weights": true,
+    "pairs": 0
+  }
+}
