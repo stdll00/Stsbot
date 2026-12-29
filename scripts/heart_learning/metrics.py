@@ -33,7 +33,7 @@ def arm_summary(rows, starts):
         **({"overflow_calls": overflows} if overflows else {}),
         **{
             key: sum(s.get(key, 0) for s in rows)
-            for key in ("assist_calls", "failure_checks", "wide_calls")
+            for key in ("assist_calls", "failure_checks", "wide_calls", "reserved")
             if any(key in s for s in rows)
         },
         "inference_seconds": (

@@ -33,7 +33,11 @@ def outcomes(report, *, development_starts=None):
             "nodes": arm["nodes"],
             "calls": arm["calls"],
             **({"overflow_calls": arm["overflow_calls"]} if arm.get("overflow_calls") else {}),
-            **{k: arm[k] for k in ("assist_calls", "failure_checks", "wide_calls") if k in arm},
+            **{
+                k: arm[k]
+                for k in ("assist_calls", "failure_checks", "wide_calls", "reserved")
+                if k in arm
+            },
             "nodes_per_call": fraction(arm["nodes"], arm["calls"]),
             "inference_seconds": arm["inference_seconds"],
         }
@@ -120,6 +124,9 @@ def study(root, through, development_starts=None):
             if "substitution_limit" in row
             for attempt in row["attempts"]
         )
+        training_search.extend(
+            cost for row in rows for cost in row.get("continuations", {}).values()
+        )
         for row in rows:
             if row.get("double"):
                 doubles.append(
@@ -156,6 +163,7 @@ def study(root, through, development_starts=None):
                 "training_fights": len(rows),
                 "discoveries": result["discoveries"],
                 "single_changes": result["single_changes"],
+                **({"rechecked": result["rechecked"]} if "rechecked" in result else {}),
                 **({"substitutions": result["substitutions"]} if "substitutions" in result else {}),
                 **(
                     {"substitution_seconds": round(sum(row["seconds"] for row in rows), 6)}

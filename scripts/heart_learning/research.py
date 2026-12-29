@@ -317,6 +317,51 @@ def restrict_actions(history):
     }
 
 
+def reserve_openings(train, history):
+    """If advice did not transfer, use it to decide what deserves further search."""
+    if not any(r["proposal"].get("split_values") for r in history):
+        return None
+    if any(r["proposal"].get("certify") for r in history):
+        return None
+    prior = next((r for r in history if r["proposal"]["search"].get("matched")), None)
+    if not prior or prior["incremental_kills"] > 0:
+        return None
+    choices = prior["choice_stats"]
+    preferred = choices["candidate"]["preferred_alternative"]
+    taken = choices["candidate"]["took_alternative"]
+    if taken >= preferred:
+        return None
+    parent = leader(history)
+    original = parent["proposal"]
+    if original["search"].get("advice") or "middle_round" in original:
+        return None
+    catalog = {
+        seed: sum(name.startswith("step-") for name in case["wins"]) for seed, case in train.items()
+    }
+    seeds = [s for s, n in catalog.items() if n]
+    if not seeds:
+        return None
+    return {
+        "question": "Can learned preferences keep useful openings in search without overriding the final choice?",
+        "evidence": {
+            "round": prior["round"],
+            "preferred": preferred,
+            "taken": taken,
+            "development_change": prior["incremental_kills"],
+            "archived_substitutions": sum(catalog.values()),
+        },
+        **inherited(original),
+        "certify": True,
+        "verified_actions": True,
+        "fixed_state_weights": True,
+        "parent": parent["round"],
+        "focus": None,
+        "search": replace(Search(**original["search"]), advice=32.0, reserve=True).export(),
+        "penalty": 1.0,
+        "seeds": seeds,
+    }
+
+
 def preserve_survival(history):
     """After lost Ironclad wins, test narrower interventions with the same weights."""
     if not history or history[0]["dev"]["net"] >= 0:
@@ -511,6 +556,7 @@ def propose(train, history, used, batch, *, character="watcher"):
         or middle_policy(history)
         or closing_states(history)
         or restrict_actions(history)
+        or (reserve_openings(train, history) if character == "watcher" else None)
     )
     if comparison:
         if character == "ironclad":

@@ -150,6 +150,14 @@ def action_jobs(train, evidence, proposal):
     for row in evidence:
         if proposal.get("verified_actions"):
             row = origin(train[row["seed"]], row)
+            if row.get("method") == "archived substitutions":
+                for label in row["labels"]:
+                    moves = row["wins"][label["from"]]
+                    single = {"step": label["step"], "win": True, "moves": moves}
+                    jobs.append(
+                        (train[row["seed"]]["source"], dict(row, labels=[label], single=single))
+                    )
+                continue
             if not row.get("single") or not row["single"]["win"]:
                 continue
             first = next(item for item in row["labels"] if item["from"] == "recorded")
@@ -158,6 +166,22 @@ def action_jobs(train, evidence, proposal):
             row = dict(row, labels=[first])
         jobs.append((train[row["seed"]]["source"], row))
     return jobs
+
+
+class ForkCoverage(LearnedBeam):
+    """Observe which public samples scored the alternative without changing pruning."""
+
+    def __init__(self, game, model, alternative):
+        super().__init__(game, model)
+        self.alternative = alternative
+        self.completed = set()
+        self.survived = set()
+
+    def _record(self, best, samples, first, scores, finished, dead):
+        matched = finished & (first == self.alternative)
+        self.completed.update(samples[matched])
+        self.survived.update(samples[matched & ~dead])
+        super()._record(best, samples, first, scores, finished, dead)
 
 
 def compare_choices(job):
@@ -177,17 +201,20 @@ def compare_choices(job):
     player = battles.battles
     entry, _ = player.entrance(source)
     state = branch(entry, loss, step)
+    coverage = candidate["search"].get("reserve")
     arms = []
     for record in (parent, candidate):
         restore(player.game, state)
         obs = snapshot(player.game)
         model = ValueModel.load(record)
         policy = HeartPlayer(player.game, player.base, model)
+        turn = int(obs["scalars"][player.s["turn"]])
+        active = model.for_turn(turn)
+        if coverage:
+            policy.beam = ForkCoverage(player.game, active, alternative)
         action = policy(obs, int(obs["scalars"][player.s["decision_kind"]]))
         if not obs["mask"][action] or player.game.env.pool_live:
             raise ValueError("Invalid public choice at the training fork")
-        turn = int(obs["scalars"][player.s["turn"]])
-        active = model.for_turn(turn)
         weights = active.actions or {}
         gap = preference(obs, alternative, weights) - preference(obs, prior, weights)
         arms.append(
@@ -197,6 +224,14 @@ def compare_choices(job):
                 "took_alternative": action == alternative,
                 "preference_gap": round(float(gap), 9),
                 "nodes": policy.nodes,
+                **(
+                    {
+                        "completed_samples": len(policy.beam.completed),
+                        "surviving_samples": len(policy.beam.survived),
+                    }
+                    if coverage
+                    else {}
+                ),
             }
         )
     return {"seed": row["seed"], "label": label, "arms": arms}
@@ -211,6 +246,14 @@ def choice_stats(rows):
                 "preferred_alternative": sum(r["arms"][i]["preference_gap"] > 0 for r in rows),
                 "took_alternative": sum(r["arms"][i]["took_alternative"] for r in rows),
                 "nodes": sum(r["arms"][i]["nodes"] for r in rows),
+                **(
+                    {
+                        "never_scored": sum(not r["arms"][i]["completed_samples"] for r in rows),
+                        "never_survived": sum(not r["arms"][i]["surviving_samples"] for r in rows),
+                    }
+                    if rows and "completed_samples" in rows[0]["arms"][i]
+                    else {}
+                ),
             }
             for i, name in enumerate(("parent", "candidate"))
         },
@@ -251,6 +294,42 @@ def handoff(player, entry, loss, witness, model):
     moves = prefix + tail["moves"]
     win, _ = replay(player.game, entry, moves, "single change")
     return {"step": step + 1, "win": win, "moves": moves, "cost": tail["stats"]}
+
+
+def certify(case):
+    """Recover every successful single change in a historical Watcher training game."""
+    started = time.perf_counter()
+    player = battles.battles
+    entry, _ = player.entrance(case["source"])
+    public = player.play(entry, None)
+    loss = public["moves"]
+    if public["stats"]["win"] or loss != case["reference"]["moves"]:
+        raise ValueError("Different archived losing control")
+    wins, costs = {}, {}
+    for name, witness in sorted(case["wins"].items()):
+        if not name.startswith("step-"):
+            continue
+        changed = handoff(player, entry, loss, witness, None)
+        if not changed or not changed["win"] or changed["moves"] != witness:
+            raise ValueError("Different archived public continuation")
+        step = changed["step"]
+        if name != f"step-{step}-{witness[step - 1]}":
+            raise ValueError("Mislabeled archived intervention")
+        wins[name] = witness
+        costs[name] = changed["cost"]
+    checked, pairs = labels(entry, wins, [loss])
+    if not wins or len(checked) != len(wins):
+        raise ValueError("Missing archived interventions")
+    return {
+        "seed": case["source"]["seed"],
+        "method": "archived substitutions",
+        "public": public,
+        "continuations": costs,
+        "wins": wins,
+        "losses": [loss],
+        "labels": checked,
+        "seconds": round(time.perf_counter() - started, 6),
+    }, pairs
 
 
 def surviving_attempts(case, row):

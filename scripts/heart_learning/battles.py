@@ -86,6 +86,7 @@ class Battles:
             "calls": len(moves),
             "fallback": player.fallback,
             **({"wide_calls": player.beam.wide_calls} if model and player.beam.wide_calls else {}),
+            **({"reserved": player.beam.reserved} if model and player.beam.reserved else {}),
             **({"overflow_calls": overflows} if overflows else {}),
             **(
                 {"assist_calls": player.assist_calls, "failure_checks": player.failure_checks}

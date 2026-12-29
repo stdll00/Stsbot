@@ -88,6 +88,27 @@ def check_harvest(job):
     return int(succeeded)
 
 
+def check_certified(job):
+    """Re-infer the control once per fight and every winning continuation."""
+    case, row = job
+    fresh = trials.certify(case)
+    if any(row[k] != fresh[k] for k in ("seed", "method", "wins", "losses", "labels", "pairs")):
+        raise ValueError("Changed archived substitutions")
+    if (
+        row["public"]["moves"] != fresh["public"]["moves"]
+        or row["continuations"].keys() != fresh["continuations"].keys()
+    ):
+        raise ValueError("Missing archived controls")
+    results = [(row["public"]["stats"], fresh["public"]["stats"])]
+    results.extend((row["continuations"][k], stats) for k, stats in fresh["continuations"].items())
+    for saved, reference in results:
+        if saved.keys() != reference.keys() or any(
+            saved[k] != v for k, v in reference.items() if k != "seconds"
+        ):
+            raise ValueError("Different continuation statistics")
+    return len(fresh["wins"])
+
+
 def check_sweep(job):
     """Account for every baseline substitution, including the losses before a win."""
     case, row, limit, reinfer, *previous = job
@@ -211,6 +232,14 @@ def audit_study(pool, root, train, dev, character, reinfer):
         tasks = [(train[r["seed"]]["source"], r) for r in rows]
         if sum(pool.map(check_teacher, tasks)) != result["labels"]:
             raise ValueError("Different number of comparisons")
+        if proposal.get("certify"):
+            jobs = [(train[r["seed"]], r) for r in rows]
+            count = sum(pool.map(check_certified, jobs))
+            if (
+                count != proposal["evidence"]["archived_substitutions"]
+                or count != result["rechecked"]
+            ):
+                raise ValueError("Incorrect number of archived interventions")
         evidence.extend(rows)
         endings = []
         if trials.learns_endings(proposal):

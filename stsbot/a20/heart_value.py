@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass
 import numpy as np
 
 from .characters import PROFILES
-from .heart_action import advise
+from .heart_action import advise, preference
 from .heart_beam import HEART, PLAYER, HeartBeam, SpreadBeam, hand_buckets
 from .review import V
 from .spear import SpearSearch
@@ -153,11 +153,12 @@ class Search:
     assist: str | None = None
     matched: bool = False
     wrath_width: int = 0
+    reserve: bool = False
 
     def export(self):
         # Preserve the exact identity of recorded policies without these options.
         values = asdict(self)
-        for key in ("spread", "advice", "assist", "matched", "wrath_width"):
+        for key in ("spread", "advice", "assist", "matched", "wrath_width", "reserve"):
             if not values[key]:
                 del values[key]
         return values
@@ -175,6 +176,8 @@ class Search:
             or self.assist not in (None, "risk", "failure")
             or type(self.matched) is not bool
             or (self.matched and not self.advice)
+            or type(self.reserve) is not bool
+            or (self.reserve and (not self.advice or self.matched))
             or type(self.wrath_width) is not int
             or (self.wrath_width != 0 and self.wrath_width <= self.width)
         ):
@@ -268,6 +271,7 @@ class LearnedBeam(HeartBeam):
         self.carry_width = max(1, self.width // 2)
         self.middle = LearnedBeam(game, model.middle) if model.middle else None
         self.wide_calls = 0
+        self.reserved = 0
 
     def choose(self):
         state = self.game.observe()["scalars"][0]
@@ -277,9 +281,11 @@ class LearnedBeam(HeartBeam):
         if self.middle and 4 <= turn <= 6:
             before = self.middle.nodes
             prior = self.middle.wide_calls
+            reserved = self.middle.reserved
             action = self.middle.choose()
             self.nodes += self.middle.nodes - before
             self.wide_calls += self.middle.wide_calls - prior
+            self.reserved += self.middle.reserved - reserved
             return action
         config = self.model.search
         if config.wrath_width:
@@ -290,17 +296,40 @@ class LearnedBeam(HeartBeam):
         self.turns = 4 - turn if turn <= 3 else self.model.search.horizon
         return super().choose()
 
+    def _search(self, turn, mask, legal):
+        if self.model.search.reserve:
+            obs = {k: v[0] for k, v in self.game.observe().items()}
+            self.bonus = np.zeros(len(mask))
+            if self.model.actions:
+                logits = [preference(obs, action, self.model.actions) for action in legal]
+                self.bonus[legal] = self.model.search.advice * np.tanh(logits)
+        return super()._search(turn, mask, legal)
+
     def _bucket(self, out, value):
         keys = super()._bucket(out, value)
         return hand_buckets(out, keys) if self.model.search.spread else keys
 
     def _prune(self, sample, scores, bucket, opening, *, carry):
         if self.model.search.spread:
-            return SpreadBeam._prune(self, sample, scores, bucket, opening, carry=carry)
-        return super()._prune(sample, scores, bucket, opening, carry=carry)
+            keep = SpreadBeam._prune(self, sample, scores, bucket, opening, carry=carry)
+        else:
+            keep = super()._prune(sample, scores, bucket, opening, carry=carry)
+        if not (carry and self.model.search.reserve) or len(keep) == len(scores):
+            return keep
+        # Give at most one otherwise lost opening per simulated world a chance
+        # to reach the horizon. Never displace a retained line or change its score.
+        groups = sample * len(self.bonus) + opening
+        missing = np.flatnonzero(~np.isin(groups, groups[keep]))
+        if not len(missing):
+            return keep
+        scores = scores[missing] + self.bonus[opening[missing]]
+        ordered = missing[np.argsort(-scores, kind="stable")]
+        _, first = np.unique(sample[ordered], return_index=True)
+        self.reserved += len(first)
+        return np.concatenate([keep, ordered[first]])
 
     def _select(self, best, legal):
-        if not self.model.actions:
+        if not self.model.actions or self.model.search.reserve:
             return super()._select(best, legal)
         regret = self._regrets(best, legal)
         if regret is None:

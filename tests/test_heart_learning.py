@@ -543,6 +543,89 @@ def test_within_turn_weights_apply_only_during_expansion(case):
     assert len(set(choices)) == 1 and choices[0] is not None
 
 
+def test_recheck_an_archived_training_change_before_using_it_as_advice():
+    from scripts.heart_learning import archive, trials
+    from scripts.heart_learning.research import reserve_openings
+
+    seed = "557296498453418979"
+    train = {seed: archive.training()[seed]}
+    battles.setup()
+    row = trials.certify(train[seed])
+    assert trials.teacher_counts([row])["rechecked"] == 1
+    assert trials.teacher_counts([row])["discoveries"] == 0
+    assert audit.check_teacher((train[seed]["source"], row)) == 1
+    source, witness = teacher.action_jobs(train, [row], {"verified_actions": True})[0]
+    assert (
+        witness["single"]["step"] == 5 and witness["labels"][0]["alternative"] == "DeceiveReality"
+    )
+    assert teacher.action_pairs((source, witness))["pairs"]
+    parent = {
+        "round": 3,
+        "proposal": {"search": Search(spread=True).export(), "split_values": True, "endings": True},
+        "dev": {"net": 4, "candidate": {"nodes": 100}},
+    }
+    advice = {
+        "round": 2,
+        "proposal": {"search": {"matched": True}},
+        "dev": {"net": 3, "candidate": {"nodes": 90}},
+        "incremental_kills": 0,
+        "choice_stats": {"candidate": {"preferred_alternative": 3, "took_alternative": 1}},
+    }
+    assert not reserve_openings(train, [advice])
+    assert not reserve_openings(train, [dict(advice, incremental_kills=1), parent])
+    proposal = reserve_openings(train, [advice, parent])
+    assert proposal["seeds"] == [seed] and proposal["search"]["reserve"]
+    assert proposal["split_values"] and proposal["fixed_state_weights"]
+    assert not reserve_openings(train, [advice, parent, {"proposal": proposal}])
+    assert trials.checks_choices(proposal)
+    prior = ValueModel("watcher", PRIOR, Search(spread=True, samples=2, width=4))
+    model = ValueModel("watcher", PRIOR, Search(width=4, samples=2, reserve=True, advice=7), {})
+    probe = teacher.compare_choices((source, witness, prior.export(), model.export()))
+    for arm in probe["arms"]:
+        assert 0 <= arm["surviving_samples"] <= arm["completed_samples"] <= 2
+    assert "never_scored" in teacher.choice_stats([probe])["parent"]
+    assert audit.check_certified((train[seed], row)) == 1
+    row["continuations"].clear()
+    with pytest.raises(ValueError, match="archived controls"):
+        audit.check_certified((train[seed], row))
+
+
+def test_learned_reservation_keeps_one_unrepresented_opening_per_world(case):
+    player = battles.battles
+    search = Search(width=2, samples=2, reserve=True, advice=32)
+    model = ValueModel("watcher", PRIOR, search, {"verb/END_TURN": 5.0})
+    assert ValueModel.load(model.export()).export() == model.export()
+    control = ValueModel.load(controls.untrained(model.export()))
+    assert control.search == search and control.actions == {}
+    with pytest.raises(ValueError, match="budget"):
+        Search(reserve=True)
+    with pytest.raises(ValueError, match="budget"):
+        Search(reserve=True, advice=12, matched=True)
+    beam = LearnedBeam(player.game, model)
+    beam.bonus = np.array([0.0, 0.0, 30.0])
+    samples = np.array([0, 0, 0, 0, 1, 1, 1])
+    scores = np.array([20.0, 19.0, 18.0, 10.0, 15.0, 13.0, 12.0])
+    buckets = np.arange(7)
+    moves = np.array([0, 0, 1, 2, 2, 2, 1])
+    args = samples, scores, buckets, moves
+    assert beam._prune(*args, carry=False).tolist() == [0, 1, 4, 5]
+    assert beam._prune(*args, carry=True).tolist() == [0, 4, 3, 6]
+    assert beam.reserved == 2
+    # A preferred action can reach the horizon but cannot change a final score.
+    best = np.array([[10.0, 9.0, 8.0], [20.0, 19.0, 18.0]])
+    assert beam._select(best, np.arange(3)) == 0
+    entry, _ = player.entrance(case["source"])
+    choices = []
+    for seed in (2, 13, 41):
+        state = entry.copy()
+        state.determinize(seed)
+        restore(player.game, state)
+        fresh = LearnedBeam(player.game, model)
+        choices.append((fresh.choose(), fresh.reserved, fresh.nodes))
+        assert not player.game.env.pool_live
+    assert len(set(choices)) == 1 and choices[0][1] > 0
+
+
 def test_live_features_ignore_draw_order_and_replay_metadata(case):
     entry, _ = battles.battles.entrance(case["source"])
     obs = {k: v.copy() for k, v in entry.observation().items() if k in TABLES}

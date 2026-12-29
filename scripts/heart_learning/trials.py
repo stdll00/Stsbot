@@ -72,6 +72,10 @@ def sweep(job):
     return encode(teacher.sweep(job))
 
 
+def certify(case):
+    return encode(teacher.certify(case))
+
+
 def commit(path, value):
     if path.exists():
         if read(path) != value:
@@ -122,6 +126,11 @@ def teacher_counts(rows):
             r["method"] == "counterfactual" and "recorded" in r["wins"] for r in rows
         ),
         "single_changes": sum(bool(r.get("single") and r["single"]["win"]) for r in rows),
+        **(
+            {"rechecked": sum(len(r.get("continuations", {})) for r in rows)}
+            if any("continuations" in r for r in rows)
+            else {}
+        ),
         "labels": sum(len(r["labels"]) for r in rows),
         "new_pairs": sum(len(r["pairs"]) for r in rows),
         "offline_nodes": sum(
@@ -272,6 +281,9 @@ def run_trial(
     elif proposal.get("confirm"):
         jobs = [(train[s], parent) for s in proposal["seeds"]]
         operation = confirm
+    elif proposal.get("certify"):
+        jobs = [train[s] for s in proposal["seeds"]]
+        operation = certify
     elif proposal.get("substitution_limit"):
         previous = prior_probes(root, proposal)
         jobs = [
@@ -285,7 +297,8 @@ def run_trial(
         jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
         operation = discover
     if not labels.exists():
-        rows = cached(pool, operation, jobs, folder / "branches", timer=search)
+        group = 1 if operation is certify else 12
+        rows = cached(pool, operation, jobs, folder / "branches", timer=search, group=group)
         write(labels, rows)
     rows = read(labels)
     expected = proposal["seeds"] if index else [r["source"]["seed"] for r in jobs]
