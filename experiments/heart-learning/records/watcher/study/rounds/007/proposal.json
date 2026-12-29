@@ -1,0 +1,18 @@
+{
+  "fixed_state_weights": true,
+  "focus": null,
+  "parent": 6,
+  "penalty": 1.0,
+  "question": "Can a learned action preference improve the leader at the same search budget?",
+  "search": {
+    "advice": 32.0,
+    "blend": 0.5,
+    "depth": 14,
+    "horizon": 3,
+    "pressure": 0.3,
+    "samples": 5,
+    "spread": true,
+    "width": 24
+  },
+  "seeds": []
+}

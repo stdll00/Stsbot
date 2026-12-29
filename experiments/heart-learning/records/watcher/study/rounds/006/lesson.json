@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": 16320085,
+  "against_round": 4,
+  "boss_hp_change": -12.801169590643275,
+  "common_turn4": 171,
+  "extra_nodes_per_kill": 2331440.714285714,
+  "gained": 14,
+  "loss_change": {
+    "finish": -11,
+    "middle": 9,
+    "opening": -5
+  },
+  "lost": 7,
+  "net": 7,
+  "new_state_pairs": 0,
+  "outcome": "more development kills",
+  "player_hp_change": 0.5847953216374269,
+  "question": "Do diverse future hands and one more turn convert more wins?",
+  "round": 6,
+  "single_changes": 0,
+  "turn4_change": 5
+}

@@ -1,0 +1,120 @@
+{
+  "dev": {
+    "boss_hp_change": -15.635220125786164,
+    "candidate": {
+      "calls": 9034,
+      "fallback": 0,
+      "inference_seconds": 859.254793,
+      "kills": 16,
+      "losses": {
+        "finish": 26,
+        "middle": 126,
+        "opening": 204
+      },
+      "nodes": 17535150,
+      "per_entrance": 0.043010752688172046,
+      "per_start": null,
+      "turn4": 168
+    },
+    "common_turn4": 159,
+    "entrances": 372,
+    "gained": 11,
+    "incumbent": {
+      "calls": 9097,
+      "fallback": 0,
+      "inference_seconds": null,
+      "kills": 15,
+      "losses": {
+        "finish": 32,
+        "middle": 135,
+        "opening": 190
+      },
+      "nodes": 14833374,
+      "per_entrance": 0.04032258064516129,
+      "per_start": null,
+      "turn4": 182
+    },
+    "lost": 10,
+    "net": 1,
+    "p": 1.0,
+    "player_hp_change": -2.830188679245283,
+    "starts": null
+  },
+  "development": "02a4fc9a517d4821b880137b14d814ee6d23bc051b9cab9a03d2df4c269ed5ca",
+  "development_seconds": 246.053714,
+  "discoveries": 4,
+  "fit_seconds": 0.337034,
+  "incremental_kills": -5,
+  "labels": 8,
+  "model": "f3673b65b00a176716e21343fc01dbb316d5e5a0437ab7b8640a3056516a4acf",
+  "new_pairs": 33,
+  "offline_nodes": 411361,
+  "proposal": {
+    "back": 1,
+    "focus": "middle",
+    "parent": 4,
+    "penalty": 1.0,
+    "priorities": {
+      "finish": 30.130435,
+      "middle": 35.944798,
+      "opening": 16.508979
+    },
+    "question": "Can an earlier damage race convert survivors into kills?",
+    "search": {
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 3,
+      "pressure": 0.9,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "3785665221792497818",
+      "13522966698203075608",
+      "6627446240189194358",
+      "16659362647450166500",
+      "9699049474256368071",
+      "8057897826021585278",
+      "2572420230610303478",
+      "4042718577669999379",
+      "8560912904925896397",
+      "11963685476149138834",
+      "5409724030681942598",
+      "6649484914371258759",
+      "3456363024678769179",
+      "13527708560477848034",
+      "1914755788750910479",
+      "13014889964895198054",
+      "18253400304700346365",
+      "8829444691828878937",
+      "7630073655141964238",
+      "11394459635064267458",
+      "191124787702020477",
+      "991611399978321379",
+      "7927327585366980798",
+      "17161137861577786606",
+      "5907473215671787438",
+      "11449145979907748346",
+      "8940703752376051039",
+      "1741700987784275158",
+      "5318507622731321318",
+      "215392466488917677",
+      "7187038826088653297",
+      "3754593489673143797"
+    ],
+    "width": 48
+  },
+  "reason": "development gain only",
+  "round": 5,
+  "search_seconds": 79.818526,
+  "single_changes": 0,
+  "teacher": "43fa2f50555534add7492c3d0bd6e14542ca1bceffb9e91bbefc038dec21d8ae",
+  "training": {
+    "features": 198,
+    "fights": 282,
+    "initial_loss": 224.597342,
+    "loss": 218.499642,
+    "pair_accuracy": 0.773035,
+    "pairs": 4153
+  }
+}

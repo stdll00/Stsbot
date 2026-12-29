@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": 4904808,
+  "against_round": 6,
+  "boss_hp_change": 18.385026737967916,
+  "common_turn4": 187,
+  "extra_nodes_per_kill": null,
+  "gained": 10,
+  "loss_change": {
+    "finish": 10,
+    "middle": -5,
+    "opening": -5
+  },
+  "lost": 10,
+  "net": 0,
+  "new_state_pairs": 0,
+  "outcome": "regressions offset recovered wins",
+  "player_hp_change": 0.40641711229946526,
+  "question": "Can a learned action preference improve the leader at the same search budget?",
+  "round": 7,
+  "single_changes": 0,
+  "turn4_change": 5
+}

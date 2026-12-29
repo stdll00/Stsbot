@@ -1,0 +1,25 @@
+{
+  "batch": 64,
+  "character": "watcher",
+  "dev": "95f5c12eeee94e943b31ce3fa145ffc851bb2f99e56cbe3730b6bcd722073703",
+  "diagnosis": {
+    "finish": {
+      "forced": 0,
+      "losses": 44,
+      "winnable": 41
+    },
+    "middle": {
+      "forced": 0,
+      "losses": 222,
+      "winnable": 125
+    },
+    "opening": {
+      "forced": 44,
+      "losses": 382,
+      "winnable": 96
+    }
+  },
+  "incumbent": "b1d15918469db195e4b8005f758f02759bf7db9d167b37958965fb9d4e15d430",
+  "train": "3765adc0d87a638e37396f922139c7db0eec0114bf85546f99f42cc6d698a23d",
+  "version": 1
+}

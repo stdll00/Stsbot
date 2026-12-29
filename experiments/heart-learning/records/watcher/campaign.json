@@ -1,0 +1,6 @@
+{
+  "batch": 64,
+  "character": "watcher",
+  "dev": "95f5c12eeee94e943b31ce3fa145ffc851bb2f99e56cbe3730b6bcd722073703",
+  "train": "3765adc0d87a638e37396f922139c7db0eec0114bf85546f99f42cc6d698a23d"
+}

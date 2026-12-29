@@ -3,7 +3,7 @@ from collections import Counter
 import pytest
 from sts_env import EVAL_BIT
 
-from scripts.heart_learning import cohorts, controls, ledger, panels, release
+from scripts.heart_learning import cohorts, controls, ledger, panels, release, summary
 from scripts.heart_learning.files import digest, read, write
 from scripts.heart_learning.metrics import summarize
 from scripts.heart_learning.trials import cached, directory
@@ -311,6 +311,18 @@ def test_untrained_comparison_uses_the_same_cases_in_order():
         controls.match(control[::-1], pairs)
     with pytest.raises(ValueError):
         controls.match(control[:1], pairs)
+
+
+def test_summary_keeps_start_exposure_and_conditional_rates_distinct():
+    stats = summarize([pair(1, False, True), pair(2, False, False)], starts=100)
+    stats["cohort"] = {"reached": {"17": 70, "56": 2}, "calls": 2000, "seconds": 10}
+    result = summary.outcomes(stats)
+    assert result["reach_rates"] == {"17": 0.7, "56": 0.02}
+    assert result["candidate"]["per_start"] == 0.01
+    assert result["candidate"]["per_entrance"] == 0.5
+    assert result["candidate"]["turn4_per_entrance"] == 1.0
+    assert result["net"] == 1 and result["delta_pp"] == 1
+    assert summary.outcomes(summarize([], starts=100))["candidate"]["per_entrance"] is None
 
 
 def test_resume_only_the_identical_completed_blocks(tmp_path):

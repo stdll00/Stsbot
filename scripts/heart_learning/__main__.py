@@ -12,7 +12,7 @@ from stsbot.a20.heart_value import HeartPlayer, ValueModel
 from stsbot.a20.teacher import prepare
 from stsbot.cli import positive, seed_value
 
-from . import audit, battles, cohorts, controls, ledger, release, trials
+from . import audit, battles, cohorts, controls, ledger, release, summary, trials
 from .files import digest, read, write
 
 
@@ -77,6 +77,8 @@ def main():
             ledger.check(root)
         train, dev = cohorts.load(root, character, args.workers, device, readonly=True)
         audit.verify(root, character, train, dev, args.workers, reinfer=args.reinfer)
+        if (root / "summary.json").exists() and read(root / "summary.json") != summary.report(root):
+            raise ValueError("Different learning summary")
         return
     if root.resolve().is_relative_to(ledger.RECORDS.resolve()):
         parser.error("Work in runs/ and use record to save completed experiments")
@@ -95,6 +97,7 @@ def main():
         if args.action == "record":
             audit.verify(root, character, train, dev, args.workers, reinfer=args.reinfer)
             ledger.export(root, character)
+            write(ledger.RECORDS / character / "summary.json", summary.report(root))
         elif args.action == "control":
             controls.evaluate(root, character, dev, args.cycles, args.workers)
         elif args.action == "develop":
@@ -110,6 +113,8 @@ def main():
                 freeze=args.freeze,
                 **options,
             )
+        if (root / "registry.json").is_file():
+            write(root / "summary.json", summary.report(root))
 
 
 if __name__ == "__main__":

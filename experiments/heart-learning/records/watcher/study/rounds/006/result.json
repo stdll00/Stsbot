@@ -1,0 +1,78 @@
+{
+  "dev": {
+    "boss_hp_change": -16.238095238095237,
+    "candidate": {
+      "calls": 9728,
+      "fallback": 0,
+      "inference_seconds": 26136.469054,
+      "kills": 28,
+      "losses": {
+        "finish": 21,
+        "middle": 143,
+        "opening": 180
+      },
+      "nodes": 71798554,
+      "per_entrance": 0.07526881720430108,
+      "per_start": null,
+      "turn4": 192
+    },
+    "common_turn4": 168,
+    "entrances": 372,
+    "gained": 18,
+    "incumbent": {
+      "calls": 9097,
+      "fallback": 0,
+      "inference_seconds": null,
+      "kills": 15,
+      "losses": {
+        "finish": 32,
+        "middle": 135,
+        "opening": 190
+      },
+      "nodes": 14833374,
+      "per_entrance": 0.04032258064516129,
+      "per_start": null,
+      "turn4": 182
+    },
+    "lost": 5,
+    "net": 13,
+    "p": 0.010622024536132812,
+    "player_hp_change": 0.3630952380952381,
+    "starts": null
+  },
+  "development": "e52c200252b52567989d1efe663bf05f1efebb5557e2a407b415e4aa0641b80f",
+  "development_seconds": 5338.015746,
+  "discoveries": 0,
+  "fit_seconds": 0.000314,
+  "incremental_kills": 7,
+  "labels": 0,
+  "model": "40428a994a1f108fbd7c8b2159f630e66f4033554f396fa925aa9a711f316582",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "fixed_state_weights": true,
+    "focus": null,
+    "parent": 2,
+    "penalty": 1.0,
+    "question": "Do diverse future hands and one more turn convert more wins?",
+    "search": {
+      "blend": 0.5,
+      "depth": 14,
+      "horizon": 3,
+      "pressure": 0.3,
+      "samples": 5,
+      "spread": true,
+      "width": 24
+    },
+    "seeds": []
+  },
+  "reason": "development gain only",
+  "round": 6,
+  "search_seconds": 0.000657,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "fixed_state_weights": true,
+    "pairs": 0
+  }
+}
