@@ -9,6 +9,7 @@ from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
 from scripts.heart_learning.research import (
+    closing_states,
     confirmed_preference,
     diagnose,
     lesson,
@@ -182,6 +183,27 @@ def test_live_features_ignore_draw_order_and_replay_metadata(case):
         ValueModel.load({"version": 1, "weights": {"seed": 1}})
 
 
+def test_losing_turn_labels_use_last_public_screen_before_the_terminal_action(case):
+    row = encode(teacher.archive_example(case))
+    jobs = teacher.ending_jobs({SEED: case}, [row, {"labels": []}])
+    assert jobs == [(case["source"], row)]
+    extra = teacher.ending_pairs(jobs[0])
+    ((turn, sparse),) = extra["pairs"]
+    entry, _ = battles.battles.entrance(case["source"])
+    lost = row["losses"][0]
+    before = teacher.branch(entry, lost, len(lost) - 1).observation()
+    assert turn == before["scalars"][0, 9]
+    victory = next(iter(row["wins"].values()))
+    _, positive = teacher.inspect_line(entry, victory, True, last=True)[turn]
+    expected = positive - features(before)[0]
+    assert sparse == [[i, expected[i]] for i in np.flatnonzero(expected)]
+    assert [turn, sparse] not in row["pairs"]
+    _, weights = matrix([row, extra], None)
+    assert weights.sum() == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="ending source"):
+        teacher.ending_pairs(({"seed": "not-this-case"}, row))
+
+
 def test_actions_are_learned_at_the_public_fork_and_can_be_ablated(case):
     from stsbot.a20.heart_action import move_features, preference
 
@@ -227,6 +249,12 @@ def test_middle_comparison_conditions_on_reaching_turn_four():
     assert proposal["parent"] == 6 and proposal["middle_round"] == 10
     assert proposal["evidence"]["specialist"] == {"turn4": 181, "middle_deaths": 126}
     assert not proposal["seeds"] and middle_policy([*history, {"proposal": proposal}]) is None
+    ending = closing_states(history)
+    assert ending["endings"] and ending["parent"] == 6
+    assert ending["evidence"] == {"deaths_through_turn_6": 323, "total_losses": 344}
+    assert closing_states([*history, {"proposal": ending}]) is None
+    history[-1]["incremental_kills"] = 1
+    assert closing_states(history) is None
 
 
 def test_middle_model_uses_visible_turn_and_counts_both_searches(monkeypatch, case):

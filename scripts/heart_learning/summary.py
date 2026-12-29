@@ -90,6 +90,7 @@ def study(root, through, development_starts=None):
                 "discoveries": result["discoveries"],
                 "single_changes": result["single_changes"],
                 "new_pairs": result["new_pairs"],
+                **({"ending_pairs": result["ending_pairs"]} if "ending_pairs" in result else {}),
                 "offline_nodes": result["offline_nodes"],
                 "training_policy_nodes": sum(s["nodes"] for s in training_search),
                 "training_policy_calls": sum(s["calls"] for s in training_search),

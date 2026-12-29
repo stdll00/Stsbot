@@ -77,6 +77,10 @@ def learns_actions(proposal):
     return proposal["search"].get("advice") and "middle_round" not in proposal
 
 
+def learns_endings(proposal):
+    return proposal.get("endings") and not proposal.get("fixed_state_weights")
+
+
 def review(root, history, result):
     previous = leader(history)
     control = prior = None
@@ -116,6 +120,11 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     if [r["seed"] for r in rows] != expected:
         raise ValueError("Teacher rows do not match selected training seeds")
     evidence.extend(rows)
+    endings = []
+    if learns_endings(proposal):
+        jobs = teacher.ending_jobs(train, evidence)
+        endings = cached(pool, teacher.ending_pairs, jobs, root / "endings")
+        commit(folder / "endings.jsonl.gz", endings)
     forks = None
     if learns_actions(proposal):
         tasks = teacher.action_jobs(train, evidence, proposal)
@@ -124,7 +133,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     search_seconds = time.perf_counter() - start
     start = time.perf_counter()
     model, training = fit(
-        evidence,
+        evidence + endings,
         character,
         Search(**proposal["search"]),
         focus=proposal["focus"],
@@ -158,6 +167,11 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         "teacher": digest(rows),
         **({"reused_from": reuse} if reuse is not None else {}),
         **({"actions": digest(forks)} if forks is not None else {}),
+        **(
+            {"endings": digest(endings), "ending_pairs": sum(len(r["pairs"]) for r in endings)}
+            if learns_endings(proposal)
+            else {}
+        ),
         "development": digest(pairs),
         "training": training,
         "discoveries": sum(
@@ -244,6 +258,10 @@ def run(
                     or result["teacher"] != digest(rows)
                     or result["model"] != digest(read(folder / "model.json"))
                     or result["development"] != digest(read(folder / "development.jsonl.gz"))
+                    or (
+                        learns_endings(proposal)
+                        and result["endings"] != digest(read(folder / "endings.jsonl.gz"))
+                    )
                     or (
                         learns_actions(proposal)
                         and result["actions"] != digest(read(folder / "actions.jsonl.gz"))

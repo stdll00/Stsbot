@@ -166,6 +166,10 @@ def confirmed_preference(train, history, batch):
     }
 
 
+def inherited(proposal):
+    return {name: True for name in ("endings", "verified_actions") if proposal.get(name)}
+
+
 def middle_policy(history):
     """Try a specialist only when better middle survival cost wins in the opening."""
     if len(history) < 12 or any("middle_round" in r["proposal"] for r in history):
@@ -206,7 +210,30 @@ def middle_policy(history):
         },
         "parent": best["round"],
         "middle_round": other["round"],
+        **inherited(best["proposal"]),
         "fixed_state_weights": True,
+        "focus": None,
+        "search": best["proposal"]["search"],
+        "penalty": 1.0,
+        "seeds": [],
+    }
+
+
+def closing_states(history):
+    """Fill in missing training signals when a fight ends before the next turn."""
+    if len(history) < 12 or any(r["proposal"].get("endings") for r in history):
+        return None
+    best = leader(history)
+    losses = best["dev"]["candidate"]["losses"]
+    short = losses.get("opening", 0) + losses.get("middle", 0)
+    if short * 2 <= sum(losses.values()) or history[-1]["incremental_kills"] > 0:
+        return None
+    return {
+        "question": "Do last decisions on losing turns complement the turn-start labels?",
+        "evidence": {"deaths_through_turn_6": short, "total_losses": sum(losses.values())},
+        "parent": best["round"],
+        **inherited(best["proposal"]),
+        "endings": True,
         "focus": None,
         "search": best["proposal"]["search"],
         "penalty": 1.0,
@@ -225,7 +252,10 @@ def propose(train, history, used, batch):
             "seeds": [],
         }
     comparison = (
-        controlled(history) or confirmed_preference(train, history, batch) or middle_policy(history)
+        controlled(history)
+        or confirmed_preference(train, history, batch)
+        or middle_policy(history)
+        or closing_states(history)
     )
     if comparison:
         return comparison
@@ -302,7 +332,7 @@ def propose(train, history, used, batch):
     return {
         "question": question,
         "focus": area,
-        **({"verified_actions": True} if best["proposal"].get("verified_actions") else {}),
+        **inherited(best["proposal"]),
         "priorities": priorities,
         "parent": best["round"],
         "search": search.export(),

@@ -118,6 +118,15 @@ def audit_study(pool, root, train, dev, character, reinfer):
         if sum(pool.map(check_teacher, tasks)) != result["labels"]:
             raise ValueError("Different number of comparisons")
         evidence.extend(rows)
+        endings = []
+        if trials.learns_endings(proposal):
+            endings = list(pool.map(teacher.ending_pairs, teacher.ending_jobs(train, evidence)))
+            if (
+                endings != read(folder / "endings.jsonl.gz")
+                or result["endings"] != digest(endings)
+                or result["ending_pairs"] != sum(len(r["pairs"]) for r in endings)
+            ):
+                raise ValueError("Different last-decision observations")
         saved = ValueModel.load(record)
         parent = None
         if history:
@@ -138,7 +147,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
             if forks != read(folder / "actions.jsonl.gz") or result["actions"] != digest(forks):
                 raise ValueError("Different public action features")
         learned, stats = fit(
-            evidence,
+            evidence + endings,
             character,
             saved.search,
             focus=proposal["focus"],

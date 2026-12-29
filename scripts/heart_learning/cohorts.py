@@ -9,7 +9,7 @@ from stsbot.a20.heart_value import PRIOR, Search, ValueModel
 
 from . import archive, battles, panels, teacher, trials
 from .files import read, write
-from .research import leader, propose
+from .research import inherited, leader, propose
 
 
 def saved(character):
@@ -121,7 +121,7 @@ def replenish(
             "search": parent["proposal"]["search"],
             "penalty": parent["proposal"]["penalty"],
             "bootstrap": True,
-            **({"verified_actions": True} if parent["proposal"].get("verified_actions") else {}),
+            **inherited(parent["proposal"]),
             "supply": spec,
             "seeds": seeds,
         }

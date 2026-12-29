@@ -22,8 +22,8 @@ def branch(entry, moves, step):
     return state
 
 
-def inspect_line(entry, moves, won):
-    """Keep only the first public observation of each turn of a checked line."""
+def inspect_line(entry, moves, won, *, last=False):
+    """Keep the first or last public decision of each turn, before playing its action."""
     game = battles.battles.game
     if bool(replay(game, entry, moves, "teacher")[0]) != won:
         raise ValueError("Teacher label disagrees with terminal replay")
@@ -35,7 +35,7 @@ def inspect_line(entry, moves, won):
         if s[3] != 56 or s[31]:
             raise ValueError("Invalid training observation")
         turn = int(s[9])
-        if turn not in turns:
+        if last or turn not in turns:
             turns[turn] = i, {key: obs[key].copy() for key in TABLES}
         if bool(state.step(action)) != (i + 1 == len(moves)):
             raise ValueError("Unexpected terminal step")
@@ -43,10 +43,12 @@ def inspect_line(entry, moves, won):
     return {t: (turns[t][0], x) for t, x in zip(turns, features(raw), strict=True)}
 
 
-def labels(entry, won, lost):
+def labels(entry, won, lost, *, endings=False):
     """Compare states of opposite outcomes at *the same turn of the same fight*."""
-    positives = [(name, path, inspect_line(entry, path, True)) for name, path in won.items()]
-    negatives = [(path, inspect_line(entry, path, False)) for path in lost]
+    positives = [
+        (name, path, inspect_line(entry, path, True, last=endings)) for name, path in won.items()
+    ]
+    negatives = [(path, inspect_line(entry, path, False, last=endings)) for path in lost]
     labels = []
     pairs = []
     for name, win, a in positives:
@@ -63,12 +65,30 @@ def labels(entry, won, lost):
                     "actions": [loss[i], win[i]],
                 }
             )
-            for t in sorted(a.keys() & b.keys()):
+            # A branch that loses before another turn produces no later turn
+            # starts. Contrast the last decisions on its losing turn instead.
+            shared = a.keys() & b.keys()
+            for t in sorted(shared & {max(b)} if endings else shared):
                 if a[t][0] > i and b[t][0] > i:
                     delta = a[t][1] - b[t][1]
                     if delta.any():
                         pairs.append((t, delta))
     return labels, pairs
+
+
+def ending_pairs(job):
+    from .fit import encode
+
+    source, row = job
+    if row["seed"] != source["seed"]:
+        raise ValueError("Mismatched ending source")
+    entry, _ = battles.battles.entrance(source)
+    _, pairs = labels(entry, row["wins"], row["losses"], endings=True)
+    return encode(({"seed": row["seed"]}, pairs))
+
+
+def ending_jobs(train, evidence):
+    return [(train[r["seed"]]["source"], r) for r in evidence if r["labels"]]
 
 
 def action_pairs(job):
