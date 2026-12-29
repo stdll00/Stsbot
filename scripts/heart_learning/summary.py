@@ -225,11 +225,11 @@ def study(root, through, development_starts=None):
                     else {}
                 ),
                 "fit_seconds": result["fit_seconds"],
-                **(
-                    {"regularization": result["training"]["regularization"]}
-                    if "regularization" in result["training"]
-                    else {}
-                ),
+                **{
+                    name: result["training"][name]
+                    for name in ("regularization", "turn_comparison")
+                    if name in result["training"]
+                },
                 "development_seconds": result["development_seconds"],
                 "development": outcomes(result["dev"], development_starts=development_starts),
                 "lesson": read(folder / "lesson.json"),

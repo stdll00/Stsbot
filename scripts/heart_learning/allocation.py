@@ -5,7 +5,7 @@ from pathlib import Path
 
 from scripts.watcher_fresh import PLAN
 
-from . import ledger, release, streams, summary
+from . import controls, ledger, release, streams, summary
 from .files import read, write
 
 ORDER = ("watcher", "silent", "defect", "ironclad")
@@ -136,6 +136,14 @@ def run(args, execute):
             with release.single_writer(root):
                 ledger.restore(root, character)
         for cycle in range(1, args.cycles + 1):
+            if getattr(args, "with_controls", False):
+                # An interrupted comparison can outlive its already recorded
+                # decision. Revisit it even when no release work remains.
+                for ch in ORDER:
+                    if completed(roots[ch]) >= cycle and controls.pending(roots[ch], cycle):
+                        child = copy(requests[ch])
+                        child.action, child.cycles = "control", cycle
+                        execute(child)
             pending = [ch for ch in ORDER if ch not in inactive and completed(roots[ch]) < cycle]
             if not pending:
                 continue

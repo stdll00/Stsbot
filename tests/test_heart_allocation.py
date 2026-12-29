@@ -177,3 +177,31 @@ def test_all_character_seed_check_ignores_evaluation_bit_and_does_not_open_resul
         "validation": 2 * 256,
         "final": 2 * 1024,
     }
+
+
+def test_all_resumes_only_missing_controls_even_after_last_decision(tmp_path, monkeypatch):
+    monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
+    monkeypatch.setattr(streams, "check", lambda *_: pytest.fail("new release scheduled"))
+    args = Namespace(
+        action="run", cycles=1, rounds=1, root=tmp_path / "work", freeze=False, with_controls=True
+    )
+    for character in allocation.ORDER:
+        root = args.root / character
+        write(root / "registry.json", {"cycle": 1})
+        folder = root / "cycles/001"
+        write(folder / "decision.json", {})
+        write(folder / "controls/development/report.json", {})
+        write(folder / "interventions/retention.jsonl.gz", [])
+        if character == "defect":
+            write(folder / "validation/report.json", {})
+        # Staging a final cohort doesn't qualify it for a control.
+        write(folder / "final/plan.json", {})
+    calls = []
+
+    def execute(child):
+        calls.append((child.character, child.cycles, child.action))
+        write(child.root / "cycles/001/controls/validation/report.json", {})
+
+    for _ in range(2):
+        allocation.run(args, execute)
+    assert calls == [("defect", 1, "control")]

@@ -62,6 +62,11 @@ def main():
     parser.add_argument(
         "--freeze", action="store_true", help="Stop run after locking the next candidate"
     )
+    parser.add_argument(
+        "--with-controls",
+        action="store_true",
+        help="After each decision also compare against untrained weights and replay training forks",
+    )
     parser.add_argument("--root", type=Path)
     parser.add_argument("--character", choices=(*PROFILES, "all"), default="watcher")
     parser.add_argument("--device", choices=("cpu", "cuda"))
@@ -85,6 +90,8 @@ def main():
     args = parser.parse_args()
     if args.freeze and args.action != "run":
         parser.error("--freeze applies to run only")
+    if args.with_controls and args.action != "run":
+        parser.error("--with-controls applies to run only")
     if args.character == "all":
         allocation.run(args, lambda child: execute(child, parser))
     else:
@@ -124,18 +131,24 @@ def execute(args, parser):
         experiment = root / "study/experiment.json"
         batch = args.batch or (read(experiment)["batch"] if experiment.is_file() else 64)
         options = {"rounds": args.rounds, "batch": batch, "workers": args.workers}
-        if args.action == "record":
-            audit.verify(root, character, train, dev, args.workers, reinfer=args.reinfer)
-            ledger.export(root, character)
-            write(ledger.RECORDS / character / "summary.json", summary.report(root))
-        elif args.action == "control":
-            controls.evaluate(root, character, dev, args.cycles, args.workers)
-            folder = root / "cycles" / f"{args.cycles:03d}"
+
+        def control(attempt):
+            if args.action == "run" and not controls.pending(root, attempt):
+                return
+            controls.evaluate(root, character, dev, attempt, args.workers)
+            folder = root / "cycles" / f"{attempt:03d}"
             frozen = read(folder / "selection.json")
             rows = interventions.evaluate(
                 root / "study", train, frozen, folder / "interventions", args.workers
             )
             print("verified training forks", len(rows), flush=True)
+
+        if args.action == "record":
+            audit.verify(root, character, train, dev, args.workers, reinfer=args.reinfer)
+            ledger.export(root, character)
+            write(ledger.RECORDS / character / "summary.json", summary.report(root))
+        elif args.action == "control":
+            control(args.cycles)
         elif args.action == "develop":
             trials.run(root / "study", train, dev, character, device=device, **options)
         else:
@@ -148,6 +161,7 @@ def execute(args, parser):
                 device=device,
                 freeze=args.freeze,
                 empty_windows=args.empty_windows,
+                after_decision=control if args.with_controls else None,
                 **options,
             )
         if (root / "study/rounds/000/result.json").is_file():

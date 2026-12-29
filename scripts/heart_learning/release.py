@@ -303,6 +303,7 @@ def campaign(
     device,
     freeze=False,
     empty_windows=2,
+    after_decision=None,
 ):
     """Targets are cumulative. Repeating the command resumes the current cycle."""
     plans = []
@@ -353,16 +354,18 @@ def campaign(
         active = decision["active"]
         completed = decision["through"]
         print("release", attempt, decision, flush=True)
-        if attempt < registered:
-            continue
-        write(
-            root / "registry.json",
-            {
-                "character": character,
-                "round": active,
-                "model": model(root, active),
-                "cycle": attempt,
-                "completed_rounds": completed,
-            },
-        )
+        if attempt >= registered:
+            write(
+                root / "registry.json",
+                {
+                    "character": character,
+                    "round": active,
+                    "model": model(root, active),
+                    "cycle": attempt,
+                    "completed_rounds": completed,
+                },
+            )
+        # The decision is durable even if the secondary comparison is interrupted.
+        if after_decision is not None:
+            after_decision(attempt)
     return active

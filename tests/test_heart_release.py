@@ -311,9 +311,32 @@ def test_two_release_cycles_pass_the_verified_model_forward_and_resume(tmp_path,
     monkeypatch.setattr(release.trials, "run", run)
     monkeypatch.setattr(release, "measure", measure)
     params = {"rounds": 1, "cycles": 2, "batch": 3, "workers": 1, "device": "cpu"}
+    after = []
+
+    def compare(attempt):
+        assert read(tmp_path / "registry.json")["cycle"] >= attempt
+        if not controls.pending(tmp_path, attempt):
+            return
+        after.append(attempt)
+        folder = tmp_path / f"cycles/{attempt:03d}"
+        write(folder / "controls/development/report.json", {})
+        if len(after) == 1:
+            raise RuntimeError("Interrupted secondary comparison")
+        write(folder / "controls/validation/report.json", {})
+        write(folder / "interventions/retention.jsonl.gz", [])
+        if attempt == 1:
+            assert controls.pending(tmp_path, attempt)
+            write(folder / "controls/final/report.json", {})
+        assert not controls.pending(tmp_path, attempt)
+
+    params["after_decision"] = compare
+    with pytest.raises(RuntimeError, match="Interrupted secondary"):
+        release.campaign(tmp_path, "watcher", {}, {}, **params)
+    assert release.approved(tmp_path, "watcher", 1) == 0
     for _ in range(2):
         assert release.campaign(tmp_path, "watcher", {}, {}, **params) == 0
         assert release.approved(tmp_path, "watcher", 2) == 0
+    assert after == [1, 1, 2]
     assert attempted == [0, 1]
     assert [(attempt, split) for attempt, split, _ in opened] == [
         (1, "validation"),
@@ -357,6 +380,7 @@ def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
             workers=1,
             device="cpu",
             freeze=True,
+            after_decision=lambda _: pytest.fail("called secondary comparison during freeze"),
         )
     assert requested == [1, 1]
     assert read(tmp_path / "cycles/001/selection.json")["models"] == [None, model]

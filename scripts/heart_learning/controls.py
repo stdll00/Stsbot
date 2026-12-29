@@ -128,6 +128,20 @@ def check(folder, frozen, cases, pairs, starts):
     return rows, report
 
 
+def pending(root, attempt):
+    """Only decided cycles and only the splits already measured in that decision."""
+    folder = root / "cycles" / f"{attempt:03d}"
+    if not (folder / "decision.json").is_file():
+        return False
+    if not (folder / "interventions/retention.jsonl.gz").is_file():
+        return True
+    return any(
+        not (folder / "controls" / split / "report.json").is_file()
+        for split in ("development", "validation", "final")
+        if split == "development" or (folder / split / "report.json").is_file()
+    )
+
+
 def evaluate(root, character, dev, attempt, workers):
     """Strictly secondary. Never select, tune or promote from these comparisons."""
     folder = root / "cycles" / f"{attempt:03d}"
