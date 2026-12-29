@@ -20,6 +20,24 @@ def leader(history):
     )
 
 
+def learning_parent(history):
+    """Do not spend another training budget behind an alarm that never fired.
+
+    The failure alarm is evaluated entirely by Survival before calling the
+    learned model. Changing its weights cannot affect these development games.
+    Keep the unmodified standings for comparisons and release decisions.
+    """
+    active = [
+        row
+        for row in history
+        if not (
+            row["proposal"]["search"].get("assist") == "failure"
+            and row["dev"]["candidate"].get("assist_calls") == 0
+        )
+    ]
+    return leader(active or history)
+
+
 def diagnose(train):
     losses = Counter()
     solved = Counter()
@@ -92,7 +110,7 @@ def lesson(comparison, previous, result):
 
 def controlled(history):
     """Re-use public state weights to isolate a change in decision making."""
-    best = leader(history)
+    best = learning_parent(history)
     if not best:
         return None
     if len(history) == 6:
@@ -138,7 +156,7 @@ def confirmed_preference(train, history, batch):
     )
     if not actions or max(r["incremental_kills"] for r in actions) > 0 or certified < 6:
         return None
-    best = leader(history)
+    best = learning_parent(history)
     # A known witness alone is not evidence that its first differing action is
     # effective. Recheck it with the current leader, skipping its prior probes.
     tested = {
@@ -266,7 +284,7 @@ def closing_states(history):
     """Fill in missing training signals when a fight ends before the next turn."""
     if len(history) < 12 or any(r["proposal"].get("endings") for r in history):
         return None
-    best = leader(history)
+    best = learning_parent(history)
     losses = best["dev"]["candidate"]["losses"]
     short = losses.get("opening", 0) + losses.get("middle", 0)
     if short * 2 <= sum(losses.values()) or history[-1]["incremental_kills"] > 0:
@@ -362,18 +380,43 @@ def reserve_openings(train, history):
     }
 
 
-def preserve_survival(history):
-    """After lost Ironclad wins, test narrower interventions with the same weights."""
+def preserve_survival(train, history):
+    """Narrow Ironclad overrides, but reconsider an alarm that never fired."""
     if not history or history[0]["dev"]["net"] >= 0:
         return None
     previous = history[-1]
     before = previous["proposal"]["search"]
+    evidence = {}
     if len(history) == 1:
         mode = "risk"
         question = "Can searching only at Survival warnings keep more Ironclad wins?"
     elif len(history) == 2 and before.get("assist") == "risk" and previous["dev"]["lost"]:
         mode = "failure"
         question = "Can restricting overrides to predicted immediate losses avoid regressions?"
+    elif (
+        len(history) == 3
+        and before.get("assist") == "failure"
+        and previous["dev"]["candidate"].get("assist_calls") == 0
+        and history[0]["dev"]["gained"]
+    ):
+        # Only count one intervention per training fight. A late failure may
+        # have become avoidable long before Survival could see a lethal move.
+        turns = Counter()
+        for case in train.values():
+            search = case.get("search", {})
+            if (search.get("single") or {}).get("win"):
+                first = next(label for label in search["labels"] if label["from"] == "recorded")
+                turns[first["turn"]] += 1
+        if sum(turns.values()) < 6 or turns[1] < max(2, max(turns.values())):
+            return None
+        evidence = {
+            "first_turn_rescues": turns[1],
+            "training_rescues": sum(turns.values()),
+            "assist_calls": previous["dev"]["candidate"]["assist_calls"],
+            "unrestricted_gains": history[0]["dev"]["gained"],
+        }
+        mode = "opening"
+        question = "Can first-turn search prevent losses before Survival raises a warning?"
     else:
         return None
     return {
@@ -382,6 +425,7 @@ def preserve_survival(history):
             "gained": previous["dev"]["gained"],
             "lost": previous["dev"]["lost"],
             "nodes": previous["dev"]["candidate"]["nodes"],
+            **evidence,
         },
         "parent": previous["round"],
         "fixed_state_weights": True,
@@ -549,7 +593,7 @@ def propose(train, history, used, batch, *, character="watcher"):
             "seeds": [],
         }
     comparison = (
-        (preserve_survival(history) if character == "ironclad" else None)
+        (preserve_survival(train, history) if character == "ironclad" else None)
         or sparse_recovery(train, history, batch, character)
         or controlled(history)
         or confirmed_preference(train, history, batch)
@@ -565,7 +609,7 @@ def propose(train, history, used, batch, *, character="watcher"):
             if assist and "assist" not in comparison["search"]:
                 comparison["search"] = dict(comparison["search"], assist=assist)
         return comparison
-    best = leader(history)
+    best = learning_parent(history)
     dev = best["dev"]
     diag = diagnose(train)
     available = {key: [] for key in PHASES}

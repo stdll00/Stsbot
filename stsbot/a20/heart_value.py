@@ -173,7 +173,7 @@ class Search:
             or not 0 <= self.pressure <= 3
             or type(self.spread) is not bool
             or not 0 <= self.advice <= 60
-            or self.assist not in (None, "risk", "failure")
+            or self.assist not in (None, "risk", "failure", "opening")
             or type(self.matched) is not bool
             or (self.matched and not self.advice)
             or type(self.reserve) is not bool
@@ -403,9 +403,13 @@ class HeartPlayer:
         if isinstance(self.beam, LearnedBeam):
             assist = self.beam.model.for_turn(turn).search.assist
         if assist:
-            # Use the same risk predicate as Survival, including its Runic Dome
-            # exclusion. Its failure check uses three synthetic worlds only.
-            if not self.base.candidates(obs["scalars"]) or obs["mask"].sum() == 1:
+            # No hidden intent, even in the trial that intervenes before the
+            # first warning. The failure check uses three synthetic worlds.
+            state = obs["scalars"]
+            eligible = (
+                turn == 1 and not state[17] if assist == "opening" else self.base.candidates(state)
+            )
+            if not eligible or obs["mask"].sum() == 1:
                 return self.base(obs, screen)
             if assist == "failure":
                 incumbent = self.base(obs, screen)

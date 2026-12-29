@@ -1,0 +1,25 @@
+{
+  "batch": 8,
+  "character": "ironclad",
+  "dev": "2adf4a9f9abd96d9988f872d6d3aab7489319376d45fcd5ac49efcd9dbd8003c",
+  "diagnosis": {
+    "finish": {
+      "forced": 0,
+      "losses": 44,
+      "winnable": 13
+    },
+    "middle": {
+      "forced": 0,
+      "losses": 33,
+      "winnable": 9
+    },
+    "opening": {
+      "forced": 0,
+      "losses": 36,
+      "winnable": 3
+    }
+  },
+  "incumbent": "588ac321090489c516c20faa3f2267a94541b9145080fc4b4fc2667850ac2cf7",
+  "train": "0b0e73afb9340de1268a4acd72417340fec3f1cdf057dcf1aa4270a51ee4e820",
+  "version": 1
+}

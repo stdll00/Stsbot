@@ -1,0 +1,444 @@
+{
+  "active_round": null,
+  "awaiting_decision": [],
+  "character": "ironclad",
+  "cohorts": {
+    "dev": {
+      "calls": 140887,
+      "n": 128,
+      "reached": {
+        "17": 125,
+        "34": 122,
+        "50": 122,
+        "51": 122,
+        "55": 121,
+        "56": 121
+      },
+      "seconds": 4490.080376399999,
+      "sha256": "327d56dcb210c6be2dfb4e87cfd79406b2d6464f18b3b5ae8ce9dbcbcbaeb7d0",
+      "worker_seconds": 4478.652004799998
+    },
+    "train": {
+      "calls": 146022,
+      "n": 128,
+      "reached": {
+        "17": 127,
+        "34": 125,
+        "50": 125,
+        "51": 124,
+        "55": 124,
+        "56": 124
+      },
+      "seconds": 5184.921580399736,
+      "sha256": "fbb0580a8b9ea16273e777bb160f4a62329e462ce1ece1e9765a3493b2f308ca"
+    }
+  },
+  "releases": [
+    {
+      "candidate": 2,
+      "cycle": 1,
+      "decision": {
+        "active": null,
+        "alpha": 0.025,
+        "final": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "promote": false,
+        "reason": "no verified gain on development",
+        "selection": "429dcca61c0aa87c55f7590edbf540c84c675e9aaeea86877c20be33d8102dc2",
+        "through": 3,
+        "validation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "development": {
+        "candidate": {
+          "assist_calls": 0,
+          "calls": 8444,
+          "failure_checks": 535,
+          "inference_seconds": 317.535325,
+          "kills": 120,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "overflow_calls": 6,
+          "per_entrance": 0.9917355371900827,
+          "per_start": 0.9375,
+          "turn4": 121,
+          "turn4_per_entrance": 1.0
+        },
+        "entrance_rate": 0.9453125,
+        "gained": 0,
+        "heart_entrances": 121,
+        "incumbent": {
+          "calls": 8444,
+          "inference_seconds": 278.06974,
+          "kills": 120,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "overflow_calls": 6,
+          "per_entrance": 0.9917355371900827,
+          "per_start": 0.9375,
+          "turn4": 121,
+          "turn4_per_entrance": 1.0
+        },
+        "lost": 0,
+        "net": 0,
+        "node_ratio": null,
+        "paired_p": 1.0,
+        "starts": 128
+      },
+      "incumbent": null,
+      "training_forks": {
+        "candidate": {
+          "cases": 8,
+          "chose_alternative": 0,
+          "natural_prefix": 8,
+          "wins_from_entrance": 0
+        },
+        "untrained": {
+          "cases": 8,
+          "chose_alternative": 0,
+          "natural_prefix": 8,
+          "wins_from_entrance": 0
+        }
+      },
+      "untrained_controls": {
+        "development": {
+          "candidate": {
+            "assist_calls": 0,
+            "calls": 8444,
+            "failure_checks": 535,
+            "inference_seconds": 317.535325,
+            "kills": 120,
+            "nodes": 0,
+            "nodes_per_call": 0.0,
+            "overflow_calls": 6,
+            "per_entrance": 0.9917355371900827,
+            "per_start": 0.9375,
+            "turn4": 121,
+            "turn4_per_entrance": 1.0
+          },
+          "entrance_rate": 0.9453125,
+          "gained": 0,
+          "heart_entrances": 121,
+          "incumbent": {
+            "assist_calls": 0,
+            "calls": 8444,
+            "failure_checks": 535,
+            "inference_seconds": 396.16067,
+            "kills": 120,
+            "nodes": 0,
+            "nodes_per_call": 0.0,
+            "overflow_calls": 6,
+            "per_entrance": 0.9917355371900827,
+            "per_start": 0.9375,
+            "turn4": 121,
+            "turn4_per_entrance": 1.0
+          },
+          "lost": 0,
+          "net": 0,
+          "node_ratio": null,
+          "paired_p": 1.0,
+          "starts": 128,
+          "wall_seconds": 209.88093
+        }
+      }
+    }
+  ],
+  "retrospective_single_changes": [],
+  "rounds": [
+    {
+      "development": {
+        "candidate": {
+          "calls": 8488,
+          "inference_seconds": 1357.052763,
+          "kills": 78,
+          "nodes": 29868763,
+          "nodes_per_call": 3518.9400329877476,
+          "overflow_calls": 22,
+          "per_entrance": 0.6446280991735537,
+          "per_start": 0.609375,
+          "turn4": 121,
+          "turn4_per_entrance": 1.0
+        },
+        "entrance_rate": 0.9453125,
+        "gained": 1,
+        "heart_entrances": 121,
+        "incumbent": {
+          "calls": 8444,
+          "inference_seconds": 278.06974,
+          "kills": 120,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "overflow_calls": 6,
+          "per_entrance": 0.9917355371900827,
+          "per_start": 0.9375,
+          "turn4": 121,
+          "turn4_per_entrance": 1.0
+        },
+        "lost": 43,
+        "net": -42,
+        "node_ratio": null,
+        "paired_p": 5.115907697472721e-12,
+        "starts": 128
+      },
+      "development_seconds": 1365.310446,
+      "discoveries": 0,
+      "fit_seconds": 7.325159,
+      "lesson": {
+        "additional_fights": 0,
+        "additional_nodes": 29868763,
+        "against_round": null,
+        "boss_hp_change": -69.49586776859505,
+        "common_turn4": 121,
+        "extra_nodes_per_kill": null,
+        "gained": 1,
+        "loss_change": {
+          "finish": 30,
+          "middle": 12,
+          "opening": 0
+        },
+        "lost": 43,
+        "net": -42,
+        "new_state_pairs": 676,
+        "outcome": "regressions offset recovered wins",
+        "player_hp_change": -0.8429752066115702,
+        "question": "Can recorded wins improve the ranking of public combat states?",
+        "round": 0,
+        "single_changes": 0,
+        "turn4_change": 0
+      },
+      "model": "3c04a23912753a5980cb05ec9073b1f333873d27666f36c617e16202211cf399",
+      "new_pairs": 676,
+      "offline_nodes": 0,
+      "parent": null,
+      "question": "Can recorded wins improve the ranking of public combat states?",
+      "round": 0,
+      "search_seconds": 22.042768,
+      "single_changes": 0,
+      "training_fights": 117,
+      "training_policy_calls": 0,
+      "training_policy_nodes": 0,
+      "training_policy_seconds": 0
+    },
+    {
+      "development": {
+        "candidate": {
+          "assist_calls": 634,
+          "calls": 8457,
+          "failure_checks": 634,
+          "inference_seconds": 402.885891,
+          "kills": 119,
+          "nodes": 2654008,
+          "nodes_per_call": 313.8238145914627,
+          "overflow_calls": 21,
+          "per_entrance": 0.9834710743801653,
+          "per_start": 0.9296875,
+          "turn4": 121,
+          "turn4_per_entrance": 1.0
+        },
+        "entrance_rate": 0.9453125,
+        "gained": 0,
+        "heart_entrances": 121,
+        "incumbent": {
+          "calls": 8444,
+          "inference_seconds": 278.06974,
+          "kills": 120,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "overflow_calls": 6,
+          "per_entrance": 0.9917355371900827,
+          "per_start": 0.9375,
+          "turn4": 121,
+          "turn4_per_entrance": 1.0
+        },
+        "lost": 1,
+        "net": -1,
+        "node_ratio": null,
+        "paired_p": 1.0,
+        "starts": 128
+      },
+      "development_seconds": 410.699845,
+      "discoveries": 0,
+      "fit_seconds": 0.000961,
+      "lesson": {
+        "additional_fights": 0,
+        "additional_nodes": 2654008,
+        "against_round": null,
+        "boss_hp_change": -4.0578512396694215,
+        "common_turn4": 121,
+        "extra_nodes_per_kill": null,
+        "gained": 0,
+        "loss_change": {
+          "finish": 1,
+          "middle": 0,
+          "opening": 0
+        },
+        "lost": 1,
+        "net": -1,
+        "new_state_pairs": 0,
+        "outcome": "no additional Heart kills",
+        "player_hp_change": 0.5950413223140496,
+        "question": "Can searching only at Survival warnings keep more Ironclad wins?",
+        "round": 1,
+        "single_changes": 0,
+        "turn4_change": 0
+      },
+      "model": "78bdd1564255020b5c142961396ef49f895156aff4b57d14ec07d079da47610b",
+      "new_pairs": 0,
+      "offline_nodes": 0,
+      "parent": 0,
+      "question": "Can searching only at Survival warnings keep more Ironclad wins?",
+      "round": 1,
+      "search_seconds": 0.028908,
+      "single_changes": 0,
+      "training_fights": 0,
+      "training_policy_calls": 0,
+      "training_policy_nodes": 0,
+      "training_policy_seconds": 0
+    },
+    {
+      "development": {
+        "candidate": {
+          "assist_calls": 0,
+          "calls": 8444,
+          "failure_checks": 535,
+          "inference_seconds": 317.535325,
+          "kills": 120,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "overflow_calls": 6,
+          "per_entrance": 0.9917355371900827,
+          "per_start": 0.9375,
+          "turn4": 121,
+          "turn4_per_entrance": 1.0
+        },
+        "entrance_rate": 0.9453125,
+        "gained": 0,
+        "heart_entrances": 121,
+        "incumbent": {
+          "calls": 8444,
+          "inference_seconds": 278.06974,
+          "kills": 120,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "overflow_calls": 6,
+          "per_entrance": 0.9917355371900827,
+          "per_start": 0.9375,
+          "turn4": 121,
+          "turn4_per_entrance": 1.0
+        },
+        "lost": 0,
+        "net": 0,
+        "node_ratio": null,
+        "paired_p": 1.0,
+        "starts": 128
+      },
+      "development_seconds": 324.839256,
+      "discoveries": 0,
+      "fit_seconds": 0.000366,
+      "lesson": {
+        "additional_fights": 0,
+        "additional_nodes": 0,
+        "against_round": null,
+        "boss_hp_change": 0.0,
+        "common_turn4": 121,
+        "extra_nodes_per_kill": null,
+        "gained": 0,
+        "loss_change": {
+          "finish": 0,
+          "middle": 0,
+          "opening": 0
+        },
+        "lost": 0,
+        "net": 0,
+        "new_state_pairs": 0,
+        "outcome": "no additional Heart kills",
+        "player_hp_change": 0.0,
+        "question": "Can restricting overrides to predicted immediate losses avoid regressions?",
+        "round": 2,
+        "single_changes": 0,
+        "turn4_change": 0
+      },
+      "model": "d100d68dffc7ac3710df81670ed52149c7f221c0a868de235e413e6aa4b67d9c",
+      "new_pairs": 0,
+      "offline_nodes": 0,
+      "parent": 1,
+      "question": "Can restricting overrides to predicted immediate losses avoid regressions?",
+      "round": 2,
+      "search_seconds": 0.018121,
+      "single_changes": 0,
+      "training_fights": 0,
+      "training_policy_calls": 0,
+      "training_policy_nodes": 0,
+      "training_policy_seconds": 0
+    }
+  ],
+  "training_collection": {
+    "counterfactuals": 110,
+    "discoveries": 22,
+    "historical_entrances": 148,
+    "new_entrance_rate": 0.96875,
+    "new_entrances": 124,
+    "new_starts": 128,
+    "offline_nodes": 2256645,
+    "reference_calls": 16134,
+    "reference_overflow_calls": 5,
+    "reference_seconds": 955.338292,
+    "retrospective_single_changes": [
+      {
+        "alternative": "BloodPotion",
+        "prior": "Uppercut+>CorruptHeart",
+        "seed": "16608845930724106992",
+        "step": 27,
+        "turn": 4
+      },
+      {
+        "alternative": "Reaper",
+        "prior": "Spot Weakness>CorruptHeart",
+        "seed": "12481044619473410310",
+        "step": 1,
+        "turn": 1
+      },
+      {
+        "alternative": "Second Wind",
+        "prior": "Bash+>CorruptHeart",
+        "seed": "9655603794714917889",
+        "step": 18,
+        "turn": 4
+      },
+      {
+        "alternative": "Body Slam+>CorruptHeart",
+        "prior": "Pommel Strike+>CorruptHeart",
+        "seed": "17132921124949565140",
+        "step": 56,
+        "turn": 8
+      },
+      {
+        "alternative": "Limit Break+",
+        "prior": "Defend_R+",
+        "seed": "15016168693967190202",
+        "step": 36,
+        "turn": 6
+      },
+      {
+        "alternative": "Ghostly",
+        "prior": "Defend_R",
+        "seed": "12750221585079534577",
+        "step": 1,
+        "turn": 1
+      },
+      {
+        "alternative": "Second Wind+",
+        "prior": "Flame Barrier+",
+        "seed": "12235635598928352772",
+        "step": 35,
+        "turn": 6
+      },
+      {
+        "alternative": "SkillPotion",
+        "prior": "Uppercut>CorruptHeart",
+        "seed": "15952458835481253450",
+        "step": 2,
+        "turn": 1
+      }
+    ],
+    "search_seconds": 166.10154
+  }
+}

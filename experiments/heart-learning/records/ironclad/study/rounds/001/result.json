@@ -1,0 +1,83 @@
+{
+  "dev": {
+    "boss_hp_change": -4.0578512396694215,
+    "candidate": {
+      "assist_calls": 634,
+      "calls": 8457,
+      "failure_checks": 634,
+      "fallback": 23,
+      "inference_seconds": 402.885891,
+      "kills": 119,
+      "losses": {
+        "finish": 2
+      },
+      "nodes": 2654008,
+      "overflow_calls": 21,
+      "per_entrance": 0.9834710743801653,
+      "per_start": null,
+      "turn4": 121
+    },
+    "common_turn4": 121,
+    "entrances": 121,
+    "gained": 0,
+    "incumbent": {
+      "calls": 8444,
+      "fallback": 0,
+      "inference_seconds": 278.06974,
+      "kills": 120,
+      "losses": {
+        "finish": 1
+      },
+      "nodes": 0,
+      "overflow_calls": 6,
+      "per_entrance": 0.9917355371900827,
+      "per_start": null,
+      "turn4": 121
+    },
+    "lost": 1,
+    "net": -1,
+    "p": 1.0,
+    "player_hp_change": 0.5950413223140496,
+    "starts": null
+  },
+  "development": "6daee54cdd75eb1632158865c179f20fa184d96b18bc5080e856035c695de27e",
+  "development_seconds": 410.699845,
+  "discoveries": 0,
+  "fit_seconds": 0.000961,
+  "incremental_kills": -1,
+  "labels": 0,
+  "model": "78bdd1564255020b5c142961396ef49f895156aff4b57d14ec07d079da47610b",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "gained": 1,
+      "lost": 43,
+      "nodes": 29868763
+    },
+    "fixed_state_weights": true,
+    "focus": null,
+    "parent": 0,
+    "penalty": 1.0,
+    "question": "Can searching only at Survival warnings keep more Ironclad wins?",
+    "search": {
+      "assist": "risk",
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": []
+  },
+  "reason": "no additional Heart kills",
+  "round": 1,
+  "search_seconds": 0.028908,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "fixed_state_weights": true,
+    "pairs": 0
+  }
+}

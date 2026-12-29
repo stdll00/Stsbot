@@ -13,8 +13,11 @@ from scripts.heart_learning.research import (
     closing_states,
     confirmed_preference,
     diagnose,
+    leader,
+    learning_parent,
     lesson,
     middle_policy,
+    preserve_survival,
     propose,
     restrict_actions,
     sparse_recovery,
@@ -174,6 +177,58 @@ def test_survival_assist_only_intervenes_on_public_warnings(monkeypatch):
     base.lethal.add(other)
     assert policy(obs, screen) == prior and policy.fallback == 1
     assert policy.failure_checks == 5
+
+    base.warning = False
+    base.lethal.clear()
+    early = HeartPlayer(player.game, base, ValueModel("ironclad", PRIOR, Search(assist="opening")))
+    monkeypatch.setattr(early.beam, "choose", lambda: other)
+    obs["scalars"][player.s["runic_dome"]] = 0
+    assert early(obs, screen) == other and early.failure_checks == 1
+    base.lethal.add(other)
+    assert early(obs, screen) == prior and early.fallback == 1
+    base.lethal.clear()
+    obs["scalars"][player.s["runic_dome"]] = 1
+    assert early(obs, screen) == prior
+    obs["scalars"][player.s["runic_dome"]] = 0
+    obs["scalars"][player.s["turn"]] = 2
+    base.warning = True
+    assert early(obs, screen) == prior and early.assist_calls == 2
+
+
+def test_idle_ironclad_assist_requires_early_training_rescues_before_moving_earlier():
+    train = {
+        str(i): {
+            "search": {
+                "single": {"win": True},
+                "labels": [{"from": "recorded", "turn": turn}],
+            }
+        }
+        for i, turn in enumerate([1, 1, 1, 4, 4, 6, 6, 8])
+    }
+    history = []
+    for i in range(3):
+        proposal = propose(train, history, set(), 8, character="ironclad")
+        dev = {
+            "net": -1 if i < 2 else 0,
+            "gained": int(i == 0),
+            "lost": 2 - i,
+            "candidate": {"nodes": 2 - i, "assist_calls": 2 - i},
+        }
+        history.append({"round": i, "proposal": proposal, "dev": dev})
+    early = propose(train, history, set(), 8, character="ironclad")
+    assert early["evidence"]["first_turn_rescues"] == 3
+    assert early["evidence"]["training_rescues"] == 8
+    assert early["search"]["assist"] == "opening"
+    assert early["fixed_state_weights"] and early["parent"] == 2
+    assert leader(history)["round"] == 2
+    assert learning_parent(history)["round"] == 1
+    history[-1]["dev"]["candidate"]["assist_calls"] = 1
+    assert learning_parent(history)["round"] == 2
+    assert preserve_survival(train, history) is None
+    history[-1]["dev"]["candidate"]["assist_calls"] = 0
+    train["0"]["search"]["labels"][0]["turn"] = 6
+    assert preserve_survival(train, history) is None
+    assert preserve_survival({}, history) is None
 
 
 def test_replay_alone_is_not_proof_of_a_public_continuation():

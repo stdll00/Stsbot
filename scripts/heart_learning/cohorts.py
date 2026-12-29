@@ -9,7 +9,7 @@ from stsbot.a20.heart_value import PRIOR, Search, ValueModel
 
 from . import archive, battles, panels, teacher, trials
 from .files import read, write
-from .research import inherited, leader, propose
+from .research import inherited, leader, learning_parent, propose
 
 
 def saved(character):
@@ -113,7 +113,7 @@ def replenish(
     # First preserve every matched witness, including wins by the public player.
     seeds = [s for s, case in extra.items() if case["wins"] and case["losses"]]
     if seeds:
-        parent = leader(history)
+        parent = learning_parent(history)
         return {
             "question": "Can new unfiltered training starts improve the leading public policy?",
             "parent": parent["round"],
