@@ -21,6 +21,7 @@ def untrained(record):
         actions={} if model.search.advice else None,
         middle=middle,
         partial=PRIOR if model.partial is not None else None,
+        turn_weights=0 * model.turn_weights if model.turn_weights is not None else None,
     ).export()
 
 

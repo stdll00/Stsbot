@@ -6,7 +6,7 @@ from dataclasses import replace
 import numpy as np
 import torch
 
-from stsbot.a20.heart_value import FEATURES, PRIOR, SCALE, ValueModel
+from stsbot.a20.heart_value import FEATURES, POWER, PRIOR, SCALE, ValueModel, turn_position
 
 from .battles import phase
 from .files import digest
@@ -24,7 +24,7 @@ def encode(example):
     )
 
 
-def matrix(rows, focus):
+def matrix(rows, focus, *, turns=False):
     counts = Counter()
     for row in rows:
         counts[row["seed"]] += len(row["pairs"])
@@ -40,6 +40,11 @@ def matrix(rows, focus):
             # A seed with many winning variations still gets only one vote.
             weights[i] = (2.5 if phase(turn) == focus else 1) / counts[row["seed"]]
             i += 1
+    if turns:
+        # Both sides of a contrast are on the same turn. Never derive this
+        # covariate from the eventual duration or outcome of either trajectory.
+        t = np.array([turn for r in rows for turn, _ in r["pairs"]])
+        x = np.column_stack((x, x[:, :POWER] * turn_position(t)[:, None]))
     return x, weights
 
 
@@ -110,12 +115,15 @@ def fit(
     middle=None,
     partial_rows=None,
     study_penalty=False,
+    turns=False,
 ):
     """Bradley-Terry preference likelihood, with a prior for rare features.
 
     Continue from the parent, retaining earlier examples so a newly discovered
     path cannot erase the evidence for earlier decisions.
     """
+    if turns and (partial_rows is not None or study_penalty):
+        raise ValueError("Turn effects require the pooled training targets")
     if study_penalty and (
         fixed or focus or partial_rows is not None or search.advice or penalty != 1
     ):
@@ -148,23 +156,43 @@ def fit(
         if previous is None:
             initial = previous = PRIOR
         partial, extra["partial"] = fit_states(partial_rows, focus, penalty, previous)
-    weights, stats = fit_states(rows, focus, penalty, initial)
+    slopes = None
+    if turns:
+        previous = parent.turn_weights if parent else None
+        initial = np.concatenate([initial, previous if previous is not None else np.zeros(POWER)])
+    weights, stats = fit_states(rows, focus, penalty, initial, turns=turns)
+    if turns:
+        weights, slopes = weights[:-POWER], weights[-POWER:]
     if study_penalty:
-        extra["regularization"] = compare_penalties(rows)
+        comparison = extra["regularization"] = compare_penalties(rows)
+        # Use the same penalty and fight partitions for both representations.
+        control = preferred_penalty(comparison["choices"], penalty)
+        trial = compare_penalties(rows, grid=(control["penalty"],), turns=True)["choices"][0]
+        extra["turn_comparison"] = {"before": control, "after": trial}
     model = ValueModel(
-        character, weights, search, actions, parent.middle if parent else None, partial
+        character, weights, search, actions, parent.middle if parent else None, partial, slopes
     )
     return model, {**stats, **extra}
 
 
-def fit_states(rows, focus, penalty, initial=PRIOR):
-    x, w = matrix(rows, focus)
+def fit_states(rows, focus, penalty, initial=None, *, turns=False):
+    x, w = matrix(rows, focus, turns=turns)
+    center, scales = PRIOR, SCALE
+    if turns:
+        # Stronger shrinkage for the 16 additional slopes. The intercepts
+        # still use the same prior and penalty as the time-independent model.
+        center = np.concatenate([PRIOR, np.zeros(POWER)])
+        scales = np.concatenate([SCALE, 0.3 * SCALE[:POWER]])
+    if initial is None:
+        initial = center
     active = np.flatnonzero(x.any(0))
     features = torch.from_numpy(x[:, active] / 100)
-    prior = torch.from_numpy(PRIOR[active])
-    scale = torch.from_numpy(SCALE[active])
+    prior = torch.from_numpy(center[active])
+    scale = torch.from_numpy(scales[active])
     weight = torch.from_numpy(w)
-    offset = torch.nn.Parameter(torch.from_numpy((initial[active] - PRIOR[active]) / SCALE[active]))
+    offset = torch.nn.Parameter(
+        torch.from_numpy((initial[active] - center[active]) / scales[active])
+    )
     optimizer = torch.optim.LBFGS(
         [offset], max_iter=80, line_search_fn="strong_wolfe", tolerance_change=1e-10
     )
@@ -198,21 +226,32 @@ def partitions(seeds, folds=5):
     return {s: i % folds for i, s in enumerate(ordered)}
 
 
-def compare_penalties(rows):
+def improves_folds(control, trial):
+    return trial["accuracy"] >= control["accuracy"] and all(
+        a < b for a, b in zip(trial["fold_losses"], control["fold_losses"], strict=True)
+    )
+
+
+def preferred_penalty(options, penalty):
+    control = next(row for row in options if row["penalty"] == penalty)
+    better = [row for row in options if improves_folds(control, row)]
+    return min(better, key=lambda row: (row["loss"], -row["accuracy"]), default=control)
+
+
+def compare_penalties(rows, *, grid=(0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0), turns=False):
     """Estimate pair loss on training fights withheld together across all their paths."""
     rows = [r for r in rows if r["pairs"]]
     folds = 5
     fold = partitions((r["seed"] for r in rows), folds)
     if len(fold) < folds:
         raise ValueError("Insufficient distinct training fights")
-    grid = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0)
     totals = {penalty: np.zeros(3) for penalty in grid}
     losses = {penalty: [] for penalty in grid}
     for i in range(folds):
         train = [r for r in rows if fold[r["seed"]] != i]
-        x, w = matrix([r for r in rows if fold[r["seed"]] == i], None)
+        x, w = matrix([r for r in rows if fold[r["seed"]] == i], None, turns=turns)
         for penalty in grid:
-            fitted, _ = fit_states(train, None, penalty)
+            fitted, _ = fit_states(train, None, penalty, turns=turns)
             odds = x @ fitted / 100
             loss = w @ np.logaddexp(0, -odds)
             totals[penalty] += [w.sum(), loss, w @ (odds > 0)]

@@ -754,6 +754,85 @@ def test_regularization_requires_consistent_gain_across_fights_and_unchanged_sea
     assert regularization_trial([parent, certified, trial]) is None
 
 
+def test_turn_effects_require_five_folds_and_a_matching_search():
+    from scripts.heart_learning.research import inherited, turn_trial
+
+    # A positive difference on turn 1 reverses on turn 9 in every fight.
+    rows = [{"seed": str(i), "pairs": [[1, [[0, 40]]], [9, [[0, -40]]]]} for i in range(10)]
+    search = Search()
+    _, stats = fit(rows, "watcher", search, study_penalty=True)
+    evidence = stats["turn_comparison"]
+    assert evidence["before"]["accuracy"] == 0.5 and evidence["after"]["accuracy"] == 1
+    assert evidence["before"]["penalty"] == evidence["after"]["penalty"]
+    prior = {
+        "search": search.export(),
+        "penalty": evidence["before"]["penalty"],
+        "study_penalty": True,
+        "endings": True,
+        "seeds": [],
+        "focus": None,
+    }
+    trial = {"round": 0, "proposal": prior, "training": stats}
+    follow = turn_trial([trial])
+    assert follow["turns"] and follow["parent"] == 0 and follow["search"] == prior["search"]
+    assert inherited(follow) == {"turns": True, "endings": True}
+    assert turn_trial([trial, {"proposal": follow}]) is None
+    assert turn_trial([trial, {"proposal": {"stance_coverage": {}}}]) == follow
+    assert turn_trial([trial, {"proposal": dict(prior, study_penalty=False, seeds=[10])}]) is None
+    evidence["after"]["accuracy"] = 0.4
+    assert turn_trial([trial]) is None
+    evidence["after"]["accuracy"] = 1.0
+    evidence["after"]["fold_losses"][0] = evidence["before"]["fold_losses"][0]
+    assert turn_trial([trial]) is None
+
+
+def test_turn_weights_match_training_at_public_children_and_reset_in_control(case):
+    from stsbot.a20.heart_value import POWER, turn_position
+
+    row = encode(teacher.archive_example(case))
+    search = Search(width=3, samples=2)
+    model, report = fit([row], "watcher", search, turns=True)
+    assert report["pairs"] == len(row["pairs"]) > 0
+    assert model.turn_weights.shape == (POWER,) and np.any(model.turn_weights)
+    record = model.export()
+    assert record["version"] == 4 and ValueModel.load(record).export() == record
+    assert fit([], "watcher", search, parent=model, fixed=True)[0].export() == record
+    with pytest.raises(ValueError, match="Unknown Heart"):
+        ValueModel.load(dict(record, version=1))
+    with pytest.raises(ValueError, match="Unknown Heart"):
+        ValueModel.load(dict(record, turn_weights={"seed": 10}))
+    with pytest.raises(ValueError, match="turn-dependent"):
+        ValueModel.load(dict(record, turn_weights={"hp": np.nan}))
+    with pytest.raises(ValueError, match="pooled"):
+        fit([row], "watcher", search, turns=True, partial_rows=[row])
+    control = ValueModel.load(controls.untrained(record))
+    np.testing.assert_array_equal(control.weights, PRIOR)
+    np.testing.assert_array_equal(control.turn_weights, np.zeros(POWER))
+    player = battles.battles
+    entry, _ = player.entrance(case["source"])
+    turns = np.array([1, 3, 5, 9, 25])
+    raw = {k: np.repeat(v, len(turns), axis=0) for k, v in entry.observation().items()}
+    raw["scalars"][:, 9] = turns
+    np.testing.assert_allclose(turn_position(turns), [-1, -0.5, 0, 1, 1])
+    base = ValueModel("watcher", model.weights, search)
+    actual = LearnedBeam(player.game, model)._values(raw)
+    original = LearnedBeam(player.game, base)._values(raw)
+    contrast = [[i, v] for i, v in enumerate(features(raw)[0]) if v]
+    mat, _ = matrix([{"seed": 12, "pairs": [[t, contrast] for t in turns]}], None, turns=True)
+    delta = (mat[:, -POWER:] @ model.turn_weights) * search.blend
+    for i in range(2):
+        np.testing.assert_allclose(actual[i] - original[i], delta, atol=1e-9)
+    assert not np.any(actual[2] - original[2])
+    actions = []
+    for seed in (14, 29, 45):
+        state = entry.copy()
+        state.determinize(seed)
+        restore(player.game, state)
+        actions.append(LearnedBeam(player.game, model).choose())
+        assert not player.game.env.pool_live
+    assert len(set(actions)) == 1 and actions[0] is not None
+
+
 def test_within_turn_weights_apply_only_during_expansion(case):
     row = encode(teacher.archive_example(case))
     last = teacher.ending_pairs((case["source"], row))

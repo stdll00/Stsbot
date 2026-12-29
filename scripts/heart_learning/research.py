@@ -7,6 +7,7 @@ from stsbot.a20.heart_value import Search
 
 from .battles import phase
 from .files import digest
+from .fit import improves_folds, preferred_penalty
 
 PHASES = ("opening", "middle", "finish")
 
@@ -197,7 +198,9 @@ def confirmed_preference(train, history, batch):
 
 def inherited(proposal):
     return {
-        name: True for name in ("endings", "verified_actions", "split_values") if proposal.get(name)
+        name: True
+        for name in ("endings", "verified_actions", "split_values", "turns")
+        if proposal.get(name)
     }
 
 
@@ -435,15 +438,9 @@ def regularization_trial(history):
         comparison = latest["training"]["regularization"]
         options = comparison["choices"]
         control = next(row for row in options if row["penalty"] == prior["penalty"])
-        better = [
-            row
-            for row in options
-            if row["accuracy"] >= control["accuracy"]
-            and all(a < b for a, b in zip(row["fold_losses"], control["fold_losses"], strict=True))
-        ]
-        if not better:
+        best = preferred_penalty(options, prior["penalty"])
+        if best == control:
             return None
-        best = min(better, key=lambda row: (row["loss"], -row["accuracy"]))
         return {
             "question": "Does better ranking on every training fold improve public Heart kills?",
             "evidence": {"fights": comparison["fights"], "before": control, "after": best},
@@ -478,6 +475,43 @@ def regularization_trial(history):
         "study_penalty": True,
         "search": parent["proposal"]["search"],
         "penalty": 1.0,
+        "seeds": [],
+    }
+
+
+def turn_trial(history):
+    """Test turn effects once, against the matched constant-weight fit."""
+    if not history or any(r["proposal"].get("turns") for r in history):
+        return None
+    # The stance-only trial changes the search budget, not the training rows.
+    recent = history[:-1] if "stance_coverage" in history[-1]["proposal"] else history
+    if not recent:
+        return None
+    parent = recent[-1]
+    source = next((r for r in reversed(recent[-2:]) if r["proposal"].get("study_penalty")), None)
+    if source is None:
+        return None
+    comparison = source["training"].get("turn_comparison")
+    if not comparison or not improves_folds(comparison["before"], comparison["after"]):
+        return None
+    prior = parent["proposal"]
+    if (
+        prior["penalty"] != comparison["before"]["penalty"]
+        or prior["search"] != source["proposal"]["search"]
+        or prior["seeds"]
+        or prior["focus"] is not None
+        or not prior.get("endings")
+    ):
+        return None
+    return {
+        "question": "Can the same state features improve Heart kills when their weights vary with the public turn?",
+        "parent": parent["round"],
+        "focus": None,
+        "endings": True,
+        "turns": True,
+        "evidence": {"source": source["round"], **comparison},
+        "penalty": prior["penalty"],
+        "search": prior["search"],
         "seeds": [],
     }
 
@@ -730,6 +764,7 @@ def propose(train, history, used, batch, *, character="watcher"):
         or restrict_actions(history)
         or (reserve_openings(train, history) if character == "watcher" else None)
         or (regularization_trial(history) if character == "watcher" else None)
+        or (turn_trial(history) if character == "watcher" else None)
     )
     if comparison:
         if character == "ironclad":

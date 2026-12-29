@@ -1,0 +1,23 @@
+{
+  "additional_fights": 3,
+  "additional_nodes": 559822,
+  "against_round": 0,
+  "boss_hp_change": 7.0,
+  "common_turn4": 4,
+  "extra_nodes_per_kill": null,
+  "gained": 0,
+  "loss_change": {
+    "finish": 2,
+    "middle": 0,
+    "opening": -1
+  },
+  "lost": 1,
+  "net": -1,
+  "new_state_pairs": 2,
+  "outcome": "no additional Heart kills",
+  "player_hp_change": -4.0,
+  "question": "Will more public shuffles avoid early lethal lines?",
+  "round": 5,
+  "single_changes": 0,
+  "turn4_change": 1
+}

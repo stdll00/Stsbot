@@ -1,0 +1,89 @@
+{
+  "dev": {
+    "boss_hp_change": -77.33333333333333,
+    "candidate": {
+      "calls": 267,
+      "fallback": 0,
+      "inference_seconds": 69.914666,
+      "kills": 0,
+      "losses": {
+        "finish": 2,
+        "middle": 3,
+        "opening": 7
+      },
+      "nodes": 897572,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 5
+    },
+    "common_turn4": 3,
+    "entrances": 12,
+    "gained": 0,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -5.666666666666667,
+    "starts": null
+  },
+  "development": "1bc65f447996ea355b1e6c5b1c531e012be6a32cefd01b0049b025536eabd6c3",
+  "development_seconds": 70.944051,
+  "discoveries": 0,
+  "fit_seconds": 3.521532,
+  "incremental_kills": -1,
+  "labels": 1,
+  "model": "f2039a87364d0cea88aa0d8e73c4241a9ec04d4030ca677836089d883431d29f",
+  "new_pairs": 2,
+  "offline_nodes": 6820,
+  "proposal": {
+    "back": 2,
+    "focus": "opening",
+    "parent": 0,
+    "penalty": 1.0,
+    "priorities": {
+      "opening": 0.276923
+    },
+    "question": "Will more public shuffles avoid early lethal lines?",
+    "search": {
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.25,
+      "samples": 7,
+      "width": 12
+    },
+    "seeds": [
+      "6129840905640128184",
+      "5758189534913413538",
+      "11492640950145892016"
+    ],
+    "width": 48
+  },
+  "reason": "no additional Heart kills",
+  "round": 5,
+  "search_seconds": 10.739878,
+  "single_changes": 0,
+  "teacher": "7515e852cab975890b71f505dc6607c0d5ee5bfbb768edbbf5e2a92e17d7f67d",
+  "training": {
+    "features": 19,
+    "fights": 2,
+    "initial_loss": 1.600605,
+    "loss": 1.547134,
+    "pair_accuracy": 0.677419,
+    "pairs": 8
+  }
+}
