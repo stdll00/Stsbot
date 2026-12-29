@@ -1,0 +1,263 @@
+"""Replay consecutive A20H panels, audit their forecasts, and compare matched starts."""
+
+import argparse
+import gzip
+import itertools
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+import torch
+from sts_env import eval_seed
+
+from scripts.silent_forecast import DATA, VARIANTS, play
+from scripts.silent_horizon_fit import read
+from stsbot.a20.compare import mcnemar
+from stsbot.a20.environment import Runs
+from stsbot.a20.heart import terminal_result
+from stsbot.a20.silent_forecast import MAX_CHOICES, Forecast
+from stsbot.cli import positive, seed_value
+
+STAGES = (17, 33, 34, 50, 51, 55, 56)
+METRICS = (*[str(f) for f in STAGES], "heart_killed")
+
+
+def check_panel(d, trials, lines):
+    """Recompute the screen and pick from logged samples, never padding a pruned line."""
+    size = d.screen_size(trials)
+    if len(lines) != len(d.actions) or not 2 <= len(lines) <= MAX_CHOICES:
+        raise ValueError("Unpaired actions")
+    for line in lines:
+        if not size <= len(line) <= trials:
+            raise ValueError("Missing samples")
+        for won, hp, potions in line:
+            if (
+                won not in (0, 1)
+                or hp < 0
+                or (not won and hp)
+                or potions < 0
+                or not all(type(v) is int for v in (won, hp, potions))
+            ):
+                raise ValueError("Invalid forecast result")
+    keep = d.survivors(np.array([line[:size] for line in lines]), trials)
+    for i, line in enumerate(lines):
+        full = i in keep and len(keep) > 1
+        if len(line) != (trials if full else size):
+            raise ValueError("Unexpected pruning")
+    if len(keep) == 1:
+        return 0
+    return keep[d.select(np.array([lines[k] for k in keep]))]
+
+
+def audit(plan, obs, i, m, entry, row, counts):
+    choices = entry["choices"]
+    if not choices or not all(
+        type(a) is int and 0 <= a < obs["mask"].shape[1] and obs["mask"][i, a] for a in choices
+    ):
+        raise ValueError("Invalid forecast actions")
+    d = plan.decision(
+        obs,
+        i,
+        choices[0],
+        choices[1:],
+        None,
+        route=row["variant"] in ("route", "combined", "forecast"),
+        battle=row["variant"] == "forecast",
+    )
+    if (
+        not d
+        or list(d.actions) != choices
+        or d.floor != entry["floor"]
+        or d.turn != entry["turn"]
+        or d.hp_sensitive != entry["hp_sensitive"]
+    ):
+        raise ValueError("Forecast does not match the public decision")
+    pick = check_panel(d, row["trials"], entry["results"])
+    if pick != entry["pick"] or m != d.actions[pick]:
+        raise ValueError("Forecast pick mismatch")
+    name = "battle" if d.turn else "route"
+    counts[name] += 1
+    counts[name + "_changed"] += int(pick != 0)
+    counts["budget"] += row["trials"] * len(choices)
+    counts["samples"] += sum(map(len, entry["results"]))
+
+
+def replay(rows, counts):
+    """Run every action in the original game. Check results against the terminal ring."""
+    game = Runs(len(rows), 2026, [int(r["game_seed"]) for r in rows], "silent")
+    values = json.loads((DATA / "draft.json").read_text(encoding="utf8"))["values"]
+    plan = Forecast(game.schema, values)
+    forecasts, draft = defaultdict(list), defaultdict(list)
+    lengths = np.array([len(r["actions"]) for r in rows])
+    if (lengths <= 0).any() or (lengths > 3000).any():
+        raise ValueError("Bad run length")
+    actions = np.zeros((int(lengths.max()), len(rows)), dtype=np.int32)
+    for i, r in enumerate(rows):
+        actions[: lengths[i], i] = r["actions"]
+        seen = set()
+        for e in r["forecasts"]:
+            point = e["floor"], e["turn"]
+            if not 0 <= e["step"] < lengths[i] or point in seen:
+                raise ValueError("Duplicate or misplaced forecast")
+            forecasts[e["step"]].append((i, e))
+            seen.add(point)
+        edits = r["draft"]
+        if edits and r["variant"] not in ("draft", "combined", "forecast"):
+            raise ValueError("Unexpected draft changes")
+        if len({a[0] for a in edits}) != len(edits):
+            raise ValueError("Repeated draft change")
+        for t, old, new in edits:
+            if not 0 <= t < lengths[i] or not 0 <= old < game.observe()["mask"].shape[1]:
+                raise ValueError("Invalid draft step")
+            draft[t].append((i, old, new))
+    for t, moves in enumerate(actions):
+        obs = game.observe()
+        inactive = lengths <= t
+        moves[inactive] = obs["mask"][inactive].argmax(1)
+        for i, e in forecasts.get(t, ()):
+            audit(plan, obs, i, moves[i], e, rows[i], counts)
+        for i, old, new in draft.get(t, ()):
+            if (
+                moves[i] != new
+                or new == old
+                or not obs["mask"][i, old]
+                or plan.draft(obs, i, old) != new
+            ):
+                raise ValueError("Invalid draft change")
+            counts["draft_changed"] += 1
+        step = game.step(moves)
+        ended = lengths == t + 1
+        if not np.array_equal((step["terminated"] > 0) & ~inactive, ended):
+            raise ValueError("Unexpected terminal step")
+        for i in np.flatnonzero(ended):
+            actual = terminal_result(game, i, obs["scalars"][i], step)
+            if any(rows[i][k] != v for k, v in actual.items()):
+                raise ValueError(f"Replay mismatch at index {rows[i]['index']}")
+
+
+def validate(row, seed, index):
+    if (
+        row["index"] != index
+        or row["split"] != "eval"
+        or row["seed"] != seed
+        or row["game_seed"] != str(eval_seed(seed, index))
+        or row["variant"] not in VARIANTS
+        or row["ascension"] != 20
+        or row["start_floor"]
+        or row["illegal_actions"]
+        or not 2 <= row["trials"] <= 16
+        or type(row["swap"]) is not bool
+    ):
+        raise ValueError(f"Invalid or unpaired A20H start at index {index}")
+    return row["variant"], row["swap"], row["trials"]
+
+
+def verify(paths, seed, start, games, winners):
+    counts = Counter()
+    metrics = []
+    config = None
+    rows = itertools.chain.from_iterable(read(path) for path in paths)
+    while chunk := list(itertools.islice(rows, 1024)):
+        for row in chunk:
+            current = validate(row, seed, start + len(metrics))
+            if config and config != current:
+                raise ValueError("Mixed policies")
+            config = current
+            metrics.append([*(row["floor"] >= f for f in STAGES), bool(row["heart_killed"])])
+            if row["heart_killed"]:
+                winners.append(row)
+        # Group similar lengths to minimize work in inactive slots.
+        chunk.sort(key=lambda r: r["decisions"])
+        for j in range(0, len(chunk), 128):
+            replay(chunk[j : j + 128], counts)
+    if len(metrics) != games:
+        raise ValueError("Incomplete evaluation panel")
+    values = np.array(metrics, dtype=bool)
+    variant, swap, trials = config
+    summary = {
+        "variant": variant,
+        "swap": swap,
+        "trials": trials,
+        "counts": dict(zip(METRICS, values.sum(0).tolist(), strict=True)),
+        "search": dict(sorted(counts.items())),
+        "wins": (np.flatnonzero(values[:, -1]) + start).tolist(),
+    }
+    return summary, values
+
+
+def compare(before, after):
+    if before.shape != after.shape:
+        raise ValueError("Unpaired inputs")
+    gains = (~before & after).sum(0).tolist()
+    losses = (before & ~after).sum(0).tolist()
+    return {
+        name: {"gain": a, "loss": b, "p": float(f"{mcnemar(a, b):.8g}")}
+        for name, a, b in zip(METRICS, gains, losses, strict=True)
+    }
+
+
+def confirm_wins(path):
+    """Fresh single-game inference from Neow without consulting the stored decisions."""
+    torch.set_num_threads(1)
+    seen = set()
+    for row in read(path):
+        config = validate(row, row["seed"], row["index"])
+        key = config, row["game_seed"]
+        if key in seen or not row["heart_killed"]:
+            raise ValueError("Unexpected winner record")
+        seen.add(key)
+        replay([row], Counter())
+        (actual,) = play(
+            [(row["index"], int(row["game_seed"]))], row["variant"], row["trials"], swap=row["swap"]
+        )
+        if any(row[k] != v for k, v in actual.items()):
+            raise ValueError(f"Fresh inference mismatch for {key}")
+        print(row["variant"], row["game_seed"], "hp", row["hp"], flush=True)
+    print("verified wins", len(seen))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "--arm", nargs="+", type=Path, action="append", help="One or more ordered shards per arm"
+    )
+    p.add_argument("--seed", type=seed_value, default=918460)
+    p.add_argument("--start", type=int, default=0)
+    p.add_argument("--games", type=positive)
+    p.add_argument("--output", type=Path)
+    p.add_argument(
+        "--wins", type=Path, help="Re-infer a saved winners file instead of comparing panels"
+    )
+    args = p.parse_args()
+    if args.wins:
+        confirm_wins(args.wins)
+        return
+    if not args.arm or not args.games or args.start < 0 or not args.output:
+        p.error("Pass --arm, --games and --output, or --wins")
+    arms, results, lines = {}, {}, []
+    for paths in args.arm:
+        arm, values = verify(paths, args.seed, args.start, args.games, lines)
+        name = arm["variant"] + ("-swap" if arm["swap"] else "")
+        if name in arms:
+            raise ValueError("Repeated arm")
+        arms[name], results[name] = arm, values
+        print(name, arm["counts"], flush=True)
+    report = {
+        "seed": args.seed,
+        "start": args.start,
+        "games": args.games,
+        "arms": arms,
+        "paired": {
+            a + " -> " + b: compare(results[a], results[b])
+            for a, b in itertools.combinations(arms, 2)
+        },
+    }
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
+    archive = "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in lines)
+    (args.output / "wins.jsonl.gz").write_bytes(gzip.compress(archive.encode(), mtime=0))
+
+
+if __name__ == "__main__":
+    main()
