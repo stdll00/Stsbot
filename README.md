@@ -19,10 +19,12 @@
 
 ## サイレントで A20H の先読みを試す
 
-カード報酬の学習と、エリートへ進む前の経路比較に、各候補で共通の仮想プレイを使う。戦闘は既存のモデルに任せる。`forecast` を指定すると戦闘中にも先読みする。[条件別の成績と再現手順](experiments/silent-forecast/README.md)を参照。
+戦闘を既存のモデルに任せ、複数の仮想プレイからカード選択を学習し、エリートへ進む前に経路を比較する。Python 版で同じ未選別の32,768ランを比べると、**第3幕到達は1,270件から1,411件、心臓撃破は0件から2件**になった。ネオーでボスレリックを交換する条件では撃破が2件から0件に減り、勝率の改善はまだ確認できていない。既定モデルは据え置いた。
+
+次は戦闘の先読みを使わずに心臓を撃破した例。`forecast` を指定すると戦闘中にも先読みする。[条件別の成績と再現手順](experiments/silent-forecast/README.md)を参照。
 
 ```sh
-python -m scripts.silent_forecast combined --swap --game 2BF7QJBTIQ56Y
+python -m scripts.silent_forecast combined --game 2TTPC1D7SUD7M
 ```
 
 ## サイレントで A0 を遊ぶ

@@ -1,0 +1,99 @@
+{
+  "seed": 918460,
+  "start": 0,
+  "games": 4096,
+  "arms": {
+    "combined-swap": {
+      "variant": "combined",
+      "swap": true,
+      "trials": 4,
+      "counts": {
+        "17": 1613,
+        "33": 507,
+        "34": 197,
+        "50": 94,
+        "51": 33,
+        "55": 7,
+        "56": 5,
+        "heart_killed": 0
+      },
+      "search": {
+        "budget": 25080,
+        "draft_changed": 3248,
+        "route": 2954,
+        "route_changed": 658,
+        "samples": 21013
+      },
+      "wins": []
+    },
+    "forecast-swap": {
+      "variant": "forecast",
+      "swap": true,
+      "trials": 4,
+      "counts": {
+        "17": 1734,
+        "33": 567,
+        "34": 237,
+        "50": 90,
+        "51": 32,
+        "55": 10,
+        "56": 2,
+        "heart_killed": 0
+      },
+      "search": {
+        "battle": 71183,
+        "battle_changed": 8363,
+        "budget": 859392,
+        "draft_changed": 3254,
+        "route": 2980,
+        "route_changed": 644,
+        "samples": 560803
+      },
+      "wins": []
+    }
+  },
+  "paired": {
+    "combined-swap -> forecast-swap": {
+      "17": {
+        "gain": 242,
+        "loss": 121,
+        "p": 2.0624783e-10
+      },
+      "33": {
+        "gain": 153,
+        "loss": 93,
+        "p": 0.00015757475
+      },
+      "34": {
+        "gain": 97,
+        "loss": 57,
+        "p": 0.001587677
+      },
+      "50": {
+        "gain": 38,
+        "loss": 42,
+        "p": 0.73755431
+      },
+      "51": {
+        "gain": 14,
+        "loss": 15,
+        "p": 1.0
+      },
+      "55": {
+        "gain": 7,
+        "loss": 4,
+        "p": 0.54882812
+      },
+      "56": {
+        "gain": 2,
+        "loss": 5,
+        "p": 0.453125
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    }
+  }
+}

@@ -35,6 +35,7 @@ def parents(path):
         if (
             row["index"] != i
             or row["split"] != "train"
+            or row["seed"] != TRAIN
             or row["variant"] != "control"
             or row.get("swap")
             or row["game_seed"] != str(train_seed(TRAIN, i, 0))
@@ -98,7 +99,7 @@ def utility(result, floor):
         or act not in (1, 2, 3, 4)
         or outcome not in ("VICTORY", "DEATH", "TURN_CAP", "STALLED", "DECISION_CAP")
         or killed not in (0, 1)
-        or (killed and (outcome != "VICTORY" or act != 4))
+        or (killed and (outcome != "VICTORY" or act != 4 or f != 57))
     ):
         raise ValueError("Invalid continuation")
     # Dense credit for progress while wins are rare. Report Heart kills separately.
@@ -123,6 +124,8 @@ def fit(rows):
             raise ValueError("Missing skip, choices or worlds")
         offers += 1
         for world in row["worlds"]:
+            if len(world["results"]) != len(names):
+                raise ValueError("Incomplete comparison")
             outcomes = [utility(result, row["floor"]) for result in world["results"]]
             skip = outcomes[names.index("")]
             branches += len(outcomes)
