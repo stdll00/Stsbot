@@ -7,6 +7,7 @@ import numpy as np
 from .characters import PROFILES
 from .heart_beam import HEART, PLAYER, HeartBeam
 from .review import V
+from .spear import SpearSearch
 
 # The units are damage to the Heart. The second column controls shrinkage towards
 # the old evaluation when there are few matched observations of a feature.
@@ -208,3 +209,39 @@ class LearnedBeam(HeartBeam):
             partial = blend * partial + (1 - blend) * merit
         pressure = self.model.search.pressure * out["monsters"][:, 0, 3]
         return boundary - pressure, partial - pressure, incoming
+
+
+class HeartPlayer:
+    """Attach a Heart-only policy to a live player, without access to any replay."""
+
+    def __init__(self, game, base, model=None):
+        self.game = game
+        self.base = base
+        self.beam = LearnedBeam(game, model) if model else None
+        self.pulse = None
+        if game.character == "watcher":
+            self.pulse = SpearSearch(game)
+            if model is None:
+                self.beam = HeartBeam(game, "deep")
+        self.floor = game.schema.col("scalars", "floor")
+        self.turn = game.schema.col("scalars", "turn")
+        self.fallback = 0
+
+    @property
+    def nodes(self):
+        return self.beam.nodes if self.beam else 0
+
+    def __call__(self, obs, screen):
+        if obs["scalars"][self.floor] != 56 or self.beam is None:
+            return self.base(obs, screen)
+        if not isinstance(self.beam, LearnedBeam):
+            turn = int(obs["scalars"][self.turn])
+            self.beam.turns = 4 - turn if turn <= 3 else 2
+        action = self.beam.choose()
+        if action is not None:
+            return action
+        self.fallback += 1
+        action = self.base(obs, screen)
+        if self.pulse:
+            action = self.pulse.reconsider(obs, self.pulse.protect(obs, action))
+        return action

@@ -7,7 +7,7 @@ import numpy as np
 from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from scripts.watcher_recorded_lines import RecordedLines
-from stsbot.a20.heart_value import TABLES, LearnedBeam, ValueModel, features
+from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueModel, features
 from stsbot.a20.review import describe, restore
 
 from . import battles
@@ -135,6 +135,8 @@ def discover(job):
             step = turns[t][0]
             restore(player.game, branch(entry, line, step))
             rank = LearnedBeam(player.game, model) if model else None
+            if not model and player.game.character != "watcher":
+                rank = LearnedBeam(player.game, ValueModel(player.game.character, PRIOR, Search()))
             search = RecordedLines(player.game, width=width, carry=width // 2, depth=20, rank=rank)
             tail = search.finish(turns=20, first_turn=t)
             attempts.append({"turn": t, "step": step, "nodes": search.nodes})

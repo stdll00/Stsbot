@@ -2,6 +2,7 @@
 
 import time
 from concurrent.futures import ProcessPoolExecutor
+from itertools import islice
 from pathlib import Path
 
 import torch
@@ -17,19 +18,27 @@ from .research import diagnose, leader, propose, verdict
 
 def cached(pool, function, jobs, folder, *, group=12):
     """Only reuse complete groups of identical jobs, in their original order."""
-    output = []
+    pending = []
+    parts = []
     for i in range(0, len(jobs), group):
         part = jobs[i : i + group]
         key = digest([function.__name__, part])
         path = folder / f"{i:06d}-{key}.jsonl.gz"
-        if not path.exists():
-            result = list(pool.map(function, part))
-            write(path, result)
+        missing = not path.exists()
+        parts.append((path, len(part), missing))
+        if missing:
+            pending.extend(part)
+    # Let workers start later groups while long fights in this one finish.
+    fresh = pool.map(function, pending)
+    output = []
+    for i, (path, size, missing) in enumerate(parts):
+        if missing:
+            write(path, list(islice(fresh, size)))
         rows = read(path)
-        if len(rows) != len(part):
+        if len(rows) != size:
             raise ValueError("Incomplete experiment block")
         output.extend(rows)
-        if i % (group * 4) == 0 or len(output) == len(jobs):
+        if i % 4 == 0 or len(output) == len(jobs):
             print(folder.name, len(output), "/", len(jobs), flush=True)
     return output
 

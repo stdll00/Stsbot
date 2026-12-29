@@ -3,7 +3,7 @@ from copy import deepcopy
 import numpy as np
 import pytest
 
-from scripts.heart_learning import battles, teacher
+from scripts.heart_learning import audit, battles, teacher
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, summarize
@@ -14,6 +14,25 @@ from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueMode
 from stsbot.a20.review import restore
 
 SEED = "7959190593377266078"
+
+
+def test_offline_discovery_starts_from_a_loss_without_a_witness():
+    battles.setup()
+    seed = "5969056645905401039"
+    source = records(DATA / "entrances.jsonl.gz")[seed]
+    control = records(DATA / "continued.jsonl.gz")[seed]
+    entry, _ = battles.battles.entrance(source)
+    public = battles.battles.play(entry, None)
+    assert not public["stats"]["win"] and public["moves"] == control["continued"]
+    example = {"source": source, "reference": public}
+    row = encode(teacher.discover((example, None, 72, 2)))
+    assert row["wins"]["recorded"] == records(DATA / "expanded.jsonl.gz")[seed]["actions"]
+    assert row["labels"][0]["step"] == row["single"]["step"] == 4
+    assert row["pairs"] and row["attempts"][0]["nodes"] > 0
+    assert audit.check_teacher((source, row)) == len(row["labels"])
+    row["pairs"][0][1][0][1] += 1
+    with pytest.raises(ValueError, match="pairs changed"):
+        audit.check_teacher((source, row))
 
 
 @pytest.fixture(scope="module")

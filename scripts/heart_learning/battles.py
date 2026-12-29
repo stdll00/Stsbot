@@ -1,18 +1,20 @@
 """Reconstruct entrances from Neow, then play and independently replay each arm."""
 
 import time
+from pathlib import Path
 
 import torch
 from sts_env import replay_episodes
 
+from scripts.model_versions import MODELS
 from scripts.verify_watcher_lines import replay
 from scripts.watcher_archive import trace
-from scripts.watcher_lines import MODEL, pulse_policy
 from stsbot.a20 import heart
 from stsbot.a20.environment import Runs, config_for
-from stsbot.a20.heart_beam import HeartBeam
-from stsbot.a20.heart_value import LearnedBeam, ValueModel
+from stsbot.a20.heart_value import HeartPlayer, ValueModel
 from stsbot.a20.review import restore, snapshot
+
+TEACHER = Path("runs/a20/teacher")
 
 
 def phase(turn):
@@ -23,9 +25,9 @@ class Battles:
     def __init__(self, character):
         self.game = Runs(1, 2026, character=character)
         self.s = {c.name: c.offset for c in self.game.schema["scalars"].columns}
-        if character == "watcher":
-            heart._init(None, MODEL, character)
-            self.fallback = pulse_policy(self.game)
+        heart._init(TEACHER, MODELS[character], character)
+        strategy = "survival" if character == "ironclad" else "keys"
+        self.base = heart.for_game(self.game, strategy)
 
     def entrance(self, source):
         moves = source["baseline"]
@@ -51,10 +53,9 @@ class Battles:
     def play(self, entry, model):
         game, s = self.game, self.s
         restore(game, entry)
-        beam = LearnedBeam(game, model) if model else HeartBeam(game, "deep")
+        player = HeartPlayer(game, self.base, model)
         moves = []
         hp4 = boss4 = None
-        fallback = 0
         started = time.perf_counter()
         while True:
             obs = snapshot(game)
@@ -65,12 +66,7 @@ class Battles:
             if turn >= 4 and hp4 is None:
                 hp4 = int(state[s["hp"]])
                 boss4 = int(obs["monsters"][:, 3].sum())
-            if model is None:
-                beam.turns = 4 - turn if turn <= 3 else 2
-            action = beam.choose()
-            if action is None:
-                fallback += 1
-                action = self.fallback(obs, int(state[s["decision_kind"]]))
+            action = player(obs, int(state[s["decision_kind"]]))
             if not obs["mask"][action] or game.env.pool_live:
                 raise ValueError("Invalid live policy decision")
             moves.append(int(action))
@@ -83,9 +79,9 @@ class Battles:
             "boss4": boss4,
             "end_turn": turn,
             "end_hp": result["hp"],
-            "nodes": beam.nodes,
+            "nodes": player.nodes,
             "calls": len(moves),
-            "fallback": fallback,
+            "fallback": player.fallback,
             "seconds": round(time.perf_counter() - started, 6),
         }
         replay(game, entry, moves, "public", stats)
