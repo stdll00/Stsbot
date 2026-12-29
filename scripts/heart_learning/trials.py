@@ -1,0 +1,171 @@
+"""One resumable chain of diagnosis, branching, fitting and public development play."""
+
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import torch
+
+from stsbot.a20.heart_value import Search, ValueModel
+
+from . import battles, teacher
+from .files import digest, read, write
+from .fit import encode, fit
+from .metrics import summarize
+from .research import diagnose, leader, propose, verdict
+
+
+def cached(pool, function, jobs, folder, *, group=12):
+    """Only reuse complete groups of identical jobs, in their original order."""
+    output = []
+    for i in range(0, len(jobs), group):
+        part = jobs[i : i + group]
+        key = digest([function.__name__, part])
+        path = folder / f"{i:06d}-{key}.jsonl.gz"
+        if not path.exists():
+            result = list(pool.map(function, part))
+            write(path, result)
+        rows = read(path)
+        if len(rows) != len(part):
+            raise ValueError("Incomplete experiment block")
+        output.extend(rows)
+        if i % (group * 4) == 0 or len(output) == len(jobs):
+            print(folder.name, len(output), "/", len(jobs), flush=True)
+    return output
+
+
+def bootstrap(case):
+    return encode(teacher.archive_example(case))
+
+
+def discover(job):
+    return encode(teacher.discover(job))
+
+
+def commit(path, value):
+    if path.exists():
+        if read(path) != value:
+            raise ValueError(f"Experiment input changed: {path}")
+    else:
+        write(path, value)
+
+
+def directory(root, index):
+    return root / "rounds" / f"{index:03d}"
+
+
+def run_trial(root, pool, train, dev, character, history, evidence, proposal, incumbent):
+    index = len(history)
+    folder = directory(root, index)
+    commit(folder / "proposal.json", proposal)
+    parent = None
+    start = time.perf_counter()
+    labels = folder / "teacher.jsonl.gz"
+    if index == 0:
+        jobs = [r for r in train.values() if r["wins"] and r["losses"]]
+        operation = bootstrap
+    else:
+        parent = read(directory(root, proposal["parent"]) / "model.json")
+        jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
+        operation = discover
+    if not labels.exists():
+        rows = cached(pool, operation, jobs, folder / "branches")
+        write(labels, rows)
+    rows = read(labels)
+    expected = proposal["seeds"] if index else [r["source"]["seed"] for r in jobs]
+    if [r["seed"] for r in rows] != expected:
+        raise ValueError("Teacher rows do not match selected training seeds")
+    evidence.extend(rows)
+    search_seconds = time.perf_counter() - start
+    start = time.perf_counter()
+    model, training = fit(
+        evidence,
+        character,
+        Search(**proposal["search"]),
+        focus=proposal["focus"],
+        penalty=proposal["penalty"],
+        parent=ValueModel.load(parent) if parent else None,
+    )
+    fit_seconds = time.perf_counter() - start
+    record = model.export()
+    commit(folder / "model.json", record)
+    print("fit", index, training, flush=True)
+    start = time.perf_counter()
+    jobs = [(r["source"], [record]) for r in dev.values()]
+    scores = cached(pool, battles.compare, jobs, folder / "public")
+    if [r["seed"] for r in scores] != list(dev):
+        raise ValueError("Development cohort changed")
+    pairs = [dict(r, arms=[incumbent[r["seed"]], r["arms"][0]]) for r in scores]
+    write(folder / "development.jsonl.gz", pairs)
+    report = summarize(pairs)
+    previous = leader(history)
+    result = {
+        "round": index,
+        "proposal": proposal,
+        "model": digest(record),
+        "teacher": digest(rows),
+        "development": digest(pairs),
+        "training": training,
+        "discoveries": sum("recorded" in r["wins"] for r in rows),
+        "single_changes": sum(bool(r.get("single") and r["single"]["win"]) for r in rows),
+        "labels": sum(len(r["labels"]) for r in rows),
+        "new_pairs": sum(len(r["pairs"]) for r in rows),
+        "offline_nodes": sum(a["nodes"] for r in rows for a in r.get("attempts", [])),
+        "search_seconds": round(search_seconds, 6),
+        "fit_seconds": round(fit_seconds, 6),
+        "development_seconds": round(time.perf_counter() - start, 6),
+        "dev": report,
+        "incremental_kills": report["net"] - max(0, previous["dev"]["net"] if previous else 0),
+        "reason": verdict(report),
+    }
+    write(folder / "result.json", result)
+    return result
+
+
+def run(root: Path, train, dev, character, *, rounds, batch, workers, incumbent=None):
+    if not train or not dev or train.keys() & dev.keys():
+        raise ValueError("Empty or overlapping learning and development panels")
+    if min(rounds, batch, workers) < 1:
+        raise ValueError("Positive experiment budgets required")
+    torch.set_num_threads(1)
+    if incumbent is None:
+        incumbent = {s: case["reference"] for s, case in dev.items()}
+    commit(
+        root / "experiment.json",
+        {
+            "character": character,
+            "version": 1,
+            "batch": batch,
+            "train": digest(train),
+            "dev": digest(dev),
+            "incumbent": digest(incumbent),
+            "diagnosis": diagnose(train),
+        },
+    )
+    history, evidence, used = [], [], set()
+    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+        for index in range(rounds):
+            proposal = propose(train, history, used, batch)
+            if not proposal:
+                break
+            folder = directory(root, index)
+            print("round", index, proposal["question"], "cases", len(proposal["seeds"]), flush=True)
+            if (folder / "result.json").exists():
+                result = read(folder / "result.json")
+                rows = read(folder / "teacher.jsonl.gz")
+                if (
+                    result["proposal"] != proposal
+                    or result["teacher"] != digest(rows)
+                    or result["model"] != digest(read(folder / "model.json"))
+                    or result["development"] != digest(read(folder / "development.jsonl.gz"))
+                ):
+                    raise ValueError("Completed experiment changed")
+                evidence.extend(rows)
+            else:
+                result = run_trial(
+                    root, pool, train, dev, character, history, evidence, proposal, incumbent
+                )
+            used.update(proposal["seeds"])
+            history.append(result)
+            print("result", index, result["reason"], result["dev"], flush=True)
+    return history

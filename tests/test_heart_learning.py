@@ -1,0 +1,168 @@
+from copy import deepcopy
+
+import numpy as np
+import pytest
+
+from scripts.heart_learning import battles, teacher
+from scripts.heart_learning.files import read, write
+from scripts.heart_learning.fit import encode, fit, matrix
+from scripts.heart_learning.metrics import exact, gate, summarize
+from scripts.heart_learning.research import diagnose, propose, verdict
+from scripts.heart_learning.trials import commit, run
+from scripts.verify_watcher_lines import DATA, records
+from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueModel, features, score
+from stsbot.a20.review import restore
+
+SEED = "7959190593377266078"
+
+
+@pytest.fixture(scope="module")
+def case():
+    battles.setup()
+    source = records(DATA / "entrances.jsonl.gz")[SEED]
+    reference = records(DATA / "continued.jsonl.gz")[SEED]
+    victory = records(DATA / "resources.jsonl.gz")[SEED]["actions"]
+    return {
+        "source": source,
+        "reference": {"moves": reference["continued"], "stats": reference["stats"]["continued"]},
+        "status": "win",
+        "wins": {"resources": victory},
+        "losses": [reference["continued"]],
+    }
+
+
+def test_replay_labels_and_fit_a_real_watcher_loss(case):
+    row = encode(teacher.archive_example(case))
+    (decision,) = row["labels"]
+    assert (decision["step"], decision["prior"], decision["alternative"]) == (
+        1,
+        "Scrawl+",
+        "Consecrate+",
+    )
+    assert row["pairs"] and row["seed"] == SEED
+    _, weight = matrix([row, row], None)
+    assert weight.sum() == pytest.approx(1)
+    model, report = fit([row], "watcher", Search())
+    assert report["loss"] < report["initial_loss"]
+    assert not np.array_equal(model.weights, PRIOR)
+    record = model.export()
+    assert set(record) == {"character", "version", "weights", "search"}
+    assert ValueModel.load(record).export() == record
+    with pytest.raises(ValueError, match="Teacher label"):
+        teacher.archive_example({**case, "wins": {"invalid": case["losses"][0]}})
+    with pytest.raises(ValueError, match="matched"):
+        fit([], "watcher", Search())
+
+
+def test_live_features_ignore_draw_order_and_replay_metadata(case):
+    entry, _ = battles.battles.entrance(case["source"])
+    obs = {k: v.copy() for k, v in entry.observation().items() if k in TABLES}
+    x = features(obs)
+    weights = np.random.default_rng(7).normal(size=len(PRIOR))
+    assert np.allclose(score(obs, weights), x @ weights)
+    obs["cards"][:, 10:] = 0
+    obs["cards"][:, :, 2] = -5
+    obs["seed"] = 42
+    obs["outcome"] = "VICTORY"
+    assert np.array_equal(features(obs), x)
+    with pytest.raises(ValueError, match="matching character"):
+        LearnedBeam(battles.battles.game, ValueModel("defect", weights, Search()))
+    with pytest.raises(ValueError, match="model format"):
+        ValueModel.load({"version": 1, "weights": {"seed": 1}})
+
+
+def test_hidden_reshuffle_cannot_change_live_decision(case, monkeypatch):
+    game = battles.battles.game
+    entry, _ = battles.battles.entrance(case["source"])
+    beam = LearnedBeam(game, ValueModel("watcher", PRIOR, Search(width=3, samples=2)))
+    roots = game.env.pool_roots
+    samples = []
+
+    def public(slots, seeds, **options):
+        assert seeds is not None
+        samples.append(list(seeds))
+        return roots(slots, seeds, **options)
+
+    monkeypatch.setattr(game.env, "pool_roots", public)
+    actions = []
+    for seed in [41, 89]:
+        copy = entry.copy()
+        copy.determinize(seed)
+        restore(game, copy)
+        actions.append(beam.choose())
+        assert game.env.pool_live == 0
+    assert actions[0] is not None and actions[0] == actions[1]
+    assert len(samples) == 2 and samples[0] == samples[1]
+
+
+def arm(win, turn, hp=None, boss=None):
+    return {
+        "stats": {
+            "win": int(win),
+            "end_turn": turn,
+            "hp4": hp,
+            "boss4": boss,
+            "nodes": 20,
+            "calls": 5,
+            "fallback": 0,
+        }
+    }
+
+
+def test_matched_denominators_and_no_promotion_for_progress():
+    pairs = [
+        {"seed": "1", "arms": [arm(False, 3), arm(True, 8, 40, 620)]},
+        {"seed": "2", "arms": [arm(True, 8, 41, 560), arm(False, 6, 45, 620)]},
+    ]
+    dev = summarize(pairs)
+    assert dev["candidate"]["per_start"] is None
+    assert dev["candidate"]["turn4"] == 2 and dev["net"] == 0
+    assert dev["gained"] == dev["lost"] == dev["p"] == 1
+    assert dev["player_hp_change"] == 4 and dev["boss_hp_change"] == 60
+    assert verdict(dev) == "more Heart HP remained at turn four"
+    measured = summarize(pairs, starts=40)
+    assert measured["candidate"]["per_start"] == 1 / 40
+    assert measured["candidate"]["per_entrance"] == 1 / 2
+    good = {"gained": 8, "lost": 0}
+    assert not gate(dev, good, good, 1)["promote"]
+    assert not gate(good, None, good, 1)["promote"]
+    assert not gate(good, good, {"gained": 1, "lost": 0}, 1)["promote"]
+    assert gate(good, good, good, 1)["promote"]
+    assert not gate(good, good, good, 4)["promote"]
+    assert exact(8, 0) == 2 / 256
+    assert exact(0, 0) == 1
+    assert not gate(good, good, summarize([], starts=5), 1)["promote"]
+    with pytest.raises(ValueError, match="Duplicate"):
+        summarize(pairs * 2)
+
+
+def test_next_hypothesis_adapts_to_misses_and_avoids_spent_seeds():
+    train = {
+        str(i): {"reference": arm(False, turn), "status": "win" if i < 4 else "death"}
+        for i, turn in enumerate((2, 3, 5, 9, 2))
+    }
+    assert diagnose(train)["opening"]["forced"] == 1
+    initial = propose(train, [], set(), 1)
+    dev = summarize([{"seed": "30", "arms": [arm(False, 2), arm(False, 2)]}])
+    history = [{"proposal": initial, "dev": dev, "round": 0}]
+    experiment = propose(train, history, set(), 1)
+    assert experiment["focus"] == "opening" and len(experiment["seeds"]) == 1
+    dev["candidate"]["losses"] = {"finish": 8}
+    assert propose(train, history, set(), 1)["focus"] == "finish"
+    assert propose(train, history, {"3"}, 1)["focus"] != "finish"
+    assert propose(train, history, {"0", "1", "2", "3"}, 1) is None
+
+
+def test_resume_and_isolation(tmp_path, case):
+    proof = encode(teacher.archive_example(case))
+    path = tmp_path / "labels.jsonl.gz"
+    write(path, [proof])
+    assert read(path) == [proof]
+    manifest = tmp_path / "experiment.json"
+    commit(manifest, {"train": [SEED]})
+    commit(manifest, {"train": [SEED]})
+    with pytest.raises(ValueError, match="input changed"):
+        commit(manifest, {"train": []})
+    train = {SEED: case}
+    with pytest.raises(ValueError, match="overlapping"):
+        run(tmp_path, train, deepcopy(train), "watcher", rounds=1, batch=1, workers=1)

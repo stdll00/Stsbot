@@ -42,11 +42,12 @@ HEART = {
 class HeartBeam:
     """Score complete turns in sampled worlds. Commit only the first legal move."""
 
+    characters = ("watcher",)
     depth = 12
     carry_width = 6
 
     def __init__(self, game, mode):
-        if game.character != "watcher":
+        if game.character not in self.characters:
             raise ValueError("Heart beam requires Watcher")
         self.game = game
         self.turns, self.trials, self.width = BUDGETS[mode]

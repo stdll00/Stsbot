@@ -14,10 +14,10 @@ class RecordedLines:
 
     max_children = 2048
 
-    def __init__(self, game, *, width=24, carry=12, depth=16):
+    def __init__(self, game, *, width=24, carry=12, depth=16, rank=None):
         self.game = game
         self.width, self.carry, self.depth = width, carry, depth
-        self.rank = HeartBeam(game, "deep")
+        self.rank = rank if rank is not None else HeartBeam(game, "deep")
         self.turn = game.schema.col("scalars", "turn")
         self.nodes = 0
         self.invalid = 0
