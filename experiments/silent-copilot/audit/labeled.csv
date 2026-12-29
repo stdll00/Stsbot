@@ -1,0 +1,126 @@
+﻿run,step,floor,turn,decision,manual,raw_proposal,guided,exact,prior_step,gate_reason
+R12,59,3,0,CARD_REWARD,SELECT_CARD[11] Crippling Poison,121,122,False,,
+R12,93,5,0,CARD_REWARD,SELECT_CARD[12] Catalyst,122,123,True,93,build_card
+R12,156,13,0,SHOP,SELECT_CARD[12] Catalyst 39G,211,211,True,156,shop
+R12,206,16,2,COMBAT_TURN,PLAY[4] Crippling Poison+,29,29,False,,
+R12,208,16,3,COMBAT_TURN,PLAY[2] Catalyst+ -> [0] Hexaghost,16,16,True,208,poison_timing
+R12,213,16,0,CARD_REWARD,SELECT_CARD[10] Burst,122,122,True,213,boss_card
+R12,215,17,0,BOSS_RELIC,BOSS_RELIC Philosopher's Stone,207,209,True,215,boss_relic
+R12,260,21,2,COMBAT_TURN,USE_POTION[0] LiquidMemories,71,71,False,256,heavy_attack
+R12,264,21,3,COMBAT_TURN,PLAY[0] Acrobatics,29,29,True,264,lethal_threat
+R13,307,18,0,CARD_REWARD,SELECT_CARD[10] Catalyst,123,123,True,307,build_card
+R13,320,21,0,SHOP,SELECT_CARD[12] PiercingWail 24G,209,209,True,320,shop
+R13,368,24,1,COMBAT_TURN,PLAY[1] Bullet Time,78,78,False,,
+R13,384,24,3,COMBAT_TURN,PLAY[0] Deadly Poison -> [0] BookOfStabbing,71,71,False,383,poison_timing
+R13,403,25,1,COMBAT_TURN,USE_POTION[1] SmokeBomb,71,71,True,403,heavy_attack
+R13,407,26,0,DECK_SELECT,SELECT_CARD[13] Bullet Time,131,131,True,407,card_bottle
+R13,486,33,1,COMBAT_TURN,PLAY[7] Finesse,22,22,False,,
+R13,499,33,2,COMBAT_TURN,USE_POTION[1] Ancient Potion,71,71,True,499,heavy_attack
+R13,654,41,0,DECK_SELECT,SELECT_CARD[30] Grand Finale,140,140,False,,
+R13,833,50,4,COMBAT_TURN,END_TURN,72,72,False,828,lethal_threat
+R13,837,50,5,COMBAT_TURN,PLAY[2] Survivor,72,72,True,837,heavy_attack
+R13,861,50,8,HAND_SELECT,SELECT_CARD[2] Infinite Blades+,113,113,False,,
+R14,1,0,0,NEOW,NEOW TRANSFORM_TWO_CARDS / NO_GOLD,208,208,True,1,neow
+R14,20,1,0,CARD_REWARD,SELECT_CARD[12] Poisoned Stab,123,123,False,,
+R14,148,13,0,SHOP,SELECT_CARD[14] Footwork 36G,107,107,False,,
+R14,159,16,1,COMBAT_TURN,PLAY[4] Footwork,9,9,False,,
+R14,168,16,2,COMBAT_TURN,USE_POTION[1] SneckoOil,71,71,False,164,heavy_attack
+R14,169,16,2,COMBAT_TURN,USE_POTION[0] Block Potion,71,71,False,164,heavy_attack
+R15,208,16,2,COMBAT_TURN,PLAY[2] Blade Dance,44,44,True,208,heavy_attack
+R15,256,17,0,BOSS_RELIC,BOSS_RELIC WristBlade,207,207,True,256,boss_relic
+R15,303,20,0,SHOP,SELECT_CARD[14] Accuracy 37G,211,211,True,303,shop
+R15,322,21,4,COMBAT_TURN,PLAY[7] Blade Dance,50,50,True,322,heavy_attack
+R15,331,21,5,COMBAT_TURN,END_TURN,1,1,False,,
+R15,341,23,0,CARD_REWARD,SELECT_CARD[11] Cloak And Dagger,122,122,False,,
+R15,344,24,1,COMBAT_TURN,PLAY[1] Accuracy,36,36,True,344,lethal_threat
+R15,350,24,2,COMBAT_TURN,PLAY[4] PiercingWail,29,29,True,350,lethal_threat
+R15,355,24,3,COMBAT_TURN,PLAY[3] Noxious Fumes,1,1,True,355,lethal_threat
+R15,358,24,4,COMBAT_TURN,PLAY[1] Blade Dance,8,8,True,358,lethal_threat
+R15,363,24,5,COMBAT_TURN,PLAY[2] Neutralize+ -> [0] SlaverBoss,22,22,True,363,lethal_threat
+R15,428,33,1,COMBAT_TURN,USE_POTION[0] Strength Potion,57,57,False,,
+R15,449,33,4,COMBAT_TURN,PLAY[5] Accuracy,15,15,False,,
+R15,459,33,5,COMBAT_TURN,PLAY[0] Backflip,1,1,False,,
+R15,463,33,6,COMBAT_TURN,PLAY[1] Dagger Throw -> [0] Champ,9,9,True,463,lethal_threat
+R16,73,5,0,SHOP,SELECT_CARD[14] Well Laid Plans 40G,210,210,True,73,shop
+R16,180,13,0,DECK_SELECT,SELECT_CARD[13] Malaise,128,126,False,,
+R16,231,17,0,BOSS_RELIC,BOSS_RELIC HoveringKite,209,209,True,231,boss_relic
+R16,288,20,0,SHOP,SELECT_CARD[14] After Image+ 89G,106,106,True,288,shop
+R16,498,28,0,CARD_REWARD,SELECT_CARD[11] After Image+,122,122,True,498,build_card
+R16,540,30,0,CARD_REWARD,SELECT_CARD[11] Blur,240,240,False,,
+R16,576,33,5,COMBAT_TURN,PLAY[4] PiercingWail,29,29,True,576,lethal_threat
+R16,635,33,0,CARD_REWARD,SELECT_CARD[10] Storm of Steel,123,123,True,635,boss_card
+R16,778,38,0,SHOP,SELECT_CARD[13] Calculated Gamble 79G,209,209,True,778,shop
+R16,894,42,0,DECK_SELECT,SELECT_CARD[12] Calculated Gamble,126,130,False,,
+R16,966,46,0,DECK_SELECT,SELECT_CARD[25] Well Laid Plans,125,129,False,,
+R16,1113,50,2,COMBAT_TURN,USE_POTION[1] GhostInAJar,1,1,False,1112,lethal_threat
+R16,1223,54,1,COMBAT_TURN,PLAY[0] After Image+,78,78,True,1223,act4_opening
+R16,1231,54,2,COMBAT_TURN,PLAY[2] Neutralize+ -> [1] SpireSpear,78,78,True,1231,lethal_threat
+R16,1234,54,2,COMBAT_TURN,USE_POTION[0] Block Potion,78,78,False,1231,lethal_threat
+R16,1241,54,3,COMBAT_TURN,PLAY[0] Dash -> [0] SpireShield,78,78,False,1239,lethal_threat
+R16,1243,54,3,COMBAT_TURN,END_TURN,78,78,False,1239,lethal_threat
+R17,51,4,0,SHOP,SELECT_CARD[12] Catalyst 79G,210,210,False,49,shop
+R17,109,7,0,CARD_REWARD,SELECT_CARD[11] Deadly Poison,122,122,True,109,first_poison
+R17,121,10,0,DECK_SELECT,SELECT_CARD[11] Catalyst,124,123,True,121,build_upgrade
+R17,238,17,0,BOSS_RELIC,BOSS_RELIC Velvet Choker,207,207,True,238,boss_relic
+R17,267,18,0,CARD_REWARD,SELECT_CARD[11] Catalyst,122,122,True,267,build_card
+R17,286,21,1,COMBAT_TURN,PLAY[4] Deadly Poison+ -> [1] Mugger,15,15,False,,
+R17,343,22,0,CARD_REWARD,SELECT_CARD[10] Dodge and Roll,123,123,True,343,build_card
+R17,387,25,0,DECK_SELECT,SELECT_CARD[19] Footwork,130,124,True,387,build_upgrade
+R17,415,27,0,CARD_REWARD,SELECT_CARD[12] Dash+,123,123,False,,
+R17,418,28,0,EVENT,"Addict choice=0 params=85,0,0",208,208,False,,
+R17,444,29,0,CARD_REWARD,SELECT_CARD[12] Acrobatics,121,121,True,444,contested_card
+R17,506,33,3,COMBAT_TURN,USE_POTION[1] DuplicationPotion,11,11,False,499,scarce_potion
+R17,515,33,6,COMBAT_TURN,PLAY[1] Deadly Poison+ -> [0] TheCollector,9,9,True,515,lethal_threat
+R17,518,33,0,CARD_REWARD,SELECT_CARD[11] Burst,240,122,True,518,boss_card
+R17,520,34,0,BOSS_RELIC,BOSS_RELIC Runic Pyramid,208,208,True,520,boss_relic
+R17,662,40,0,DECK_SELECT,SELECT_CARD[13] Burst,125,126,True,662,build_upgrade
+R17,674,43,0,DECK_SELECT,SELECT_CARD[12] Burst+,123,123,True,674,card_bottle
+R17,739,45,0,CARD_REWARD,SELECT_CARD[10] Wraith Form v2,121,121,True,739,build_card
+R17,773,47,0,DECK_SELECT,SELECT_CARD[24] Wraith Form v2,135,135,True,773,build_upgrade
+R17,812,50,4,COMBAT_TURN,PLAY[6] Wraith Form v2+,1,1,False,811,heavy_attack
+R17,819,50,6,COMBAT_TURN,PLAY[0] Burst+,1,1,True,819,poison_timing
+R17,867,52,0,DECK_SELECT,SELECT_CARD[13] Catalyst,126,126,True,867,build_upgrade
+R17,888,54,2,COMBAT_TURN,PLAY[2] Wraith Form v2+,15,15,True,888,lethal_threat
+R17,893,54,3,COMBAT_TURN,PLAY[0] Burst+,1,1,True,893,poison_timing
+R17,911,54,0,CARD_REWARD,SELECT_CARD[10] Calculated Gamble,122,122,True,911,build_card
+R17,914,55,1,HAND_SELECT,SELECT_CARD[2] Dagger Throw,114,114,True,914,act4_opening
+R17,928,55,2,COMBAT_TURN,PLAY[1] Wraith Form v2+,8,8,True,928,heavy_attack
+R17,930,55,3,COMBAT_TURN,PLAY[0] Burst+,1,1,True,930,poison_timing
+R17,933,55,3,COMBAT_TURN,PLAY[3] Acrobatics,8,8,False,930,poison_timing
+R17,935,55,4,COMBAT_TURN,PLAY[1] Calculated Gamble,44,44,True,935,redraw
+R17,936,55,4,COMBAT_TURN,PLAY[5] Defend_G,9,9,False,935,redraw
+R17,937,55,4,COMBAT_TURN,PLAY[2] Catalyst+ -> [0] CorruptHeart,16,16,False,935,redraw
+R17,939,55,5,COMBAT_TURN,END_TURN,23,23,True,939,lethal_threat
+R18,53,4,0,SHOP,BUY Bronze Scales 161G,209,209,True,53,shop
+R18,118,8,0,CARD_REWARD,SELECT_CARD[12] Dash,123,123,False,,
+R18,213,16,0,CARD_REWARD,SELECT_CARD[11] Corpse Explosion,121,122,True,213,boss_card
+R18,215,17,0,BOSS_RELIC,BOSS_RELIC Fusion Hammer,209,209,True,215,boss_relic
+R18,238,20,0,EVENT,"Ghosts choice=3 params=36,0,0",208,208,True,238,event
+R18,302,25,1,COMBAT_TURN,PLAY[2] Ghostly,71,71,False,,
+R18,309,25,2,COMBAT_TURN,PLAY[3] Panacea,71,71,False,,
+R18,323,25,5,COMBAT_TURN,USE_POTION[1] FearPotion -> [1] GremlinWarrior,15,15,True,323,lethal_threat
+R19,1,0,0,NEOW,NEOW THREE_RARE_CARDS / NO_GOLD,208,208,True,1,neow
+R19,104,10,2,COMBAT_TURN,USE_POTION[0] SkillPotion,2,2,False,,
+R19,106,10,2,COMBAT_TURN,PLAY[5] Corpse Explosion -> [1] GremlinWarrior,37,37,False,,
+R19,116,11,2,COMBAT_TURN,PLAY[3] Neutralize -> [0] Sentry,23,23,True,116,heavy_attack
+R19,135,11,0,COMBAT_REWARD,RELIC Dead Branch,207,207,False,,
+R19,147,12,2,COMBAT_TURN,PLAY[4] Shiv -> [0] SlaverRed,22,22,False,144,lethal_threat
+R19,212,16,7,COMBAT_TURN,PLAY[5] Skewer -> [0] SpikeSlime_L,16,16,True,212,lethal_threat
+R19,213,16,8,COMBAT_TURN,PLAY[0] Slice -> [3] AcidSlime_M,8,8,True,213,lethal_threat
+R19,229,18,1,COMBAT_TURN,PLAY[5] Glass Knife -> [0] Shelled Parasite,30,30,False,,
+R19,286,20,3,COMBAT_TURN,PLAY[0] Corpse Explosion -> [0] SphericGuardian,2,2,False,284,lethal_threat
+R20,18,1,0,CARD_REWARD,SELECT_CARD[12] Eviscerate,123,123,False,,
+R20,40,2,0,CARD_REWARD,SELECT_CARD[12] Catalyst,122,122,True,40,build_card
+R20,55,4,3,HAND_SELECT,SELECT_CARD[3] Catalyst,114,114,False,,
+R20,84,5,0,CARD_REWARD,SELECT_CARD[10] Noxious Fumes,121,121,True,84,build_card
+R20,144,11,0,SHOP,SELECT_CARD[12] Leg Sweep 75G,212,212,True,144,shop
+R20,185,14,1,COMBAT_TURN,USE_POTION[0] BlessingOfTheForge,71,71,False,,
+R20,239,16,8,HAND_SELECT,SELECT_CARD[2] Burn,113,113,False,,
+R20,247,17,0,BOSS_RELIC,BOSS_RELIC Ectoplasm,208,209,True,247,boss_relic
+R20,275,19,0,SHOP,BUY GhostInAJar 111G,211,211,True,275,shop
+R20,357,22,0,CARD_REWARD,SELECT_CARD[10] Bouncing Flask,123,121,True,357,contested_card
+R20,363,24,1,COMBAT_TURN,PLAY[0] Leg Sweep -> [0] Shelled Parasite,2,2,False,,
+R20,380,24,4,HAND_SELECT,SELECT_CARD[2] Strike_G,113,113,False,,
+R20,433,29,2,COMBAT_TURN,PLAY[0] Dagger Throw -> [0] Sentry,2,2,True,433,lethal_threat
+R20,439,29,3,COMBAT_TURN,USE_POTION[1] GhostInAJar,8,8,True,439,lethal_threat
+R20,445,29,4,COMBAT_TURN,PLAY[3] Terror -> [0] SphericGuardian,23,23,True,445,lethal_threat
