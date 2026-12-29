@@ -5,7 +5,7 @@ from pathlib import Path
 
 from scripts.watcher_fresh import PLAN
 
-from . import ledger, release, summary
+from . import ledger, release, streams, summary
 from .files import read, write
 
 ORDER = ("watcher", "silent", "defect", "ironclad")
@@ -91,6 +91,12 @@ def run(args, execute):
         roots[character] = child.root or default_root(character)
         requests[character] = child
     if args.action != "run":
+        if args.action == "verify":
+            if not args.root:
+                for character, root in roots.items():
+                    if not (root / "study").exists():
+                        roots[character] = ledger.RECORDS / character
+            streams.check(roots, args.cycles)
         for child in requests.values():
             execute(child)
         return
@@ -107,6 +113,7 @@ def run(args, execute):
             pending = [ch for ch in ORDER if ch not in inactive and completed(roots[ch]) < cycle]
             if not pending:
                 continue
+            streams.check(roots, cycle)
             path = destination / "allocations" / f"{cycle:03d}.json"
             if not path.exists():
                 evidence = {ch: feedback(roots[ch], ch, cycle - 1) for ch in ORDER}

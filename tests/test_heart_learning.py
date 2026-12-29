@@ -246,13 +246,44 @@ def test_survival_assist_only_intervenes_on_public_warnings(monkeypatch):
     base.warning = True
     assert early(obs, screen) == prior and early.assist_calls == 2
 
+    limited = HeartPlayer(
+        player.game, base, ValueModel("ironclad", PRIOR, Search(assist="first_cards"))
+    )
+    monkeypatch.setattr(limited.beam, "choose", lambda: other)
+    assert limited(obs, screen) == prior
+    obs["scalars"][player.s["turn"]] = 1
+    obs["scalars"][player.s["cards_played_this_turn"]] = 1
+    assert limited(obs, screen) == other
+    obs["scalars"][player.s["cards_played_this_turn"]] = 2
+    assert limited(obs, screen) == prior and limited.assist_calls == 1
+
+    protected = HeartPlayer(
+        player.game, base, ValueModel("ironclad", PRIOR, Search(assist="preserve"))
+    )
+    obs["scalars"][player.s["cards_played_this_turn"]] = 0
+    dead = np.array([False])
+    finished = np.array([True])
+
+    def simulate(beam):
+        best = np.full((1, len(obs["mask"])), -np.inf)
+        beam._record(best, np.array([0]), np.array([prior]), np.array([0.0]), finished, dead)
+        return other
+
+    monkeypatch.setattr(HeartBeam, "choose", simulate)
+    assert protected(obs, screen) == prior and protected.preserved == 1
+    dead[0] = True
+    assert protected(obs, screen) == other and not protected.beam.surviving
+    dead[0] = finished[0] = False
+    assert protected(obs, screen) == other and protected.preserved == 1
+    assert protected.failure_checks == 2
+
 
 def test_idle_ironclad_assist_requires_early_training_rescues_before_moving_earlier():
     train = {
         str(i): {
             "search": {
                 "single": {"win": True},
-                "labels": [{"from": "recorded", "turn": turn}],
+                "labels": [{"from": "recorded", "turn": turn, "step": 1 + i % 2}],
             }
         }
         for i, turn in enumerate([1, 1, 1, 4, 4, 6, 6, 8])
@@ -274,6 +305,26 @@ def test_idle_ironclad_assist_requires_early_training_rescues_before_moving_earl
     assert early["fixed_state_weights"] and early["parent"] == 2
     assert leader(history)["round"] == 2
     assert learning_parent(history)["round"] == 1
+    opening_dev = {
+        "entrances": 10,
+        "gained": 1,
+        "lost": 2,
+        "candidate": {"assist_calls": 25, "nodes": 100},
+    }
+    later = [*history, {"round": 3, "proposal": early, "dev": opening_dev}]
+    limited = preserve_survival(train, later)
+    assert limited["search"]["assist"] == "first_cards"
+    assert limited["evidence"]["training_steps"] == [1, 1, 2]
+    tied = {**opening_dev, "lost": 1}
+    restricted = [*later, {"round": 4, "proposal": limited, "dev": tied}]
+    assert preserve_survival(train, restricted)["search"]["assist"] == "preserve"
+    tied["lost"] = 0
+    assert preserve_survival(train, restricted) is None
+    opening_dev["candidate"]["assist_calls"] = 20
+    assert preserve_survival(train, later) is None
+    opening_dev["candidate"]["assist_calls"] = 25
+    train["0"]["search"]["labels"][0]["step"] = 3
+    assert preserve_survival(train, later) is None
     history[-1]["dev"]["candidate"]["assist_calls"] = 1
     assert learning_parent(history)["round"] == 2
     assert preserve_survival(train, history) is None

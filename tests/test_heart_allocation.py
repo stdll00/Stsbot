@@ -1,8 +1,9 @@
 from argparse import Namespace
 
 import pytest
+from sts_env import EVAL_BIT
 
-from scripts.heart_learning import allocation, ledger
+from scripts.heart_learning import allocation, ledger, streams
 from scripts.heart_learning.files import read, write
 
 
@@ -57,6 +58,8 @@ def test_gain_per_start_and_time_guides_a_bounded_budget(tmp_path):
 def test_four_character_campaign_resumes_frozen_allocation_and_skips_completed_studies(
     tmp_path, monkeypatch
 ):
+    inspected = []
+    monkeypatch.setattr(streams, "check", lambda roots, cycle: inspected.append((roots, cycle)))
     monkeypatch.setattr(ledger, "RECORDS", tmp_path / "published")
     calls = []
 
@@ -93,11 +96,15 @@ def test_four_character_campaign_resumes_frozen_allocation_and_skips_completed_s
     assert read(args.root / "allocations/002.json")["rounds"] == second
     allocation.run(args, execute)
     assert len(calls) == 9
+    assert [cycle for _, cycle in inspected] == [1, 1, 2]
+    assert all(set(roots) == set(allocation.ORDER) for roots, _ in inspected)
 
 
 def test_freeze_or_no_new_model_never_spins_and_other_commands_keep_default_paths(
     tmp_path, monkeypatch
 ):
+    inspected = []
+    monkeypatch.setattr(streams, "check", lambda roots, cycle: inspected.append(cycle))
     monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
     for freeze in (True, False):
         args = Namespace(action="run", cycles=5, rounds=3, root=tmp_path / "runs", freeze=freeze)
@@ -105,9 +112,32 @@ def test_freeze_or_no_new_model_never_spins_and_other_commands_keep_default_path
         allocation.run(args, requests.append)
         assert [r.character for r in requests] == list(allocation.ORDER)
         assert all(r.cycles == 1 for r in requests)
-    args = Namespace(action="verify", root=None)
+    args = Namespace(action="verify", root=None, cycles=2)
     requests = []
     allocation.run(args, requests.append)
     assert all(r.action == "verify" and r.root is None for r in requests)
     assert allocation.default_root("watcher").name == "heart-learning"
     assert allocation.default_root("ironclad").name == "heart-learning-ironclad"
+    assert inspected == [1, 1, 2]
+
+
+def test_all_character_seed_check_ignores_evaluation_bit_and_does_not_open_results(tmp_path):
+    with pytest.raises(ValueError, match="Repeated game seed"):
+        streams.count_distinct([("train", ["45"]), ("final", [EVAL_BIT | 45])])
+    with pytest.raises(ValueError, match="Positive"):
+        streams.check({}, 0)
+    root = tmp_path / "ironclad"
+    for path in (
+        "cycles/002/selection.json",
+        "study/rounds/011/supply/plan.json",
+        "study/rounds/013/supply/plan.json",
+        "cycles/002/final/report.json",
+    ):
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text("unopened")
+    assert streams.check({"ironclad": root}, 1) == {
+        "train": 148 + 3 * 128,
+        "dev": 128,
+        "validation": 2 * 256,
+        "final": 2 * 1024,
+    }

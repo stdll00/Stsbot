@@ -421,6 +421,13 @@ def reserve_openings(train, history):
     }
 
 
+def training_rescues(train):
+    for case in train.values():
+        search = case.get("search", {})
+        if (search.get("single") or {}).get("win"):
+            yield next(label for label in search["labels"] if label["from"] == "recorded")
+
+
 def preserve_survival(train, history):
     """Narrow Ironclad overrides, but reconsider an alarm that never fired."""
     if not history or history[0]["dev"]["net"] >= 0:
@@ -442,12 +449,7 @@ def preserve_survival(train, history):
     ):
         # Only count one intervention per training fight. A late failure may
         # have become avoidable long before Survival could see a lethal move.
-        turns = Counter()
-        for case in train.values():
-            search = case.get("search", {})
-            if (search.get("single") or {}).get("win"):
-                first = next(label for label in search["labels"] if label["from"] == "recorded")
-                turns[first["turn"]] += 1
+        turns = Counter(label["turn"] for label in training_rescues(train))
         if sum(turns.values()) < 6 or turns[1] < max(2, max(turns.values())):
             return None
         evidence = {
@@ -458,6 +460,30 @@ def preserve_survival(train, history):
         }
         mode = "opening"
         question = "Can first-turn search prevent losses before Survival raises a warning?"
+    elif (
+        len(history) == 4
+        and before.get("assist") == "opening"
+        and previous["dev"]["lost"] >= previous["dev"]["gained"] > 0
+    ):
+        steps = [r["step"] for r in training_rescues(train) if r["turn"] == 1]
+        calls = previous["dev"]["candidate"]["assist_calls"]
+        if not steps or max(steps) > 2 or calls <= 2 * previous["dev"]["entrances"]:
+            return None
+        evidence = {"training_steps": sorted(steps), "assist_calls": calls}
+        mode = "first_cards"
+        question = "Can handing back after two opening cards keep the recovered wins?"
+    elif (
+        len(history) == 5
+        and before.get("assist") == "first_cards"
+        and previous["dev"]["gained"] == previous["dev"]["lost"] > 0
+        and previous["dev"]["lost"] < history[-2]["dev"]["lost"]
+    ):
+        evidence = {
+            "previous_losses": history[-2]["dev"]["lost"],
+            "assist_calls": previous["dev"]["candidate"]["assist_calls"],
+        }
+        mode = "preserve"
+        question = "Can keeping the original opening when any public line survives prevent losses?"
     else:
         return None
     return {

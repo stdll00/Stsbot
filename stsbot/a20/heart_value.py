@@ -173,7 +173,7 @@ class Search:
             or not 0 <= self.pressure <= 3
             or type(self.spread) is not bool
             or not 0 <= self.advice <= 60
-            or self.assist not in (None, "risk", "failure", "opening")
+            or self.assist not in (None, "risk", "failure", "opening", "first_cards", "preserve")
             or type(self.matched) is not bool
             or (self.matched and not self.advice)
             or type(self.reserve) is not bool
@@ -272,8 +272,10 @@ class LearnedBeam(HeartBeam):
         self.middle = LearnedBeam(game, model.middle) if model.middle else None
         self.wide_calls = 0
         self.reserved = 0
+        self.surviving = set()
 
     def choose(self):
+        self.surviving.clear()
         state = self.game.observe()["scalars"][0]
         turn = int(state[9])
         # Only the current, visible turn can switch policies. Simulated turns
@@ -295,6 +297,13 @@ class LearnedBeam(HeartBeam):
             self.wide_calls += int(widen)
         self.turns = 4 - turn if turn <= 3 else self.model.search.horizon
         return super().choose()
+
+    def _record(self, best, samples, first, scores, finished, dead):
+        if self.model.search.assist == "preserve":
+            # A surviving line supports an opening. A pruned opening is
+            # unknown, never a certified loss.
+            self.surviving.update(first[finished & ~dead])
+        super()._record(best, samples, first, scores, finished, dead)
 
     def _search(self, turn, mask, legal):
         if self.model.search.reserve:
@@ -381,9 +390,11 @@ class HeartPlayer:
         self.floor = game.schema.col("scalars", "floor")
         self.turn = game.schema.col("scalars", "turn")
         self.overflow = game.schema.col("scalars", "obs_overflow")
+        self.played = game.schema.col("scalars", "cards_played_this_turn")
         self.fallback = 0
         self.assist_calls = 0
         self.failure_checks = 0
+        self.preserved = 0
 
     @property
     def nodes(self):
@@ -406,13 +417,17 @@ class HeartPlayer:
             # No hidden intent, even in the trial that intervenes before the
             # first warning. The failure check uses three synthetic worlds.
             state = obs["scalars"]
-            eligible = (
-                turn == 1 and not state[17] if assist == "opening" else self.base.candidates(state)
-            )
+            if assist in ("opening", "first_cards", "preserve"):
+                eligible = turn == 1 and not state[17]
+                if assist != "opening":
+                    eligible = eligible and state[self.played] < 2
+            else:
+                eligible = self.base.candidates(state)
             if not eligible or obs["mask"].sum() == 1:
                 return self.base(obs, screen)
-            if assist == "failure":
+            if assist in ("failure", "preserve"):
                 incumbent = self.base(obs, screen)
+            if assist == "failure":
                 self.failure_checks += 1
                 if self.base.failure_if_played(incumbent) is None:
                     return incumbent
@@ -421,6 +436,9 @@ class HeartPlayer:
             self.beam.turns = 4 - turn if turn <= 3 else 2
         action = self.beam.choose()
         if assist and action is not None:
+            if assist == "preserve" and incumbent in self.beam.surviving:
+                self.preserved += int(incumbent != action)
+                return incumbent
             self.failure_checks += 1
             if self.base.failure_if_played(action) is not None:
                 action = None
