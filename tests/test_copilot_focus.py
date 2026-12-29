@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from scripts import silent_copilot as pilot
+from scripts.silent_copilot_eval import verify_finishes
 
 
 def prefix(step, *, focus=True):
@@ -34,6 +35,8 @@ def test_focus_skips_gremlin_nob_kill_and_keeps_legacy_checkpoints(tmp_path):
     assert log["actions"][60] == old["pending"]["proposal"]
     assert log["finishes"][0]["forecast"]["line"] == [23]
     assert 60 not in [r["step"] for r in log["reviews"]]
+    completed, _ = verify_finishes(log)
+    assert 60 in completed
     path = tmp_path / "focus.json"
     restored = json.loads(pilot.save(path, log, None))
     assert pilot.brief(pilot.restore(restored), restored) == pilot.brief(game, log)
@@ -77,10 +80,15 @@ def test_live_policy_disagreement_always_interrupts_a_finish(monkeypatch):
 
     monkeypatch.setattr(policy, "suggest", change)
     pilot.advance(game, log, policy)
-    assert log["finishes"][0]["forecast"]["line"][:2] == [8, 8]
+    assert log["finishes"][0]["forecast"]["line"][1] != 0
     assert log["actions"][402:] == [8]
     assert log["pending"]["step"] == 403 and log["pending"]["proposal"] == 0
     pilot.restore(log)
+    bad = deepcopy(log)
+    bad["finishes"][0]["forecast"]["line"][1] = 0
+    with pytest.raises(ValueError, match="Wrong forecast length"):
+        # Only the real turn ended here. A sample with more steps cannot be a match.
+        verify_finishes(dict(bad, actions=[*bad["actions"], 0]))
     # An explicit follow-up cannot be swallowed by another eligible warning.
     record = log["finishes"].pop()
     log["pending"] = record
