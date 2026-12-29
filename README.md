@@ -28,6 +28,12 @@ python -m scripts.silent_forecast combined --game 2TTPC1D7SUD7M
 python -m scripts.silent_forecast heart --game 4RW3ZZQK0ZKQN
 ```
 
+[第3幕の連続ボスを先読みする実験](experiments/silent-double/README.md)では、2戦目に持ち込むHPとポーションも評価する。`guarded` は既存モデルで勝てる手順が見つかると元の手を維持する。独立した32,768ランで第3幕突破は61件から69件、心臓到達は23件から24件に増えた。心臓撃破は両方とも同じシードの1勝だった。
+
+```sh
+python -m scripts.silent_forecast guarded --game 51WGFLTPAWLD2
+```
+
 ## サイレントの重要な判断だけを Astra に任せる
 
 [途中から再開できる実験用コマンドと判断記録](experiments/silent-copilot/README.md)を追加した。通常の手は既存モデルと先読みで進め、致死の恐れやデッキの軸を決める場面で停止する。A12・A17・A20 の計6ランでは、選択肢が複数ある2,139手のうち1,973手（92.24%）を自動化した。同じシードで比べた心臓撃破は、全自動と Astra 併用のどちらも0/6だった。

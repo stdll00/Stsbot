@@ -28,7 +28,7 @@ from scripts.watcher_archive import trace
 from stsbot.a20.compare import mcnemar
 from stsbot.a20.environment import Runs
 from stsbot.a20.heart import terminal_result
-from stsbot.a20.silent_forecast import MAX_CHOICES, Forecast
+from stsbot.a20.silent_forecast import MAX_CHOICES, DoubleBoss, Forecast
 from stsbot.cli import positive, seed_value
 
 STAGES = (17, 33, 34, 50, 51, 55, 56)
@@ -40,18 +40,27 @@ def check_panel(d, trials, lines):
     size = d.screen_size(trials)
     if len(lines) != len(d.actions) or not 2 <= len(lines) <= MAX_CHOICES:
         raise ValueError("Unpaired actions")
-    for line in lines:
+    for i, line in enumerate(lines):
+        if d.guarded and i and not line:
+            continue
         if not size <= len(line) <= trials:
             raise ValueError("Missing samples")
-        for won, hp, potions in line:
-            if (
-                won not in (0, 1)
-                or hp < 0
-                or (not won and hp)
-                or potions < 0
-                or not all(type(v) is int for v in (won, hp, potions))
-            ):
+        for sample in line:
+            if len(sample) != d.columns or not all(type(v) is int and v >= 0 for v in sample):
                 raise ValueError("Invalid forecast result")
+            won, hp = sample[:2]
+            if won not in (0, 1) or (not won and hp):
+                raise ValueError("Invalid forecast result")
+            if isinstance(d, DoubleBoss):
+                entry_hp, entry_potions = sample[3:]
+                if entry_potions > 5 or (not entry_hp and (won or entry_potions)):
+                    raise ValueError("Invalid second boss entry")
+    if d.guarded and any(x[0] for x in lines[0][:size]):
+        if len(lines[0]) != size or any(lines[1:]):
+            raise ValueError("Unexpected search after an actor win")
+        return 0
+    if not all(lines):
+        raise ValueError("Missing challenger samples")
     keep = d.survivors(np.array([line[:size] for line in lines]), trials)
     for i, line in enumerate(lines):
         full = i in keep and len(keep) > 1
@@ -76,6 +85,7 @@ def audit(plan, obs, i, m, entry, row, counts):
         None,
         route=row["variant"] in ROUTE,
         battle=row["variant"] == "forecast",
+        boss_mode=row["variant"],
     )
     if (
         not d
@@ -304,25 +314,25 @@ def probe_heart(arm, values, entrances, seed, start):
     return result, after, rows
 
 
-def compare(before, after):
+def compare(before, after, metrics=METRICS):
     if before.shape != after.shape:
         raise ValueError("Unpaired inputs")
     gains = (~before & after).sum(0).tolist()
     losses = (before & ~after).sum(0).tolist()
     return {
         name: {"gain": a, "loss": b, "p": float(f"{mcnemar(a, b):.8g}")}
-        for name, a, b in zip(METRICS, gains, losses, strict=True)
+        for name, a, b in zip(metrics, gains, losses, strict=True)
     }
 
 
-def save_report(output, seed, start, games, arms, results, winners):
+def save_report(output, seed, start, games, arms, results, winners, *, metrics=METRICS):
     """Store enough per-start information to recount every paired comparison."""
     output.mkdir(parents=True, exist_ok=True)
-    stages = np.array(["0", *METRICS])
+    stages = np.array(["0", *metrics])
     columns = []
     for name in arms:
         matrix = results[name]
-        if matrix.shape != (games, len(METRICS)) or (matrix[:, 1:] & ~matrix[:, :-1]).any():
+        if matrix.shape != (games, len(metrics)) or (matrix[:, 1:] & ~matrix[:, :-1]).any():
             raise ValueError(f"Inconsistent milestones for {name}")
         columns.append(stages[matrix.sum(axis=1)])
     rows = ["index," + ",".join(arms)]
@@ -337,7 +347,7 @@ def save_report(output, seed, start, games, arms, results, winners):
         "games": games,
         "arms": arms,
         "paired": {
-            a + " -> " + b: compare(results[a], results[b])
+            a + " -> " + b: compare(results[a], results[b], metrics)
             for a, b in itertools.combinations(arms, 2)
         },
     }

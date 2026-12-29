@@ -22,7 +22,7 @@ from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.heart import terminal_result
 from stsbot.a20.heart_value import PRIOR, LearnedBeam, Search, ValueModel
 from stsbot.a20.review import restore
-from stsbot.a20.silent_forecast import MAX_CHOICES, Decision, Forecast
+from stsbot.a20.silent_forecast import BOSS_FLOORS, MAX_CHOICES, Decision, DoubleBoss, Forecast
 from stsbot.a20.student import Student
 from stsbot.a20.tactics import boss_swap
 from stsbot.cli import positive, seed_value
@@ -31,9 +31,10 @@ DATA = Path(__file__).resolve().parents[1] / "experiments" / "silent-forecast"
 CONFIG = config_for("silent")
 DEFAULT_BATCH = 192
 HEART = ("heart", "beam")
-VARIANTS = ("control", "draft", "route", "combined", "forecast", *HEART)
-DRAFT = ("draft", "combined", "forecast", *HEART)
-ROUTE = ("route", "combined", "forecast", *HEART)
+PLANNERS = ("combined", "forecast", *HEART, *BOSS_FLOORS)
+VARIANTS = ("control", "draft", "route", *PLANNERS)
+DRAFT = ("draft", *PLANNERS)
+ROUTE = ("route", *PLANNERS)
 
 
 class Pilot:
@@ -58,6 +59,7 @@ class Pilot:
         self.plan = Forecast(self.game.schema, values)
         self.route = variant in ROUTE
         self.battle = variant == "forecast"
+        self.boss_mode = variant if variant in BOSS_FLOORS else None
         self.heart = None
         self.always_deep = variant == "beam"
         if variant in HEART:
@@ -85,8 +87,12 @@ class Pilot:
             return moves
         idx = np.flatnonzero(many)
         moves[idx], actions, scores = self.rank({k: v[idx] for k, v in obs.items()})
-        if self.battle and real is not None:
-            self.ranks = {idx[j]: (actions[j], scores[j]) for j in np.flatnonzero(real[idx])}
+        if (self.battle or self.boss_mode) and real is not None:
+            needed = real[idx]
+            if self.boss_mode:
+                floors = obs["scalars"][idx, self.guard.s["floor"]]
+                needed &= np.isin(floors, BOSS_FLOORS[self.boss_mode])
+            self.ranks = {idx[j]: (actions[j], scores[j]) for j in np.flatnonzero(needed)}
         self.guard.correct(obs, active, moves, self.student)
         if self.swap:
             for i in np.flatnonzero(many & (obs["scalars"][:, self.rule.kind] == self.neow)):
@@ -107,7 +113,14 @@ class Pilot:
             actions, scores = self.ranks[slot]
             ordered = actions[np.argsort(-scores, kind="stable")]
         return self.plan.decision(
-            obs, slot, prior, ordered, previous, route=self.route, battle=self.battle
+            obs,
+            slot,
+            prior,
+            ordered,
+            previous,
+            route=self.route,
+            battle=self.battle,
+            boss_mode=self.boss_mode,
         )
 
     def heart_screen(self, step, prior, trials):
@@ -201,10 +214,10 @@ class Panel:
     def __init__(self, run: Run, decision: Decision, trials: int):
         self.run = run
         self.decision = decision
-        self.results = np.zeros((len(decision.actions), trials, 3), dtype=np.int32)
+        self.results = np.zeros((len(decision.actions), trials, decision.columns), dtype=np.int32)
         self.trials = trials
         self.first = decision.screen_size(trials)
-        self.keep = list(range(len(decision.actions)))
+        self.keep = [0] if decision.guarded else list(range(len(decision.actions)))
         self.pending = 0
         run.previous = (decision.floor, decision.turn)
 
@@ -226,13 +239,29 @@ class Panel:
         if self.pending:
             return
         d = self.decision
-        if j < self.first and self.first < self.trials:
+        # Screen the actor first. Only pay for alternatives when it has
+        # no sampled win. Reuse exactly the same seeds for their first round.
+        if d.guarded and k == 0 and j < self.first:
+            if self.results[0, : self.first, 0].any():
+                self.record(0, [self.first] + [0] * (len(d.actions) - 1), ready)
+                return
+            self.keep = list(range(1, len(d.actions)))
+            ready.extend(self.tasks())
+            return
+        if j < self.first:
             self.keep = d.survivors(self.results[:, : self.first], self.trials)
-            if len(self.keep) > 1:
+            if self.first < self.trials and len(self.keep) > 1:
                 ready.extend(self.tasks(self.first))
                 return
         pick = self.keep[d.select(self.results[self.keep])] if len(self.keep) > 1 else 0
-        full = self.keep if len(self.keep) > 1 else []
+        counts = [self.first] * len(d.actions)
+        if len(self.keep) > 1:
+            for i in self.keep:
+                counts[i] = self.trials
+        self.record(pick, counts, ready)
+
+    def record(self, pick, counts, ready):
+        d = self.decision
         self.run.forecasts.append(
             {
                 "step": len(self.run.actions),
@@ -241,8 +270,7 @@ class Panel:
                 "choices": list(d.actions),
                 "hp_sensitive": d.hp_sensitive,
                 "results": [
-                    line.tolist() if i in full else line[: self.first].tolist()
-                    for i, line in enumerate(self.results)
+                    line[:n].tolist() for line, n in zip(self.results, counts, strict=True)
                 ],
                 "pick": pick,
             }
@@ -260,6 +288,7 @@ class Runner:
         n = len(self.game.observe()["mask"])
         self.active = np.zeros(n, bool)
         self.real = np.zeros(n, bool)
+        self.awaiting_second = np.zeros(n, bool)
         self.slots = [None] * n
         self.ready = deque()
         self.events = [
@@ -305,11 +334,12 @@ class Runner:
             self.game.env.load_episode(i, ep)
             self.slots[i] = owner
             self.real[i] = isinstance(owner, Run)
+            self.awaiting_second[i] = not self.real[i] and isinstance(owner[0].decision, DoubleBoss)
             self.active[i] = True
             moves[i] = action
 
     def resolve(self, step, done):
-        """Stop at room clearance. A failed branch gets no HP from the autoreset slot."""
+        """Keep double-boss samples alive across the map between the two combats."""
         simulated = self.active & ~self.real
         if not simulated.any():
             return
@@ -320,6 +350,17 @@ class Runner:
         scalars = step["scalars"]
         at_map = scalars[:, self.pilot.rule.kind] == self.pilot.guard.choices["MAP"]
         finished = (won > 0) | (escaped > 0) | at_map
+        if self.awaiting_second.any():
+            # The first victory and the subsequent map are intermediate states.
+            # Only read live slots. A death has already reset the observation.
+            guard = self.pilot.guard
+            entered = self.awaiting_second & ~done & (scalars[:, guard.s["floor"]] == 51)
+            for i in np.flatnonzero(entered):
+                panel, k, j = self.slots[i]
+                panel.results[k, j, 3] = scalars[i, guard.s["hp"]]
+                panel.results[k, j, 4] = np.count_nonzero(step["potions"][i, :, guard.potion_id])
+            self.awaiting_second[entered | done] = False
+            finished &= ~self.awaiting_second
         for i in np.flatnonzero(simulated & (done | finished)):
             panel, k, j = self.slots[i]
             if done[i]:
