@@ -1,0 +1,28 @@
+{
+  "evidence": {
+    "earlier_discoveries": 0,
+    "failed_baseline_searches": 9,
+    "initial_paired_fights": 1
+  },
+  "focus": null,
+  "parent": 0,
+  "penalty": 1.0,
+  "question": "Can one-move rescues and a broader range of hands improve sparse training?",
+  "search": {
+    "advice": 24.0,
+    "blend": 1.0,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.0,
+    "samples": 3,
+    "spread": true,
+    "width": 18
+  },
+  "seeds": [
+    "6752378924713799109",
+    "2159101769208316607",
+    "68288381289656453",
+    "15079199602894467684"
+  ],
+  "substitution_limit": 96
+}

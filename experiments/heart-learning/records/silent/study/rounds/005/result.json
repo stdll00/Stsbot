@@ -1,0 +1,85 @@
+{
+  "dev": {
+    "boss_hp_change": -20.0,
+    "candidate": {
+      "calls": 125,
+      "fallback": 0,
+      "inference_seconds": 8.621812,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 210174,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "common_turn4": 1,
+    "entrances": 4,
+    "gained": 0,
+    "incumbent": {
+      "calls": 137,
+      "fallback": 0,
+      "inference_seconds": 1.034979,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -21.0,
+    "starts": null
+  },
+  "development": "f8b1f5d1e5d7ec93f98159b233e763a6a07cb5379f47b3727464e7bd29b601bb",
+  "development_seconds": 8.97094,
+  "discoveries": 0,
+  "fit_seconds": 0.005175,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "3505dda32ec1cf7467454b497f66fccb1f00ff6bf86d4bc23e5bb6577291cef1",
+  "new_pairs": 0,
+  "offline_nodes": 14056,
+  "proposal": {
+    "back": 1,
+    "focus": "middle",
+    "parent": 0,
+    "penalty": 3.0,
+    "priorities": {
+      "middle": 0.4
+    },
+    "question": "Can an earlier damage race convert survivors into kills?",
+    "search": {
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.65,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "4099403185586723461"
+    ],
+    "width": 72
+  },
+  "reason": "no additional Heart kills",
+  "round": 5,
+  "search_seconds": 2.592852,
+  "single_changes": 0,
+  "teacher": "1f1eff18ab6c5224f85be219a403a163c4e8ad43deda1f3173bc4d7a1d39fcd0",
+  "training": {
+    "features": 43,
+    "fights": 1,
+    "initial_loss": 0.447557,
+    "loss": 0.426803,
+    "pair_accuracy": 0.837838,
+    "pairs": 14
+  }
+}

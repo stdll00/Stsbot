@@ -1,0 +1,22 @@
+{
+  "back": 1,
+  "focus": "middle",
+  "parent": 0,
+  "penalty": 3.0,
+  "priorities": {
+    "middle": 0.4
+  },
+  "question": "Can an earlier damage race convert survivors into kills?",
+  "search": {
+    "blend": 0.5,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.65,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": [
+    "4099403185586723461"
+  ],
+  "width": 72
+}

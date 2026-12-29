@@ -1,0 +1,89 @@
+{
+  "dev": {
+    "boss_hp_change": -20.0,
+    "candidate": {
+      "calls": 135,
+      "fallback": 0,
+      "inference_seconds": 17.217369,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 1,
+        "opening": 2
+      },
+      "nodes": 273151,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 2
+    },
+    "common_turn4": 1,
+    "entrances": 4,
+    "gained": 0,
+    "incumbent": {
+      "calls": 137,
+      "fallback": 0,
+      "inference_seconds": 1.034979,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -21.0,
+    "starts": null
+  },
+  "development": "ad49fb34d6418a6d31adc96346612960fdd1a5df551c3ca3a9a4ca2987102c1e",
+  "development_seconds": 17.689037,
+  "discoveries": 0,
+  "fit_seconds": 0.009183,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "752cd0899599a3060e6bbb01eee1f9f08f0d9134f462e2029c8494ba55bc5edb",
+  "new_pairs": 0,
+  "offline_nodes": 63432,
+  "proposal": {
+    "back": 2,
+    "focus": "finish",
+    "parent": 0,
+    "penalty": 3.0,
+    "priorities": {
+      "finish": 1.0,
+      "middle": 0.4,
+      "opening": 0.428571
+    },
+    "question": "Does planning through the next attack cycle close late fights?",
+    "search": {
+      "blend": 0.5,
+      "depth": 16,
+      "horizon": 3,
+      "pressure": 0.4,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "6752378924713799109",
+      "15079199602894467684"
+    ],
+    "width": 72
+  },
+  "reason": "no additional Heart kills",
+  "round": 1,
+  "search_seconds": 12.359186,
+  "single_changes": 0,
+  "teacher": "f0856216355e0052227925fc9bdb26096b9e5a3a7145d6c31f17340a16fd1055",
+  "training": {
+    "features": 43,
+    "fights": 1,
+    "initial_loss": 0.990321,
+    "loss": 0.98914,
+    "pair_accuracy": 0.7,
+    "pairs": 13
+  }
+}

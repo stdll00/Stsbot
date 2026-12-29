@@ -1,0 +1,84 @@
+{
+  "actions": "61f681cd2be1828832a11a015c5263674e87b4e87e5434c4f427cceeb4cb82c4",
+  "dev": {
+    "boss_hp_change": -14.0,
+    "candidate": {
+      "calls": 110,
+      "fallback": 0,
+      "inference_seconds": 9.569782,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 193313,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "common_turn4": 1,
+    "entrances": 4,
+    "gained": 0,
+    "incumbent": {
+      "calls": 137,
+      "fallback": 0,
+      "inference_seconds": 1.034979,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -20.0,
+    "starts": null
+  },
+  "development": "760e1f446a963e86e75c0adb36ca1cd2557e6e68708e195af81e04eccba5a22c",
+  "development_seconds": 9.96802,
+  "discoveries": 0,
+  "fit_seconds": 0.008959,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "379abc02d3f5156cb7dc33c11b32069c0c91971778bc45044fe5a62e48d0fc21",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "fixed_state_weights": true,
+    "focus": null,
+    "parent": 5,
+    "penalty": 1.0,
+    "question": "Can a learned action preference improve the leader at the same search budget?",
+    "search": {
+      "advice": 32.0,
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.65,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": []
+  },
+  "reason": "no additional Heart kills",
+  "round": 7,
+  "search_seconds": 0.028403,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "actions": {
+      "features": 26,
+      "fights": 2,
+      "initial_loss": 1.386294,
+      "loss": 0.930552,
+      "pairs": 3
+    },
+    "fixed_state_weights": true,
+    "pairs": 0
+  }
+}

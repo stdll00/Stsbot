@@ -211,11 +211,29 @@ def test_replay_alone_is_not_proof_of_a_public_continuation():
 
 def test_sparse_silent_recovery_checks_losing_probes_and_the_public_continuation(monkeypatch):
     from scripts.heart_learning import trials
+    from stsbot.a20 import heart
 
-    monkeypatch.setattr(battles, "battles", battles.Battles("silent"), raising=False)
-    source = next(cohorts.saved("silent"))
+    def stable_actor(obs, screen):
+        # The two Expertise slots on turn 11 have identical model inputs. Different
+        # CPU kernels can give the later slot a one-ULP lead and change the loss.
+        # Fix the test actor's tie rule without relaxing the live replay audit.
+        x = heart.encoder({k: v[None] for k, v in obs.items()})
+        scores = heart.model(x)[0][0]
+        best = scores.argmax()
+        same = (x.ids[0] == x.ids[0, best]).all(1) & (x.moves[0] == x.moves[0, best]).all(1)
+        first = same.nonzero()[0, 0]
+        assert scores[first].isclose(scores[best])
+        return int(x.actions[0, first])
+
+    player = battles.Battles("silent")
+    monkeypatch.setattr(battles, "battles", player, raising=False)
+    monkeypatch.setattr(player, "base", stable_actor)
+    source = next(r for r in cohorts.saved("silent") if r["seed"] == "15079199602894467684")
     case = cohorts.harvest(source)
     assert not case["reference"]["stats"]["win"]
+    recorded = read(FROZEN.parent / "silent/train/reference.jsonl.gz")
+    control = next(r for r in recorded if r["source"]["seed"] == source["seed"])
+    assert case["reference"]["moves"] == control["reference"]["moves"]
     train = {source["seed"]: case}
     history = [
         {
@@ -238,6 +256,9 @@ def test_sparse_silent_recovery_checks_losing_probes_and_the_public_continuation
     row = trials.sweep((case, limit))
     assert trials.teacher_counts([row])["substitutions"] == 5
     assert row["single"]["win"] and row["labels"][0]["alternative"] == "Expertise"
+    stored = read(FROZEN.parent / "silent/study/rounds/003/teacher.jsonl.gz")
+    rescue = next(r for r in stored if r["seed"] == source["seed"])
+    assert row["single"]["moves"] == rescue["single"]["moves"]
     assert audit.check_teacher((source, row)) == 1
     assert audit.check_sweep((case, row, limit, True)) == 5
     assert audit.check_intervention((source, row, None)) == source["seed"]
