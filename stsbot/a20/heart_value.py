@@ -165,6 +165,7 @@ class ValueModel:
     weights: np.ndarray
     search: Search
     actions: dict[str, float] | None = None
+    middle: "ValueModel | None" = None
 
     def __post_init__(self):
         if self.character not in PROFILES:
@@ -175,22 +176,36 @@ class ValueModel:
             self.actions and not np.isfinite(list(self.actions.values())).all()
         ):
             raise ValueError("Inconsistent action preferences")
+        if self.middle and (self.middle.character != self.character or self.middle.middle):
+            raise ValueError("Invalid middle-turn model")
 
     def export(self):
         return {
-            "version": 1,
+            "version": 2 if self.middle else 1,
             "character": self.character,
             "search": self.search.export(),
             "weights": {k: float(v) for k, v in zip(FEATURES, self.weights, strict=True) if v},
             **({"actions": self.actions} if self.actions is not None else {}),
+            **({"middle": self.middle.export()} if self.middle else {}),
         }
 
     @classmethod
     def load(cls, record):
-        if record["version"] != 1 or not record["weights"].keys() <= set(FEATURES):
+        middle = record.get("middle")
+        if (
+            record["version"] != (2 if middle is not None else 1)
+            or not record["weights"].keys() <= set(FEATURES)
+            or (middle is not None and middle.get("version") != 1)
+        ):
             raise ValueError("Unknown Heart model format")
         weights = np.array([record["weights"].get(k, 0) for k in FEATURES], dtype=float)
-        return cls(record["character"], weights, Search(**record["search"]), record.get("actions"))
+        return cls(
+            record["character"],
+            weights,
+            Search(**record["search"]),
+            record.get("actions"),
+            cls.load(middle) if middle is not None else None,
+        )
 
 
 class LearnedBeam(HeartBeam):
@@ -207,9 +222,17 @@ class LearnedBeam(HeartBeam):
         self.trials = model.search.samples
         self.depth = model.search.depth
         self.carry_width = max(1, self.width // 2)
+        self.middle = LearnedBeam(game, model.middle) if model.middle else None
 
     def choose(self):
         turn = int(self.game.observe()["scalars"][0, 9])
+        # Only the current, visible turn can switch policies. Simulated turns
+        # inside either search keep that search's own ranking and budget.
+        if self.middle and 4 <= turn <= 6:
+            before = self.middle.nodes
+            action = self.middle.choose()
+            self.nodes += self.middle.nodes - before
+            return action
         self.turns = 4 - turn if turn <= 3 else self.model.search.horizon
         return super().choose()
 

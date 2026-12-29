@@ -67,6 +67,16 @@ def directory(root, index):
     return root / "rounds" / f"{index:03d}"
 
 
+def specialist(root, proposal):
+    if "middle_round" in proposal:
+        return ValueModel.load(read(directory(root, proposal["middle_round"]) / "model.json"))
+    return None
+
+
+def learns_actions(proposal):
+    return proposal["search"].get("advice") and "middle_round" not in proposal
+
+
 def review(root, history, result):
     previous = leader(history)
     control = prior = None
@@ -107,7 +117,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         raise ValueError("Teacher rows do not match selected training seeds")
     evidence.extend(rows)
     forks = None
-    if proposal["search"].get("advice"):
+    if learns_actions(proposal):
         tasks = teacher.action_jobs(train, evidence, proposal)
         forks = cached(pool, teacher.action_pairs, tasks, root / "forks")
         commit(folder / "actions.jsonl.gz", forks)
@@ -122,6 +132,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         parent=ValueModel.load(parent) if parent else None,
         forks=forks,
         fixed=proposal.get("fixed_state_weights", False),
+        middle=specialist(root, proposal),
     )
     fit_seconds = time.perf_counter() - start
     record = model.export()
@@ -234,7 +245,7 @@ def run(
                     or result["model"] != digest(read(folder / "model.json"))
                     or result["development"] != digest(read(folder / "development.jsonl.gz"))
                     or (
-                        proposal["search"].get("advice")
+                        learns_actions(proposal)
                         and result["actions"] != digest(read(folder / "actions.jsonl.gz"))
                     )
                 ):

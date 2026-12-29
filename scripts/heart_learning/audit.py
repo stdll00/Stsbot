@@ -132,7 +132,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
                 verified = list(pool.map(check_intervention, intervention_jobs))
                 print("verified public continuations", len(verified), flush=True)
         forks = None
-        if saved.search.advice:
+        if trials.learns_actions(proposal):
             jobs = teacher.action_jobs(train, evidence, proposal)
             forks = list(pool.map(teacher.action_pairs, jobs))
             if forks != read(folder / "actions.jsonl.gz") or result["actions"] != digest(forks):
@@ -146,6 +146,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
             parent=parent,
             forks=forks,
             fixed=proposal.get("fixed_state_weights", False),
+            middle=trials.specialist(root, proposal),
         )
         if (
             not np.allclose(learned.weights, saved.weights, atol=1e-5)
@@ -153,6 +154,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
             or stats.get("actions", {}).get("pairs")
             != result["training"].get("actions", {}).get("pairs")
             or saved.character != character
+            or learned.export().get("middle") != record.get("middle")
             or record["search"] != proposal["search"]
             or learned.actions is not None
             and (

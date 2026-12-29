@@ -166,6 +166,54 @@ def confirmed_preference(train, history, batch):
     }
 
 
+def middle_policy(history):
+    """Try a specialist only when better middle survival cost wins in the opening."""
+    if len(history) < 12 or any("middle_round" in r["proposal"] for r in history):
+        return None
+    best = leader(history)
+    champion = best["dev"]["candidate"]
+    reached = champion["turn4"]
+    if not reached:
+        return None
+    losses = champion["losses"].get("middle", 0)
+    options = []
+    for result in history:
+        arm = result["dev"]["candidate"]
+        # A smaller absolute number of deaths can just mean fewer entrants.
+        at_risk = arm["turn4"]
+        if not 0 < at_risk < reached or result["dev"]["net"] <= 0:
+            continue
+        missed = arm["losses"].get("middle", 0)
+        if missed * reached < losses * at_risk:
+            options.append(result)
+    if not options:
+        return None
+
+    def rank(result):
+        arm = result["dev"]["candidate"]
+        return arm["losses"].get("middle", 0) / arm["turn4"], -arm["kills"], arm["nodes"]
+
+    other = min(options, key=rank)
+    alternative = other["dev"]["candidate"]
+    return {
+        "question": "Can a middle-turn specialist preserve the leader's opening and finish?",
+        "evidence": {
+            "leader": {"turn4": reached, "middle_deaths": losses},
+            "specialist": {
+                "turn4": alternative["turn4"],
+                "middle_deaths": alternative["losses"].get("middle", 0),
+            },
+        },
+        "parent": best["round"],
+        "middle_round": other["round"],
+        "fixed_state_weights": True,
+        "focus": None,
+        "search": best["proposal"]["search"],
+        "penalty": 1.0,
+        "seeds": [],
+    }
+
+
 def propose(train, history, used, batch):
     """Prioritize recoverable losses. Never read validation/final cases here."""
     if not history:
@@ -176,7 +224,9 @@ def propose(train, history, used, batch):
             "penalty": 1.0,
             "seeds": [],
         }
-    comparison = controlled(history) or confirmed_preference(train, history, batch)
+    comparison = (
+        controlled(history) or confirmed_preference(train, history, batch) or middle_policy(history)
+    )
     if comparison:
         return comparison
     best = leader(history)

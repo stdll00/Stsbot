@@ -8,10 +8,18 @@ from scripts.heart_learning import audit, battles, controls, interventions, teac
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
-from scripts.heart_learning.research import confirmed_preference, diagnose, lesson, propose, verdict
+from scripts.heart_learning.research import (
+    confirmed_preference,
+    diagnose,
+    lesson,
+    middle_policy,
+    propose,
+    verdict,
+)
 from scripts.heart_learning.trials import commit, run
 from scripts.verify_watcher_lines import DATA, records
 from scripts.watcher_coverage import sources
+from stsbot.a20.heart_beam import HeartBeam
 from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueModel, features, score
 from stsbot.a20.review import restore
 
@@ -200,6 +208,54 @@ def test_actions_are_learned_at_the_public_fork_and_can_be_ablated(case):
     row["labels"][0]["step"] = 2
     with pytest.raises(ValueError, match="fork"):
         teacher.action_pairs((case["source"], row))
+
+
+def test_middle_comparison_conditions_on_reaching_turn_four():
+    study = FROZEN / "study/rounds"
+    history = [read(study / f"{i:03d}/result.json") for i in range(9)]
+    for i in range(9, 12):
+        history.append(dict(deepcopy(history[0]), round=i))
+    for i, trial in enumerate(history):
+        if i != 6:
+            trial["dev"]["net"] = 0
+    other = history[10]["dev"]
+    other["net"] = 12
+    other["candidate"].update(turn4=160, kills=27, losses={"middle": 126})
+    assert middle_policy(history) is None
+    other["candidate"]["turn4"] = 181
+    proposal = middle_policy(history)
+    assert proposal["parent"] == 6 and proposal["middle_round"] == 10
+    assert proposal["evidence"]["specialist"] == {"turn4": 181, "middle_deaths": 126}
+    assert not proposal["seeds"] and middle_policy([*history, {"proposal": proposal}]) is None
+
+
+def test_middle_model_uses_visible_turn_and_counts_both_searches(monkeypatch, case):
+    game = battles.battles.game
+    main = ValueModel("watcher", PRIOR + 1, Search(width=4))
+    middle = ValueModel("watcher", PRIOR - 1, Search(width=8, advice=7), {"damage": 1})
+    model, _ = fit([], "watcher", main.search, parent=main, fixed=True, middle=middle)
+    assert model.export()["version"] == 2
+    assert ValueModel.load(model.export()).export() == model.export()
+    control = ValueModel.load(controls.untrained(model.export()))
+    for arm in (control, control.middle):
+        assert np.array_equal(arm.weights, PRIOR) and not arm.actions
+    with pytest.raises(ValueError, match="middle-turn"):
+        ValueModel("watcher", PRIOR, Search(), middle=model)
+    with pytest.raises(ValueError, match="middle-turn"):
+        ValueModel("defect", PRIOR, Search(), middle=main)
+    beam = LearnedBeam(game, model)
+    state = np.zeros((1, 68), dtype=int)
+
+    def choose(self):
+        self.nodes += self.width
+        return self.width
+
+    monkeypatch.setattr(game, "observe", lambda: {"scalars": state})
+    monkeypatch.setattr(HeartBeam, "choose", choose)
+    for t in (1, 3, 4, 5, 6, 7):
+        state[0, 9] = t
+        assert beam.choose() == (8 if 4 <= t <= 6 else 4)
+    assert beam.nodes == 36
 
 
 def test_frozen_state_and_action_comparisons_follow_the_development_history():

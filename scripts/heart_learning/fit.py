@@ -1,6 +1,7 @@
 """Fit a regularized paired ranking model on public state differences."""
 
 from collections import Counter
+from dataclasses import replace
 
 import numpy as np
 import torch
@@ -82,19 +83,34 @@ def fit_actions(forks, focus, penalty, parent):
     }
 
 
-def fit(rows, character, search, *, focus=None, penalty=1.0, parent=None, forks=None, fixed=False):
+def fit(
+    rows,
+    character,
+    search,
+    *,
+    focus=None,
+    penalty=1.0,
+    parent=None,
+    forks=None,
+    fixed=False,
+    middle=None,
+):
     """Bradley-Terry preference likelihood, with a prior for rare features.
 
     Continue from the parent, retaining earlier examples so a newly discovered
     path cannot erase the evidence for earlier decisions.
     """
+    if middle is not None:
+        if not fixed or parent is None or parent.character != character or parent.search != search:
+            raise ValueError("A phase comparison requires the unchanged parent")
+        return replace(parent, middle=middle), {"fixed_state_weights": True, "pairs": 0}
     actions, extra = None, {}
     if search.advice:
         actions, extra["actions"] = fit_actions(forks or [], focus, penalty, parent)
     if fixed:
         if not parent or parent.character != character:
             raise ValueError("Missing state evaluation for controlled comparison")
-        return ValueModel(character, parent.weights.copy(), search, actions), {
+        return ValueModel(character, parent.weights.copy(), search, actions, parent.middle), {
             "fixed_state_weights": True,
             "pairs": 0,
             **extra,
@@ -125,7 +141,7 @@ def fit(rows, character, search, *, focus=None, penalty=1.0, parent=None, forks=
         raise ValueError("Fitting did not converge")
     weights = initial.copy()
     weights[active] = (prior + scale * offset).detach().numpy()
-    model = ValueModel(character, weights, search, actions)
+    model = ValueModel(character, weights, search, actions, parent.middle if parent else None)
     return model, {
         **extra,
         "fights": len({r["seed"] for r in rows if r["pairs"]}),

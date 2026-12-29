@@ -15,7 +15,10 @@ def untrained(record):
     # Same width, shuffles, lookahead, diversity and score blending. Restore the
     # untrained state weights and set every learned action preference to zero.
     model = ValueModel.load(record)
-    return replace(model, weights=PRIOR, actions={} if model.search.advice else None).export()
+    middle = ValueModel.load(untrained(record["middle"])) if model.middle else None
+    return replace(
+        model, weights=PRIOR, actions={} if model.search.advice else None, middle=middle
+    ).export()
 
 
 def sample(folder, policy, cases, workers):
