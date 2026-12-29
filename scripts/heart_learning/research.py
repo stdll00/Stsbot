@@ -427,6 +427,61 @@ def reserve_openings(train, history):
     }
 
 
+def regularization_trial(history):
+    """Reprice certified paths with the same search, then change only regularization."""
+    latest = history[-1]
+    prior = latest["proposal"]
+    if prior.get("study_penalty"):
+        comparison = latest["training"]["regularization"]
+        options = comparison["choices"]
+        control = next(row for row in options if row["penalty"] == prior["penalty"])
+        better = [
+            row
+            for row in options
+            if row["accuracy"] >= control["accuracy"]
+            and all(a < b for a, b in zip(row["fold_losses"], control["fold_losses"], strict=True))
+        ]
+        if not better:
+            return None
+        best = min(better, key=lambda row: (row["loss"], -row["accuracy"]))
+        return {
+            "question": "Does better ranking on every training fold improve public Heart kills?",
+            "evidence": {"fights": comparison["fights"], "before": control, "after": best},
+            "parent": latest["round"],
+            "focus": None,
+            "endings": True,
+            "search": prior["search"],
+            "penalty": best["penalty"],
+            "seeds": [],
+        }
+    if not prior.get("certify") or not latest.get("new_pairs"):
+        return None
+    parent = leader(
+        [
+            r
+            for r in history
+            if r["proposal"].get("endings")
+            and not r["proposal"].get("split_values")
+            and not r["proposal"]["search"].get("advice")
+            and "middle_round" not in r["proposal"]
+        ]
+    )
+    # A search-only leader inherited the weights and has no fit count of its own.
+    if not parent or max(r.get("training", {}).get("fights", 0) for r in history) < 5:
+        return None
+    return {
+        "question": "Do the newly certified paths improve the public state evaluation?",
+        "evidence": {"verified": latest["rechecked"], "pairs": latest["new_pairs"]},
+        "parent": parent["round"],
+        "focus": None,
+        "endings": True,
+        "study_penalty": True,
+        "search": parent["proposal"]["search"],
+        "penalty": 1.0,
+        "seeds": [],
+    }
+
+
 def training_rescues(train):
     for case in train.values():
         search = case.get("search", {})
@@ -674,6 +729,7 @@ def propose(train, history, used, batch, *, character="watcher"):
         or closing_states(history)
         or restrict_actions(history)
         or (reserve_openings(train, history) if character == "watcher" else None)
+        or (regularization_trial(history) if character == "watcher" else None)
     )
     if comparison:
         if character == "ironclad":

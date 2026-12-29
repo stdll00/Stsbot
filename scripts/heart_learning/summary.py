@@ -56,6 +56,8 @@ def outcomes(report, *, development_starts=None):
         summary["ci95_pp"] = report["ci95_pp"]
     if "wall_seconds" in report:
         summary["wall_seconds"] = report["wall_seconds"]
+    if "reused" in report:
+        summary["reused"] = report["reused"]
     return summary
 
 
@@ -213,6 +215,11 @@ def study(root, through, development_starts=None):
                     else {}
                 ),
                 "fit_seconds": result["fit_seconds"],
+                **(
+                    {"regularization": result["training"]["regularization"]}
+                    if "regularization" in result["training"]
+                    else {}
+                ),
                 "development_seconds": result["development_seconds"],
                 "development": outcomes(result["dev"], development_starts=development_starts),
                 "lesson": read(folder / "lesson.json"),

@@ -109,12 +109,17 @@ def fit(
     fixed=False,
     middle=None,
     partial_rows=None,
+    study_penalty=False,
 ):
     """Bradley-Terry preference likelihood, with a prior for rare features.
 
     Continue from the parent, retaining earlier examples so a newly discovered
     path cannot erase the evidence for earlier decisions.
     """
+    if study_penalty and (
+        fixed or focus or partial_rows is not None or search.advice or penalty != 1
+    ):
+        raise ValueError("Regularization comparisons require the pooled state model")
     if fixed and partial_rows is not None:
         raise ValueError("Cannot fit within-turn weights in a fixed comparison")
     if middle is not None:
@@ -144,6 +149,8 @@ def fit(
             initial = previous = PRIOR
         partial, extra["partial"] = fit_states(partial_rows, focus, penalty, previous)
     weights, stats = fit_states(rows, focus, penalty, initial)
+    if study_penalty:
+        extra["regularization"] = compare_penalties(rows)
     model = ValueModel(
         character, weights, search, actions, parent.middle if parent else None, partial
     )
@@ -186,6 +193,46 @@ def fit_states(rows, focus, penalty, initial=PRIOR):
     }
 
 
+def partitions(seeds, folds=5):
+    ordered = sorted(set(seeds), key=lambda s: digest(["split", s]))
+    return {s: i % folds for i, s in enumerate(ordered)}
+
+
+def compare_penalties(rows):
+    """Estimate pair loss on training fights withheld together across all their paths."""
+    rows = [r for r in rows if r["pairs"]]
+    folds = 5
+    fold = partitions((r["seed"] for r in rows), folds)
+    if len(fold) < folds:
+        raise ValueError("Insufficient distinct training fights")
+    grid = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0)
+    totals = {penalty: np.zeros(3) for penalty in grid}
+    losses = {penalty: [] for penalty in grid}
+    for i in range(folds):
+        train = [r for r in rows if fold[r["seed"]] != i]
+        x, w = matrix([r for r in rows if fold[r["seed"]] == i], None)
+        for penalty in grid:
+            fitted, _ = fit_states(train, None, penalty)
+            odds = x @ fitted / 100
+            loss = w @ np.logaddexp(0, -odds)
+            totals[penalty] += [w.sum(), loss, w @ (odds > 0)]
+            losses[penalty].append(round(float(loss / w.sum()), 5))
+    return {
+        "folds": folds,
+        "fights": len(fold),
+        "pairs": sum(len(r["pairs"]) for r in rows),
+        "choices": [
+            {
+                "penalty": penalty,
+                "loss": round(float(loss / n), 5),
+                "accuracy": round(float(correct / n), 6),
+                "fold_losses": losses[penalty],
+            }
+            for penalty, (n, loss, correct) in totals.items()
+        ],
+    }
+
+
 def compare_targets(starts, endings):
     """Compare held-out pair rankings within training. Keep an entire fight in one fold."""
     groups = {
@@ -193,9 +240,8 @@ def compare_targets(starts, endings):
         "endings": [r for r in endings if r["pairs"]],
     }
     seeds = {r["seed"] for group in groups.values() for r in group}
-    ordered = sorted(seeds, key=lambda s: digest(["split", s]))
     folds = 5
-    fold = {s: i % folds for i, s in enumerate(ordered)}
+    fold = partitions(seeds, folds)
     if any(len({fold[r["seed"]] for r in rows}) < folds for rows in groups.values()):
         return None
     results = {"folds": folds, "fights": len(fold)}

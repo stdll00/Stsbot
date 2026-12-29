@@ -363,6 +363,7 @@ def fitted(folder, character, proposal, evidence, parent, forks, middle, *, part
         fixed=proposal.get("fixed_state_weights", False),
         middle=middle,
         partial_rows=partial_rows,
+        study_penalty=proposal.get("study_penalty", False),
     )
     seconds = round(time.perf_counter() - start, 6)
     record = model.export()

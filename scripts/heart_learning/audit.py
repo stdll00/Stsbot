@@ -360,6 +360,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
                 fixed=proposal.get("fixed_state_weights", False),
                 middle=trials.specialist(root, proposal),
                 partial_rows=endings if split else None,
+                study_penalty=proposal.get("study_penalty", False),
             )
         if (
             not np.allclose(learned.weights, saved.weights, atol=1e-5)
@@ -371,6 +372,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
             or stats.get("partial", {}).get("pairs")
             != result["training"].get("partial", {}).get("pairs")
             or stats["pairs"] != result["training"]["pairs"]
+            or stats.get("regularization") != result["training"].get("regularization")
             or stats.get("actions", {}).get("pairs")
             != result["training"].get("actions", {}).get("pairs")
             or saved.character != character

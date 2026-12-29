@@ -639,6 +639,51 @@ def test_untrained_comparison_uses_the_same_cases_in_order():
         controls.match(control[:1], pairs)
 
 
+def test_untrained_extension_reuses_only_the_exact_development_prefix(tmp_path, monkeypatch):
+    pairs = [pair(42, False, True), pair(43, False, False)]
+    cases = [{"index": r["index"], "seed": r["seed"]} for r in pairs]
+    rows = [dict(r, arms=[r["arms"][0]]) for r in pairs]
+    model = ValueModel("silent", PRIOR, Search()).export()
+    policy = controls.untrained(model)
+    frozen = {"models": [None, model]}
+    old = tmp_path / "001/controls/development"
+    write(old / "control.json", {"model": policy, "sources": digest(cases[:1])})
+    write(old / "predictions.jsonl.gz", rows[:1])
+    write(old / "report.json", summarize(pairs[:1]))
+    dest = tmp_path / "002/controls/development"
+    assert not controls.development_prefix(dest, {}, cases, 1)
+    with pytest.raises(ValueError, match="sources"):
+        controls.development_prefix(dest, policy, cases[::-1], 1)
+    for split in ("validation", "final"):
+        with pytest.raises(ValueError, match="earlier development"):
+            controls.development_prefix(dest.with_name(split), policy, cases, 1)
+    with pytest.raises(ValueError, match="earlier development"):
+        controls.development_prefix(dest, policy, cases, 2)
+
+    class Inline:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def map(self, function, jobs):
+            assert jobs == [(cases[1], [policy])]
+            return iter(rows[1:])
+
+    monkeypatch.setattr(controls, "ProcessPoolExecutor", Inline)
+    assert controls.sample(dest, policy, cases, 1, previous=1) == rows
+    matched, report = controls.check(dest, frozen, cases, pairs, None)
+    assert matched == pairs
+    assert report["reused"] == {"cycle": 1, "entrances": 1}
+    write(dest / "predictions.jsonl.gz", [dict(rows[0], arms=[pairs[0]["arms"][1]]), rows[1]])
+    with pytest.raises(ValueError, match="prefix"):
+        controls.check(dest, frozen, cases, pairs, None)
+
+
 def test_summary_keeps_start_exposure_and_conditional_rates_distinct():
     stats = summarize([pair(1, False, True), pair(2, False, False)], starts=100)
     stats["cohort"] = {"reached": {"17": 70, "56": 2}, "calls": 2000, "seconds": 10}

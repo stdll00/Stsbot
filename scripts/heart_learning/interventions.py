@@ -106,6 +106,15 @@ def evaluate(study, train, frozen, destination, workers):
         },
     )
     target = destination / "retention.jsonl.gz"
+    if not target.exists() and frozen["attempt"] > 1:
+        # An extension may change only the development cohort. Never rerun
+        # identical training interventions. Still replay the saved evidence.
+        previous = destination.parents[1] / f"{frozen['attempt'] - 1:03d}/interventions"
+        old = previous / "retention.jsonl.gz"
+        if old.is_file():
+            binding = read(previous / "binding.json")
+            if binding["sources"] == digest(inputs) and binding["models"] == policies:
+                write(target, read(old))
     if not target.exists():
         with ProcessPoolExecutor(
             workers, initializer=battles.setup, initargs=(candidate["character"],)

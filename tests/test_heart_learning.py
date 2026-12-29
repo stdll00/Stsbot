@@ -448,6 +448,12 @@ def test_two_silent_choices_at_forced_prefixes_are_not_a_natural_win(tmp_path):
         assert arm["chose_alternative"] and arm["second"]["chose_alternative"]
         assert not arm["reached"] and not arm["second"]["reached"]
         assert not arm["full"]["stats"]["win"]
+    for name in ("binding.json", "retention.jsonl.gz"):
+        write(tmp_path / "002/interventions" / name, read(saved / name))
+    reused = interventions.evaluate(
+        root / "study", train, dict(frozen, attempt=3), tmp_path / "003/interventions", 1
+    )
+    assert reused == rows
     write(tmp_path / "binding.json", read(saved / "binding.json"))
     row["arms"][1]["second"]["reached"] = True
     write(tmp_path / "retention.jsonl.gz", rows)
@@ -687,6 +693,51 @@ def test_two_rankings_train_on_disjoint_fights_and_must_both_improve():
     assert not split_source([*history, dict(more, proposal=proposal)], "watcher")
     scores["starts"]["separate"] = scores["starts"]["pooled"]
     assert separate_targets(history, source, scores) is None
+
+
+def test_regularization_requires_consistent_gain_across_fights_and_unchanged_search():
+    from scripts.heart_learning.fit import compare_penalties
+    from scripts.heart_learning.research import regularization_trial
+
+    rows = [{"seed": str(i), "pairs": [[2, [[0, 25]]]]} for i in range(10)]
+    with pytest.raises(ValueError, match="distinct training"):
+        compare_penalties(rows[:4] * 8)
+    with pytest.raises(ValueError, match="pooled"):
+        fit(rows, "watcher", Search(), study_penalty=True, focus="middle")
+    parent = {
+        "round": 0,
+        "proposal": {"search": Search().export(), "endings": True},
+        "dev": {"net": 5, "candidate": {"nodes": 125}},
+        "training": {"fights": 10},
+    }
+    certified = {
+        "round": 1,
+        "proposal": {"certify": True},
+        "new_pairs": 8,
+        "rechecked": 4,
+    }
+    assert regularization_trial([parent]) is None
+    assert regularization_trial([parent, dict(certified, new_pairs=0)]) is None
+    proposal = regularization_trial([parent, certified])
+    assert proposal["study_penalty"] and proposal["parent"] == 0
+    fixed = dict(parent, training={"fixed_state_weights": True}, round=1)
+    fixed["dev"] = {"net": 6, "candidate": {"nodes": 150}}
+    assert regularization_trial([parent, fixed, certified])["parent"] == 1
+    _, stats = fit(rows + rows[:2], "watcher", Search(), study_penalty=True)
+    scan = stats["regularization"]
+    assert (scan["fights"], scan["folds"], scan["pairs"]) == (10, 5, 12)
+    assert scan["choices"] == compare_penalties(rows[::-1])["choices"]
+    trial = {"round": 2, "proposal": proposal, "training": stats}
+    follow = regularization_trial([parent, certified, trial])
+    assert follow["parent"] == 2 and follow["search"] == parent["proposal"]["search"]
+    assert follow["penalty"] == 0.01 and not follow["seeds"]
+    assert regularization_trial([trial, {"proposal": follow}]) is None
+    for option in scan["choices"]:
+        if option["penalty"] == 0.01:
+            option["accuracy"] = 0
+        elif option["penalty"] != 1:
+            option["fold_losses"][0] = 100
+    assert regularization_trial([parent, certified, trial]) is None
 
 
 def test_within_turn_weights_apply_only_during_expansion(case):

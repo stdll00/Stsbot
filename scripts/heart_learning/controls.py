@@ -24,17 +24,46 @@ def untrained(record):
     ).export()
 
 
-def sample(folder, policy, cases, workers):
+def development_prefix(folder, policy, cases, cycle):
+    """Only earlier development predictions for the exact same policy can be reused."""
+    if folder.name != "development" or not 0 < cycle < int(folder.parents[1].name):
+        raise ValueError("Expected an earlier development control")
+    previous = folder.parents[2] / f"{cycle:03d}/controls/development"
+    if not (previous / "report.json").exists():
+        return []
+    binding = read(previous / "control.json")
+    if binding["model"] != policy:
+        return []
+    rows = read(previous / "predictions.jsonl.gz")
+    sources = cases[: len(rows)]
+    if binding["sources"] != digest(sources) or len(rows) != len(sources):
+        raise ValueError("Different development sources for the untrained control")
+    if any(
+        (r["seed"], r["index"]) != (s["seed"], s["index"]) or len(r["arms"]) != 1
+        for r, s in zip(rows, sources, strict=True)
+    ):
+        raise ValueError("Different development predictions")
+    return rows
+
+
+def sample(folder, policy, cases, workers, *, previous=0):
     trials.commit(folder / "control.json", {"model": policy, "sources": digest(cases)})
     path = folder / "predictions.jsonl.gz"
     if not path.exists():
-        jobs = [(source, [policy]) for source in cases]
+        rows = []
+        reuse = {}
+        for cycle in range(previous, 0, -1):
+            rows = development_prefix(folder, policy, cases, cycle)
+            if rows:
+                reuse = {"reused": {"cycle": cycle, "entrances": len(rows)}}
+                break
+        jobs = [(source, [policy]) for source in cases[len(rows) :]]
         timer = Elapsed(folder / "comparison-time.json")
         with ProcessPoolExecutor(
             workers, initializer=battles.setup, initargs=(policy["character"],)
         ) as pool:
-            rows = trials.cached(pool, battles.compare, jobs, folder / "public", timer=timer)
-        write(folder / "time.json", {"seconds": timer.checkpoint(done=True)})
+            rows.extend(trials.cached(pool, battles.compare, jobs, folder / "public", timer=timer))
+        write(folder / "time.json", {"seconds": timer.checkpoint(done=True), **reuse})
         write(path, rows)
     return read(path)
 
@@ -80,12 +109,20 @@ def check(folder, frozen, cases, pairs, starts):
     policy = untrained(frozen["models"][1])
     if read(folder / "control.json") != {"model": policy, "sources": digest(cases)}:
         raise ValueError("Different untrained model")
-    rows = match(read(folder / "predictions.jsonl.gz"), pairs)
+    predictions = read(folder / "predictions.jsonl.gz")
+    rows = match(predictions, pairs)
     report = summarize(rows, starts=starts)
+    timing = read(folder / "time.json")
+    if "reused" in timing:
+        reuse = timing["reused"]
+        prefix = development_prefix(folder, policy, cases, reuse["cycle"])
+        if not prefix or len(prefix) != reuse["entrances"] or prefix != predictions[: len(prefix)]:
+            raise ValueError("Changed untrained development prefix")
+        report["reused"] = reuse
     report.update(
         selection=digest(frozen),
         pairs=digest(rows),
-        wall_seconds=read(folder / "time.json")["seconds"],
+        wall_seconds=timing["seconds"],
     )
     return rows, report
 
@@ -101,7 +138,7 @@ def evaluate(root, character, dev, attempt, workers):
             continue
         dest = folder / "controls" / split
         cases, paired, starts = sources(root, folder, frozen, split, dev)
-        sample(dest, policy, cases, workers)
+        sample(dest, policy, cases, workers, previous=attempt - 1 if split == "development" else 0)
         rows, report = check(dest, frozen, cases, paired, starts)
         release.replay_pairs(battles.Battles(character), cases, rows)
         trials.commit(dest / "report.json", report)
