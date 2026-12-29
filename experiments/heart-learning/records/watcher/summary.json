@@ -9,7 +9,10 @@
     5,
     6,
     7,
-    8
+    8,
+    9,
+    10,
+    11
   ],
   "character": "watcher",
   "releases": [
@@ -203,6 +206,60 @@
       "seed": "16981547235439407443",
       "step": 26,
       "turn": 5
+    },
+    {
+      "alternative": "Apotheosis",
+      "parent": 6,
+      "prior": "Purity",
+      "round": 9,
+      "seed": "6976835985045142377",
+      "step": 1,
+      "turn": 1
+    },
+    {
+      "alternative": "Finesse",
+      "parent": 6,
+      "prior": "CarveReality>CorruptHeart",
+      "round": 9,
+      "seed": "5042646460649702597",
+      "step": 34,
+      "turn": 6
+    },
+    {
+      "alternative": "SandsOfTime>CorruptHeart",
+      "parent": 6,
+      "prior": "FearNoEvil>CorruptHeart",
+      "round": 9,
+      "seed": "15923074144907662270",
+      "step": 41,
+      "turn": 8
+    },
+    {
+      "alternative": "CONFIRM",
+      "parent": 6,
+      "prior": "Eruption",
+      "round": 9,
+      "seed": "1593091114717504059",
+      "step": 32,
+      "turn": 5
+    },
+    {
+      "alternative": "Wallop+>CorruptHeart",
+      "parent": 6,
+      "prior": "Scrawl+",
+      "round": 10,
+      "seed": "14714853062280242303",
+      "step": 14,
+      "turn": 3
+    },
+    {
+      "alternative": "Insight",
+      "parent": 6,
+      "prior": "Wallop+>CorruptHeart",
+      "round": 11,
+      "seed": "2485673536557625659",
+      "step": 24,
+      "turn": 4
     }
   ],
   "rounds": [
@@ -853,6 +910,222 @@
       "training_policy_calls": 0,
       "training_policy_nodes": 0,
       "training_policy_seconds": 0
+    },
+    {
+      "development": {
+        "candidate": {
+          "calls": 9683,
+          "inference_seconds": 3585.544648,
+          "kills": 21,
+          "nodes": 75128604,
+          "nodes_per_call": 7758.814830114634,
+          "per_entrance": 0.056451612903225805,
+          "per_start": 0.00016021728515625,
+          "turn4": 190,
+          "turn4_per_entrance": 0.510752688172043
+        },
+        "entrance_rate": 0.002838134765625,
+        "gained": 13,
+        "heart_entrances": 372,
+        "incumbent": {
+          "calls": 9097,
+          "inference_seconds": null,
+          "kills": 15,
+          "nodes": 14833374,
+          "nodes_per_call": 1630.578652302957,
+          "per_entrance": 0.04032258064516129,
+          "per_start": 0.00011444091796875,
+          "turn4": 182,
+          "turn4_per_entrance": 0.489247311827957
+        },
+        "lost": 7,
+        "net": 6,
+        "node_ratio": 5.064835822247858,
+        "paired_p": 0.26317596435546875,
+        "starts": 131072
+      },
+      "development_seconds": 1214.849628,
+      "discoveries": 19,
+      "fit_seconds": 2.153002,
+      "lesson": {
+        "additional_fights": 44,
+        "additional_nodes": 3330050,
+        "against_round": 6,
+        "boss_hp_change": 0.06666666666666667,
+        "common_turn4": 180,
+        "extra_nodes_per_kill": null,
+        "gained": 7,
+        "loss_change": {
+          "finish": 9,
+          "middle": -4,
+          "opening": 2
+        },
+        "lost": 14,
+        "net": -7,
+        "new_state_pairs": 201,
+        "outcome": "fewer fights survived the first attack cycle",
+        "player_hp_change": -0.35,
+        "question": "Does planning through the next attack cycle close late fights?",
+        "round": 9,
+        "single_changes": 4,
+        "turn4_change": -2
+      },
+      "model": "8295c047ec0f50ac74e2f4f1a26794ceebac92570e2c8e75ebb89836043546da",
+      "new_pairs": 201,
+      "offline_nodes": 770076,
+      "parent": 6,
+      "question": "Does planning through the next attack cycle close late fights?",
+      "round": 9,
+      "search_seconds": 753.100604,
+      "single_changes": 4,
+      "training_fights": 44,
+      "training_policy_calls": 2496,
+      "training_policy_nodes": 19295055,
+      "training_policy_seconds": 2125.388685
+    },
+    {
+      "development": {
+        "candidate": {
+          "calls": 9616,
+          "inference_seconds": 3481.771787,
+          "kills": 27,
+          "nodes": 69578257,
+          "nodes_per_call": 7235.675644758736,
+          "per_entrance": 0.07258064516129033,
+          "per_start": 0.00020599365234375,
+          "turn4": 181,
+          "turn4_per_entrance": 0.48655913978494625
+        },
+        "entrance_rate": 0.002838134765625,
+        "gained": 17,
+        "heart_entrances": 372,
+        "incumbent": {
+          "calls": 9097,
+          "inference_seconds": null,
+          "kills": 15,
+          "nodes": 14833374,
+          "nodes_per_call": 1630.578652302957,
+          "per_entrance": 0.04032258064516129,
+          "per_start": 0.00011444091796875,
+          "turn4": 182,
+          "turn4_per_entrance": 0.489247311827957
+        },
+        "lost": 5,
+        "net": 12,
+        "node_ratio": 4.69065615145954,
+        "paired_p": 0.01690053939819336,
+        "starts": 131072
+      },
+      "development_seconds": 1180.86689,
+      "discoveries": 7,
+      "fit_seconds": 0.119098,
+      "lesson": {
+        "additional_fights": 32,
+        "additional_nodes": -2220297,
+        "against_round": 6,
+        "boss_hp_change": -1.1954022988505748,
+        "common_turn4": 174,
+        "extra_nodes_per_kill": null,
+        "gained": 8,
+        "loss_change": {
+          "finish": 7,
+          "middle": -17,
+          "opening": 11
+        },
+        "lost": 9,
+        "net": -1,
+        "new_state_pairs": 40,
+        "outcome": "fewer fights survived the first attack cycle",
+        "player_hp_change": -1.5574712643678161,
+        "question": "Can an earlier damage race convert survivors into kills?",
+        "round": 10,
+        "single_changes": 1,
+        "turn4_change": -11
+      },
+      "model": "36a2ea183679c8b1312abf038b691daf73887aa1bce6c9f05b926163ebf84e86",
+      "new_pairs": 40,
+      "offline_nodes": 366323,
+      "parent": 6,
+      "question": "Can an earlier damage race convert survivors into kills?",
+      "round": 10,
+      "search_seconds": 111.424787,
+      "single_changes": 1,
+      "training_fights": 32,
+      "training_policy_calls": 1064,
+      "training_policy_nodes": 6214962,
+      "training_policy_seconds": 305.868085
+    },
+    {
+      "development": {
+        "candidate": {
+          "calls": 10064,
+          "inference_seconds": 5576.350403,
+          "kills": 24,
+          "nodes": 109254292,
+          "nodes_per_call": 10855.951112877583,
+          "per_entrance": 0.06451612903225806,
+          "per_start": 0.00018310546875,
+          "turn4": 198,
+          "turn4_per_entrance": 0.532258064516129
+        },
+        "entrance_rate": 0.002838134765625,
+        "gained": 15,
+        "heart_entrances": 372,
+        "incumbent": {
+          "calls": 9097,
+          "inference_seconds": null,
+          "kills": 15,
+          "nodes": 14833374,
+          "nodes_per_call": 1630.578652302957,
+          "per_entrance": 0.04032258064516129,
+          "per_start": 0.00011444091796875,
+          "turn4": 182,
+          "turn4_per_entrance": 0.489247311827957
+        },
+        "lost": 6,
+        "net": 9,
+        "node_ratio": 7.365437694755084,
+        "paired_p": 0.0783538818359375,
+        "starts": 131072
+      },
+      "development_seconds": 1879.359557,
+      "discoveries": 12,
+      "fit_seconds": 0.184003,
+      "lesson": {
+        "additional_fights": 82,
+        "additional_nodes": 37455738,
+        "against_round": 6,
+        "boss_hp_change": 9.066298342541437,
+        "common_turn4": 181,
+        "extra_nodes_per_kill": null,
+        "gained": 10,
+        "loss_change": {
+          "finish": 13,
+          "middle": -3,
+          "opening": -6
+        },
+        "lost": 14,
+        "net": -4,
+        "new_state_pairs": 63,
+        "outcome": "regressions offset recovered wins",
+        "player_hp_change": 0.425414364640884,
+        "question": "Will more public shuffles avoid early lethal lines?",
+        "round": 11,
+        "single_changes": 1,
+        "turn4_change": 6
+      },
+      "model": "c74568749ab4d455d784596fad90adfd4724e9efd5663b95c65653931f14dd18",
+      "new_pairs": 63,
+      "offline_nodes": 1049618,
+      "parent": 6,
+      "question": "Will more public shuffles avoid early lethal lines?",
+      "round": 11,
+      "search_seconds": 201.408824,
+      "single_changes": 1,
+      "training_fights": 82,
+      "training_policy_calls": 1821,
+      "training_policy_nodes": 10712637,
+      "training_policy_seconds": 542.018278
     }
   ]
 }
