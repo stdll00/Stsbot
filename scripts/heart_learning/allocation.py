@@ -1,0 +1,119 @@
+"""Budget additional development work across independent character studies."""
+
+from copy import copy
+from pathlib import Path
+
+from scripts.watcher_fresh import PLAN
+
+from . import ledger, release
+from .files import read, write
+
+ORDER = ("watcher", "silent", "defect", "ironclad")
+
+
+def default_root(character):
+    name = "heart-learning" if character == "watcher" else f"heart-learning-{character}"
+    return Path("runs") / name
+
+
+def completed(root):
+    path = root / "registry.json"
+    return read(path)["cycle"] if path.exists() else 0
+
+
+def feedback(root, character, cycle):
+    """Use only the previous development window. Never read a holdout score."""
+    if not cycle or completed(root) < cycle:
+        return None
+
+    def through(i):
+        return read(root / f"cycles/{i:03d}/selection.json")["through"] if i else 0
+
+    start, stop = through(cycle - 1), through(cycle)
+    starts = read(PLAN if character == "watcher" else root / "dev/cohort.json")["n"]
+    gains = nodes = calls = 0
+    effort = 0.0
+    for i in range(start, stop):
+        result = read(root / f"study/rounds/{i:03d}/result.json")
+        gains += max(0, result["incremental_kills"])
+        effort += result["search_seconds"] + result["fit_seconds"] + result.get("choice_seconds", 0)
+        if "reused_from" not in result:
+            arm = result["dev"]["candidate"]
+            nodes += arm["nodes"]
+            calls += arm["calls"]
+            # Parallel inference sums are more comparable between worker counts.
+            effort += arm["inference_seconds"] or result["development_seconds"]
+    return {
+        "rounds": [start, stop],
+        "development_starts": starts,
+        "additional_kills": gains,
+        "candidate_nodes": nodes,
+        "candidate_calls": calls,
+        "seconds": round(effort, 6),
+        "gain_per_start_hour": 3600 * gains / starts / max(effort, 1),
+    }
+
+
+def distribute(reports, rounds):
+    """Keep one trial each. Allocate the rest by relative gains at bounded weights."""
+    if rounds < 1:
+        raise ValueError("Positive average development rounds required")
+    scores = {ch: (reports[ch] or {}).get("gain_per_start_hour", 0) for ch in ORDER}
+    peak = max(scores.values()) or 1
+    weights = {ch: 1 + 2 * score / peak for ch, score in scores.items()}
+    extra = (rounds - 1) * len(ORDER)
+    quotas = {ch: extra * w / sum(weights.values()) for ch, w in weights.items()}
+    counts = {ch: 1 + int(quota) for ch, quota in quotas.items()}
+    remaining = rounds * len(ORDER) - sum(counts.values())
+    order = sorted(ORDER, key=lambda ch: quotas[ch] - int(quotas[ch]), reverse=True)
+    for ch in order[:remaining]:
+        counts[ch] += 1
+    return counts
+
+
+def run(args, execute):
+    """Use the same single-character commands, locks, candidate bindings and gates."""
+    requests = {}
+    roots = {}
+    for character in ORDER:
+        child = copy(args)
+        child.character = character
+        child.root = args.root / character if args.root else None
+        roots[character] = child.root or default_root(character)
+        requests[character] = child
+    if args.action != "run":
+        for child in requests.values():
+            execute(child)
+        return
+
+    destination = args.root or default_root("all")
+    if destination.resolve().is_relative_to(ledger.RECORDS.resolve()):
+        raise ValueError("Select a working directory outside the published record")
+    inactive = set()
+    with release.single_writer(destination):
+        for character, root in roots.items():
+            with release.single_writer(root):
+                ledger.restore(root, character)
+        for cycle in range(1, args.cycles + 1):
+            pending = [ch for ch in ORDER if ch not in inactive and completed(roots[ch]) < cycle]
+            if not pending:
+                continue
+            path = destination / "allocations" / f"{cycle:03d}.json"
+            if not path.exists():
+                evidence = {ch: feedback(roots[ch], ch, cycle - 1) for ch in ORDER}
+                counts = distribute(evidence, args.rounds)
+                write(path, {"cycle": cycle, "rounds": counts, "previous_development": evidence})
+            plan = read(path)
+            if plan["cycle"] != cycle or set(plan["rounds"]) != set(ORDER):
+                raise ValueError("Inconsistent character allocation")
+            print("development budget", cycle, plan["rounds"], flush=True)
+            for ch in pending:
+                child = requests[ch]
+                child.rounds = plan["rounds"][ch]
+                child.cycles = cycle
+                execute(child)
+                if completed(roots[ch]) < cycle:
+                    # A frozen selection or no further distinct policy in this study.
+                    inactive.add(ch)
+            if args.freeze:
+                return

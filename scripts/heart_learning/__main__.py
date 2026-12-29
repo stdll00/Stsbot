@@ -12,7 +12,18 @@ from stsbot.a20.heart_value import HeartPlayer, ValueModel
 from stsbot.a20.teacher import prepare
 from stsbot.cli import positive, seed_value
 
-from . import audit, battles, cohorts, controls, interventions, ledger, release, summary, trials
+from . import (
+    allocation,
+    audit,
+    battles,
+    cohorts,
+    controls,
+    interventions,
+    ledger,
+    release,
+    summary,
+    trials,
+)
 from .files import digest, read, write
 
 
@@ -52,9 +63,14 @@ def main():
         "--freeze", action="store_true", help="Stop run after locking the next candidate"
     )
     parser.add_argument("--root", type=Path)
-    parser.add_argument("--character", choices=tuple(PROFILES), default="watcher")
+    parser.add_argument("--character", choices=(*PROFILES, "all"), default="watcher")
     parser.add_argument("--device", choices=("cpu", "cuda"))
-    parser.add_argument("--rounds", type=positive, default=9, help="Development rounds per cycle")
+    parser.add_argument(
+        "--rounds",
+        type=positive,
+        default=9,
+        help="Development rounds per cycle (average per character for run --character all)",
+    )
     parser.add_argument("--cycles", type=positive, default=1, help="Cumulative target for run")
     parser.add_argument("--batch", type=positive, help="Training fights per search (default 64)")
     parser.add_argument("--workers", type=positive, default=3)
@@ -63,9 +79,15 @@ def main():
     args = parser.parse_args()
     if args.freeze and args.action != "run":
         parser.error("--freeze applies to run only")
+    if args.character == "all":
+        allocation.run(args, lambda child: execute(child, parser))
+    else:
+        execute(args, parser)
+
+
+def execute(args, parser):
     character = args.character
-    default = "heart-learning" if character == "watcher" else f"heart-learning-{character}"
-    root = args.root or Path("runs") / default
+    root = args.root or allocation.default_root(character)
     device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
     torch.set_num_threads(1)
     if character == "ironclad":
