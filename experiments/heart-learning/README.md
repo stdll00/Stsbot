@@ -114,8 +114,10 @@ uv run --locked python -m scripts.heart_learning play --seed 3737616924613868908
   同じ組で検証を続ける。出力先を変えても、同じキャラクターの同じ回を別の方策で
   評価することはできない。ローカルの対応表は `runs/heart-learning-claims/` に残す。
 - `record` は採否を再検査し、完了した回の教師、重み、全開始の終局記録と比較を
-  `experiments/heart-learning/records/<キャラクター>/` に書き出す。中間キャッシュは除く。
-  `summary.json` で各階の到達率、撃破率、推論回数、計算時間を確認できる。
+  `experiments/heart-learning/records/<キャラクター>/` に書き出す。中間キャッシュや
+  評価前の開始群は除く。判定前に完了した開発実験も引き継ぎ、`summary.json` の
+  `awaiting_decision` で採否が決まっていない回を区別する。各階の到達率、撃破率、
+  推論回数、計算時間もここで確認できる。`--batch` を省略すると初回の値を引き継ぐ。
   記録がある場合、`run` は新しい作業先にもこれを引き継ぐ。次回の評価には
   `--cycles` を増やす。独立した開発実験は `develop --root runs/別の作業先` で実行できる。
 - 各回の `lesson.json` は開発群でそれまでに最も勝てた方策との比較。

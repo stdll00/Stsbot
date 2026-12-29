@@ -388,6 +388,40 @@ def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, mo
         ledger.restore(tmp_path / "third", "watcher")
 
 
+def test_pending_record_retains_development_without_declaring_a_promotion(tmp_path, monkeypatch):
+    monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
+    root = tmp_path / "working"
+    write(root / "study/experiment.json", {"character": "watcher"})
+    for i in range(2):
+        folder = directory(root / "study", i)
+        for name in ("proposal", "model", "result", "lesson"):
+            write(folder / f"{name}.json", {"trial": i})
+        for name in ("teacher", "development"):
+            write(folder / f"{name}.jsonl.gz", [{"seed": "5"}])
+    write(directory(root / "study", 2) / "proposal.json", {"incomplete": True})
+    write(root / "campaign.json", {"character": "watcher"})
+    write(root / "cycles/001/selection.json", {"through": 1})
+    write(root / "final/runs.jsonl.gz", [{"unopened": True}])
+    ledger.export(root, "watcher")
+    fresh = tmp_path / "fresh"
+    ledger.restore(fresh, "watcher")
+    assert ledger.progress(fresh)[1] == 2
+    assert not directory(fresh / "study", 2).is_dir()
+    assert read(fresh / "cycles/001/selection.json") == {"through": 1}
+    assert not (fresh / "registry.json").exists() and not (fresh / "final").exists()
+    write(root / "cycles/001/decision.json", {"validation": digest(None), "final": digest(None)})
+    state = {"character": "watcher", "cycle": 1, "completed_rounds": 1}
+    write(root / "registry.json", state)
+    ledger.export(root, "watcher")
+    ledger.restore(fresh, "watcher")
+    assert ledger.progress(fresh) == (state, 2)
+    assert ledger.manifest(fresh) == ledger.manifest(root)
+    (directory(fresh / "study", 1) / "result.json").unlink()
+    with pytest.raises(ValueError, match="drop published"):
+        ledger.export(fresh, "watcher")
+    assert ledger.check(ledger.RECORDS / "watcher") == ledger.manifest(root)
+
+
 def test_untrained_comparison_uses_the_same_cases_in_order():
     pairs = [pair(42, True, True), pair(43, False, False)]
     control = [dict(r, arms=[r["arms"][0]]) for r in pairs]
@@ -408,6 +442,12 @@ def test_summary_keeps_start_exposure_and_conditional_rates_distinct():
     assert result["candidate"]["turn4_per_entrance"] == 1.0
     assert result["net"] == 1 and result["delta_pp"] == 1
     assert summary.outcomes(summarize([], starts=100))["candidate"]["per_entrance"] is None
+    development = summarize([pair(1, False, True), pair(2, False, False)])
+    conditional = summary.outcomes(development)
+    all_starts = summary.outcomes(development, development_starts=100)
+    assert conditional["candidate"]["per_start"] is None
+    assert all_starts["candidate"]["per_start"] == 0.01
+    assert conditional["candidate"]["per_entrance"] == all_starts["candidate"]["per_entrance"]
 
 
 def test_resume_only_the_identical_completed_blocks(tmp_path):

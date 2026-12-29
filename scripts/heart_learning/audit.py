@@ -222,6 +222,8 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
                 dest = folder / "controls" / split
                 if not (dest / "report.json").exists():
                     continue
+                if split != "development" and split not in measured:
+                    raise ValueError("Control present for an unopened panel")
                 cases, paired, starts = controls.sources(root, folder, frozen, split, dev)
                 pairs, report = controls.check(dest, frozen, cases, paired, starts)
                 if read(dest / "report.json") != report:

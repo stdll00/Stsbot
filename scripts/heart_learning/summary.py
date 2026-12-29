@@ -1,6 +1,9 @@
 """Human-scale summaries derived only from audited comparisons and training records."""
 
+from scripts.watcher_fresh import PLAN
+
 from .files import read
+from .ledger import progress
 from .trials import directory
 
 
@@ -8,8 +11,8 @@ def fraction(count, denominator):
     return count / denominator if denominator else None
 
 
-def outcomes(report):
-    starts, cases = report["starts"], report["entrances"]
+def outcomes(report, *, development_starts=None):
+    starts, cases = report["starts"] or development_starts, report["entrances"]
     summary = {
         "starts": starts,
         "heart_entrances": cases,
@@ -23,7 +26,7 @@ def outcomes(report):
         arm = report[key]
         summary[key] = {
             "kills": arm["kills"],
-            "per_start": arm["per_start"],
+            "per_start": fraction(arm["kills"], starts),
             "per_entrance": arm["per_entrance"],
             "turn4": arm["turn4"],
             "turn4_per_entrance": fraction(arm["turn4"], cases),
@@ -40,7 +43,7 @@ def outcomes(report):
         }
         summary["cohort_seconds"] = cohort["seconds"]
         summary["cohort_decisions"] = cohort["calls"]
-    if starts:
+    if report["starts"]:
         summary["delta_pp"] = report["delta_pp"]
         summary["ci95_pp"] = report["ci95_pp"]
     if "wall_seconds" in report:
@@ -48,7 +51,7 @@ def outcomes(report):
     return summary
 
 
-def study(root, through):
+def study(root, through, development_starts=None):
     rounds, changes = [], []
     for i in range(through):
         folder = directory(root / "study", i)
@@ -94,7 +97,7 @@ def study(root, through):
                 "search_seconds": result["search_seconds"],
                 "fit_seconds": result["fit_seconds"],
                 "development_seconds": result["development_seconds"],
-                "development": outcomes(result["dev"]),
+                "development": outcomes(result["dev"], development_starts=development_starts),
                 "lesson": read(folder / "lesson.json"),
             }
         )
@@ -102,18 +105,32 @@ def study(root, through):
 
 
 def report(root):
-    registry = read(root / "registry.json")
-    result = study(root, registry["completed_rounds"])
-    result.update(character=registry["character"], active_round=registry["round"], releases=[])
-    for i in range(1, registry["cycle"] + 1):
+    registry, through = progress(root)
+    starts = (
+        read(PLAN)["n"]
+        if registry["character"] == "watcher"
+        else read(root / "dev/cohort.json")["n"]
+    )
+    result = study(root, through, starts)
+    result.update(
+        character=registry["character"],
+        active_round=registry["round"],
+        awaiting_decision=list(range(registry["completed_rounds"], through)),
+        releases=[],
+    )
+    if registry["character"] != "watcher":
+        result["cohorts"] = {role: read(root / role / "cohort.json") for role in ("train", "dev")}
+    completed = registry["cycle"]
+    pending = (root / f"cycles/{completed + 1:03d}/selection.json").is_file()
+    for i in range(1, completed + int(pending) + 1):
         folder = root / "cycles" / f"{i:03d}"
         frozen = read(folder / "selection.json")
         release = {
             "cycle": i,
             "incumbent": frozen["incumbent"],
             "candidate": frozen["candidate"],
-            "decision": read(folder / "decision.json"),
-            "development": outcomes(frozen["dev"]),
+            "decision": read(folder / "decision.json") if i <= completed else None,
+            "development": outcomes(frozen["dev"], development_starts=starts),
             "untrained_controls": {},
         }
         retention = folder / "interventions" / "retention.jsonl.gz"
@@ -134,6 +151,8 @@ def report(root):
             if main.is_file():
                 release[split] = outcomes(read(main))
             if control.is_file():
-                release["untrained_controls"][split] = outcomes(read(control))
+                release["untrained_controls"][split] = outcomes(
+                    read(control), development_starts=starts if split == "development" else None
+                )
         result["releases"].append(release)
     return result

@@ -56,7 +56,7 @@ def main():
     parser.add_argument("--device", choices=("cpu", "cuda"))
     parser.add_argument("--rounds", type=positive, default=9, help="Development rounds per cycle")
     parser.add_argument("--cycles", type=positive, default=1, help="Cumulative target for run")
-    parser.add_argument("--batch", type=positive, default=64, help="Training fights per search")
+    parser.add_argument("--batch", type=positive, help="Training fights per search (default 64)")
     parser.add_argument("--workers", type=positive, default=3)
     parser.add_argument("--seed", type=seed_value, default=2026, help="Master for play only")
     parser.add_argument("--index", type=seed_value, default=0, help="Neow index for play only")
@@ -93,7 +93,9 @@ def main():
         train, dev = cohorts.load(
             root, character, args.workers, device, readonly=args.action in ("control", "record")
         )
-        options = {"rounds": args.rounds, "batch": args.batch, "workers": args.workers}
+        experiment = root / "study/experiment.json"
+        batch = args.batch or (read(experiment)["batch"] if experiment.is_file() else 64)
+        options = {"rounds": args.rounds, "batch": batch, "workers": args.workers}
         if args.action == "record":
             audit.verify(root, character, train, dev, args.workers, reinfer=args.reinfer)
             ledger.export(root, character)
@@ -119,7 +121,7 @@ def main():
                 freeze=args.freeze,
                 **options,
             )
-        if (root / "registry.json").is_file():
+        if (root / "study/rounds/000/result.json").is_file():
             write(root / "summary.json", summary.report(root))
 
 
