@@ -17,7 +17,10 @@ from stsbot.a20.copilot_gate import Gate
 from stsbot.a20.copilot_view import action_name, describe
 from stsbot.a20.environment import Runs
 from stsbot.a20.keys import KeyGuard
+from stsbot.a20.tactics import VERB
 from stsbot.cli import seed_value
+
+THREATS = {"heavy_attack", "lethal_threat"}
 
 
 def counts(log):
@@ -30,6 +33,7 @@ def counts(log):
         "forced": forced,
         "automatic": model,
         "reviewed": len(reviews),
+        **({"finish_checks": len(log["finishes"])} if "finishes" in log else {}),
         "overrides": sum(r["choice"] != r["proposal"] for r in reviews),
         "automatic_pct": round(100 * model / (total - forced), 2) if total > forced else None,
     }
@@ -39,7 +43,9 @@ def current(game):
     return {k: a[0] for k, a in game.observe().items()}
 
 
-def initial(level, seed, index, automatic=False):
+def initial(level, seed, index, automatic=False, *, focus=False):
+    if automatic and focus:
+        raise ValueError("Focus requires interactive review")
     return {
         "version": 1,
         "character": "silent",
@@ -48,6 +54,7 @@ def initial(level, seed, index, automatic=False):
         "index": index,
         "game_seed": str(int(eval_seed(seed, index))),
         "automatic_only": automatic,
+        **({"finishes": []} if focus else {}),
         "actions": [],
         "forced": [],
         "reviews": [],
@@ -58,6 +65,8 @@ def initial(level, seed, index, automatic=False):
 def token(log):
     # Includes the run and its prefix so a reply cannot slide to a different prompt.
     data = [log[k] for k in ("ascension", "game_seed", "model_id", "actions", "pending")]
+    if "finishes" in log:
+        data.append(log["finishes"])
     digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
     return f"{len(log['actions'])}-{digest[:10]}"
 
@@ -95,6 +104,54 @@ def _check_checkpoint(guard, obs, item, step, choice=None):
             raise ValueError(f"Invalid {key} or label at {step}")
 
 
+def eligible_turn(gate, obs):
+    state, s = obs["scalars"], gate.s
+    act = state[s["act"]]
+    room = gate.enums["room_symbol"][state[s["room_kind"]]]
+    return (
+        act < 4
+        and not (act == 3 and room == "BOSS")
+        and not state[s["runic_dome"]]
+        and not state[s["obs_overflow"]]
+        and gate.enums["decision_kind"][state[s["decision_kind"]]] == "COMBAT_TURN"
+    )
+
+
+def clean_finish(preview, proposal, hp):
+    """Require a matching, lossless win with no hidden rolls or consumables."""
+    if not isinstance(preview, dict):
+        return False
+    line = preview.get("line")
+    return (
+        preview.get("samples") == preview.get("wins") == 3
+        and preview.get("deaths") == 0
+        and preview.get("stable") is True
+        and preview.get("agreement") is True
+        and preview.get("resource_used") is False
+        and preview.get("hp_lost") is False
+        and type(preview.get("min_hp")) is int
+        and preview.get("max_hp") == preview["min_hp"] >= hp
+        and isinstance(line, list)
+        and 1 <= len(line) <= 28
+        and line[0] == proposal
+        and all(type(a) is int and 0 <= a < len(VERB) for a in line)
+    )
+
+
+def _by_step(items, n):
+    positions = {}
+    last = -1
+    if not isinstance(items, list):
+        raise TypeError("Expected a list of checkpoints")
+    for item in items:
+        index = item.get("step") if isinstance(item, dict) else None
+        if type(index) is not int or not last < index < n:
+            raise ValueError("Invalid checkpoint positions")
+        positions[index] = item
+        last = index
+    return positions
+
+
 def restore(log):
     """Replay committed choices without asking the model to reconsider old turns."""
     if (
@@ -116,14 +173,12 @@ def restore(log):
     ):
         raise ValueError("Automatic baselines cannot have reviews or pending choices")
     guard = KeyGuard(game.schema)
-    reviewed = {}
-    last = -1
-    for review in log["reviews"]:
-        index = review.get("step") if isinstance(review, dict) else None
-        if type(index) is not int or not last < index < n:
-            raise ValueError("Invalid review positions")
-        reviewed[index] = review
-        last = index
+    reviewed = _by_step(log["reviews"], n)
+    finishes = _by_step(log.get("finishes", []), n)
+    if ("finishes" in log and log["automatic_only"]) or reviewed.keys() & finishes.keys():
+        raise ValueError("Invalid finish checks")
+    gate = Gate(game.schema)
+    expected = None
     done = False
     for i, a in enumerate(log["actions"]):
         obs = current(game)
@@ -131,6 +186,28 @@ def restore(log):
             forced.append(i)
         if i in reviewed:
             _check_checkpoint(guard, obs, reviewed[i], i, a)
+            expected = None
+        if expected is not None:
+            step = i - expected["step"]
+            line = expected["forecast"]["line"]
+            if step == len(line):
+                expected = None
+            elif a != line[step]:
+                if obs["mask"].sum() != 1:
+                    raise ValueError(f"Unreviewed change to forecast at {i}")
+                expected = None
+        if i in finishes:
+            item = finishes[i]
+            _check_checkpoint(guard, obs, item, i)
+            if (
+                expected is not None
+                or item["proposal"] != a
+                or item.get("reason") not in THREATS
+                or not eligible_turn(gate, obs)
+                or not clean_finish(item.get("forecast"), a, obs["scalars"][gate.s["hp"]])
+            ):
+                raise ValueError(f"Invalid finish at {i}")
+            expected = item
         done = apply(game, a)
         if done and i != n - 1:
             raise ValueError("Extra moves after terminal action")
@@ -212,11 +289,15 @@ def advance(game, log, policy, reply=None, *, follow=False):
         static_digest=game.schema.static_digest,
     )
     previous = log["reviews"][-1] if manual is not None and follow else None
+    # This expectation only lives between prompts. Never execute a sampled move.
+    expected = None
     while True:
         obs = current(game)
         st = obs["scalars"]
         floor, turn = (int(st[gate.s[k]]) for k in ("floor", "turn"))
         legal = np.flatnonzero(obs["mask"])
+        if expected is not None and (floor, turn) != expected[:2]:
+            expected = None
         if manual is not None:
             action, manual = manual, None
         elif len(legal) == 1:
@@ -226,11 +307,18 @@ def advance(game, log, policy, reply=None, *, follow=False):
             action, scores = policy.suggest()
             if not log["automatic_only"]:
                 reason = gate.reason(obs, action, scores, log["reviews"])
-                if previous and (floor, turn) == (previous["floor"], previous["turn"]):
+                requested = previous and (floor, turn) == (previous["floor"], previous["turn"])
+                if requested:
                     reason = reason or "follow_up"
+                if expected is not None:
+                    line = expected[2]
+                    if not line or action != line[0]:
+                        reason = reason or "forecast_changed"
+                    elif reason in THREATS:
+                        reason = None
                 if reason and len(legal) - len(blocked_by_key(obs, game.schema)) > 1:
                     top = sorted(scores, key=scores.get, reverse=True)[:3]
-                    log["pending"] = {
+                    checkpoint = {
                         "step": len(log["actions"]),
                         "floor": floor,
                         "turn": turn,
@@ -239,7 +327,27 @@ def advance(game, log, policy, reply=None, *, follow=False):
                         "suggested": action_name(obs, game.schema, action),
                         "ml_top": [[k, round(scores[k], 5)] for k in top],
                     }
-                    return
+                    if (
+                        "finishes" in log
+                        and not requested
+                        and expected is None
+                        and reason in THREATS
+                        and eligible_turn(gate, obs)
+                    ):
+                        preview = policy.preview(action)
+                        checkpoint["forecast"] = preview
+                        if clean_finish(preview, action, int(st[gate.s["hp"]])):
+                            log["finishes"].append(checkpoint)
+                            expected = (floor, turn, preview["line"].copy())
+                            reason = None
+                    if reason:
+                        log["pending"] = checkpoint
+                        return
+        if expected is not None:
+            line = expected[2]
+            # Forced steps count too. A mismatch invalidates the rest of the line.
+            if not line or line.pop(0) != action:
+                line.clear()
         done = apply(game, action)
         log["actions"].append(action)
         if done:
@@ -292,12 +400,16 @@ def main():
     group.add_argument("--verify", action="store_true")
     parser.add_argument("--seed", type=seed_value)
     parser.add_argument("--index", type=seed_value)
-    parser.add_argument("--auto", action="store_true", help="New fully automatic baseline")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--auto", action="store_true", help="New fully automatic baseline")
+    mode.add_argument("--focus", action="store_true", help="Skip verified clean combat finishes")
     parser.add_argument("--follow", action="store_true", help="Review next choice this floor/turn")
     parser.add_argument("--stream", action="store_true", help="Read subsequent replies as JSONL")
     args = parser.parse_args()
     if args.new is None and (args.seed is not None or args.index is not None or args.auto):
         parser.error("--seed, --index and --auto require --new")
+    if args.focus and args.new is None:
+        parser.error("--focus requires --new and is preserved on resume")
     if args.follow and not args.reply:
         parser.error("--follow requires --reply")
     torch.set_num_threads(1)
@@ -309,7 +421,7 @@ def main():
         if args.seed is None:
             parser.error("--new requires --seed")
         index = args.index if args.index is not None else args.new
-        log = initial(args.new, args.seed, index, args.auto)
+        log = initial(args.new, args.seed, index, args.auto, focus=args.focus)
     elif original is None:
         parser.error("Session does not exist. Start it with --new and --seed.")
     else:
