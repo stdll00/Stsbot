@@ -18,6 +18,8 @@ from scripts.heart_learning.research import (
     propose,
     restrict_actions,
     verdict,
+    warning_target,
+    widen_on_warning,
 )
 from scripts.heart_learning.trials import commit, run
 from scripts.verify_watcher_lines import DATA, records, replay
@@ -473,6 +475,85 @@ def test_middle_model_uses_visible_turn_and_counts_both_searches(monkeypatch, ca
         state[0, 9] = t
         assert beam.choose() == (8 if 4 <= t <= 6 else 4)
     assert beam.nodes == 36
+
+
+def test_wrath_search_budget_is_recomputed_from_the_current_public_screen(monkeypatch, case):
+    game = battles.battles.game
+    search = Search(width=12, wrath_width=24)
+    model = ValueModel("watcher", PRIOR, search)
+    assert ValueModel.load(model.export()).search == search
+    with pytest.raises(ValueError, match="budget"):
+        Search(width=12, wrath_width=12)
+    with pytest.raises(ValueError, match="Watcher"):
+        ValueModel("silent", PRIOR, search)
+    beam = LearnedBeam(game, model)
+    state = np.zeros((1, 68), dtype=int)
+    monkeypatch.setattr(game, "observe", lambda: {"scalars": state})
+    monkeypatch.setattr(HeartBeam, "choose", lambda self: (self.width, self.carry_width))
+    s = battles.battles.s
+    state[0, [s["turn"], s["stance"], s["hp"], s["block"], s["incoming_max"]]] = [2, 2, 10, 3, 13]
+    assert beam.choose() == (24, 12)
+    for name, value in (("runic_dome", 1), ("obs_overflow", 1), ("stance", 1), ("block", 4)):
+        old = state[0, s[name]]
+        state[0, s[name]] = value
+        assert beam.choose() == (12, 6)
+        state[0, s[name]] = old
+    assert beam.choose() == (24, 12)
+    assert beam.wide_calls == 2
+
+
+def test_runic_dome_never_triggers_the_wrath_budget_on_a_recorded_loss(case):
+    from scripts.heart_learning.archive import development
+
+    folder = FROZEN / "study/rounds/006"
+    seed = "12010444241784733847"
+    pair = next(r for r in read(folder / "development.jsonl.gz") if r["seed"] == seed)
+    arm = pair["arms"][1]
+    source = development()[seed]["source"]
+    won, total, warnings, last = battles.warning_history((source, arm))
+    assert not won and total == len(arm["moves"]) and not warnings and not last
+    entry, _ = battles.battles.entrance(source)
+    state = teacher.branch(entry, arm["moves"], total - 1)
+    original = state.observation()
+    s = original["scalars"][0]
+    assert s[17] and s[61] == 2 and s[67] >= s[4] + s[6]
+    record = read(folder / "model.json")
+    record["search"]["wrath_width"] = 48
+    game = battles.battles.game
+    model = ValueModel.load(record)
+    for shuffle in (41, 89, 271):
+        other = state.copy()
+        other.determinize(shuffle)
+        assert np.array_equal(features(original), features(other.observation()))
+        restore(game, other)
+        beam = LearnedBeam(game, model)
+        assert beam.choose() == arm["moves"][-1]
+        assert not beam.wide_calls and not game.env.pool_live
+
+
+def test_widening_requires_concentrated_losses_and_is_tried_once():
+    parent = {
+        "round": 6,
+        "dev": {"net": 10, "candidate": {"nodes": 1}},
+        "proposal": {"search": Search(width=24).export(), "penalty": 1},
+    }
+    advice = {
+        "dev": {"net": 8, "candidate": {"nodes": 1}},
+        "proposal": {"search": Search(advice=48, matched=True).export()},
+        "incremental_kills": -2,
+    }
+    history = [parent, advice]
+    assert warning_target(history, "watcher") == parent
+    assert not warning_target(history, "silent")
+    assert not warning_target([parent, dict(advice, incremental_kills=1)], "watcher")
+    losses = [(False, 10, 3, True)] * 3 + [(False, 10, 0, False)]
+    assert not widen_on_warning(parent, losses + [(True, 10, 3, True)])
+    assert not widen_on_warning(parent, [(False, 10, 5, True)])
+    assert not widen_on_warning(parent, losses[-1:])
+    proposal = widen_on_warning(parent, losses + [(True, 10, 1, False)])
+    assert proposal["search"]["wrath_width"] == 48
+    assert proposal["evidence"]["warnings"] == 10 and proposal["evidence"]["calls"] == 50
+    assert not warning_target([*history, {"proposal": proposal}, advice], "watcher")
 
 
 def test_frozen_state_and_action_comparisons_follow_the_development_history():

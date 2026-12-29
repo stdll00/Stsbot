@@ -307,6 +307,64 @@ def preserve_survival(history):
     }
 
 
+def warning_target(history, character):
+    """When narrowing action advice stalls, inspect where the leader still dies."""
+    if (
+        character != "watcher"
+        or not history
+        or not history[-1]["proposal"]["search"].get("matched")
+        or history[-1]["incremental_kills"] > 0
+        or any(r["proposal"]["search"].get("wrath_width") for r in history)
+    ):
+        return None
+    parent = leader(history)
+    # Isolate the change in width from action relearning and phase switching.
+    proposal = parent["proposal"]
+    if proposal["search"].get("advice") or "middle_round" in proposal:
+        return None
+    return parent
+
+
+def widen_on_warning(parent, observations):
+    """Only spend extra nodes on a minority of calls associated with most losses."""
+    losses = wins = lost_at_warning = won_at_warning = calls = warnings = 0
+    for won, total, exposed, last in observations:
+        calls += total
+        warnings += exposed
+        if won:
+            wins += 1
+            won_at_warning += int(last)
+        else:
+            losses += 1
+            lost_at_warning += int(last)
+    if (
+        lost_at_warning * 2 <= losses
+        or warnings * 2 >= calls
+        or (wins and lost_at_warning * wins <= won_at_warning * losses)
+    ):
+        return None
+    proposal = parent["proposal"]
+    search = Search(**proposal["search"])
+    return {
+        "question": "Does extra search during visibly lethal Wrath attacks recover more wins?",
+        "parent": parent["round"],
+        "evidence": {
+            "losses": losses,
+            "wins": wins,
+            "last_warning_in_losses": lost_at_warning,
+            "last_warning_in_wins": won_at_warning,
+            "calls": calls,
+            "warnings": warnings,
+        },
+        **inherited(proposal),
+        "fixed_state_weights": True,
+        "focus": None,
+        "search": replace(search, wrath_width=search.width * 2).export(),
+        "penalty": proposal["penalty"],
+        "seeds": [],
+    }
+
+
 def propose(train, history, used, batch, *, character="watcher"):
     """Prioritize recoverable losses. Never read validation/final cases here."""
     if not history:

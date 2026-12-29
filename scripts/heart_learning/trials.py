@@ -13,7 +13,7 @@ from . import battles, teacher
 from .files import Elapsed, digest, read, write
 from .fit import encode, fit
 from .metrics import relative_to, summarize
-from .research import diagnose, leader, lesson, propose, verdict
+from .research import diagnose, leader, lesson, propose, verdict, warning_target, widen_on_warning
 
 
 def cached(pool, function, jobs, folder, *, group=12, timer=None):
@@ -111,6 +111,21 @@ def review(root, history, result):
         control = read(directory(root, prior) / "development.jsonl.gz")
     pairs = read(directory(root, result["round"]) / "development.jsonl.gz")
     return lesson(relative_to(pairs, control), prior, result)
+
+
+def next_experiment(root, pool, train, dev, history, used, batch, character):
+    """Use saved development moves for targeted diagnostics, never a release panel."""
+    target = warning_target(history, character)
+    if target:
+        folder = directory(root, target["round"])
+        rows = read(folder / "development.jsonl.gz")
+        if [r["seed"] for r in rows] != list(dev) or digest(rows) != target["development"]:
+            raise ValueError("Changed development cohort for loss diagnosis")
+        jobs = [(dev[r["seed"]]["source"], r["arms"][1]) for r in rows]
+        proposal = widen_on_warning(target, pool.map(battles.warning_history, jobs))
+        if proposal:
+            return proposal
+    return propose(train, history, used, batch, character=character)
 
 
 def fitted(folder, character, proposal, evidence, parent, forks, middle):
@@ -286,7 +301,7 @@ def run(
     with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
         for index in range(rounds):
             folder = directory(root, index)
-            proposal = propose(train, history, used, batch, character=character)
+            proposal = next_experiment(root, pool, train, dev, history, used, batch, character)
             if not proposal and (device is not None or (folder / "supply").is_dir()):
                 proposal = replenish(
                     folder,

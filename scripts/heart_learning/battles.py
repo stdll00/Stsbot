@@ -11,7 +11,7 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_archive import trace
 from stsbot.a20 import heart
 from stsbot.a20.environment import Runs, config_for
-from stsbot.a20.heart_value import HeartPlayer, ValueModel
+from stsbot.a20.heart_value import HeartPlayer, ValueModel, wrath_warning
 from stsbot.a20.review import restore, snapshot
 
 TEACHER = Path("runs/a20/teacher")
@@ -85,6 +85,7 @@ class Battles:
             "nodes": player.nodes,
             "calls": len(moves),
             "fallback": player.fallback,
+            **({"wide_calls": player.beam.wide_calls} if model and player.beam.wide_calls else {}),
             **({"overflow_calls": overflows} if overflows else {}),
             **(
                 {"assist_calls": player.assist_calls, "failure_checks": player.failure_checks}
@@ -101,6 +102,22 @@ def setup(character="watcher"):
     global battles
     torch.set_num_threads(1)
     battles = Battles(character)
+
+
+def warning_history(job):
+    """Replay a development arm and count visible warnings before each action."""
+    source, arm = job
+    state, _ = battles.entrance(source)
+    moves = arm["moves"]
+    if not moves:
+        raise ValueError("Missing decisions during loss diagnosis")
+    warnings = 0
+    for i, move in enumerate(moves, 1):
+        warning = wrath_warning(state.observation()["scalars"][0])
+        warnings += int(warning)
+        if bool(state.step(move)) != (i == len(moves)):
+            raise ValueError("Different terminal action during loss diagnosis")
+    return bool(arm["stats"]["win"]), len(moves), warnings, warning
 
 
 def compare(job):

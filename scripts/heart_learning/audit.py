@@ -13,7 +13,7 @@ from . import battles, cohorts, controls, interventions, panels, release, teache
 from .files import digest, read, serialize
 from .fit import encode, fit
 from .metrics import summarize
-from .research import propose, verdict
+from .research import verdict
 
 
 def check_teacher(job):
@@ -114,7 +114,9 @@ def audit_study(pool, root, train, dev, character, reinfer):
     train = dict(initial)
     while (folder := trials.directory(root, len(history))).joinpath("result.json").is_file():
         result = read(folder / "result.json")
-        proposal = propose(train, history, used, manifest["batch"], character=character)
+        proposal = trials.next_experiment(
+            root, pool, train, dev, history, used, manifest["batch"], character
+        )
         if not proposal:
             proposal = cohorts.replenish(
                 folder, pool, initial, train, dev, character, history, used, manifest["batch"]

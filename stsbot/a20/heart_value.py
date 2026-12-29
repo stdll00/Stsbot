@@ -126,6 +126,16 @@ def score(obs, weights):
     return result
 
 
+def wrath_warning(state):
+    """The current visible attack covers HP and block while in Wrath."""
+    return bool(
+        not state[17]  # Runic Dome hides intent.
+        and not state[31]  # Incomplete observation.
+        and state[61] == 2
+        and state[67] >= state[4] + state[6]
+    )
+
+
 @dataclass(frozen=True)
 class Search:
     width: int = 12
@@ -138,11 +148,12 @@ class Search:
     advice: float = 0.0
     assist: str | None = None
     matched: bool = False
+    wrath_width: int = 0
 
     def export(self):
         # Preserve the exact identity of recorded policies without these options.
         values = asdict(self)
-        for key in ("spread", "advice", "assist", "matched"):
+        for key in ("spread", "advice", "assist", "matched", "wrath_width"):
             if not values[key]:
                 del values[key]
         return values
@@ -160,6 +171,8 @@ class Search:
             or self.assist not in (None, "risk", "failure")
             or type(self.matched) is not bool
             or (self.matched and not self.advice)
+            or type(self.wrath_width) is not int
+            or (self.wrath_width != 0 and self.wrath_width <= self.width)
         ):
             raise ValueError("Invalid public search budget")
 
@@ -185,6 +198,8 @@ class ValueModel:
             raise ValueError("Invalid middle-turn model")
         if self.search.assist and self.character != "ironclad":
             raise ValueError("A survival assist requires the Ironclad policy")
+        if self.search.wrath_width and self.character != "watcher":
+            raise ValueError("A Wrath budget requires the Watcher")
 
     def for_turn(self, turn):
         return self.middle if self.middle and 4 <= turn <= 6 else self
@@ -233,16 +248,26 @@ class LearnedBeam(HeartBeam):
         self.depth = model.search.depth
         self.carry_width = max(1, self.width // 2)
         self.middle = LearnedBeam(game, model.middle) if model.middle else None
+        self.wide_calls = 0
 
     def choose(self):
-        turn = int(self.game.observe()["scalars"][0, 9])
+        state = self.game.observe()["scalars"][0]
+        turn = int(state[9])
         # Only the current, visible turn can switch policies. Simulated turns
         # inside either search keep that search's own ranking and budget.
         if self.middle and 4 <= turn <= 6:
             before = self.middle.nodes
+            prior = self.middle.wide_calls
             action = self.middle.choose()
             self.nodes += self.middle.nodes - before
+            self.wide_calls += self.middle.wide_calls - prior
             return action
+        config = self.model.search
+        if config.wrath_width:
+            widen = wrath_warning(state)
+            self.width = config.wrath_width if widen else config.width
+            self.carry_width = max(1, self.width // 2)
+            self.wide_calls += int(widen)
         self.turns = 4 - turn if turn <= 3 else self.model.search.horizon
         return super().choose()
 

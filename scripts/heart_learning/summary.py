@@ -33,7 +33,7 @@ def outcomes(report, *, development_starts=None):
             "nodes": arm["nodes"],
             "calls": arm["calls"],
             **({"overflow_calls": arm["overflow_calls"]} if arm.get("overflow_calls") else {}),
-            **{k: arm[k] for k in ("assist_calls", "failure_checks") if k in arm},
+            **{k: arm[k] for k in ("assist_calls", "failure_checks", "wide_calls") if k in arm},
             "nodes_per_call": fraction(arm["nodes"], arm["calls"]),
             "inference_seconds": arm["inference_seconds"],
         }
