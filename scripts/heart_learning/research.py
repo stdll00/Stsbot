@@ -131,6 +131,9 @@ def confirmed_preference(train, history, batch):
         return None
     actions = [r for r in history if r["proposal"]["search"].get("advice")]
     certified = sum(r["single_changes"] for r in history)
+    certified += sum(
+        bool((case.get("search", {}).get("single") or {}).get("win")) for case in train.values()
+    )
     if not actions or max(r["incremental_kills"] for r in actions) > 0 or certified < 6:
         return None
     best = leader(history)

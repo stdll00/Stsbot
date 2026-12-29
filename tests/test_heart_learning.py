@@ -137,6 +137,13 @@ def test_replay_alone_is_not_proof_of_a_public_continuation():
     (task,) = teacher.action_jobs(
         {row["seed"]: {"source": source}}, [checked], {"verified_actions": True}
     )
+    archived = {"method": "archive", "seed": row["seed"]}
+    from_collection = teacher.action_jobs(
+        {row["seed"]: {"source": source, "search": checked}},
+        [archived],
+        {"verified_actions": True},
+    )
+    assert from_collection == [task]
     choice = teacher.compare_choices((*task, parent, parent))
     assert choice["arms"][0] == choice["arms"][1]
     assert choice["arms"][0]["action"] == choice["label"]["actions"][0]

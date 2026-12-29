@@ -137,11 +137,19 @@ def action_pairs(job):
     return {"seed": row["seed"], "pairs": pairs}
 
 
+def origin(case, row):
+    """An archive row can come from the cohort's first baseline counterfactual."""
+    if row.get("method") == "archive" and case.get("search"):
+        return case["search"]
+    return row
+
+
 def action_jobs(train, evidence, proposal):
     """Each successful intervention contributes one contrast, regardless of other wins."""
     jobs = []
     for row in evidence:
         if proposal.get("verified_actions"):
+            row = origin(train[row["seed"]], row)
             if not row.get("single") or not row["single"]["win"]:
                 continue
             first = next(item for item in row["labels"] if item["from"] == "recorded")

@@ -59,6 +59,35 @@ def check_intervention(job):
     return row["seed"]
 
 
+def check_harvest(job):
+    """Check the baseline and branches acquired before the first fit or a refill."""
+    case, reinfer = job
+    row = case["search"]
+    source, reference = case["source"], case["reference"]
+    if (
+        row["seed"] != source["seed"]
+        or row["method"] != "counterfactual"
+        or row["public"] is not None
+        or row["wins"] != case["wins"]
+        or row["losses"] != case["losses"]
+        or reference["stats"]["win"]
+        or row["losses"][0] != reference["moves"]
+    ):
+        raise ValueError("Incorrect baseline counterfactual")
+    player = battles.battles
+    entry, _ = player.entrance(source)
+    replay(
+        player.game, entry, reference["moves"], "baseline", reference["stats"], check_overflow=True
+    )
+    labels, _ = teacher.labels(entry, row["wins"], row["losses"])
+    if Counter(map(serialize, labels)) != Counter(map(serialize, row["labels"])):
+        raise ValueError("Different initial intervention labels")
+    succeeded = bool(row.get("single") and row["single"]["win"])
+    if succeeded or reinfer:
+        check_intervention((source, row, None))
+    return int(succeeded)
+
+
 def check_battle(job):
     source, row, models = job
     player = battles.battles
@@ -202,6 +231,10 @@ def audit_study(pool, root, train, dev, character, reinfer):
             "pairs",
             flush=True,
         )
+    initial_searches = [(case, reinfer) for case in train.values() if "search" in case]
+    if initial_searches:
+        successes = sum(pool.map(check_harvest, initial_searches))
+        print("verified baseline interventions", successes, "/", len(initial_searches), flush=True)
     if not history:
         raise ValueError("No completed development experiments")
     return history

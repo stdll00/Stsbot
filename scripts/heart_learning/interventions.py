@@ -12,16 +12,18 @@ from .files import digest, read, write
 
 def cases(study, train, through):
     """Only training interventions. Held-out outcomes are not accepted here."""
-    sources = {s: r["source"] for s, r in train.items()}
+    known = dict(train)
     for i in range(through):
         folder = trials.directory(study, i)
         result = read(folder / "result.json")
         if "supply" in result["proposal"]:
             extra = read(folder / "supply" / "reference.jsonl.gz")
-            sources.update({r["source"]["seed"]: r["source"] for r in extra})
+            known.update({r["source"]["seed"]: r for r in extra})
         for row in read(folder / "teacher.jsonl.gz"):
+            case = known[row["seed"]]
+            row = teacher.origin(case, row)
             if row.get("single") and row["single"]["win"]:
-                source = sources[row["seed"]]
+                source = case["source"]
                 step = row["single"]["step"] - 1
                 label = next(item for item in row["labels"] if item["from"] == "recorded")
                 if label["step"] != step + 1:
@@ -30,7 +32,7 @@ def cases(study, train, through):
                     source,
                     {
                         "round": i,
-                        "parent": result["proposal"]["parent"],
+                        "parent": result["proposal"].get("parent") if row.get("public") else None,
                         "seed": row["seed"],
                         "step": step + 1,
                         "turn": label["turn"],

@@ -52,6 +52,39 @@ def outcomes(report, *, development_starts=None):
     return summary
 
 
+def collected(folder):
+    """Keep historical battles and newly generated starts out of each other's denominators."""
+    cohort = read(folder / "cohort.json")
+    rows = read(folder / "reference.jsonl.gz")
+    fresh = cohort["reached"]["56"]
+    stats = [row["reference"]["stats"] for row in rows]
+    searches = [row["search"] for row in rows if "search" in row]
+    substitutions = []
+    for row in searches:
+        if row.get("single") and row["single"]["win"]:
+            fork = next(x for x in row["labels"] if x["from"] == "recorded")
+            substitutions.append(
+                {
+                    "seed": row["seed"],
+                    **{k: fork[k] for k in ("turn", "step", "prior", "alternative")},
+                }
+            )
+    return {
+        "historical_entrances": len(rows) - fresh,
+        "new_starts": cohort["n"],
+        "new_entrances": fresh,
+        "new_entrance_rate": fraction(fresh, cohort["n"]),
+        "reference_calls": sum(s["calls"] for s in stats),
+        "reference_seconds": round(sum(s["seconds"] for s in stats), 6),
+        "reference_overflow_calls": sum(s.get("overflow_calls", 0) for s in stats),
+        "counterfactuals": len(searches),
+        "discoveries": sum("recorded" in row["wins"] for row in searches),
+        "offline_nodes": sum(a["nodes"] for row in searches for a in row["attempts"]),
+        "search_seconds": round(sum(r["seconds"] for r in searches), 6),
+        "retrospective_single_changes": substitutions,
+    }
+
+
 def study(root, through, development_starts=None):
     rounds, changes = [], []
     for i in range(through):
@@ -87,6 +120,11 @@ def study(root, through, development_starts=None):
                 "parent": result["proposal"].get("parent"),
                 "model": result["model"],
                 "question": result["proposal"]["question"],
+                **(
+                    {"supply": collected(folder / "supply")}
+                    if "supply" in result["proposal"]
+                    else {}
+                ),
                 "training_fights": len(rows),
                 "discoveries": result["discoveries"],
                 "single_changes": result["single_changes"],
@@ -129,6 +167,7 @@ def report(root):
         releases=[],
     )
     if registry["character"] != "watcher":
+        result["training_collection"] = collected(root / "train")
         result["cohorts"] = {role: read(root / role / "cohort.json") for role in ("train", "dev")}
     completed = registry["cycle"]
     pending = (root / f"cycles/{completed + 1:03d}/selection.json").is_file()
