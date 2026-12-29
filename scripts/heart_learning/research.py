@@ -1,0 +1,221 @@
+"""Use development losses and measured costs to choose the next experiment."""
+
+from collections import Counter
+from dataclasses import replace
+
+from stsbot.a20.heart_value import Search
+
+from .battles import phase
+from .files import digest
+
+PHASES = ("opening", "middle", "finish")
+
+
+def leader(history):
+    """More Heart kills first. Break ties by the cheaper public policy."""
+    return max(
+        history,
+        key=lambda r: (r["dev"]["net"], -r["dev"]["candidate"]["nodes"]),
+        default=None,
+    )
+
+
+def diagnose(train):
+    losses = Counter()
+    solved = Counter()
+    forced = Counter()
+    for case in train.values():
+        stats = case["reference"]["stats"]
+        if stats["win"]:
+            continue
+        area = phase(stats["end_turn"])
+        losses[area] += 1
+        if case["status"] == "win":
+            solved[area] += 1
+        if case["status"] == "death":
+            forced[area] += 1
+    return {
+        area: {"losses": losses[area], "winnable": solved[area], "forced": forced[area]}
+        for area in PHASES
+    }
+
+
+def verdict(dev):
+    if dev["net"] > 0:
+        return "development gain only"
+    if dev["candidate"]["turn4"] < dev["incumbent"]["turn4"]:
+        return "fewer fights survived the first attack cycle"
+    if (dev["boss_hp_change"] or 0) > 20:
+        return "more Heart HP remained at turn four"
+    if dev["lost"] >= dev["gained"] > 0:
+        return "regressions offset recovered wins"
+    return "no additional Heart kills"
+
+
+def lesson(comparison, previous, result):
+    """Describe measured changes against the strongest earlier alternative."""
+    before, after = comparison["incumbent"], comparison["candidate"]
+    delta = comparison["net"]
+    nodes = after["nodes"] - before["nodes"]
+    if result.get("reused_from") is not None:
+        outcome = "identical policy, reused existing comparison"
+    elif delta > 0:
+        outcome = "more development kills"
+    elif delta == 0 and nodes < 0:
+        outcome = "same kill count with less search"
+    else:
+        outcome = verdict(comparison)
+    return {
+        "round": result["round"],
+        "question": result["proposal"]["question"],
+        "against_round": previous,
+        "outcome": outcome,
+        "gained": comparison["gained"],
+        "lost": comparison["lost"],
+        "net": delta,
+        "turn4_change": after["turn4"] - before["turn4"],
+        "common_turn4": comparison["common_turn4"],
+        "boss_hp_change": comparison["boss_hp_change"],
+        "player_hp_change": comparison["player_hp_change"],
+        "loss_change": {
+            key: after["losses"].get(key, 0) - before["losses"].get(key, 0) for key in PHASES
+        },
+        "additional_nodes": nodes,
+        "extra_nodes_per_kill": nodes / delta if delta > 0 else None,
+        "additional_fights": len(result["proposal"]["seeds"]),
+        "new_state_pairs": result["new_pairs"],
+        "single_changes": result["single_changes"],
+    }
+
+
+def controlled(history):
+    """Re-use public state weights to isolate a change in decision making."""
+    best = leader(history)
+    if not best:
+        return None
+    if len(history) == 6:
+        # Broaden the cheapest promising sampler. Do not multiply the most
+        # expensive existing budget by increasing both width and samples.
+        improved = [
+            r for r in history if r["dev"]["net"] > 0 and r["proposal"]["search"]["samples"] >= 5
+        ]
+        parent = min(improved, key=lambda r: r["dev"]["candidate"]["nodes"], default=best)
+        question = "Do diverse future hands and one more turn convert more wins?"
+        search = Search(
+            width=24, samples=5, depth=14, horizon=3, blend=0.5, pressure=0.3, spread=True
+        )
+    elif len(history) == 7:
+        parent = best
+        question = "Can a learned action preference improve the leader at the same search budget?"
+        search = replace(Search(**best["proposal"]["search"]), advice=32.0)
+    elif len(history) == 8 and best["proposal"]["search"].get("spread"):
+        parent = best
+        question = "Can fewer shuffles preserve the gains from diverse hands at lower cost?"
+        search = replace(Search(**best["proposal"]["search"]), samples=3)
+    else:
+        return None
+    return {
+        "question": question,
+        "parent": parent["round"],
+        "fixed_state_weights": True,
+        "focus": None,
+        "search": search.export(),
+        "penalty": 1.0,
+        "seeds": [],
+    }
+
+
+def propose(train, history, used, batch):
+    """Prioritize recoverable losses. Never read validation/final cases here."""
+    if not history:
+        return {
+            "question": "Can recorded wins improve the ranking of public combat states?",
+            "focus": None,
+            "search": Search().export(),
+            "penalty": 1.0,
+            "seeds": [],
+        }
+    comparison = controlled(history)
+    if comparison:
+        return comparison
+    best = leader(history)
+    dev = best["dev"]
+    diag = diagnose(train)
+    available = {key: [] for key in PHASES}
+    for seed, case in train.items():
+        stats = case["reference"]["stats"]
+        if seed not in used and not stats["win"] and case["status"] != "death":
+            available[phase(stats["end_turn"])].append(seed)
+    priorities = {}
+    for area in PHASES:
+        if not available[area]:
+            continue
+        counts = diag[area]
+        # Laplace smoothing gives unconfirmed fights some exploration budget.
+        opportunity = (counts["winnable"] + 1) / (counts["losses"] - counts["forced"] + 2)
+        misses = dev["candidate"]["losses"].get(area, 0)
+        priority = (misses + 1) * opportunity
+        if area == "middle" and (dev["boss_hp_change"] or 0) > 20:
+            priority *= 2
+        if area == "opening" and dev["candidate"]["turn4"] < dev["incumbent"]["turn4"]:
+            priority *= 2
+        previous = [r for r in history if r["proposal"]["focus"] == area]
+        for r in previous:
+            cost = r["dev"]["candidate"]["nodes"] / max(1, r["dev"]["incumbent"]["nodes"])
+            gain = max(0, r["incremental_kills"])
+            # Expand productive directions, discount expensive null results.
+            priority *= (1 + min(gain, 5) / 5) / (1 + min(4, cost) / (1 + gain))
+        priorities[area] = round(priority, 6)
+    if not priorities:
+        return None
+    area = max(priorities, key=priorities.get)
+    previous = [r for r in history if r["proposal"]["focus"] == area]
+    count = len(previous)
+    # Change one source of uncertainty first. Further attempts need different
+    # entrances and a larger sample, longer horizon or different regularization.
+    question, search, back = {
+        "opening": (
+            "Will more public shuffles avoid early lethal lines?",
+            Search(samples=5 + 2 * min(3, count), blend=0.5, pressure=0.25),
+            2,
+        ),
+        "middle": (
+            "Can an earlier damage race convert survivors into kills?",
+            Search(pressure=min(1.5, 0.65 + 0.25 * count), blend=0.5, horizon=2 + min(count, 2)),
+            1,
+        ),
+        "finish": (
+            "Does planning through the next attack cycle close late fights?",
+            Search(horizon=min(5, 3 + count), blend=0.5, pressure=0.4, depth=16),
+            2,
+        ),
+    }[area]
+    if len(history) >= 9 and best["proposal"]["search"].get("spread"):
+        # After the controlled comparisons, preserve a successful search strategy
+        # and change only the budget associated with the chosen failure phase.
+        base = Search(**best["proposal"]["search"])
+        if area == "opening":
+            search = replace(base, samples=min(7, base.samples + 2))
+        elif area == "middle":
+            search = replace(base, pressure=min(1.5, base.pressure + 0.2))
+        else:
+            search = replace(base, horizon=min(5, base.horizon + 1), depth=max(16, base.depth))
+    multiplier = 1.0
+    if previous:
+        last = previous[-1]
+        efficiency = last["discoveries"] / max(1, last["search_seconds"])
+        multiplier = 1.5 if last["incremental_kills"] > 0 and efficiency >= 0.02 else 0.5
+    limit = max(1, round(batch * multiplier))
+    # Do not rank by seed value or by the discovered winner of a dev battle.
+    seeds = sorted(available[area], key=lambda s: digest(["train", s]))[:limit]
+    return {
+        "question": question,
+        "focus": area,
+        "priorities": priorities,
+        "parent": best["round"],
+        "search": search.export(),
+        "penalty": 3.0 if count % 2 == 0 else 1.0,
+        "back": back,
+        "width": 48 if multiplier < 1 else 72 if multiplier == 1 else 96,
+        "seeds": seeds,
+    }

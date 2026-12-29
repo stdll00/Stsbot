@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": -31953400,
+  "against_round": 6,
+  "boss_hp_change": 13.764705882352942,
+  "common_turn4": 170,
+  "extra_nodes_per_kill": null,
+  "gained": 4,
+  "loss_change": {
+    "finish": 4,
+    "middle": -7,
+    "opening": 13
+  },
+  "lost": 14,
+  "net": -10,
+  "new_state_pairs": 0,
+  "outcome": "fewer fights survived the first attack cycle",
+  "player_hp_change": -0.19411764705882353,
+  "question": "Can fewer shuffles preserve the gains from diverse hands at lower cost?",
+  "round": 8,
+  "single_changes": 0,
+  "turn4_change": -13
+}

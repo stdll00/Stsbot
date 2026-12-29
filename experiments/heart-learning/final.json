@@ -1,0 +1,13 @@
+{
+  "character": "watcher",
+  "ascension": 20,
+  "split": "final",
+  "master": "3384030177497372140",
+  "n": 524288,
+  "block": 8192,
+  "threads": 3,
+  "width": 384,
+  "device": "cuda",
+  "model_sha256": "388017d6653935e456dbd551c4be93b8a6cd5391290f171b23fc98915a63ddad",
+  "model": "keyed.npz + KeyGuard"
+}

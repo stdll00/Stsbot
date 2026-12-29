@@ -1,0 +1,93 @@
+"""Separate the contribution of learning from changes to the public search budget."""
+
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from time import perf_counter
+
+from stsbot.a20.heart_value import PRIOR, ValueModel
+
+from . import battles, panels, release, trials
+from .files import digest, read, write
+from .metrics import summarize
+
+
+def untrained(record):
+    # Same width, shuffles, lookahead, diversity and score blending. Restore the
+    # untrained state weights and set every learned action preference to zero.
+    model = ValueModel.load(record)
+    return replace(model, weights=PRIOR, actions={} if model.search.advice else None).export()
+
+
+def sample(folder, policy, cases, workers):
+    trials.commit(folder / "control.json", {"model": policy, "sources": digest(cases)})
+    path = folder / "predictions.jsonl.gz"
+    if not path.exists():
+        jobs = [(source, [policy]) for source in cases]
+        started = perf_counter()
+        with ProcessPoolExecutor(
+            workers, initializer=battles.setup, initargs=(policy["character"],)
+        ) as pool:
+            rows = trials.cached(pool, battles.compare, jobs, folder / "public")
+        write(folder / "time.json", {"seconds": round(perf_counter() - started, 6)})
+        write(path, rows)
+    return read(path)
+
+
+def match(controls, paired):
+    rows = []
+    for left, right in zip(controls, paired, strict=True):
+        if (
+            (left["seed"], left["index"]) != (right["seed"], right["index"])
+            or len(left["arms"]) != 1
+            or len(right["arms"]) != 2
+        ):
+            raise ValueError("Mismatched untrained comparison")
+        rows.append(dict(right, arms=[left["arms"][0], right["arms"][1]]))
+    return rows
+
+
+def sources(root, folder, frozen, split, dev):
+    if split == "development":
+        cases = [r["source"] for r in dev.values()]
+        path = trials.directory(root / "study", frozen["candidate"]) / "development.jsonl.gz"
+        return cases, read(path), None
+    if split not in ("validation", "final"):
+        raise ValueError("Unexpected control split")
+    report = read(folder / split / "report.json")
+    cohort = (root if frozen["attempt"] == 1 else folder) / split
+    cases, costs = panels.inspect(cohort, frozen["plans"][split])
+    if report["cohort"] != costs:
+        raise ValueError("Different control cohort")
+    return cases, read(folder / split / "pairs.jsonl.gz"), report["starts"]
+
+
+def check(folder, frozen, cases, pairs, starts):
+    policy = untrained(frozen["models"][1])
+    if read(folder / "control.json") != {"model": policy, "sources": digest(cases)}:
+        raise ValueError("Different untrained model")
+    rows = match(read(folder / "predictions.jsonl.gz"), pairs)
+    report = summarize(rows, starts=starts)
+    report.update(
+        selection=digest(frozen),
+        pairs=digest(rows),
+        wall_seconds=read(folder / "time.json")["seconds"],
+    )
+    return rows, report
+
+
+def evaluate(root, character, dev, attempt, workers):
+    """Strictly secondary. Never select, tune or promote from these comparisons."""
+    folder = root / "cycles" / f"{attempt:03d}"
+    release.approved(root, character, attempt)
+    frozen = read(folder / "selection.json")
+    policy = untrained(frozen["models"][1])
+    for split in ("development", "validation", "final"):
+        if split != "development" and not (folder / split / "report.json").exists():
+            continue
+        dest = folder / "controls" / split
+        cases, paired, starts = sources(root, folder, frozen, split, dev)
+        sample(dest, policy, cases, workers)
+        rows, report = check(dest, frozen, cases, paired, starts)
+        release.replay_pairs(battles.Battles(character), cases, rows)
+        trials.commit(dest / "report.json", report)
+        print("learning effect", split, report, flush=True)

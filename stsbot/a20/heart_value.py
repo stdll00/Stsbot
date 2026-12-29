@@ -1,0 +1,284 @@
+"""Score a *public* combat observation. No episode, seed or replay is an input."""
+
+from dataclasses import asdict, dataclass
+
+import numpy as np
+
+from .characters import PROFILES
+from .heart_action import advise
+from .heart_beam import HEART, PLAYER, HeartBeam, SpreadBeam, hand_buckets
+from .review import V
+from .spear import SpearSearch
+
+# The units are damage to the Heart. The second column controls shrinkage towards
+# the old evaluation when there are few matched observations of a feature.
+SCALARS = {
+    "hp": (5.5, 3),
+    "hp_below_25": (0, 3),
+    "boss_hp": (-1, 0.5),
+    "exposed": (-0.85, 2),
+    "danger": (0, 2),
+    "energy": (9, 12),
+    "hand": (2, 8),
+    "calm": (17, 24),
+    "wrath": (-13, 28),
+    "divinity": (0, 32),
+    "damage": (0, 0.6),
+    "defense": (0, 1.8),
+    "cheap": (0, 12),
+    "block": (0, 2),
+    "draw": (0, 1.5),
+    "orbs": (0, 2),
+}
+POWER = len(SCALARS)
+POTION = POWER + 2 * len(V["power"])
+CARD = POTION + len(V["potion"])
+FEATURES = [
+    *SCALARS,
+    *(f"{owner}/{name}" for owner in ("self", "enemy") for name in V["power"]),
+    *(f"potion/{name}" for name in V["potion"]),
+    *(f"hand/{name}" for name in V["card"]),
+]
+PRIOR = np.zeros(len(FEATURES))
+SCALE = np.full(len(FEATURES), 18.0)
+PRIOR[:POWER], SCALE[:POWER] = np.array(list(SCALARS.values())).T
+for owner, powers in (("self", PLAYER), ("enemy", HEART)):
+    for name, value in powers.items():
+        PRIOR[FEATURES.index(f"{owner}/{name}")] = value
+PRIOR[POTION + 1 : CARD] = 26
+PRIOR[FEATURES.index("potion/FairyPotion")] = 110
+PRIOR[FEATURES.index("potion/GhostInAJar")] = 100
+SCALE[POTION:CARD] = 28
+SCALE[CARD:] = 25
+# Only these tables cross the boundary between replays and the learner.
+TABLES = ("scalars", "monsters", "cards", "powers", "potions", "orbs")
+
+
+def components(obs):
+    """Dense scalars and sparse (feature, coefficient) pairs, shared by training and play.
+
+    First ten slots are the hand. No draw order (including pos_known), random
+    stream, action index, outcome, or identity of a recorded fight is a feature.
+    """
+    s = obs["scalars"]
+    hp, block, energy = s[:, 4], s[:, 6], s[:, 7]
+    incoming = np.maximum(0, s[:, 67] - block)
+    stance = s[:, 61]
+    hand = obs["cards"][:, :10]
+    cost = hand[:, :, 6]
+    usable = (hand[:, :, 1] == 1) & (cost >= -1)
+    affordable = usable & (cost <= energy[:, None])
+    defense = (np.maximum(0, hand[:, :, 10]) * affordable).sum(1)
+    damage = (np.maximum(0, hand[:, :, 8]) * affordable).sum(1)
+    danger = np.clip(incoming - defense, 0, hp + 8)
+    dense = np.column_stack(
+        (
+            hp,
+            np.minimum(hp, 25),
+            obs["monsters"][:, 0, 3],
+            np.minimum(incoming, hp + 8),
+            danger,
+            np.minimum(energy, 9),
+            s[:, 12],
+            stance == 1,
+            stance == 2,
+            stance == 3,
+            np.minimum(damage, 200),
+            np.minimum(defense, incoming + 5),
+            (usable & (cost <= 1)).sum(1),
+            np.minimum(block, s[:, 67] + 5),
+            s[:, 13],
+            obs["orbs"][:, :, 1].sum(1),
+        )
+    )
+    powers = obs["powers"]
+    owner = (powers[:, :, 0] != 0).astype(np.int32)
+    power = POWER + owner * len(V["power"]) + powers[:, :, 1]
+    amounts = np.clip(powers[:, :, 2], -6, 12)
+    # Invincible is a remaining damage allowance, not a persistent buff.
+    amounts[powers[:, :, 1] == V["power"].index("Invincible")] = 0
+    potions = obs["potions"][:, :, 1]
+    card_weight = np.where(affordable, 1.0, 0.3) * usable
+    sparse = (
+        (power, amounts),
+        (POTION + potions, potions > 0),
+        (CARD + hand[:, :, 0], card_weight),
+    )
+    return dense, sparse
+
+
+def features(obs):
+    dense, sparse = components(obs)
+    result = np.zeros((len(dense), len(FEATURES)))
+    result[:, :POWER] = dense
+    rows = np.arange(len(dense))[:, None]
+    for ids, amounts in sparse:
+        np.add.at(result, (rows, ids), amounts)
+    return result
+
+
+def score(obs, weights):
+    """Gather only the active features for each simulated child."""
+    dense, sparse = components(obs)
+    result = dense @ weights[:POWER]
+    for ids, amounts in sparse:
+        result += (weights[ids] * amounts).sum(1)
+    return result
+
+
+@dataclass(frozen=True)
+class Search:
+    width: int = 12
+    samples: int = 3
+    horizon: int = 2
+    depth: int = 12
+    blend: float = 1.0
+    pressure: float = 0.0
+    spread: bool = False
+    advice: float = 0.0
+
+    def export(self):
+        # Preserve the exact identity of recorded policies without these options.
+        values = asdict(self)
+        for key in ("spread", "advice"):
+            if not values[key]:
+                del values[key]
+        return values
+
+    def __post_init__(self):
+        if (
+            any(
+                type(x) is not int or x < 1
+                for x in (self.width, self.samples, self.horizon, self.depth)
+            )
+            or not 0 < self.blend <= 1
+            or not 0 <= self.pressure <= 3
+            or type(self.spread) is not bool
+            or not 0 <= self.advice <= 60
+        ):
+            raise ValueError("Invalid public search budget")
+
+
+@dataclass(frozen=True)
+class ValueModel:
+    character: str
+    weights: np.ndarray
+    search: Search
+    actions: dict[str, float] | None = None
+
+    def __post_init__(self):
+        if self.character not in PROFILES:
+            raise ValueError("Unknown character")
+        if self.weights.shape != PRIOR.shape or not np.isfinite(self.weights).all():
+            raise ValueError("Invalid Heart weights")
+        if (self.actions is not None) != bool(self.search.advice) or (
+            self.actions and not np.isfinite(list(self.actions.values())).all()
+        ):
+            raise ValueError("Inconsistent action preferences")
+
+    def export(self):
+        return {
+            "version": 1,
+            "character": self.character,
+            "search": self.search.export(),
+            "weights": {k: float(v) for k, v in zip(FEATURES, self.weights, strict=True) if v},
+            **({"actions": self.actions} if self.actions is not None else {}),
+        }
+
+    @classmethod
+    def load(cls, record):
+        if record["version"] != 1 or not record["weights"].keys() <= set(FEATURES):
+            raise ValueError("Unknown Heart model format")
+        weights = np.array([record["weights"].get(k, 0) for k in FEATURES], dtype=float)
+        return cls(record["character"], weights, Search(**record["search"]), record.get("actions"))
+
+
+class LearnedBeam(HeartBeam):
+    """The original public beam, with a fitted ranking for its simulated states."""
+
+    characters = tuple(PROFILES)
+
+    def __init__(self, game, model):
+        super().__init__(game, "deep")
+        if game.character != model.character or len(game.observe()["scalars"]) != 1:
+            raise ValueError("Heart model requires one game of the matching character")
+        self.model = model
+        self.width = model.search.width
+        self.trials = model.search.samples
+        self.depth = model.search.depth
+        self.carry_width = max(1, self.width // 2)
+
+    def choose(self):
+        turn = int(self.game.observe()["scalars"][0, 9])
+        self.turns = 4 - turn if turn <= 3 else self.model.search.horizon
+        return super().choose()
+
+    def _bucket(self, out, value):
+        keys = super()._bucket(out, value)
+        return hand_buckets(out, keys) if self.model.search.spread else keys
+
+    def _prune(self, sample, scores, bucket, opening, *, carry):
+        if self.model.search.spread:
+            return SpreadBeam._prune(self, sample, scores, bucket, opening, carry=carry)
+        return super()._prune(sample, scores, bucket, opening, carry=carry)
+
+    def _select(self, best, legal):
+        if not self.model.actions:
+            return super()._select(best, legal)
+        regret = self._regrets(best, legal)
+        if regret is None:
+            return None
+        obs = {k: v[0] for k, v in self.game.observe().items()}
+        return advise(obs, legal, regret.mean(0), self.model.actions, self.model.search.advice)
+
+    def _values(self, out):
+        # HeartBeam adds these bonuses to carried boundaries itself. The learned
+        # score already prices them, so subtract them once before returning.
+        state = out["scalars"]
+        incoming = np.maximum(0, state[:, 67] - state[:, 6])
+        value = score(out, self.model.weights)
+        boundary = value + 0.62 * incoming - 9 * state[:, 7] - 2 * state[:, 12]
+        partial = value + 10 * np.minimum(state[:, 7], 9) + 3.5 * state[:, 12]
+        blend = self.model.search.blend
+        if blend < 1:
+            base, merit, _ = super()._values(out)
+            boundary = blend * boundary + (1 - blend) * base
+            partial = blend * partial + (1 - blend) * merit
+        pressure = self.model.search.pressure * out["monsters"][:, 0, 3]
+        return boundary - pressure, partial - pressure, incoming
+
+
+class HeartPlayer:
+    """Attach a Heart-only policy to a live player, without access to any replay."""
+
+    def __init__(self, game, base, model=None):
+        self.game = game
+        self.base = base
+        self.beam = LearnedBeam(game, model) if model else None
+        self.pulse = None
+        if game.character == "watcher":
+            self.pulse = SpearSearch(game)
+            if model is None:
+                self.beam = HeartBeam(game, "deep")
+        self.floor = game.schema.col("scalars", "floor")
+        self.turn = game.schema.col("scalars", "turn")
+        self.fallback = 0
+
+    @property
+    def nodes(self):
+        return self.beam.nodes if self.beam else 0
+
+    def __call__(self, obs, screen):
+        if obs["scalars"][self.floor] != 56 or self.beam is None:
+            return self.base(obs, screen)
+        if not isinstance(self.beam, LearnedBeam):
+            turn = int(obs["scalars"][self.turn])
+            self.beam.turns = 4 - turn if turn <= 3 else 2
+        action = self.beam.choose()
+        if action is not None:
+            return action
+        self.fallback += 1
+        action = self.base(obs, screen)
+        if self.pulse:
+            action = self.pulse.reconsider(obs, self.pulse.protect(obs, action))
+        return action

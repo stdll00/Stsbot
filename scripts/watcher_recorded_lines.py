@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from stsbot.a20.heart_beam import HeartBeam
+from stsbot.a20.heart_beam import HeartBeam, spread_order
 
 
 class RecordedLines:
@@ -14,16 +14,18 @@ class RecordedLines:
 
     max_children = 2048
 
-    def __init__(self, game, *, width=24, carry=12, depth=16):
+    def __init__(self, game, *, width=24, carry=12, depth=16, rank=None):
         self.game = game
         self.width, self.carry, self.depth = width, carry, depth
-        self.rank = HeartBeam(game, "deep")
+        self.rank = rank if rank is not None else HeartBeam(game, "deep")
         self.turn = game.schema.col("scalars", "turn")
         self.nodes = 0
         self.invalid = 0
 
     @staticmethod
     def distinct(scores, keys, width):
+        if keys.ndim == 2:
+            return spread_order(scores, keys, width)
         order = np.argsort(-scores, kind="stable")
         _, indices = np.unique(keys[order], return_index=True)
         return order[np.sort(indices)[:width]]

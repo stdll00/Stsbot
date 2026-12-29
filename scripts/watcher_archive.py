@@ -49,13 +49,13 @@ def archived():
             raise ValueError(f"Missing entrances in {label}")
 
 
-def trace(schema, seed, actions):
+def trace(schema, seed, actions, *, character=HERO):
     moves = np.asarray(actions, dtype=np.int32)
     out = schema.alloc_rows(len(moves), tables=["mask", "scalars"])
     if not len(moves) or moves.min() < 0 or moves.max() >= out["mask"].shape[1]:
         raise ValueError("Invalid action index")
     result = replay_games(
-        config_for(HERO), [seed], moves, [0, len(moves)], None, out, num_threads=1
+        config_for(character), [seed], moves, [0, len(moves)], None, out, num_threads=1
     )
     outcome = schema.enums["outcome"][result["outcome"][0]]
     if (
@@ -64,7 +64,7 @@ def trace(schema, seed, actions):
         or not result["terminated"][0]
         or result["truncated"][0]
         or not out["mask"][np.arange(len(moves)), moves].all()
-        or outcome not in ("VICTORY", "DEATH", "STALLED", "TURN_CAP")
+        or outcome not in ("VICTORY", "DEATH", "STALLED", "TURN_CAP", "DECISION_CAP")
     ):
         raise ValueError(f"Invalid replay for {seed}")
     state = out["scalars"]

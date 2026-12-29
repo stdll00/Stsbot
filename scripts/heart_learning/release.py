@@ -1,0 +1,286 @@
+"""Freeze a development choice, compare on untouched starts, and gate promotion."""
+
+import time
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
+from pathlib import Path
+
+from scripts.verify_watcher_lines import replay
+
+from . import battles, panels, trials
+from .files import digest, read, write
+from .metrics import gate, relative_to, summarize
+from .research import leader
+
+CLAIMS = Path("runs/heart-learning-claims")
+
+
+class Busy(RuntimeError):
+    """Another process is still writing a cohort or campaign."""
+
+
+@contextmanager
+def single_writer(root):
+    """OS locks are dropped on process exit, including interrupted experiments."""
+    import os
+
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / ".lock").open("a+b") as handle:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise Busy("Another writer is using this experiment directory") from exc
+        yield
+
+
+@contextmanager
+def claim(frozen):
+    """The same panel may only compare the same policies, even with a different --root."""
+    spec = frozen["plans"]["validation"]
+    folder = CLAIMS / spec["character"] / f"{frozen['attempt']:03d}"
+    with single_writer(folder):
+        trials.commit(
+            folder / "pair.json",
+            {"plans": frozen["plans"], "policies": [digest(r) for r in frozen["models"]]},
+        )
+        yield
+
+
+def development(root, challenger, incumbent):
+    """Rebase the development comparison after a promotion, without new sampling."""
+    candidates = read(trials.directory(root / "study", challenger) / "development.jsonl.gz")
+    control = None
+    if incumbent is not None:
+        control = read(trials.directory(root / "study", incumbent) / "development.jsonl.gz")
+    return relative_to(candidates, control)
+
+
+def model(root, index):
+    if index is None:
+        return None
+    return read(trials.directory(root / "study", index) / "model.json")
+
+
+def selection(root, history, start, incumbent, attempt, plans):
+    # A rejected model is ineligible for another holdout. Only new experiments
+    # since the previous release decision may compete for this pair of panels.
+    earlier = {r["model"] for r in history[:start]}
+    best = leader([r for r in history[start:] if r["model"] not in earlier])
+    if best is None:
+        return None
+    candidate = best["round"]
+    return {
+        "attempt": attempt,
+        "through": len(history),
+        "incumbent": incumbent,
+        "candidate": candidate,
+        "models": [model(root, i) for i in (incumbent, candidate)],
+        "dev": development(root, candidate, incumbent),
+        "plans": plans,
+    }
+
+
+def replay_pairs(player, sources, pairs):
+    """Fail closed on missing starts, invalid moves or altered terminal evidence."""
+    for source, row in zip(sources, pairs, strict=True):
+        if (row["seed"], row["index"]) != (source["seed"], source["index"]) or len(
+            row["arms"]
+        ) != 2:
+            raise ValueError("Incomplete or mismatched Heart pair")
+        entry, _ = player.entrance(source)
+        for arm in row["arms"]:
+            if len(arm["moves"]) != arm["stats"]["calls"]:
+                raise ValueError("Missing public decisions")
+            replay(player.game, entry, arm["moves"], "release", arm["stats"])
+
+
+def measure(root, folder, frozen, split, workers, device):
+    spec = frozen["plans"][split]
+    character = spec["character"]
+    # The first campaign can collect the fixed common prefixes before selection.
+    cohort = (root if frozen["attempt"] == 1 else folder) / split
+    # A separate producer can stage the common prefix in parallel with development.
+    # Wait on its OS lock. If it exits early, collect resumes from complete blocks.
+    waiting = False
+    while True:
+        try:
+            with single_writer(cohort):
+                cases, costs = panels.collect(cohort, spec, device)
+            break
+        except Busy:
+            if not waiting:
+                print("waiting for common prefix", split, flush=True)
+                waiting = True
+            time.sleep(20)
+    destination = folder / split
+    trials.commit(destination / "binding.json", {"selection": digest(frozen), "cohort": costs})
+    started = time.perf_counter()
+    path = destination / "pairs.jsonl.gz"
+    if not path.exists():
+        jobs = [(source, frozen["models"]) for source in cases]
+        with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+            pairs = trials.cached(pool, battles.compare, jobs, destination / "public")
+        write(path, pairs)
+    pairs = read(path)
+    replay_pairs(battles.Battles(character), cases, pairs)
+    report = summarize(pairs, starts=spec["n"])
+    if report["entrances"] != costs["reached"]["56"]:
+        raise ValueError("The Heart denominator changed")
+    outcome = destination / "report.json"
+    seconds = read(outcome)["wall_seconds"] if outcome.exists() else time.perf_counter() - started
+    report.update(cohort=costs, pairs=digest(pairs), wall_seconds=round(seconds, 6))
+    trials.commit(outcome, report)
+    print(split, report, flush=True)
+    return report
+
+
+def decide(root, folder, frozen, workers, device):
+    """Bind before opening either split. Do not feed outcomes back into training."""
+    trials.commit(folder / "selection.json", frozen)
+    dev = frozen["dev"]
+    validation = final = None
+    if dev["net"] > 0:
+        validation = measure(root, folder, frozen, "validation", workers, device)
+    if validation and validation["net"] > 0:
+        final = measure(root, folder, frozen, "final", workers, device)
+    decision = gate(dev, validation, final, frozen["attempt"])
+    decision.update(
+        selection=digest(frozen),
+        through=frozen["through"],
+        validation=digest(validation),
+        final=digest(final),
+        active=frozen["candidate"] if decision["promote"] else frozen["incumbent"],
+    )
+    trials.commit(folder / "decision.json", decision)
+    return decision
+
+
+def checked_decision(root, folder, attempt, pair, previous):
+    """A registry pointer can only name a model in a complete, checked release."""
+    frozen = read(folder / "selection.json")
+    decision = read(folder / "decision.json")
+    if (
+        decision["selection"] != digest(frozen)
+        or not 0 <= frozen["candidate"] < frozen["through"]
+        or frozen["attempt"] != attempt
+        or frozen["plans"] != pair
+        or frozen["incumbent"] != previous
+        or frozen["models"] != [model(root, i) for i in (previous, frozen["candidate"])]
+        or development(root, frozen["candidate"], previous) != frozen["dev"]
+        or frozen["through"] != decision["through"]
+    ):
+        raise ValueError("Release history changed")
+    reports = {}
+    for split in ("validation", "final"):
+        destination = folder / split
+        path = destination / "report.json"
+        report = read(path) if path.exists() else None
+        if report:
+            pairs = read(destination / "pairs.jsonl.gz")
+            stats = summarize(pairs, starts=pair[split]["n"])
+            if (
+                report["pairs"] != digest(pairs)
+                or any(report[key] != value for key, value in stats.items())
+                or report["entrances"] != report["cohort"]["reached"]["56"]
+                or read(destination / "binding.json")
+                != {"selection": digest(frozen), "cohort": report["cohort"]}
+            ):
+                raise ValueError("Changed release evidence")
+        if digest(report) != decision[split]:
+            raise ValueError("Changed evaluation report")
+        reports[split] = report
+    expected = gate(frozen["dev"], reports["validation"], reports["final"], attempt)
+    expected["active"] = frozen["candidate"] if expected["promote"] else previous
+    if any(decision[key] != value for key, value in expected.items()):
+        raise ValueError("Inconsistent model promotion")
+    return decision
+
+
+def approved(root, character, cycles):
+    if cycles < 1:
+        raise ValueError("No completed evaluation")
+    active = None
+    through = 0
+    for attempt in range(1, cycles + 1):
+        folder = root / "cycles" / f"{attempt:03d}"
+        plans = {role: panels.plan(character, role, attempt) for role in ("validation", "final")}
+        decision = checked_decision(root, folder, attempt, plans, active)
+        if read(folder / "selection.json")["candidate"] < through:
+            raise ValueError("Reusing an earlier release candidate")
+        active, through = decision["active"], decision["through"]
+    return active
+
+
+def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, device, freeze=False):
+    """Targets are cumulative. Repeating the command resumes the current cycle."""
+    plans = []
+    active = None
+    completed = 0
+    if min(rounds, batch, workers, cycles) < 1:
+        raise ValueError("Positive experiment budgets required")
+    if (root / "cycles" / f"{cycles + 1:03d}" / "decision.json").exists():
+        raise ValueError("Cannot roll back a completed campaign")
+    registered = read(root / "registry.json")["cycle"] if (root / "registry.json").exists() else 0
+    if registered > cycles:
+        raise ValueError("Cannot roll back a registered campaign")
+    trials.commit(
+        root / "campaign.json",
+        {"character": character, "train": digest(train), "dev": digest(dev), "batch": batch},
+    )
+    for attempt in range(1, cycles + 1):
+        folder = root / "cycles" / f"{attempt:03d}"
+        pair = {role: panels.plan(character, role, attempt) for role in ("validation", "final")}
+        plans.append(pair)
+        if not (folder / "decision.json").exists():
+            panels.check_splits(character, train, dev, plans)
+            target = completed + rounds
+            if (folder / "selection.json").exists():
+                target = read(folder / "selection.json")["through"]
+            history = trials.run(
+                root / "study",
+                train,
+                dev,
+                character,
+                rounds=target,
+                batch=batch,
+                workers=workers,
+                device=device,
+                plans=plans,
+            )
+            frozen = selection(root, history, completed, active, attempt, pair)
+            if frozen is None:
+                print("No further distinct experiments on this training cohort", flush=True)
+                break
+            with claim(frozen):
+                if freeze:
+                    trials.commit(folder / "selection.json", frozen)
+                    print(
+                        "frozen", attempt, digest(frozen), "round", frozen["candidate"], flush=True
+                    )
+                    return active
+                decide(root, folder, frozen, workers, device)
+        decision = checked_decision(root, folder, attempt, pair, active)
+        active = decision["active"]
+        completed = decision["through"]
+        print("release", attempt, decision, flush=True)
+        if attempt < registered:
+            continue
+        write(
+            root / "registry.json",
+            {
+                "character": character,
+                "round": active,
+                "model": model(root, active),
+                "cycle": attempt,
+                "completed_rounds": completed,
+            },
+        )
+    return active

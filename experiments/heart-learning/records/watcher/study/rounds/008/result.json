@@ -1,0 +1,78 @@
+{
+  "dev": {
+    "boss_hp_change": -2.9625,
+    "candidate": {
+      "calls": 9375,
+      "fallback": 0,
+      "inference_seconds": 1960.79315,
+      "kills": 18,
+      "losses": {
+        "finish": 25,
+        "middle": 136,
+        "opening": 193
+      },
+      "nodes": 39845154,
+      "per_entrance": 0.04838709677419355,
+      "per_start": null,
+      "turn4": 179
+    },
+    "common_turn4": 160,
+    "entrances": 372,
+    "gained": 9,
+    "incumbent": {
+      "calls": 9097,
+      "fallback": 0,
+      "inference_seconds": null,
+      "kills": 15,
+      "losses": {
+        "finish": 32,
+        "middle": 135,
+        "opening": 190
+      },
+      "nodes": 14833374,
+      "per_entrance": 0.04032258064516129,
+      "per_start": null,
+      "turn4": 182
+    },
+    "lost": 6,
+    "net": 3,
+    "p": 0.60723876953125,
+    "player_hp_change": 0.64375,
+    "starts": null
+  },
+  "development": "d05776ecaf0ceb83c9b0c47087d0cab57bb781020965016ad42548e255f499ab",
+  "development_seconds": 403.177169,
+  "discoveries": 0,
+  "fit_seconds": 0.000578,
+  "incremental_kills": -10,
+  "labels": 0,
+  "model": "771ef87ed3a9719a3f882adcaf6087d39d4334b667897b585ce9d4fa6cabf91c",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "fixed_state_weights": true,
+    "focus": null,
+    "parent": 6,
+    "penalty": 1.0,
+    "question": "Can fewer shuffles preserve the gains from diverse hands at lower cost?",
+    "search": {
+      "blend": 0.5,
+      "depth": 14,
+      "horizon": 3,
+      "pressure": 0.3,
+      "samples": 3,
+      "spread": true,
+      "width": 24
+    },
+    "seeds": []
+  },
+  "reason": "development gain only",
+  "round": 8,
+  "search_seconds": 0.003899,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "fixed_state_weights": true,
+    "pairs": 0
+  }
+}

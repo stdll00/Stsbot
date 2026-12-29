@@ -1,0 +1,23 @@
+{
+  "additional_fights": 96,
+  "additional_nodes": 16264842,
+  "against_round": 2,
+  "boss_hp_change": 6.809248554913295,
+  "common_turn4": 173,
+  "extra_nodes_per_kill": 5421614.0,
+  "gained": 9,
+  "loss_change": {
+    "finish": 0,
+    "middle": 2,
+    "opening": -5
+  },
+  "lost": 6,
+  "net": 3,
+  "new_state_pairs": 12,
+  "outcome": "more development kills",
+  "player_hp_change": 0.3063583815028902,
+  "question": "Will more public shuffles avoid early lethal lines?",
+  "round": 3,
+  "single_changes": 1,
+  "turn4_change": 5
+}

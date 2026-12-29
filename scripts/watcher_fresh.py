@@ -45,14 +45,14 @@ def check_terminal(reached, floor, outcome, killed):
 
 
 @torch.inference_mode()
-def generate(plan, device, seeds, start):
+def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
     """No search or selection on this panel. Keep full sequences for every Heart entrance."""
     size = len(seeds)
     width = min(size, plan["width"])
-    game = Runs(width, 2026, seeds[:width], character=HERO, threads=plan["threads"])
+    game = Runs(width, 2026, seeds[:width], character=character, threads=plan["threads"])
     for i in range(width):
         game.env.set_seed_queue(i, seeds[i + width :: width])
-    model = Student.load(MODEL, HERO).to(device)
+    model = Student.load(model_path, character).to(device)
     model.eval()
     encode = model.encoder(game.schema)
     guard = KeyGuard(game.schema)

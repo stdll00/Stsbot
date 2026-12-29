@@ -1,0 +1,200 @@
+"""Retrospective counterfactuals. Nothing in this module is called by a player."""
+
+import time
+
+import numpy as np
+
+from scripts.verify_watcher_lines import replay
+from scripts.watcher_misses import first_difference
+from scripts.watcher_recorded_lines import RecordedLines
+from stsbot.a20.heart_action import move_features
+from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueModel, features
+from stsbot.a20.review import describe, restore
+
+from . import battles
+
+
+def branch(entry, moves, step):
+    state = entry.copy()
+    for action in moves[:step]:
+        if state.step(action):
+            raise ValueError("Terminal prefix in training data")
+    return state
+
+
+def inspect_line(entry, moves, won):
+    """Keep only the first public observation of each turn of a checked line."""
+    game = battles.battles.game
+    if bool(replay(game, entry, moves, "teacher")[0]) != won:
+        raise ValueError("Teacher label disagrees with terminal replay")
+    state = entry.copy()
+    turns = {}
+    for i, action in enumerate(moves):
+        obs = state.observation()
+        s = obs["scalars"][0]
+        if s[3] != 56 or s[31]:
+            raise ValueError("Invalid training observation")
+        turn = int(s[9])
+        if turn not in turns:
+            turns[turn] = i, {key: obs[key].copy() for key in TABLES}
+        if bool(state.step(action)) != (i + 1 == len(moves)):
+            raise ValueError("Unexpected terminal step")
+    raw = {key: np.concatenate([row[key] for _, row in turns.values()]) for key in TABLES}
+    return {t: (turns[t][0], x) for t, x in zip(turns, features(raw), strict=True)}
+
+
+def labels(entry, won, lost):
+    """Compare states of opposite outcomes at *the same turn of the same fight*."""
+    positives = [(name, path, inspect_line(entry, path, True)) for name, path in won.items()]
+    negatives = [(path, inspect_line(entry, path, False)) for path in lost]
+    labels = []
+    pairs = []
+    for name, win, a in positives:
+        for loss, b in negatives:
+            i = first_difference(win, loss)
+            obs = {k: v[0] for k, v in branch(entry, loss, i).observation().items()}
+            labels.append(
+                {
+                    "from": name,
+                    "step": i + 1,
+                    "turn": int(obs["scalars"][9]),
+                    "prior": describe(obs, loss[i]),
+                    "alternative": describe(obs, win[i]),
+                    "actions": [loss[i], win[i]],
+                }
+            )
+            for t in sorted(a.keys() & b.keys()):
+                if a[t][0] > i and b[t][0] > i:
+                    delta = a[t][1] - b[t][1]
+                    if delta.any():
+                        pairs.append((t, delta))
+    return labels, pairs
+
+
+def action_pairs(job):
+    """Recreate the common prefix. Both choices must be legal on that same screen."""
+    source, row = job
+    if row["seed"] != source["seed"]:
+        raise ValueError("Mismatched intervention source")
+    pairs = []
+    if row["labels"]:
+        entry, _ = battles.battles.entrance(source)
+        for label in row["labels"]:
+            path = row["wins"][label["from"]]
+            i = label["step"] - 1
+            loss, win = label["actions"]
+            if (
+                i < 0
+                or path[i] != win
+                or not any(
+                    line[:i] == path[:i] and line[i] == loss
+                    for line in row["losses"]
+                    if len(line) > i
+                )
+            ):
+                raise ValueError("Unmatched fork")
+            state = branch(entry, path, i)
+            obs = {k: v[0] for k, v in state.observation().items()}
+            delta = move_features(obs, win)
+            for feature, value in move_features(obs, loss).items():
+                delta[feature] = delta.get(feature, 0.0) - value
+            if any(delta.values()):
+                pairs.append([label["turn"], {k: v for k, v in delta.items() if v}])
+    return {"seed": row["seed"], "pairs": pairs}
+
+
+def archive_example(case):
+    entry, baseline = battles.battles.entrance(case["source"])
+    wins = {}
+    for name, path in case["wins"].items():
+        path = baseline if name == "baseline" else path
+        if path not in wins.values():
+            wins[name] = path
+        # Avoid over-representing fights with dozens of nearly identical paths.
+        if len(wins) == 3:
+            break
+    labels_, pairs = labels(entry, wins, case["losses"])
+    return {
+        "seed": case["source"]["seed"],
+        "method": "archive",
+        "wins": wins,
+        "losses": case["losses"],
+        "labels": labels_,
+    }, pairs
+
+
+def handoff(player, entry, loss, witness, model):
+    """Force exactly one different move, then let the same public player finish."""
+    step = first_difference(loss, witness)
+    state = branch(entry, loss, step)
+    prefix = witness[: step + 1]
+    if state.step(witness[step]):
+        tail = {"moves": [], "stats": {"calls": 0, "nodes": 0, "seconds": 0}}
+    else:
+        tail = player.play(state, model)
+    moves = prefix + tail["moves"]
+    win, _ = replay(player.game, entry, moves, "single change")
+    return {"step": step + 1, "win": win, "moves": moves, "cost": tail["stats"]}
+
+
+def discover(job):
+    """Return to the recorded world *after* the public candidate finishes.
+
+    The original trajectory supplies a losing control. Try starting the search at
+    a recent turn and, when it fails, at the entrance. Every success is replayed
+    without a model. Exhausting this budget is never evidence of impossibility.
+    """
+    case, parent, width, back = job
+    player = battles.battles
+    entry, _ = player.entrance(case["source"])
+    model = ValueModel.load(parent) if parent else None
+    public = player.play(entry, model) if model else case["reference"]
+    controls = [public["moves"]]
+    wins = {}
+    attempts = []
+    single = None
+    started = time.perf_counter()
+    if public["stats"]["win"]:
+        wins["public"] = controls.pop()
+        if not case["reference"]["stats"]["win"]:
+            controls.append(case["reference"]["moves"])
+        else:
+            controls.extend(case["losses"][:1])
+    else:
+        line = controls[0]
+        turns = inspect_line(entry, line, False)
+        starts = [t for t in turns if t <= max(turns) - back]
+        for t in dict.fromkeys([max(starts, default=1), 1]):
+            step = turns[t][0]
+            restore(player.game, branch(entry, line, step))
+            rank = LearnedBeam(player.game, model) if model else None
+            if not model and player.game.character != "watcher":
+                rank = LearnedBeam(player.game, ValueModel(player.game.character, PRIOR, Search()))
+            search = RecordedLines(player.game, width=width, carry=width // 2, depth=20, rank=rank)
+            tail = search.finish(turns=20, first_turn=t)
+            attempts.append({"turn": t, "step": step, "nodes": search.nodes})
+            if search.invalid or player.game.env.pool_live:
+                raise ValueError("Incomplete counterfactual search")
+            if tail:
+                wins["recorded"] = [*line[:step], *tail]
+                break
+        if wins:
+            single = handoff(player, entry, line, wins["recorded"], model)
+            if single["win"]:
+                if single["moves"] != wins["recorded"]:
+                    wins["single"] = single["moves"]
+            else:
+                controls.append(single["moves"])
+    labels_, pairs = labels(entry, wins, controls)
+    return {
+        "seed": case["source"]["seed"],
+        "method": "counterfactual",
+        "phase": battles.phase(public["stats"]["end_turn"]),
+        "attempts": attempts,
+        "wins": wins,
+        "losses": controls,
+        "labels": labels_,
+        "single": single,
+        "public": public if model else None,
+        "seconds": round(time.perf_counter() - started, 6),
+    }, pairs

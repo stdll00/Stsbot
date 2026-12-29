@@ -1,0 +1,345 @@
+from collections import Counter
+
+import pytest
+from sts_env import EVAL_BIT
+
+from scripts.heart_learning import cohorts, controls, ledger, panels, release, summary
+from scripts.heart_learning.files import digest, read, write
+from scripts.heart_learning.metrics import summarize
+from scripts.heart_learning.trials import cached, directory
+from stsbot.a20.heart_value import PRIOR, Search, ValueModel
+
+
+def pair(seed, control, candidate):
+    def arm(win):
+        return {
+            "stats": {
+                "win": int(win),
+                "end_turn": 7,
+                "hp4": 28,
+                "boss4": 500,
+                "nodes": 200,
+                "calls": 9,
+                "fallback": 0,
+                "seconds": 0.12,
+            }
+        }
+
+    return {"seed": str(seed), "index": seed, "arms": [arm(control), arm(candidate)]}
+
+
+def test_streams_check_actual_seed_aliases_and_repeat_panels():
+    spec = {role: dict(panels.plan("watcher", role), n=4) for role in ("validation", "final")}
+    cases = panels.seeds(spec["final"])
+    panels.check_splits("watcher", ["1"], ["2"], [spec], historical=False)
+    with pytest.raises(ValueError, match="Repeated"):
+        panels.check_splits("watcher", [str(cases[-1] ^ EVAL_BIT)], [], [spec], historical=False)
+    with pytest.raises(ValueError, match="Repeated"):
+        panels.check_splits("watcher", [], [], [spec, spec], historical=False)
+    training = dict(spec["final"], split="train")
+    with pytest.raises(ValueError, match="Repeated"):
+        panels.check_splits("watcher", [], [], [spec], historical=False, additions=[training])
+    with pytest.raises(ValueError, match="training stream"):
+        panels.check_splits("watcher", [], [], [], historical=False, additions=[spec["final"]])
+    with pytest.raises(ValueError, match="role"):
+        panels.check_splits(
+            "watcher", [], [], [dict(spec, final=spec["validation"])], historical=False
+        )
+    with pytest.raises(ValueError, match="model"):
+        panels.seeds(dict(spec["final"], model_sha256="wrong"))
+    assert panels.plan("watcher", "final", 2)["master"] != spec["final"]["master"]
+
+
+def test_unfiltered_neow_counts_and_resume(tmp_path, monkeypatch):
+    spec = dict(panels.plan("watcher", "validation"), n=6, block=4)
+    generated = []
+
+    def generate(spec, device, group, start, **kwargs):
+        generated.append(start)
+        for i, seed in reversed(list(enumerate(group, start))):
+            row = {"index": i, "steps": 2, "outcome": "DEATH", "floor": [1, 20, 55, 56, 51, 57][i]}
+            if row["floor"] >= 56:
+                row.update(seed=str(seed), baseline=[0, 1])
+            if row["floor"] == 57:
+                row.update(outcome="VICTORY")
+            yield row
+
+    monkeypatch.setattr(panels, "generate", generate)
+    cases, stats = panels.collect(tmp_path, spec, "cpu")
+    assert [c["index"] for c in cases] == [3, 5]
+    assert stats["n"] == 6 and stats["calls"] == 12
+    assert stats["reached"] == {"17": 5, "34": 4, "50": 4, "51": 4, "55": 3, "56": 2}
+    assert panels.collect(tmp_path, spec, "cpu") == (cases, stats)
+    assert generated == [0, 4]
+    with pytest.raises(ValueError, match="changed"):
+        panels.collect(tmp_path, dict(spec, master="10"), "cpu")
+    write(tmp_path / "runs.jsonl.gz", [])
+    with pytest.raises(ValueError):
+        panels.collect(tmp_path, spec, "cpu")
+
+
+@pytest.mark.parametrize(
+    "gains,opened,active",
+    [
+        ((0, 9, 9), [], None),
+        ((1, 0, 9), ["validation"], None),
+        ((1, 1, 1), ["validation", "final"], None),
+        ((1, 1, 9), ["validation", "final"], 0),
+    ],
+)
+def test_sealed_pair_and_rejection_paths(tmp_path, monkeypatch, gains, opened, active):
+    calls = []
+    folder = tmp_path / "cycles/001"
+    plans = {role: panels.plan("watcher", role) for role in ("validation", "final")}
+    study = directory(tmp_path / "study", 0)
+    model = ValueModel("watcher", PRIOR, Search()).export()
+    write(study / "model.json", model)
+    dev = [pair(1, False, gains[0])]
+    write(study / "development.jsonl.gz", dev)
+    history = [{"round": 0, "model": digest(model), "dev": summarize(dev)}]
+    frozen = release.selection(tmp_path, history, 0, None, 1, plans)
+
+    def measure(root, dest, lock, split, workers, device):
+        assert read(dest / "selection.json") == lock == frozen
+        calls.append(split)
+        n = gains[1 if split == "validation" else 2]
+        pairs = [pair(i, False, i < n) for i in range(10)]
+        report = summarize(pairs, starts=plans[split]["n"])
+        report.update(cohort={"reached": {"56": 10}}, pairs=digest(pairs))
+        write(dest / split / "pairs.jsonl.gz", pairs)
+        write(dest / split / "report.json", report)
+        write(
+            dest / split / "binding.json", {"selection": digest(frozen), "cohort": report["cohort"]}
+        )
+        return report
+
+    monkeypatch.setattr(release, "measure", measure)
+    decision = release.decide(tmp_path, folder, frozen, 1, "cpu")
+    assert calls == opened and decision["active"] == active
+    assert release.approved(tmp_path, "watcher", 1) == active
+    with pytest.raises(ValueError, match="changed"):
+        release.decide(tmp_path, folder, dict(frozen, candidate=100), 1, "cpu")
+    assert calls == opened
+    write(folder / "decision.json", dict(decision, promote=not decision["promote"]))
+    with pytest.raises(ValueError, match="promotion"):
+        release.approved(tmp_path, "watcher", 1)
+
+
+def test_older_checkpoint_and_rejected_candidate_cannot_be_retired_by_a_tie(tmp_path):
+    root = tmp_path / "study"
+    scores = [
+        [pair(1, False, True), pair(2, False, False)],
+        [pair(1, False, False), pair(2, False, True)],
+    ]
+    history = []
+    for i, pairs in enumerate(scores):
+        record = ValueModel("watcher", PRIOR, Search(width=4 + i)).export()
+        write(directory(root, i) / "development.jsonl.gz", pairs)
+        write(directory(root, i) / "model.json", record)
+        history.append({"round": i, "dev": summarize(pairs), "model": digest(record)})
+    frozen = release.selection(tmp_path, history, 1, 0, 2, {})
+    assert frozen["dev"]["gained"] == frozen["dev"]["lost"] == 1
+    assert not release.decide(tmp_path, tmp_path / "test", frozen, 1, "cpu")["promote"]
+    assert release.selection(tmp_path, history + [history[0]], 2, 0, 2, {}) is None
+
+
+def test_single_writer_can_resume_after_exception(tmp_path):
+    calls = Counter()
+    with (
+        pytest.raises(RuntimeError, match="Another writer"),
+        release.single_writer(tmp_path),
+        release.single_writer(tmp_path),
+    ):
+        calls["duplicate"] += 1
+    with release.single_writer(tmp_path):
+        calls["resume"] += 1
+    assert calls == {"resume": 1}
+
+
+def test_fresh_root_cannot_claim_a_used_pair_for_different_policies(tmp_path, monkeypatch):
+    monkeypatch.setattr(release, "CLAIMS", tmp_path / "unique-panels")
+    frozen = {
+        "attempt": 1,
+        "models": [None, {"weights": {"hp": 1}}],
+        "plans": {"validation": {"character": "watcher"}, "final": {"master": "123"}},
+    }
+    with release.claim(frozen):
+        pass
+    with release.claim({**frozen, "different_timing": True}):
+        pass
+    other = {**frozen, "models": [None, {"weights": {"hp": 2}}]}
+    with pytest.raises(ValueError, match="input changed"), release.claim(other):
+        pass
+
+
+def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
+    monkeypatch.setattr(release, "CLAIMS", tmp_path / "claims")
+    monkeypatch.setattr(panels, "check_splits", lambda *args: None)
+    model = ValueModel("watcher", PRIOR, Search()).export()
+    source = directory(tmp_path / "study", 0)
+    write(source / "model.json", model)
+    dev = [pair(4, False, True)]
+    write(source / "development.jsonl.gz", dev)
+    history = [{"round": 0, "model": digest(model), "dev": summarize(dev)}]
+    requested = []
+
+    def run(*args, **kwargs):
+        requested.append(kwargs["rounds"])
+        return history
+
+    monkeypatch.setattr(release.trials, "run", run)
+    monkeypatch.setattr(release, "measure", lambda *args: pytest.fail("opened panel during freeze"))
+    for budget in (1, 9):
+        release.campaign(
+            tmp_path,
+            "watcher",
+            {},
+            {},
+            cycles=1,
+            rounds=budget,
+            batch=1,
+            workers=1,
+            device="cpu",
+            freeze=True,
+        )
+    assert requested == [1, 1]
+    assert read(tmp_path / "cycles/001/selection.json")["models"] == [None, model]
+    assert not (tmp_path / "registry.json").exists()
+    assert not (tmp_path / "validation").exists()
+    assert not (tmp_path / "final").exists()
+
+
+def test_staged_prefix_stays_closed_until_requested(tmp_path, monkeypatch):
+    spec = dict(panels.plan("watcher", "validation"), n=1, block=1)
+    rows = [{"index": 0, "steps": 2, "floor": 1, "outcome": "DEATH"}]
+    monkeypatch.setattr(panels, "generate", lambda *args, **kwargs: iter(rows))
+    panels.stage(tmp_path, spec, "cpu")
+    assert not (tmp_path / "cohort.json").exists()
+    monkeypatch.setattr(panels, "generate", lambda *args, **kwargs: pytest.fail("rerolled"))
+    assert panels.collect(tmp_path, spec, "cpu")[1]["n"] == 1
+
+
+def test_fresh_training_supply_is_recovered_without_generating_or_reading_holdouts(
+    tmp_path, monkeypatch
+):
+    spec = dict(panels.plan("watcher", "train", 2), n=2, block=2)
+    seed = str(panels.seeds(spec)[1])
+    calls = []
+
+    def plan(character, split, index):
+        assert (character, split, index) == ("watcher", "train", 2)
+        return spec
+
+    def generate(spec, device, group, start, **kwargs):
+        calls.append(start)
+        yield {"index": 0, "steps": 2, "floor": 1, "outcome": "DEATH"}
+        yield {
+            "index": 1,
+            "steps": 2,
+            "floor": 56,
+            "seed": seed,
+            "baseline": [0, 1],
+            "outcome": "DEATH",
+        }
+
+    def harvest(source):
+        return {"source": source, "wins": {"recorded": [1]}, "losses": [[0]], "status": "win"}
+
+    class Inline:
+        def map(self, function, jobs):
+            return map(function, jobs)
+
+    monkeypatch.setattr(panels, "plan", plan)
+    monkeypatch.setattr(panels, "generate", generate)
+    monkeypatch.setattr(cohorts, "harvest", harvest)
+    parent = {
+        "round": 0,
+        "dev": {"net": 0, "candidate": {"nodes": 1}},
+        "proposal": {"search": Search().export(), "penalty": 1.0, "focus": None},
+    }
+    history = [parent]
+    proposals = []
+    for device in ("cpu", None):
+        cases = {}
+        proposals.append(
+            cohorts.replenish(
+                tmp_path, Inline(), {}, cases, {}, "watcher", history, set(), 1, device=device
+            )
+        )
+        assert list(cases) == [seed]
+    assert proposals[0] == proposals[1]
+    assert proposals[0]["seeds"] == [seed] and proposals[0]["bootstrap"]
+    assert calls == [0]
+    assert cohorts.additions([*history, {"proposal": proposals[0]}]) == [spec]
+
+
+def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, monkeypatch):
+    monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
+    root = tmp_path / "local"
+    write(root / "campaign.json", {"character": "watcher"})
+    write(root / "study/experiment.json", {"train": "hash"})
+    folder = directory(root / "study", 0)
+    for name in ("proposal", "model", "result", "lesson"):
+        write(folder / f"{name}.json", {"name": name})
+    for name in ("teacher", "development"):
+        write(folder / f"{name}.jsonl.gz", [{"seed": "5"}])
+    write(folder / "public/cache.jsonl.gz", [{"scratch": True}])
+    write(root / "cycles/001/selection.json", {"through": 1})
+    write(root / "cycles/001/decision.json", {"validation": digest(None), "final": digest(None)})
+    write(root / "registry.json", {"character": "watcher", "cycle": 1, "completed_rounds": 1})
+    ledger.export(root, "watcher")
+    published = ledger.RECORDS / "watcher"
+    assert not (published / "study/rounds/000/public").exists()
+    assert not (published / "final").exists()
+    working = tmp_path / "fresh"
+    ledger.restore(working, "watcher")
+    ledger.restore(working, "watcher")
+    assert ledger.manifest(working) == ledger.check(published) == ledger.manifest(root)
+    write(working / "study/rounds/000/model.json", {"weights": "incompatible"})
+    with pytest.raises(ValueError, match="Conflicting"):
+        ledger.restore(working, "watcher")
+    write(published / "study/rounds/000/model.json", {"weights": "changed"})
+    with pytest.raises(ValueError, match="manifest"):
+        ledger.restore(tmp_path / "third", "watcher")
+
+
+def test_untrained_comparison_uses_the_same_cases_in_order():
+    pairs = [pair(42, True, True), pair(43, False, False)]
+    control = [dict(r, arms=[r["arms"][0]]) for r in pairs]
+    assert controls.match(control, pairs) == pairs
+    with pytest.raises(ValueError, match="untrained"):
+        controls.match(control[::-1], pairs)
+    with pytest.raises(ValueError):
+        controls.match(control[:1], pairs)
+
+
+def test_summary_keeps_start_exposure_and_conditional_rates_distinct():
+    stats = summarize([pair(1, False, True), pair(2, False, False)], starts=100)
+    stats["cohort"] = {"reached": {"17": 70, "56": 2}, "calls": 2000, "seconds": 10}
+    result = summary.outcomes(stats)
+    assert result["reach_rates"] == {"17": 0.7, "56": 0.02}
+    assert result["candidate"]["per_start"] == 0.01
+    assert result["candidate"]["per_entrance"] == 0.5
+    assert result["candidate"]["turn4_per_entrance"] == 1.0
+    assert result["net"] == 1 and result["delta_pp"] == 1
+    assert summary.outcomes(summarize([], starts=100))["candidate"]["per_entrance"] is None
+
+
+def test_resume_only_the_identical_completed_blocks(tmp_path):
+    class Inline:
+        map = staticmethod(map)
+
+    visits = []
+
+    def evaluate(i):
+        visits.append(i)
+        if i == 3 and visits.count(3) == 1:
+            raise RuntimeError("interrupted")
+        return i * i
+
+    with pytest.raises(RuntimeError, match="interrupted"):
+        cached(Inline, evaluate, [0, 1, 2, 3], tmp_path, group=2)
+    assert cached(Inline, evaluate, [0, 1, 2, 3], tmp_path, group=2) == [0, 1, 4, 9]
+    assert visits == [0, 1, 2, 3, 2, 3]
+    assert cached(Inline, evaluate, [0, 1, 2, 4], tmp_path, group=2) == [0, 1, 4, 16]
+    assert visits[-2:] == [2, 4]

@@ -38,6 +38,17 @@ python -m scripts.silent_ascent --game 4Z8883R2KZSYF --device cpu
 
 [サイレント A0 の追加実験](experiments/silent-wave/README.md)では、先読みなしの同じ2,048ランで第3幕突破が `a0` の677回から、ポーションを温存して幽霊議会を断る `wave` で801回、ボスレリックの選択を学習して店と覆面の盗賊の判断を変えた `wave2` で875回（42.7%）に増えた。心臓撃破は49 → 58 → 76回。上の1行目では `--game` の前に `wave2_spear`、2行目では `wave2` を指定すると試せる。
 
+## 心臓戦の判断を自動で学習する
+
+[心臓戦の自律学習](experiments/heart-learning/README.md)では、ウォッチャーの保存戦で
+勝ち手順と負け手順を再生し、公開情報から局面を評価するモデルを学習する。
+開発群の敗因と推論量から次の実験を選び、成績が改善した候補だけを新規シードで検証する。
+ブラウザ版の成績とは別に集計する。
+
+```sh
+uv run --locked python -m scripts.heart_learning develop --rounds 9
+```
+
 ## ウォッチャーの心臓戦に勝ち筋はあるか
 
 [保存済みの心臓戦676戦](experiments/watcher-lines/README.md)のうち、**[勝ち手順を再生できたのは290戦](experiments/watcher-lines/resources.md)**。[初手から全合法手をたどると必ず死亡する戦闘](experiments/watcher-lines/resolution.md)が44戦あり、342戦は未確定。ここには保存した山札順を使う事後探索も含む。[公開情報だけでの比較](experiments/watcher-lines/forks.md)では従来28勝、探索幅を倍にすると32勝。いずれも心臓到達後の成績。
