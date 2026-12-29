@@ -37,6 +37,28 @@ def check_teacher(job):
     return len(labels)
 
 
+def check_intervention(job):
+    """A replayed win alone does not establish a one-action intervention.
+
+    Recompute the losing public trajectory as well as every decision after the
+    substitution. Only the first disagreement may come from the witness.
+    """
+    source, row, record = job
+    player = battles.battles
+    entry, _ = player.entrance(source)
+    parent = ValueModel.load(record) if record else None
+    original = player.play(entry, parent)
+    if original["stats"]["win"] or original["moves"] != row["losses"][0]:
+        raise ValueError("Cannot reproduce the losing control")
+    if row.get("public") and row["public"]["moves"] != original["moves"]:
+        raise ValueError("Different recorded policy")
+    if row.get("single"):
+        fresh = teacher.handoff(player, entry, original["moves"], row["wins"]["recorded"], parent)
+        if any(row["single"][key] != fresh[key] for key in ("step", "win", "moves")):
+            raise ValueError("Cannot reproduce the public continuation")
+    return row["seed"]
+
+
 def check_battle(job):
     source, row, models = job
     player = battles.battles
@@ -51,7 +73,12 @@ def check_battle(job):
 
 def audit_study(pool, root, train, dev, character, reinfer):
     manifest = read(root / "experiment.json")
-    if manifest["train"] != digest(train) or manifest["dev"] != digest(dev):
+    if (
+        manifest["train"] != digest(train)
+        or manifest["dev"] != digest(dev)
+        or manifest["character"] != character
+        or manifest["incumbent"] != digest({s: r["reference"] for s, r in dev.items()})
+    ):
         raise ValueError("Unexpected archive")
     history, evidence, used = [], [], set()
     initial = train
@@ -80,6 +107,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
             or result["development"] != digest(pairs)
             or [r["seed"] for r in rows] != expected
             or [r["seed"] for r in pairs] != list(dev)
+            or any(r["arms"][0] != dev[r["seed"]]["reference"] for r in pairs)
             or result["dev"] != summarize(pairs)
             or result["reason"] != verdict(result["dev"])
             or (folder / "lesson.json").exists()
@@ -95,6 +123,14 @@ def audit_study(pool, root, train, dev, character, reinfer):
         if history:
             data = read(trials.directory(root, proposal["parent"]) / "model.json")
             parent = ValueModel.load(data)
+            interventions = [
+                (train[r["seed"]]["source"], r, data)
+                for r in rows
+                if r.get("single") and (reinfer or r["single"]["win"])
+            ]
+            if interventions:
+                verified = list(pool.map(check_intervention, interventions))
+                print("verified public continuations", len(verified), flush=True)
         forks = None
         if saved.search.advice:
             jobs = [(train[r["seed"]]["source"], r) for r in evidence]
@@ -114,6 +150,9 @@ def audit_study(pool, root, train, dev, character, reinfer):
         if (
             not np.allclose(learned.weights, saved.weights, atol=1e-5)
             or stats["pairs"] != result["training"]["pairs"]
+            or stats.get("actions", {}).get("pairs")
+            != result["training"].get("actions", {}).get("pairs")
+            or saved.character != character
             or record["search"] != proposal["search"]
             or learned.actions is not None
             and (

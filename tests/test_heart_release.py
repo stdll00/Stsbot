@@ -172,6 +172,63 @@ def test_fresh_root_cannot_claim_a_used_pair_for_different_policies(tmp_path, mo
         pass
 
 
+def test_two_release_cycles_pass_the_verified_model_forward_and_resume(tmp_path, monkeypatch):
+    """Simulate outcomes to exercise the release state machine, never as performance data."""
+    monkeypatch.setattr(release, "CLAIMS", tmp_path / "claims")
+    monkeypatch.setattr(panels, "check_splits", lambda *args, **kwargs: None)
+    history = []
+    attempted = []
+    opened = []
+
+    def run(root, train, dev, character, **params):
+        index = len(history)
+        assert params["rounds"] == index + 1
+        attempted.append(index)
+        model = ValueModel(character, PRIOR, Search(samples=2 + index)).export()
+        path = directory(root, index)
+        write(path / "model.json", model)
+        pairs = [pair(i, False, i <= index) for i in range(3)]
+        write(path / "development.jsonl.gz", pairs)
+        history.append({"round": index, "model": digest(model), "dev": summarize(pairs)})
+        return history
+
+    def measure(root, folder, frozen, split, workers, device):
+        attempt = frozen["attempt"]
+        assert read(folder / "selection.json") == frozen
+        assert frozen["incumbent"] == (None if attempt == 1 else 0)
+        assert frozen["models"][0] == release.model(root, frozen["incumbent"])
+        opened.append((attempt, split, frozen["plans"][split]["master"]))
+        cases = [pair(i, False, attempt == 1) for i in range(12)]
+        stats = summarize(cases, starts=frozen["plans"][split]["n"])
+        stats.update(pairs=digest(cases), cohort={"reached": {"56": 12}})
+        write(folder / split / "pairs.jsonl.gz", cases)
+        write(
+            folder / split / "binding.json",
+            {"selection": digest(frozen), "cohort": stats["cohort"]},
+        )
+        write(folder / split / "report.json", stats)
+        return stats
+
+    monkeypatch.setattr(release.trials, "run", run)
+    monkeypatch.setattr(release, "measure", measure)
+    params = {"rounds": 1, "cycles": 2, "batch": 3, "workers": 1, "device": "cpu"}
+    for _ in range(2):
+        assert release.campaign(tmp_path, "watcher", {}, {}, **params) == 0
+        assert release.approved(tmp_path, "watcher", 2) == 0
+    assert attempted == [0, 1]
+    assert [(attempt, split) for attempt, split, _ in opened] == [
+        (1, "validation"),
+        (1, "final"),
+        (2, "validation"),
+    ]
+    assert len({master for _, _, master in opened}) == 3
+    registered = read(tmp_path / "registry.json")
+    assert registered["cycle"] == 2 and registered["round"] == 0
+    assert registered["model"] == release.model(tmp_path, 0)
+    with pytest.raises(ValueError, match="roll back"):
+        release.campaign(tmp_path, "watcher", {}, {}, **{**params, "cycles": 1})
+
+
 def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
     monkeypatch.setattr(release, "CLAIMS", tmp_path / "claims")
     monkeypatch.setattr(panels, "check_splits", lambda *args: None)

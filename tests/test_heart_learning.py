@@ -1,4 +1,5 @@
 from copy import deepcopy
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -10,10 +11,12 @@ from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
 from scripts.heart_learning.research import diagnose, lesson, propose, verdict
 from scripts.heart_learning.trials import commit, run
 from scripts.verify_watcher_lines import DATA, records
+from scripts.watcher_coverage import sources
 from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueModel, features, score
 from stsbot.a20.review import restore
 
 SEED = "7959190593377266078"
+FROZEN = Path("experiments/heart-learning/records/watcher")
 
 
 def test_offline_discovery_starts_from_a_loss_without_a_witness():
@@ -33,6 +36,46 @@ def test_offline_discovery_starts_from_a_loss_without_a_witness():
     row["pairs"][0][1][0][1] += 1
     with pytest.raises(ValueError, match="pairs changed"):
         audit.check_teacher((source, row))
+
+
+def test_replay_alone_is_not_proof_of_a_public_continuation():
+    battles.setup()
+    base = FROZEN / "study/rounds"
+    parent = read(base / "000/model.json")
+    rows = read(base / "001/teacher.jsonl.gz")
+    row = next(r for r in rows if r["seed"] == "8790190048380725539")
+    source = records(DATA / "entrances.jsonl.gz")[row["seed"]]
+    assert row["single"]["win"] and row["single"]["step"] == 9
+    assert audit.check_intervention((source, row, parent)) == row["seed"]
+    row["single"]["moves"].pop()
+    with pytest.raises(ValueError, match="public continuation"):
+        audit.check_intervention((source, row, parent))
+
+
+def test_frozen_model_is_invariant_to_hidden_shuffles_at_the_six_interventions():
+    battles.setup()
+    game = battles.battles.game
+    cases = {r["seed"]: r for _, r in sources()}
+    frozen = read(FROZEN / "cycles/001/selection.json")
+    model = ValueModel.load(frozen["models"][1])
+    checked = set()
+    for i in range(frozen["through"]):
+        rows = read(FROZEN / f"study/rounds/{i:03d}/teacher.jsonl.gz")
+        for row in rows:
+            if not (row.get("single") and row["single"]["win"]):
+                continue
+            entry, _ = battles.battles.entrance(cases[row["seed"]])
+            state = teacher.branch(entry, row["losses"][0], row["single"]["step"] - 1)
+            choices = []
+            for seed in (41, 89, 271):
+                copy = state.copy()
+                copy.determinize(seed)
+                restore(game, copy)
+                choices.append(LearnedBeam(game, model).choose())
+                assert game.env.pool_live == 0
+            assert len(set(choices)) == 1 and choices[0] is not None
+            checked.add(row["seed"])
+    assert len(checked) == 6
 
 
 @pytest.fixture(scope="module")
