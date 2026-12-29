@@ -252,7 +252,7 @@ def run(
     with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
         for index in range(rounds):
             folder = directory(root, index)
-            proposal = propose(train, history, used, batch)
+            proposal = propose(train, history, used, batch, character=character)
             if not proposal and (device is not None or (folder / "supply").is_dir()):
                 proposal = replenish(
                     folder,

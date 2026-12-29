@@ -136,11 +136,12 @@ class Search:
     pressure: float = 0.0
     spread: bool = False
     advice: float = 0.0
+    assist: str | None = None
 
     def export(self):
         # Preserve the exact identity of recorded policies without these options.
         values = asdict(self)
-        for key in ("spread", "advice"):
+        for key in ("spread", "advice", "assist"):
             if not values[key]:
                 del values[key]
         return values
@@ -155,6 +156,7 @@ class Search:
             or not 0 <= self.pressure <= 3
             or type(self.spread) is not bool
             or not 0 <= self.advice <= 60
+            or self.assist not in (None, "risk", "failure")
         ):
             raise ValueError("Invalid public search budget")
 
@@ -178,6 +180,11 @@ class ValueModel:
             raise ValueError("Inconsistent action preferences")
         if self.middle and (self.middle.character != self.character or self.middle.middle):
             raise ValueError("Invalid middle-turn model")
+        if self.search.assist and self.character != "ironclad":
+            raise ValueError("A survival assist requires the Ironclad policy")
+
+    def for_turn(self, turn):
+        return self.middle if self.middle and 4 <= turn <= 6 else self
 
     def export(self):
         return {
@@ -287,6 +294,8 @@ class HeartPlayer:
         self.turn = game.schema.col("scalars", "turn")
         self.overflow = game.schema.col("scalars", "obs_overflow")
         self.fallback = 0
+        self.assist_calls = 0
+        self.failure_checks = 0
 
     @property
     def nodes(self):
@@ -300,14 +309,33 @@ class HeartPlayer:
         if self.game.character != "watcher" and obs["scalars"][self.overflow]:
             self.fallback += 1
             return self.base(obs, screen)
+        turn = int(obs["scalars"][self.turn])
+        assist = None
+        incumbent = None
+        if isinstance(self.beam, LearnedBeam):
+            assist = self.beam.model.for_turn(turn).search.assist
+        if assist:
+            # Use the same risk predicate as Survival, including its Runic Dome
+            # exclusion. Its failure check uses three synthetic worlds only.
+            if not self.base.candidates(obs["scalars"]) or obs["mask"].sum() == 1:
+                return self.base(obs, screen)
+            if assist == "failure":
+                incumbent = self.base(obs, screen)
+                self.failure_checks += 1
+                if self.base.failure_if_played(incumbent) is None:
+                    return incumbent
+            self.assist_calls += 1
         if not isinstance(self.beam, LearnedBeam):
-            turn = int(obs["scalars"][self.turn])
             self.beam.turns = 4 - turn if turn <= 3 else 2
         action = self.beam.choose()
+        if assist and action is not None:
+            self.failure_checks += 1
+            if self.base.failure_if_played(action) is not None:
+                action = None
         if action is not None:
             return action
         self.fallback += 1
-        action = self.base(obs, screen)
+        action = self.base(obs, screen) if incumbent is None else incumbent
         if self.pulse:
             action = self.pulse.reconsider(obs, self.pulse.protect(obs, action))
         return action

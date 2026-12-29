@@ -31,6 +31,11 @@ def arm_summary(rows, starts):
         "calls": sum(s["calls"] for s in rows),
         "fallback": sum(s["fallback"] for s in rows),
         **({"overflow_calls": overflows} if overflows else {}),
+        **{
+            key: sum(s.get(key, 0) for s in rows)
+            for key in ("assist_calls", "failure_checks")
+            if any(key in s for s in rows)
+        },
         "inference_seconds": (
             round(sum(s["seconds"] for s in rows), 6) if all("seconds" in s for s in rows) else None
         ),

@@ -114,7 +114,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
     train = dict(initial)
     while (folder := trials.directory(root, len(history))).joinpath("result.json").is_file():
         result = read(folder / "result.json")
-        proposal = propose(train, history, used, manifest["batch"])
+        proposal = propose(train, history, used, manifest["batch"], character=character)
         if not proposal:
             proposal = cohorts.replenish(
                 folder, pool, initial, train, dev, character, history, used, manifest["batch"]

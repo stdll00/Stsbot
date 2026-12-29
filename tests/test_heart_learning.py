@@ -120,6 +120,58 @@ def test_character_learner_uses_only_resampled_worlds(character):
     assert len(set(choices)) == 1 and choices[0] is not None
 
 
+def test_ironclad_restricts_learned_search_after_development_regressions():
+    first = propose({}, [], set(), 8, character="ironclad")
+    dev = summarize([{"seed": "1", "arms": [arm(1, 8), arm(0, 3)]}])
+    history = [{"round": 0, "proposal": first, "dev": dev}]
+    assert propose({}, history, set(), 8, character="silent") is None
+    risk = propose({}, history, set(), 8, character="ironclad")
+    assert risk["search"] == {**first["search"], "assist": "risk"}
+    assert risk["fixed_state_weights"] and not risk["seeds"]
+    history.append({"round": 1, "proposal": risk, "dev": dev})
+    strict = propose({}, history, set(), 8, character="ironclad")
+    assert strict["search"]["assist"] == "failure" and strict["parent"] == 1
+    history.append({"round": 2, "proposal": strict, "dev": dev})
+    assert propose({}, history, set(), 8, character="ironclad") is None
+    with pytest.raises(ValueError, match="survival assist"):
+        ValueModel("defect", PRIOR, Search(assist="risk"))
+
+
+def test_survival_assist_only_intervenes_on_public_warnings(monkeypatch):
+    player, entry, _ = saved_combat("ironclad", next(cohorts.saved("ironclad")))
+    obs = {k: v[0] for k, v in entry.observation().items()}
+    screen = int(obs["scalars"][player.s["decision_kind"]])
+    prior, other = map(int, np.flatnonzero(obs["mask"])[:2])
+
+    class Base:
+        def __init__(self):
+            self.warning = False
+            self.lethal = set()
+
+        def __call__(self, obs, screen):
+            return prior
+
+        def candidates(self, state):
+            return self.warning
+
+        def failure_if_played(self, move):
+            return "DEATH" if move in self.lethal else None
+
+    base = Base()
+    model = ValueModel("ironclad", PRIOR, Search(assist="failure"))
+    assert ValueModel.load(model.export()).export() == model.export()
+    policy = HeartPlayer(player.game, base, model)
+    monkeypatch.setattr(policy.beam, "choose", lambda: other)
+    assert policy(obs, screen) == prior and policy.failure_checks == 0
+    base.warning = True
+    assert policy(obs, screen) == prior and policy.assist_calls == 0
+    base.lethal.add(prior)
+    assert policy(obs, screen) == other and policy.assist_calls == 1
+    base.lethal.add(other)
+    assert policy(obs, screen) == prior and policy.fallback == 1
+    assert policy.failure_checks == 5
+
+
 def test_replay_alone_is_not_proof_of_a_public_continuation():
     battles.setup()
     base = FROZEN / "study/rounds"

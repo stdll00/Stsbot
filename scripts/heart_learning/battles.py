@@ -86,6 +86,11 @@ class Battles:
             "calls": len(moves),
             "fallback": player.fallback,
             **({"overflow_calls": overflows} if overflows else {}),
+            **(
+                {"assist_calls": player.assist_calls, "failure_checks": player.failure_checks}
+                if player.assist_calls or player.failure_checks
+                else {}
+            ),
             "seconds": round(time.perf_counter() - started, 6),
         }
         replay(game, entry, moves, "public", stats)

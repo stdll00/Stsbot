@@ -187,7 +187,7 @@ def compare_choices(job):
         if not obs["mask"][action] or player.game.env.pool_live:
             raise ValueError("Invalid public choice at the training fork")
         turn = int(obs["scalars"][player.s["turn"]])
-        active = model.middle if model.middle and 4 <= turn <= 6 else model
+        active = model.for_turn(turn)
         weights = active.actions or {}
         gap = preference(obs, alternative, weights) - preference(obs, prior, weights)
         arms.append(

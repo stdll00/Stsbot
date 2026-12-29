@@ -125,7 +125,7 @@ def replenish(
             "supply": spec,
             "seeds": seeds,
         }
-    proposal = propose(train, history, used, batch)
+    proposal = propose(train, history, used, batch, character=character)
     if proposal:
         proposal["supply"] = spec
     return proposal

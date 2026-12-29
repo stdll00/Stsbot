@@ -244,7 +244,37 @@ def closing_states(history):
     }
 
 
-def propose(train, history, used, batch):
+def preserve_survival(history):
+    """After lost Ironclad wins, test narrower interventions with the same weights."""
+    if not history or history[0]["dev"]["net"] >= 0:
+        return None
+    previous = history[-1]
+    before = previous["proposal"]["search"]
+    if len(history) == 1:
+        mode = "risk"
+        question = "Can searching only at Survival warnings keep more Ironclad wins?"
+    elif len(history) == 2 and before.get("assist") == "risk" and previous["dev"]["lost"]:
+        mode = "failure"
+        question = "Can restricting overrides to predicted immediate losses avoid regressions?"
+    else:
+        return None
+    return {
+        "question": question,
+        "evidence": {
+            "gained": previous["dev"]["gained"],
+            "lost": previous["dev"]["lost"],
+            "nodes": previous["dev"]["candidate"]["nodes"],
+        },
+        "parent": previous["round"],
+        "fixed_state_weights": True,
+        "focus": None,
+        "search": replace(Search(**before), assist=mode).export(),
+        "penalty": 1.0,
+        "seeds": [],
+    }
+
+
+def propose(train, history, used, batch, *, character="watcher"):
     """Prioritize recoverable losses. Never read validation/final cases here."""
     if not history:
         return {
@@ -255,12 +285,18 @@ def propose(train, history, used, batch):
             "seeds": [],
         }
     comparison = (
-        controlled(history)
+        (preserve_survival(history) if character == "ironclad" else None)
+        or controlled(history)
         or confirmed_preference(train, history, batch)
         or middle_policy(history)
         or closing_states(history)
     )
     if comparison:
+        if character == "ironclad":
+            parent = history[comparison["parent"]]
+            assist = parent["proposal"]["search"].get("assist")
+            if assist and "assist" not in comparison["search"]:
+                comparison["search"] = dict(comparison["search"], assist=assist)
         return comparison
     best = leader(history)
     dev = best["dev"]
@@ -324,6 +360,8 @@ def propose(train, history, used, batch):
             search = replace(base, pressure=min(1.5, base.pressure + 0.2))
         else:
             search = replace(base, horizon=min(5, base.horizon + 1), depth=max(16, base.depth))
+    if best["proposal"]["search"].get("assist"):
+        search = replace(search, assist=best["proposal"]["search"]["assist"])
     multiplier = 1.0
     if previous:
         last = previous[-1]
