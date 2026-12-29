@@ -33,7 +33,8 @@ PROTECTED = frozenset(
 HP_TRIGGERS = frozenset({"Red Skull", "Meat on the Bone"})
 ELITES = frozenset({"ELITE", "EMERALD"})
 MAX_CHOICES = 3
-BOSS_FLOORS = {"first": (50,), "split": (50, 51), "double": (50, 51), "guarded": (50, 51)}
+DOUBLE_MODES = ("double", "guarded", "no_tiebreak")
+BOSS_FLOORS = {"first": (50,), "split": (50, 51), **dict.fromkeys(DOUBLE_MODES, (50, 51))}
 
 
 def pick_card(offer, prior, values):
@@ -155,9 +156,11 @@ class Decision:
         return 0
 
 
+@dataclass(frozen=True)
 class DoubleBoss(Decision):
     """From floor 50, play through both bosses in the same sampled world."""
 
+    keep_ties: bool = False
     columns = 5  # also HP and occupied potion slots on entering the second fight
 
     def survivors(self, screen, trials):
@@ -183,6 +186,8 @@ class DoubleBoss(Decision):
         best = max(range(len(results)), key=lambda j: (wins[j], arrived[j], reserve[j]))
         if wins[best] > wins[0] or arrived[best] > arrived[0]:
             return best
+        if self.keep_ties:
+            return 0
         return best if reserve[best] - reserve[0] >= 3 * results.shape[1] else 0
 
 
@@ -251,7 +256,9 @@ class Forecast:
         sensitive = any(RELICS[r] in HP_TRIGGERS for r in obs["relics"][slot, :, 0] if r)
         # Divider scales with HP at the start of the Hexaghost encounter.
         sensitive |= floor < 16 and BOSSES[st[s["act_boss_id"]]] == "Hexaghost"
-        decision = DoubleBoss if boss_mode in ("double", "guarded") and floor == 50 else Decision
-        return decision(
-            floor, turn, actions, sensitive, guarded=boss_mode == "guarded" and turn > 0
-        )
+        guarded = boss_mode in ("guarded", "no_tiebreak") and turn > 0
+        if boss_mode in DOUBLE_MODES and floor == 50:
+            return DoubleBoss(
+                floor, turn, actions, sensitive, guarded, keep_ties=boss_mode == "no_tiebreak"
+            )
+        return Decision(floor, turn, actions, sensitive, guarded)

@@ -19,10 +19,11 @@ from scripts.verify_silent_forecast import STAGES as ORIGINAL_FLOORS
 from scripts.verify_silent_forecast import replay, save_report, validate
 from stsbot.a20.build import BOSSES
 from stsbot.a20.environment import Runs
-from stsbot.a20.silent_forecast import BOSS_FLOORS, Decision
+from stsbot.a20.silent_forecast import BOSS_FLOORS, DOUBLE_MODES, Decision
 
 ROOT = DATA.parent / "silent-double"
 BLOCK = 360
+TRIALS = 4
 FLOORS = (50, 51, 52, 55, 56)
 STAGES = (*map(str, FLOORS), "heart_killed")
 
@@ -43,7 +44,7 @@ def load_panel(panel):
         raise ValueError("Missing starts in the original comparison")
     rows = list(read(ROOT / panel / "combined.jsonl.gz"))
     for row, (index, last) in zip(rows, expected, strict=True):
-        if validate(row, seed, index) != ("combined", False, 4):
+        if validate(row, seed, index) != ("combined", False, TRIALS):
             raise ValueError("Expected a combined start")
         # The original report grouped floors 52–54 under 51.
         highest = max((f for f in ORIGINAL_FLOORS if row["floor"] >= f), default=0)
@@ -110,15 +111,17 @@ def checkpoint(row, step):
 
 
 def guard_prefix(row):
-    """Reuse a checked double trace only until the guard changes a move.
-
-    Both policies use the same actor, alternatives and public trial seeds. When
-    the actor wins the screen, discard every trial guarded would not have run.
-    No later action or result enters the resumed policy.
-    """
+    """Reuse a checked trace until the new rule first keeps a different move."""
+    variant = {"double": "guarded", "guarded": "no_tiebreak"}[row["variant"]]
     forecasts = []
     for entry in row["forecasts"]:
-        if not entry["turn"] or not any(sample[0] for sample in entry["results"][0]):
+        if variant == "guarded":
+            keep_actor = entry["turn"] and any(sample[0] for sample in entry["results"][0])
+        else:
+            keep_actor = (
+                entry["floor"] == 50 and entry["pick"] and change_reason(entry) == "resources"
+            )
+        if not keep_actor:
             forecasts.append(entry)
             continue
         guarded = dict(entry, pick=0)
@@ -126,7 +129,8 @@ def guard_prefix(row):
         point = entry["floor"], entry["turn"]
         size = Decision(*point, decisions, entry["hp_sensitive"]).screen_size(row["trials"])
         screen = entry["results"][0][:size]
-        if any(sample[0] for sample in screen):
+        # Discard alternatives that the guarded screen would never have tried.
+        if variant == "guarded" and any(sample[0] for sample in screen):
             guarded["results"] = [screen, *([] for _ in decisions[1:])]
         forecasts.append(guarded)
         if entry["pick"]:
@@ -140,17 +144,17 @@ def guard_prefix(row):
                 previous=point,
             )
             return run.snapshot(), decisions[0], run
-    return dict(row, variant="guarded", forecasts=forecasts)
+    return dict(row, variant=variant, forecasts=forecasts)
 
 
 @torch.inference_mode()
 def play_block(parents, traces, variant):
     """Reuse matching decisions when comparing horizons on the same starts."""
     floor = 51 if variant == "split" else 50
-    runner = Runner(Pilot(DEFAULT_BATCH, variant), 4)
+    runner = Runner(Pilot(DEFAULT_BATCH, variant), TRIALS)
     rows = []
     for row, trace in zip(parents, traces, strict=True):
-        if variant == "guarded" and row["variant"] == "double":
+        if (row["variant"], variant) in (("double", "guarded"), ("guarded", "no_tiebreak")):
             branch = guard_prefix(row)
             if isinstance(branch, dict):
                 rows.append(branch)
@@ -162,7 +166,9 @@ def play_block(parents, traces, variant):
             continue
         runner.ready.append(checkpoint(row, trace[floor]["step"]))
     for row in runner.play([]):
-        row.update(variant=variant, swap=False, seed=parents[0]["seed"], split="eval", trials=4)
+        row.update(
+            variant=variant, swap=False, seed=parents[0]["seed"], split="eval", trials=TRIALS
+        )
         rows.append(row)
         if len(rows) % 64 == 0:
             print(variant, len(rows), "of", len(parents), "decisions", runner.steps, flush=True)
@@ -174,7 +180,7 @@ def checked_block(parents, traces, variant, path):
     floor = 51 if variant == "split" else 50
     rows = list(read(path)) if path.exists() else play_block(parents, traces, variant)
     for old, trace, row in zip(parents, traces, rows, strict=True):
-        if validate(row, old["seed"], old["index"]) != (variant, False, 4):
+        if validate(row, old["seed"], old["index"]) != (variant, False, TRIALS):
             raise ValueError("Mismatched boss policy")
         step = trace[floor]["step"] if floor in trace else len(old["actions"])
         if (
@@ -202,27 +208,33 @@ def seed_text(value):
     return digits or "0"
 
 
+def change_reason(event):
+    """Classify a guarded intervention using only the samples at that decision."""
+    if event["floor"] == 51:
+        return "second"
+    base = event["results"][0]
+    chosen = event["results"][event["pick"]]
+    if sum(v[0] for v in chosen) > sum(v[0] for v in base):
+        return "both"
+    if sum(v[3] > 0 for v in chosen) > sum(v[3] > 0 for v in base):
+        return "first"
+    return "resources"
+
+
 def search_cost(rows, floor):
     events = [e for r in rows for e in r["forecasts"] if e["floor"] == floor and e["turn"]]
     counts = {
         "decisions": len(events),
         "changed": sum(e["pick"] != 0 for e in events),
         "actor_only": sum(not e["results"][1] for e in events),
-        "budget": sum(4 * len(e["choices"]) for e in events),
+        "budget": sum(TRIALS * len(e["choices"]) for e in events),
         "samples": sum(len(line) for e in events for line in e["results"]),
     }
-    if floor == 50 and rows[0]["variant"] in ("double", "guarded"):
+    if floor == 50 and rows[0]["variant"] in DOUBLE_MODES:
         reasons = {"both": 0, "first": 0, "resources": 0}
         for event in events:
             if event["pick"]:
-                base = event["results"][0]
-                chosen = event["results"][event["pick"]]
-                if sum(v[0] for v in chosen) > sum(v[0] for v in base):
-                    reasons["both"] += 1
-                elif sum(v[3] > 0 for v in chosen) > sum(v[3] > 0 for v in base):
-                    reasons["first"] += 1
-                else:
-                    reasons["resources"] += 1
+                reasons[change_reason(event)] += 1
         counts["changed_for"] = reasons
     return counts
 
@@ -299,6 +311,8 @@ def evaluate(panel, output):
             source = "first"
         elif variant == "guarded" and "double" in records:
             source = "double"
+        elif variant == "no_tiebreak":
+            source = "guarded"
         rows = []
         for i in range(0, len(parents), BLOCK):
             span = slice(i, i + BLOCK)

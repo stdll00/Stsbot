@@ -1,0 +1,734 @@
+{
+  "seed": 918477,
+  "start": 0,
+  "games": 32768,
+  "arms": {
+    "combined": {
+      "variant": "combined",
+      "counts": {
+        "50": 701,
+        "51": 187,
+        "52": 48,
+        "55": 48,
+        "56": 18,
+        "heart_killed": 2
+      },
+      "wins": [
+        1665,
+        14922
+      ],
+      "entry_totals": {
+        "hp": 5011,
+        "potions": 43
+      },
+      "search": {
+        "50": {
+          "decisions": 0,
+          "changed": 0,
+          "actor_only": 0,
+          "budget": 0,
+          "samples": 0
+        },
+        "51": {
+          "decisions": 0,
+          "changed": 0,
+          "actor_only": 0,
+          "budget": 0,
+          "samples": 0
+        }
+      }
+    },
+    "first": {
+      "variant": "first",
+      "counts": {
+        "50": 701,
+        "51": 196,
+        "52": 51,
+        "55": 51,
+        "56": 17,
+        "heart_killed": 1
+      },
+      "wins": [
+        1665
+      ],
+      "entry_totals": {
+        "hp": 5129,
+        "potions": 43
+      },
+      "search": {
+        "50": {
+          "decisions": 5150,
+          "changed": 807,
+          "actor_only": 0,
+          "budget": 61484,
+          "samples": 37938
+        },
+        "51": {
+          "decisions": 0,
+          "changed": 0,
+          "actor_only": 0,
+          "budget": 0,
+          "samples": 0
+        }
+      },
+      "common_with_combined": {
+        "starts": 163,
+        "hp_change": 10,
+        "potions_change": -1
+      }
+    },
+    "split": {
+      "variant": "split",
+      "counts": {
+        "50": 701,
+        "51": 196,
+        "52": 53,
+        "55": 53,
+        "56": 19,
+        "heart_killed": 1
+      },
+      "wins": [
+        1665
+      ],
+      "entry_totals": {
+        "hp": 5129,
+        "potions": 43
+      },
+      "search": {
+        "50": {
+          "decisions": 5150,
+          "changed": 807,
+          "actor_only": 0,
+          "budget": 61484,
+          "samples": 37938
+        },
+        "51": {
+          "decisions": 1318,
+          "changed": 179,
+          "actor_only": 0,
+          "budget": 15764,
+          "samples": 9664
+        }
+      },
+      "common_with_combined": {
+        "starts": 163,
+        "hp_change": 10,
+        "potions_change": -1
+      }
+    },
+    "double": {
+      "variant": "double",
+      "counts": {
+        "50": 701,
+        "51": 200,
+        "52": 50,
+        "55": 50,
+        "56": 21,
+        "heart_killed": 0
+      },
+      "wins": [],
+      "entry_totals": {
+        "hp": 5418,
+        "potions": 46
+      },
+      "search": {
+        "50": {
+          "decisions": 5160,
+          "changed": 871,
+          "actor_only": 0,
+          "budget": 61608,
+          "samples": 37904,
+          "changed_for": {
+            "both": 293,
+            "first": 422,
+            "resources": 156
+          }
+        },
+        "51": {
+          "decisions": 1342,
+          "changed": 183,
+          "actor_only": 0,
+          "budget": 16056,
+          "samples": 9980
+        }
+      },
+      "common_with_combined": {
+        "starts": 166,
+        "hp_change": 118,
+        "potions_change": -1
+      }
+    },
+    "guarded": {
+      "variant": "guarded",
+      "counts": {
+        "50": 701,
+        "51": 199,
+        "52": 56,
+        "55": 56,
+        "56": 21,
+        "heart_killed": 2
+      },
+      "wins": [
+        1665,
+        14922
+      ],
+      "entry_totals": {
+        "hp": 5314,
+        "potions": 45
+      },
+      "search": {
+        "50": {
+          "decisions": 5158,
+          "changed": 610,
+          "actor_only": 838,
+          "budget": 61596,
+          "samples": 32612,
+          "changed_for": {
+            "both": 131,
+            "first": 383,
+            "resources": 96
+          }
+        },
+        "51": {
+          "decisions": 1351,
+          "changed": 36,
+          "actor_only": 687,
+          "budget": 16168,
+          "samples": 5698
+        }
+      },
+      "common_with_combined": {
+        "starts": 167,
+        "hp_change": 45,
+        "potions_change": -1
+      }
+    },
+    "no_tiebreak": {
+      "variant": "no_tiebreak",
+      "counts": {
+        "50": 701,
+        "51": 196,
+        "52": 57,
+        "55": 57,
+        "56": 22,
+        "heart_killed": 2
+      },
+      "wins": [
+        1665,
+        14922
+      ],
+      "entry_totals": {
+        "hp": 5210,
+        "potions": 44
+      },
+      "search": {
+        "50": {
+          "decisions": 5166,
+          "changed": 527,
+          "actor_only": 843,
+          "budget": 61708,
+          "samples": 32636,
+          "changed_for": {
+            "both": 135,
+            "first": 392,
+            "resources": 0
+          }
+        },
+        "51": {
+          "decisions": 1328,
+          "changed": 34,
+          "actor_only": 704,
+          "budget": 15892,
+          "samples": 5484
+        }
+      },
+      "common_with_combined": {
+        "starts": 166,
+        "hp_change": 60,
+        "potions_change": 0
+      }
+    }
+  },
+  "paired": {
+    "combined -> first": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 33,
+        "loss": 24,
+        "p": 0.28924375
+      },
+      "52": {
+        "gain": 13,
+        "loss": 10,
+        "p": 0.67763948
+      },
+      "55": {
+        "gain": 13,
+        "loss": 10,
+        "p": 0.67763948
+      },
+      "56": {
+        "gain": 3,
+        "loss": 4,
+        "p": 1.0
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 1,
+        "p": 1.0
+      }
+    },
+    "combined -> split": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 33,
+        "loss": 24,
+        "p": 0.28924375
+      },
+      "52": {
+        "gain": 19,
+        "loss": 14,
+        "p": 0.48685024
+      },
+      "55": {
+        "gain": 19,
+        "loss": 14,
+        "p": 0.48685024
+      },
+      "56": {
+        "gain": 6,
+        "loss": 5,
+        "p": 1.0
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 1,
+        "p": 1.0
+      }
+    },
+    "combined -> double": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 34,
+        "loss": 21,
+        "p": 0.10478948
+      },
+      "52": {
+        "gain": 18,
+        "loss": 16,
+        "p": 0.86416624
+      },
+      "55": {
+        "gain": 18,
+        "loss": 16,
+        "p": 0.86416624
+      },
+      "56": {
+        "gain": 7,
+        "loss": 4,
+        "p": 0.54882812
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 2,
+        "p": 0.5
+      }
+    },
+    "combined -> guarded": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 32,
+        "loss": 20,
+        "p": 0.12634708
+      },
+      "52": {
+        "gain": 16,
+        "loss": 8,
+        "p": 0.15158963
+      },
+      "55": {
+        "gain": 16,
+        "loss": 8,
+        "p": 0.15158963
+      },
+      "56": {
+        "gain": 5,
+        "loss": 2,
+        "p": 0.453125
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "combined -> no_tiebreak": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 30,
+        "loss": 21,
+        "p": 0.26243754
+      },
+      "52": {
+        "gain": 16,
+        "loss": 7,
+        "p": 0.093139648
+      },
+      "55": {
+        "gain": 16,
+        "loss": 7,
+        "p": 0.093139648
+      },
+      "56": {
+        "gain": 6,
+        "loss": 2,
+        "p": 0.2890625
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "first -> split": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "52": {
+        "gain": 9,
+        "loss": 7,
+        "p": 0.80361938
+      },
+      "55": {
+        "gain": 9,
+        "loss": 7,
+        "p": 0.80361938
+      },
+      "56": {
+        "gain": 4,
+        "loss": 2,
+        "p": 0.6875
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "first -> double": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 11,
+        "loss": 7,
+        "p": 0.48068237
+      },
+      "52": {
+        "gain": 12,
+        "loss": 13,
+        "p": 1.0
+      },
+      "55": {
+        "gain": 12,
+        "loss": 13,
+        "p": 1.0
+      },
+      "56": {
+        "gain": 5,
+        "loss": 1,
+        "p": 0.21875
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 1,
+        "p": 1.0
+      }
+    },
+    "first -> guarded": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 11,
+        "loss": 8,
+        "p": 0.6476059
+      },
+      "52": {
+        "gain": 15,
+        "loss": 10,
+        "p": 0.42435622
+      },
+      "55": {
+        "gain": 15,
+        "loss": 10,
+        "p": 0.42435622
+      },
+      "56": {
+        "gain": 6,
+        "loss": 2,
+        "p": 0.2890625
+      },
+      "heart_killed": {
+        "gain": 1,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "first -> no_tiebreak": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 13,
+        "loss": 13,
+        "p": 1.0
+      },
+      "52": {
+        "gain": 16,
+        "loss": 10,
+        "p": 0.32693958
+      },
+      "55": {
+        "gain": 16,
+        "loss": 10,
+        "p": 0.32693958
+      },
+      "56": {
+        "gain": 7,
+        "loss": 2,
+        "p": 0.1796875
+      },
+      "heart_killed": {
+        "gain": 1,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "split -> double": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 11,
+        "loss": 7,
+        "p": 0.48068237
+      },
+      "52": {
+        "gain": 11,
+        "loss": 14,
+        "p": 0.69003797
+      },
+      "55": {
+        "gain": 11,
+        "loss": 14,
+        "p": 0.69003797
+      },
+      "56": {
+        "gain": 3,
+        "loss": 1,
+        "p": 0.625
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 1,
+        "p": 1.0
+      }
+    },
+    "split -> guarded": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 11,
+        "loss": 8,
+        "p": 0.6476059
+      },
+      "52": {
+        "gain": 16,
+        "loss": 13,
+        "p": 0.7110711
+      },
+      "55": {
+        "gain": 16,
+        "loss": 13,
+        "p": 0.7110711
+      },
+      "56": {
+        "gain": 5,
+        "loss": 3,
+        "p": 0.7265625
+      },
+      "heart_killed": {
+        "gain": 1,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "split -> no_tiebreak": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 13,
+        "loss": 13,
+        "p": 1.0
+      },
+      "52": {
+        "gain": 16,
+        "loss": 12,
+        "p": 0.57158819
+      },
+      "55": {
+        "gain": 16,
+        "loss": 12,
+        "p": 0.57158819
+      },
+      "56": {
+        "gain": 6,
+        "loss": 3,
+        "p": 0.5078125
+      },
+      "heart_killed": {
+        "gain": 1,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "double -> guarded": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 5,
+        "loss": 6,
+        "p": 1.0
+      },
+      "52": {
+        "gain": 16,
+        "loss": 10,
+        "p": 0.32693958
+      },
+      "55": {
+        "gain": 16,
+        "loss": 10,
+        "p": 0.32693958
+      },
+      "56": {
+        "gain": 4,
+        "loss": 4,
+        "p": 1.0
+      },
+      "heart_killed": {
+        "gain": 2,
+        "loss": 0,
+        "p": 0.5
+      }
+    },
+    "double -> no_tiebreak": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 7,
+        "loss": 11,
+        "p": 0.48068237
+      },
+      "52": {
+        "gain": 18,
+        "loss": 11,
+        "p": 0.2649309
+      },
+      "55": {
+        "gain": 18,
+        "loss": 11,
+        "p": 0.2649309
+      },
+      "56": {
+        "gain": 5,
+        "loss": 4,
+        "p": 1.0
+      },
+      "heart_killed": {
+        "gain": 2,
+        "loss": 0,
+        "p": 0.5
+      }
+    },
+    "guarded -> no_tiebreak": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 3,
+        "loss": 6,
+        "p": 0.5078125
+      },
+      "52": {
+        "gain": 2,
+        "loss": 1,
+        "p": 1.0
+      },
+      "55": {
+        "gain": 2,
+        "loss": 1,
+        "p": 1.0
+      },
+      "56": {
+        "gain": 1,
+        "loss": 0,
+        "p": 1.0
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    }
+  }
+}

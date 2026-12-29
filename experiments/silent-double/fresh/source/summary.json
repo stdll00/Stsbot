@@ -1,0 +1,33 @@
+{
+  "seed": 918492,
+  "start": 0,
+  "games": 32768,
+  "arms": {
+    "combined": {
+      "variant": "combined",
+      "trials": 4,
+      "swap": false,
+      "counts": {
+        "17": 13581,
+        "33": 4725,
+        "34": 1398,
+        "50": 657,
+        "51": 224,
+        "55": 61,
+        "56": 23,
+        "heart_killed": 1
+      },
+      "search": {
+        "budget": 230860,
+        "draft_changed": 28623,
+        "route": 27112,
+        "route_changed": 4929,
+        "samples": 190413
+      },
+      "wins": [
+        21
+      ]
+    }
+  },
+  "paired": {}
+}
