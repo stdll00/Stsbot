@@ -67,7 +67,7 @@ def reserve(seen, group):
         seen.add(value)
 
 
-def check_splits(character, training, development, plans, *, historical=True):
+def check_splits(character, training, development, plans, *, historical=True, additions=()):
     seen = set()
     if historical and character == "watcher":
         reserve(seen, training)
@@ -92,6 +92,12 @@ def check_splits(character, training, development, plans, *, historical=True):
         reserve(seen, training)
         reserve(seen, development)
     held = set()
+    for spec in additions:
+        if spec["split"] != "train" or spec["character"] != character:
+            raise ValueError("Incorrect additional training stream")
+        group = seeds(spec)
+        reserve(seen, group)
+        held.update(s & (EVAL_BIT - 1) for s in group)
     for pair in plans:
         for split in ("validation", "final"):
             spec = pair[split]

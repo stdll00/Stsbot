@@ -12,8 +12,8 @@ from stsbot.a20.heart_value import Search, ValueModel
 from . import battles, teacher
 from .files import digest, read, write
 from .fit import encode, fit
-from .metrics import summarize
-from .research import diagnose, leader, propose, verdict
+from .metrics import relative_to, summarize
+from .research import diagnose, leader, lesson, propose, verdict
 
 
 def cached(pool, function, jobs, folder, *, group=12):
@@ -63,6 +63,16 @@ def directory(root, index):
     return root / "rounds" / f"{index:03d}"
 
 
+def review(root, history, result):
+    previous = leader(history)
+    control = prior = None
+    if previous and previous["dev"]["net"] > 0:
+        prior = previous["round"]
+        control = read(directory(root, prior) / "development.jsonl.gz")
+    pairs = read(directory(root, result["round"]) / "development.jsonl.gz")
+    return lesson(relative_to(pairs, control), prior, result)
+
+
 def run_trial(root, pool, train, dev, character, history, evidence, proposal, incumbent):
     index = len(history)
     folder = directory(root, index)
@@ -70,11 +80,15 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     parent = None
     start = time.perf_counter()
     labels = folder / "teacher.jsonl.gz"
+    if index:
+        parent = read(directory(root, proposal["parent"]) / "model.json")
     if index == 0:
         jobs = [r for r in train.values() if r["wins"] and r["losses"]]
         operation = bootstrap
+    elif proposal.get("bootstrap"):
+        jobs = [train[s] for s in proposal["seeds"]]
+        operation = bootstrap
     else:
-        parent = read(directory(root, proposal["parent"]) / "model.json")
         jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
         operation = discover
     if not labels.exists():
@@ -107,11 +121,15 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     commit(folder / "model.json", record)
     print("fit", index, training, flush=True)
     start = time.perf_counter()
-    jobs = [(r["source"], [record]) for r in dev.values()]
-    scores = cached(pool, battles.compare, jobs, folder / "public")
-    if [r["seed"] for r in scores] != list(dev):
-        raise ValueError("Development cohort changed")
-    pairs = [dict(r, arms=[incumbent[r["seed"]], r["arms"][0]]) for r in scores]
+    reuse = next((r["round"] for r in history if r["model"] == digest(record)), None)
+    if reuse is not None:
+        pairs = read(directory(root, reuse) / "development.jsonl.gz")
+    else:
+        jobs = [(r["source"], [record]) for r in dev.values()]
+        scores = cached(pool, battles.compare, jobs, folder / "public")
+        if [r["seed"] for r in scores] != list(dev):
+            raise ValueError("Development cohort changed")
+        pairs = [dict(r, arms=[incumbent[r["seed"]], r["arms"][0]]) for r in scores]
     write(folder / "development.jsonl.gz", pairs)
     report = summarize(pairs)
     previous = leader(history)
@@ -120,6 +138,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         "proposal": proposal,
         "model": digest(record),
         "teacher": digest(rows),
+        **({"reused_from": reuse} if reuse is not None else {}),
         **({"actions": digest(forks)} if forks is not None else {}),
         "development": digest(pairs),
         "training": training,
@@ -139,7 +158,21 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     return result
 
 
-def run(root: Path, train, dev, character, *, rounds, batch, workers, incumbent=None):
+def run(
+    root: Path,
+    train,
+    dev,
+    character,
+    *,
+    rounds,
+    batch,
+    workers,
+    incumbent=None,
+    device=None,
+    plans=(),
+):
+    from .cohorts import replenish
+
     if not train or not dev or train.keys() & dev.keys():
         raise ValueError("Empty or overlapping learning and development panels")
     if min(rounds, batch, workers) < 1:
@@ -160,12 +193,28 @@ def run(root: Path, train, dev, character, *, rounds, batch, workers, incumbent=
         },
     )
     history, evidence, used = [], [], set()
+    initial = train
+    train = dict(initial)
     with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
         for index in range(rounds):
+            folder = directory(root, index)
             proposal = propose(train, history, used, batch)
+            if not proposal and (device is not None or (folder / "supply").is_dir()):
+                proposal = replenish(
+                    folder,
+                    pool,
+                    initial,
+                    train,
+                    dev,
+                    character,
+                    history,
+                    used,
+                    batch,
+                    device=device,
+                    plans=plans,
+                )
             if not proposal:
                 break
-            folder = directory(root, index)
             print("round", index, proposal["question"], "cases", len(proposal["seeds"]), flush=True)
             if (folder / "result.json").exists():
                 result = read(folder / "result.json")
@@ -186,6 +235,7 @@ def run(root: Path, train, dev, character, *, rounds, batch, workers, incumbent=
                 result = run_trial(
                     root, pool, train, dev, character, history, evidence, proposal, incumbent
                 )
+            commit(folder / "lesson.json", review(root, history, result))
             used.update(proposal["seeds"])
             history.append(result)
             print("result", index, result["reason"], result["dev"], flush=True)

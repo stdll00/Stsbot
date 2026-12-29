@@ -52,6 +52,42 @@ def verdict(dev):
     return "no additional Heart kills"
 
 
+def lesson(comparison, previous, result):
+    """Describe measured changes against the strongest earlier alternative."""
+    before, after = comparison["incumbent"], comparison["candidate"]
+    delta = comparison["net"]
+    nodes = after["nodes"] - before["nodes"]
+    if result.get("reused_from") is not None:
+        outcome = "identical policy, reused existing comparison"
+    elif delta > 0:
+        outcome = "more development kills"
+    elif delta == 0 and nodes < 0:
+        outcome = "same kill count with less search"
+    else:
+        outcome = verdict(comparison)
+    return {
+        "round": result["round"],
+        "question": result["proposal"]["question"],
+        "against_round": previous,
+        "outcome": outcome,
+        "gained": comparison["gained"],
+        "lost": comparison["lost"],
+        "net": delta,
+        "turn4_change": after["turn4"] - before["turn4"],
+        "common_turn4": comparison["common_turn4"],
+        "boss_hp_change": comparison["boss_hp_change"],
+        "player_hp_change": comparison["player_hp_change"],
+        "loss_change": {
+            key: after["losses"].get(key, 0) - before["losses"].get(key, 0) for key in PHASES
+        },
+        "additional_nodes": nodes,
+        "extra_nodes_per_kill": nodes / delta if delta > 0 else None,
+        "additional_fights": len(result["proposal"]["seeds"]),
+        "new_state_pairs": result["new_pairs"],
+        "single_changes": result["single_changes"],
+    }
+
+
 def controlled(history):
     """Re-use public state weights to isolate a change in decision making."""
     best = leader(history)
@@ -154,6 +190,16 @@ def propose(train, history, used, batch):
             2,
         ),
     }[area]
+    if len(history) >= 9 and best["proposal"]["search"].get("spread"):
+        # After the controlled comparisons, preserve a successful search strategy
+        # and change only the budget associated with the chosen failure phase.
+        base = Search(**best["proposal"]["search"])
+        if area == "opening":
+            search = replace(base, samples=min(7, base.samples + 2))
+        elif area == "middle":
+            search = replace(base, pressure=min(1.5, base.pressure + 0.2))
+        else:
+            search = replace(base, horizon=min(5, base.horizon + 1), depth=max(16, base.depth))
     multiplier = 1.0
     if previous:
         last = previous[-1]

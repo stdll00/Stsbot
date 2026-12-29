@@ -9,7 +9,7 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from stsbot.a20.heart_value import ValueModel
 
-from . import battles, controls, panels, release, teacher, trials
+from . import battles, cohorts, controls, panels, release, teacher, trials
 from .files import digest, read, serialize
 from .fit import encode, fit
 from .metrics import summarize
@@ -54,9 +54,15 @@ def audit_study(pool, root, train, dev, character, reinfer):
     if manifest["train"] != digest(train) or manifest["dev"] != digest(dev):
         raise ValueError("Unexpected archive")
     history, evidence, used = [], [], set()
+    initial = train
+    train = dict(initial)
     while (folder := trials.directory(root, len(history))).joinpath("result.json").is_file():
         result = read(folder / "result.json")
         proposal = propose(train, history, used, manifest["batch"])
+        if not proposal:
+            proposal = cohorts.replenish(
+                folder, pool, initial, train, dev, character, history, used, manifest["batch"]
+            )
         record = read(folder / "model.json")
         rows = read(folder / "teacher.jsonl.gz")
         pairs = read(folder / "development.jsonl.gz")
@@ -76,6 +82,8 @@ def audit_study(pool, root, train, dev, character, reinfer):
             or [r["seed"] for r in pairs] != list(dev)
             or result["dev"] != summarize(pairs)
             or result["reason"] != verdict(result["dev"])
+            or (folder / "lesson.json").exists()
+            and read(folder / "lesson.json") != trials.review(root, history, result)
         ):
             raise ValueError("Development artifact mismatch")
         tasks = [(train[r["seed"]]["source"], r) for r in rows]
@@ -185,7 +193,7 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
                 jobs = [(s, r, models) for s, r in zip(cases, pairs, strict=True)]
                 checked = list(pool.map(check_battle, jobs))
                 print("verified", attempt, split, len(checked), "/", spec["n"], flush=True)
-        panels.check_splits(character, train, dev, plans)
+        panels.check_splits(character, train, dev, plans, additions=cohorts.additions(history))
         if registry != {
             "character": character,
             "round": active,

@@ -9,7 +9,7 @@ from scripts.verify_watcher_lines import replay
 
 from . import battles, panels, trials
 from .files import digest, read, write
-from .metrics import gate, summarize
+from .metrics import gate, relative_to, summarize
 from .research import leader
 
 CLAIMS = Path("runs/heart-learning-claims")
@@ -57,15 +57,10 @@ def claim(frozen):
 def development(root, challenger, incumbent):
     """Rebase the development comparison after a promotion, without new sampling."""
     candidates = read(trials.directory(root / "study", challenger) / "development.jsonl.gz")
-    if incumbent is None:
-        return summarize(candidates)
-    control = read(trials.directory(root / "study", incumbent) / "development.jsonl.gz")
-    pairs = []
-    for a, b in zip(control, candidates, strict=True):
-        if (a["seed"], a["index"]) != (b["seed"], b["index"]):
-            raise ValueError("Mismatched development arms")
-        pairs.append(dict(b, arms=[a["arms"][1], b["arms"][1]]))
-    return summarize(pairs)
+    control = None
+    if incumbent is not None:
+        control = read(trials.directory(root / "study", incumbent) / "development.jsonl.gz")
+    return relative_to(candidates, control)
 
 
 def model(root, index):
@@ -257,6 +252,8 @@ def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, dev
                 rounds=target,
                 batch=batch,
                 workers=workers,
+                device=device,
+                plans=plans,
             )
             frozen = selection(root, history, completed, active, attempt, pair)
             if frozen is None:

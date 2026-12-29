@@ -6,8 +6,8 @@ import pytest
 from scripts.heart_learning import audit, battles, controls, teacher
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
-from scripts.heart_learning.metrics import exact, gate, summarize
-from scripts.heart_learning.research import diagnose, propose, verdict
+from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
+from scripts.heart_learning.research import diagnose, lesson, propose, verdict
 from scripts.heart_learning.trials import commit, run
 from scripts.verify_watcher_lines import DATA, records
 from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueModel, features, score
@@ -227,6 +227,25 @@ def test_next_hypothesis_adapts_to_misses_and_avoids_spent_seeds():
     assert propose(train, history, set(), 1)["focus"] == "finish"
     assert propose(train, history, {"3"}, 1)["focus"] != "finish"
     assert propose(train, history, {"0", "1", "2", "3"}, 1) is None
+
+
+def test_lessons_identify_a_regression_even_when_the_original_baseline_loses():
+    previous = [
+        {"seed": str(i), "index": i, "arms": [arm(0, 2), arm(1, 7, 25, 100)]} for i in range(2)
+    ]
+    current = deepcopy(previous)
+    current[1]["arms"][1] = arm(0, 3)
+    assert summarize(current)["net"] == 1
+    result = {
+        "round": 2,
+        "proposal": {"question": "more hands", "seeds": []},
+        "new_pairs": 0,
+        "single_changes": 0,
+    }
+    finding = lesson(relative_to(current, previous), 1, result)
+    assert finding["net"] == -1 and finding["lost"] == 1
+    assert finding["loss_change"]["opening"] == 1
+    assert finding["outcome"] == "fewer fights survived the first attack cycle"
 
 
 def test_resume_and_isolation(tmp_path, case):

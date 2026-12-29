@@ -74,6 +74,18 @@ def summarize(pairs, *, starts=None):
     return result
 
 
+def relative_to(candidates, control):
+    """Compare two rounds on identical development starts, in their original order."""
+    if control is None:
+        return summarize(candidates)
+    pairs = []
+    for a, b in zip(control, candidates, strict=True):
+        if (a["seed"], a["index"]) != (b["seed"], b["index"]):
+            raise ValueError("Mismatched development arms")
+        pairs.append(dict(b, arms=[a["arms"][1], b["arms"][1]]))
+    return summarize(pairs)
+
+
 def gate(development, validation, final, attempt):
     """Spend at most .05 total across a sequence of fresh, disjoint release tests."""
     if type(attempt) is not int or attempt < 1:

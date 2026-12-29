@@ -26,11 +26,15 @@ def evidence(root):
             "model.json",
             "teacher.jsonl.gz",
             "development.jsonl.gz",
+            "lesson.json",
             "result.json",
         ):
             yield folder / name
         if "actions" in read(folder / "result.json"):
             yield folder / "actions.jsonl.gz"
+        if "supply" in read(folder / "proposal.json"):
+            for name in (*PANEL_FILES, "reference.jsonl.gz"):
+                yield folder / "supply" / name
     for attempt in range(1, registry["cycle"] + 1):
         folder = root / "cycles" / f"{attempt:03d}"
         yield folder / "selection.json"

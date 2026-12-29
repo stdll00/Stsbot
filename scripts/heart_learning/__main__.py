@@ -98,7 +98,7 @@ def main():
         elif args.action == "control":
             controls.evaluate(root, character, dev, args.cycles, args.workers)
         elif args.action == "develop":
-            trials.run(root / "study", train, dev, character, **options)
+            trials.run(root / "study", train, dev, character, device=device, **options)
         else:
             release.campaign(
                 root,

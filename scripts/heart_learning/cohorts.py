@@ -9,6 +9,7 @@ from stsbot.a20.heart_value import PRIOR, Search, ValueModel
 
 from . import archive, battles, panels, teacher, trials
 from .files import read, write
+from .research import leader, propose
 
 
 def saved(character):
@@ -75,6 +76,58 @@ def harvest(source):
     if case["wins"]:
         case["status"] = "win"
     return case
+
+
+def additions(history):
+    return [r["proposal"]["supply"] for r in history if "supply" in r["proposal"]]
+
+
+def replenish(
+    folder, pool, initial, train, dev, character, history, used, batch, *, device=None, plans=()
+):
+    """After exhausting a cohort, collect a fresh training stream, never an evaluation.
+
+    Only call this when no unused, potentially winnable losses remain. Without
+    a device, audit an existing stream without generating new games or labels.
+    """
+    previous = additions(history)
+    spec = panels.plan(character, "train", len(previous) + 2)
+    panels.check_splits(character, initial, dev, plans, additions=[*previous, spec])
+    path = folder / "supply"
+    reference_file = path / "reference.jsonl.gz"
+    if device is None or reference_file.exists():
+        cases, stats = panels.inspect(path, spec)
+        if read(path / "cohort.json") != stats:
+            raise ValueError("Training cohort changed")
+        rows = read(reference_file)
+    else:
+        cases, _ = panels.collect(path, spec, device)
+        rows = trials.cached(pool, harvest, cases, path / "reference")
+        write(reference_file, rows)
+    if [r["source"] for r in rows] != cases:
+        raise ValueError("Mismatched training supply")
+    extra = {row["source"]["seed"]: row for row in rows}
+    if len(extra) != len(cases) or train.keys() & extra.keys() or dev.keys() & extra.keys():
+        raise ValueError("Repeated additional training case")
+    train.update(extra)
+    # First preserve every matched witness, including wins by the public player.
+    seeds = [s for s, case in extra.items() if case["wins"] and case["losses"]]
+    if seeds:
+        parent = leader(history)
+        return {
+            "question": "Can new unfiltered training starts improve the leading public policy?",
+            "parent": parent["round"],
+            "focus": parent["proposal"]["focus"],
+            "search": parent["proposal"]["search"],
+            "penalty": parent["proposal"]["penalty"],
+            "bootstrap": True,
+            "supply": spec,
+            "seeds": seeds,
+        }
+    proposal = propose(train, history, used, batch)
+    if proposal:
+        proposal["supply"] = spec
+    return proposal
 
 
 def load(root, character, workers, device, *, readonly=False):

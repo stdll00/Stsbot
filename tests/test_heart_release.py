@@ -3,7 +3,7 @@ from collections import Counter
 import pytest
 from sts_env import EVAL_BIT
 
-from scripts.heart_learning import controls, ledger, panels, release
+from scripts.heart_learning import cohorts, controls, ledger, panels, release
 from scripts.heart_learning.files import digest, read, write
 from scripts.heart_learning.metrics import summarize
 from scripts.heart_learning.trials import cached, directory
@@ -36,6 +36,11 @@ def test_streams_check_actual_seed_aliases_and_repeat_panels():
         panels.check_splits("watcher", [str(cases[-1] ^ EVAL_BIT)], [], [spec], historical=False)
     with pytest.raises(ValueError, match="Repeated"):
         panels.check_splits("watcher", [], [], [spec, spec], historical=False)
+    training = dict(spec["final"], split="train")
+    with pytest.raises(ValueError, match="Repeated"):
+        panels.check_splits("watcher", [], [], [spec], historical=False, additions=[training])
+    with pytest.raises(ValueError, match="training stream"):
+        panels.check_splits("watcher", [], [], [], historical=False, additions=[spec["final"]])
     with pytest.raises(ValueError, match="role"):
         panels.check_splits(
             "watcher", [], [], [dict(spec, final=spec["validation"])], historical=False
@@ -214,13 +219,67 @@ def test_staged_prefix_stays_closed_until_requested(tmp_path, monkeypatch):
     assert panels.collect(tmp_path, spec, "cpu")[1]["n"] == 1
 
 
+def test_fresh_training_supply_is_recovered_without_generating_or_reading_holdouts(
+    tmp_path, monkeypatch
+):
+    spec = dict(panels.plan("watcher", "train", 2), n=2, block=2)
+    seed = str(panels.seeds(spec)[1])
+    calls = []
+
+    def plan(character, split, index):
+        assert (character, split, index) == ("watcher", "train", 2)
+        return spec
+
+    def generate(spec, device, group, start, **kwargs):
+        calls.append(start)
+        yield {"index": 0, "steps": 2, "floor": 1, "outcome": "DEATH"}
+        yield {
+            "index": 1,
+            "steps": 2,
+            "floor": 56,
+            "seed": seed,
+            "baseline": [0, 1],
+            "outcome": "DEATH",
+        }
+
+    def harvest(source):
+        return {"source": source, "wins": {"recorded": [1]}, "losses": [[0]], "status": "win"}
+
+    class Inline:
+        def map(self, function, jobs):
+            return map(function, jobs)
+
+    monkeypatch.setattr(panels, "plan", plan)
+    monkeypatch.setattr(panels, "generate", generate)
+    monkeypatch.setattr(cohorts, "harvest", harvest)
+    parent = {
+        "round": 0,
+        "dev": {"net": 0, "candidate": {"nodes": 1}},
+        "proposal": {"search": Search().export(), "penalty": 1.0, "focus": None},
+    }
+    history = [parent]
+    proposals = []
+    for device in ("cpu", None):
+        cases = {}
+        proposals.append(
+            cohorts.replenish(
+                tmp_path, Inline(), {}, cases, {}, "watcher", history, set(), 1, device=device
+            )
+        )
+        assert list(cases) == [seed]
+    assert proposals[0] == proposals[1]
+    assert proposals[0]["seeds"] == [seed] and proposals[0]["bootstrap"]
+    assert calls == [0]
+    assert cohorts.additions([*history, {"proposal": proposals[0]}]) == [spec]
+
+
 def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
     root = tmp_path / "local"
     write(root / "campaign.json", {"character": "watcher"})
     write(root / "study/experiment.json", {"train": "hash"})
     folder = directory(root / "study", 0)
-    for name in ("proposal", "model", "result"):
+    for name in ("proposal", "model", "result", "lesson"):
         write(folder / f"{name}.json", {"name": name})
     for name in ("teacher", "development"):
         write(folder / f"{name}.jsonl.gz", [{"seed": "5"}])
