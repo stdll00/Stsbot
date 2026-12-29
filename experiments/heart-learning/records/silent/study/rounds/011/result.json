@@ -1,0 +1,85 @@
+{
+  "dev": {
+    "boss_hp_change": -34.0,
+    "candidate": {
+      "calls": 143,
+      "fallback": 0,
+      "inference_seconds": 23.509107,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 557219,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "common_turn4": 1,
+    "entrances": 4,
+    "gained": 0,
+    "incumbent": {
+      "calls": 137,
+      "fallback": 0,
+      "inference_seconds": 1.034979,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -4.0,
+    "starts": null
+  },
+  "development": "d8d6f3fed5020c37e4d45ea7c623eb80dd253850673a691eeaddab38855602c9",
+  "development_seconds": 23.863414,
+  "discoveries": 0,
+  "fit_seconds": 0.006134,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "9a64a3aaf5f00b132472a49e83b0221cab7f495c14fed6125e5a7ba063c4c390",
+  "new_pairs": 0,
+  "offline_nodes": 28682,
+  "proposal": {
+    "back": 2,
+    "focus": "opening",
+    "parent": 7,
+    "penalty": 1.0,
+    "priorities": {
+      "opening": 0.1
+    },
+    "question": "Will more public shuffles avoid early lethal lines?",
+    "search": {
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.25,
+      "samples": 7,
+      "width": 12
+    },
+    "seeds": [
+      "3692082500096276943"
+    ],
+    "width": 48
+  },
+  "reason": "no additional Heart kills",
+  "round": 11,
+  "search_seconds": 5.640328,
+  "single_changes": 0,
+  "teacher": "1af48c5ee3507c4ce67e89ae797ffbd96ef6779630c5c64b19fe2593cc284831",
+  "training": {
+    "features": 50,
+    "fights": 2,
+    "initial_loss": 1.304342,
+    "loss": 1.268739,
+    "pair_accuracy": 0.927711,
+    "pairs": 18
+  }
+}

@@ -55,6 +55,36 @@ def test_gain_per_start_and_time_guides_a_bounded_budget(tmp_path):
     assert counts["silent"] > counts["defect"] > counts["watcher"]
 
 
+def test_extension_charges_only_the_new_starts_and_decisions(tmp_path):
+    write(tmp_path / "registry.json", {"cycle": 3})
+    write(tmp_path / "dev/cohort.json", {"n": 200})
+    for i in (1, 2, 3):
+        write(tmp_path / f"cycles/{i:03d}/selection.json", {"through": i})
+        arm = {"nodes": i * 1000, "calls": i * 45, "inference_seconds": i * 10}
+        write(
+            tmp_path / f"study/rounds/{i - 1:03d}/result.json",
+            {
+                "incremental_kills": int(i == 2),
+                "search_seconds": 0,
+                "fit_seconds": 0,
+                "dev": {"candidate": arm},
+                **({"extended_from": 0} if i == 2 else {}),
+            },
+        )
+    extra = tmp_path / "study/rounds/001/extra-dev"
+    write(
+        extra / "cohort.json", {"n": 200, "seconds": 9, "worker_seconds": 16, "reached": {"56": 1}}
+    )
+    write(extra / "reference.jsonl.gz", [{"reference": {"stats": {"seconds": 4, "calls": 8}}}])
+    first, second, third = [allocation.feedback(tmp_path, "silent", i) for i in (1, 2, 3)]
+    assert first["development_starts"] == 200 and first["seconds"] == 10
+    assert second["development_starts"] == third["development_starts"] == 400
+    assert second["candidate_nodes"] == 1000 and second["candidate_calls"] == 45
+    assert second["development_extension_seconds"] == 20
+    assert second["seconds"] == 30 and second["gain_per_start_hour"] == 0.3
+    assert third["seconds"] == 30 and "development_extension_seconds" not in third
+
+
 def test_four_character_campaign_resumes_frozen_allocation_and_skips_completed_studies(
     tmp_path, monkeypatch
 ):

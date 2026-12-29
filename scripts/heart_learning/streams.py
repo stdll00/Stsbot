@@ -30,6 +30,10 @@ def groups(roots, through):
         extra = sum(1 for _ in root.glob("study/rounds/*/supply/plan.json"))
         for i in range(2, max(last, 1 + extra) + 1):
             yield "train", panels.seeds(panels.plan(character, "train", i))
+        if any(root.glob("study/rounds/*/extra-dev/plan.json")) or (
+            last >= 3 and character in ("silent", "defect")
+        ):
+            yield "dev", panels.seeds(panels.plan(character, "dev", 2))
         for i in range(1, last + 1):
             for role in ("validation", "final"):
                 yield role, panels.seeds(panels.plan(character, role, i))

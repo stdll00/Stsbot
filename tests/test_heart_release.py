@@ -70,6 +70,19 @@ def test_streams_check_actual_seed_aliases_and_repeat_panels():
         panels.seeds(dict(spec["final"], split="train"))
     with pytest.raises(ValueError, match="training stream"):
         panels.check_splits("watcher", [], [], [], historical=False, additions=[spec["final"]])
+    extra = dict(panels.plan("watcher", "dev", 2), n=4)
+    panels.check_splits("watcher", [], [], [spec], historical=False, extensions=[extra])
+    with pytest.raises(ValueError, match="Repeated"):
+        panels.check_splits(
+            "watcher",
+            [],
+            [],
+            [spec],
+            historical=False,
+            extensions=[dict(spec["validation"], split="dev")],
+        )
+    with pytest.raises(ValueError, match="development stream"):
+        panels.check_splits("watcher", [], [], [], historical=False, extensions=[training])
     with pytest.raises(ValueError, match="role"):
         panels.check_splits(
             "watcher", [], [], [dict(spec, final=spec["validation"])], historical=False
@@ -444,9 +457,12 @@ def test_empty_refill_is_accounted_for_and_cannot_get_stuck_on_the_same_stream(
 
     parent = ValueModel("watcher", PRIOR, Search(advice=7.0), {}).export()
     pairs = [pair(19, False, False)]
+    dev = {"19": {"source": {"seed": "19", "index": 19}}}
+    incumbent = {"19": pairs[0]["arms"][0]}
     original = {
         "round": 0,
         "dev": summarize(pairs),
+        "development": digest(pairs),
         "model": digest(parent),
         "proposal": {"search": parent["search"], "penalty": 1.0, "focus": None},
     }
@@ -461,7 +477,9 @@ def test_empty_refill_is_accounted_for_and_cannot_get_stuck_on_the_same_stream(
         assert proposal["supply"] == specs[i + 1] and proposal["empty_supply"]
         assert not trials.learns_actions(proposal)
         assert summary.refill(folder / "supply")["cohort_decisions"] == 1
-        result = trials.run_trial(tmp_path, Inline(), {}, {}, "watcher", history, [], proposal, {})
+        result = trials.run_trial(
+            tmp_path, Inline(), {}, dev, "watcher", history, [], proposal, incumbent
+        )
         assert result["fit_seconds"] == 0 and result["reused_from"] == 0
         history.append(result)
     assert len(generated) == 2 and generated[0] != generated[1]
@@ -469,6 +487,82 @@ def test_empty_refill_is_accounted_for_and_cannot_get_stuck_on_the_same_stream(
     assert release.next_target(tmp_path, 1, 3) == 4
     assert release.next_target(tmp_path, 0, 1) == 1
     assert release.selection(tmp_path, history, 1, None, 2, {}) is None
+
+
+def test_sparse_development_extension_preserves_previous_scores_and_training(tmp_path):
+    root = tmp_path / "study"
+    record = ValueModel("silent", PRIOR, Search(advice=7.0), {}).export()
+    older = [pair(19, False, False)]
+    history = [
+        {
+            "round": i,
+            "model": digest(record),
+            "dev": summarize(older),
+            "development": digest(older),
+            "single_changes": 0,
+            "double_changes": int(i == 2),
+            "proposal": {
+                "search": record["search"],
+                "penalty": 1.0,
+                "focus": None,
+                **({"supply": {}} if i == 0 else {}),
+            },
+        }
+        for i in range(5)
+    ]
+    for i in range(len(history)):
+        write(directory(root, i) / "model.json", record)
+        write(directory(root, i) / "development.jsonl.gz", older)
+    dev = {"19": {"source": {"seed": "19", "index": 19}}}
+    assert cohorts.development_trial("silent", dev, history[:-1]) is None
+    assert cohorts.development_trial("watcher", dev, history) is None
+    assert cohorts.development_trial("silent", dict.fromkeys(range(8)), history) is None
+    proposal = cohorts.development_trial("silent", dev, history)
+    assert proposal["parent"] == 2
+    assert proposal["extend_dev"] == panels.plan("silent", "dev", 2)
+    assert not trials.learns_actions(proposal)
+    with pytest.raises(ValueError, match="teacher"):
+        trials.no_new_examples(proposal, [{}])
+    new = pair(23, False, True)
+    dev["23"] = {"source": {"seed": "23", "index": 23}}
+    incumbent = {r["seed"]: r["arms"][0] for r in (*older, new)}
+
+    class Inline:
+        def __init__(self):
+            self.calls = []
+
+        def map(self, function, jobs):
+            if not jobs:
+                return iter(())
+            assert function is trials.battles.compare
+            self.calls.extend(jobs)
+            return iter([dict(new, arms=[new["arms"][1]])])
+
+    pool = Inline()
+    evidence = []
+    result = trials.run_trial(root, pool, {}, dev, "silent", history, evidence, proposal, incumbent)
+    assert not evidence and pool.calls == [(dev["23"]["source"], [record])]
+    assert "reused_from" not in result and result["extended_from"] == 0
+    assert result["dev"]["entrances"] == 2 and result["dev"]["net"] == 1
+    assert result["fit_seconds"] == 0 and result["model"] == digest(record)
+    history.append(result)
+    assert cohorts.development_trial("silent", dev, history) is None
+    tie = dict(result, dev=summarize([*older, pair(23, False, False)]))
+    assert trials.leader([*history[:-1], tie]) is tie
+    assert read(directory(root, 5) / "development.jsonl.gz") == [*older, new]
+    assert release.selection(tmp_path, history, 5, None, 2, {})["candidate"] == 5
+    assert release.selection(tmp_path, history, 5, 0, 2, {}) is None
+    for changed in ([], [new, *older], [dict(older[0], index=23)], [pair(19, True, False)]):
+        with pytest.raises(ValueError, match="Development prefix"):
+            trials.check_development(changed, dev, incumbent)
+    with pytest.raises(ValueError, match="Development prefix"):
+        trials.check_development([dict(older[0], index=23)], dev, incumbent, prefix=True)
+    write(directory(root, 5) / "development.jsonl.gz", [*older, pair(23, False, False)])
+    with pytest.raises(ValueError, match="scores changed"):
+        trials.public_scores(root, root, pool, dev, incumbent, history, record, None)
+    history[0]["dev"] = summarize([pair(19, False, True)])
+    assert cohorts.development_trial("silent", dev, history[:-1]) is None
+    assert release.selection(tmp_path, history, 5, None, 2, {}) is None
 
 
 def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, monkeypatch):

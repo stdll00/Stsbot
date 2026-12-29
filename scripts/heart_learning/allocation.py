@@ -34,6 +34,15 @@ def feedback(root, character, cycle):
     gains = nodes = calls = 0
     effort = 0.0
     supply_seconds = 0.0
+    extra_seconds = 0.0
+    for path in root.glob("study/rounds/*/extra-dev/cohort.json"):
+        index = int(path.parent.parent.name)
+        if index < stop:
+            stats = read(path)
+            starts += stats["n"]
+            if index >= start:
+                extra_seconds += stats.get("worker_seconds", stats["seconds"])
+                extra_seconds += summary.collected(path.parent)["reference_seconds"]
     for i in range(start, stop):
         folder = root / f"study/rounds/{i:03d}"
         result = read(folder / "result.json")
@@ -49,8 +58,18 @@ def feedback(root, character, cycle):
             nodes += arm["nodes"]
             calls += arm["calls"]
             # Parallel inference sums are more comparable between worker counts.
-            effort += arm["inference_seconds"] or result["development_seconds"]
-    effort += supply_seconds
+            seconds = arm["inference_seconds"]
+            if "extended_from" in result:
+                prior = root / f"study/rounds/{result['extended_from']:03d}/result.json"
+                previous = read(prior)["dev"]["candidate"]
+                nodes -= previous["nodes"]
+                calls -= previous["calls"]
+                if seconds is not None and previous["inference_seconds"] is not None:
+                    seconds -= previous["inference_seconds"]
+                else:
+                    seconds = None
+            effort += result["development_seconds"] if seconds is None else seconds
+    effort += supply_seconds + extra_seconds
     return {
         "rounds": [start, stop],
         "development_starts": starts,
@@ -58,6 +77,7 @@ def feedback(root, character, cycle):
         "candidate_nodes": nodes,
         "candidate_calls": calls,
         "training_refill_seconds": round(supply_seconds, 6),
+        **({"development_extension_seconds": round(extra_seconds, 6)} if extra_seconds else {}),
         "seconds": round(effort, 6),
         "gain_per_start_hour": 3600 * gains / starts / max(effort, 1),
     }

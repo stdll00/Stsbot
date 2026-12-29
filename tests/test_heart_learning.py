@@ -431,6 +431,30 @@ def test_sparse_silent_recovery_checks_losing_probes_and_the_public_continuation
         audit.check_sweep((case, row, limit, False))
 
 
+def test_two_silent_choices_at_forced_prefixes_are_not_a_natural_win(tmp_path):
+    root = FROZEN.parent / "silent"
+    cycle = root / "cycles/002"
+    frozen = read(cycle / "selection.json")
+    train = {r["source"]["seed"]: r for r in read(root / "train/reference.jsonl.gz")}
+    saved = cycle / "interventions"
+    rows = interventions.verify(root / "study", train, frozen, saved)
+    row = next(r for r in rows if "second" in r["fork"])
+    first = row["fork"]
+    second = first["second"]
+    assert first["seed"] == "332020238992209731"
+    assert (first["step"], second["step"]) == (8, 66)
+    assert second["prefix"][:8] == [*first["prefix"], first["actions"][1]]
+    for arm in row["arms"]:
+        assert arm["chose_alternative"] and arm["second"]["chose_alternative"]
+        assert not arm["reached"] and not arm["second"]["reached"]
+        assert not arm["full"]["stats"]["win"]
+    write(tmp_path / "binding.json", read(saved / "binding.json"))
+    row["arms"][1]["second"]["reached"] = True
+    write(tmp_path / "retention.jsonl.gz", rows)
+    with pytest.raises(ValueError, match="Different public prefix"):
+        interventions.verify(root / "study", train, frozen, tmp_path)
+
+
 def test_refill_recovers_only_untested_late_fights_and_reuses_empty_sweeps():
     from scripts.heart_learning import trials
 

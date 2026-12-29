@@ -108,6 +108,11 @@ def study(root, through, development_starts=None):
         folder = directory(root / "study", i)
         result = read(folder / "result.json")
         rows = read(folder / "teacher.jsonl.gz")
+        extension = {}
+        if "extend_dev" in result["proposal"]:
+            panel = read(folder / "extra-dev/cohort.json")
+            development_starts += panel["n"]
+            extension = {"development_extension": panel}
         training_search = [
             stats
             for row in rows
@@ -158,6 +163,8 @@ def study(root, through, development_starts=None):
                 "parent": result["proposal"].get("parent"),
                 "model": result["model"],
                 **({"reused_from": result["reused_from"]} if "reused_from" in result else {}),
+                **({"extended_from": result["extended_from"]} if "extended_from" in result else {}),
+                **extension,
                 "question": result["proposal"]["question"],
                 **({"supply": refill(folder / "supply")} if "supply" in result["proposal"] else {}),
                 "training_fights": len(rows),
@@ -235,11 +242,31 @@ def report(root):
     if registry["character"] != "watcher":
         result["training_collection"] = collected(root / "train")
         result["cohorts"] = {role: read(root / role / "cohort.json") for role in ("train", "dev")}
+        supplements = [
+            trial["development_extension"]
+            for trial in result["rounds"]
+            if "development_extension" in trial
+        ]
+        if supplements:
+            parts = [result["cohorts"]["dev"], *supplements]
+            total = sum(part["n"] for part in parts)
+            reached = {
+                level: sum(part["reached"][level] for part in parts)
+                for level in parts[0]["reached"]
+            }
+            result["combined_development"] = {
+                "starts": total,
+                "reached": reached,
+                "reach_rates": {level: n / total for level, n in reached.items()},
+                "calls": sum(part["calls"] for part in parts),
+                "seconds": round(sum(part["seconds"] for part in parts), 6),
+            }
     completed = registry["cycle"]
     pending = (root / f"cycles/{completed + 1:03d}/selection.json").is_file()
     for i in range(1, completed + int(pending) + 1):
         folder = root / "cycles" / f"{i:03d}"
         frozen = read(folder / "selection.json")
+        starts = result["rounds"][frozen["candidate"]]["development"]["starts"]
         release = {
             "cycle": i,
             "incumbent": frozen["incumbent"],
@@ -250,7 +277,8 @@ def report(root):
         }
         retention = folder / "interventions" / "retention.jsonl.gz"
         if retention.exists():
-            rows = read(retention)
+            experiments = read(retention)
+            rows = [r for r in experiments if "second" not in r["fork"]]
             release["training_forks"] = {
                 key: {
                     "cases": len(rows),
@@ -260,6 +288,21 @@ def report(root):
                 }
                 for i, key in enumerate(("untrained", "candidate"))
             }
+            linked = [r for r in experiments if "second" in r["fork"]]
+            if linked:
+                release["training_sequences"] = {}
+                for j, name in enumerate(("untrained", "candidate")):
+                    arms = [r["arms"][j] for r in linked]
+                    release["training_sequences"][name] = {
+                        "cases": len(arms),
+                        "first_after_prefix": sum(a["chose_alternative"] for a in arms),
+                        "second_after_prefix": sum(a["second"]["chose_alternative"] for a in arms),
+                        "both_from_entrance": sum(
+                            a["second"]["reached"] and a["second"]["chose_alternative"]
+                            for a in arms
+                        ),
+                        "wins_from_entrance": sum(a["full"]["stats"]["win"] for a in arms),
+                    }
         for split in ("development", "validation", "final"):
             main = folder / split / "report.json"
             control = folder / "controls" / split / "report.json"

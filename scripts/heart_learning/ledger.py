@@ -59,9 +59,11 @@ def evidence(root):
             yield folder / "endings.jsonl.gz"
         if "choices" in result:
             yield folder / "choices.jsonl.gz"
-        if "supply" in read(folder / "proposal.json"):
-            for name in (*PANEL_FILES, "reference.jsonl.gz"):
-                yield folder / "supply" / name
+        proposal = read(folder / "proposal.json")
+        for key, subfolder in (("supply", "supply"), ("extend_dev", "extra-dev")):
+            if key in proposal:
+                for name in (*PANEL_FILES, "reference.jsonl.gz"):
+                    yield folder / subfolder / name
     completed = registry["cycle"]
     pending = (root / f"cycles/{completed + 1:03d}/selection.json").is_file()
     for attempt in range(1, completed + int(pending) + 1):

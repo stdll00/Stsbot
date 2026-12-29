@@ -1,0 +1,102 @@
+{
+  "dev": {
+    "boss_hp_change": -20.0,
+    "candidate": {
+      "calls": 136,
+      "fallback": 0,
+      "inference_seconds": 12.234672,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 1,
+        "opening": 2
+      },
+      "nodes": 288982,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 2
+    },
+    "common_turn4": 1,
+    "entrances": 4,
+    "gained": 0,
+    "incumbent": {
+      "calls": 137,
+      "fallback": 0,
+      "inference_seconds": 1.034979,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -21.0,
+    "starts": null
+  },
+  "development": "74b78f670df41247e9b99ff7b96a7d5e80787b1f2eb78ccab53baa4558d798b3",
+  "development_seconds": 12.595867,
+  "discoveries": 0,
+  "fit_seconds": 2.463916,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "3d053f5cae63926ce9a96d3619bafff9e2011c0b746f8f05ab1b3ad67faf08e8",
+  "new_pairs": 0,
+  "offline_nodes": 19578,
+  "proposal": {
+    "back": 2,
+    "focus": "finish",
+    "parent": 7,
+    "penalty": 1.0,
+    "priorities": {
+      "finish": 0.16,
+      "middle": 0.033333,
+      "opening": 0.1
+    },
+    "question": "Does planning through the next attack cycle close late fights?",
+    "search": {
+      "blend": 0.5,
+      "depth": 16,
+      "horizon": 4,
+      "pressure": 0.4,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "4269025551792080405"
+    ],
+    "supply": {
+      "ascension": 20,
+      "block": 8192,
+      "character": "silent",
+      "device": "cuda",
+      "master": "3051980479360168398",
+      "model": "engines.npz + KeyGuard",
+      "model_sha256": "c9eb4a56307e283c442b40efa7ceb980f71f5dd51200f6f6452ec70ac712412f",
+      "n": 65536,
+      "seed_stream": "train",
+      "split": "train",
+      "threads": 3,
+      "width": 384
+    },
+    "width": 48
+  },
+  "reason": "no additional Heart kills",
+  "round": 8,
+  "search_seconds": 4.508156,
+  "single_changes": 0,
+  "teacher": "59b7cc205076e2aa1b2f9fb517e91bbc56f0ee70f9296d72efd90aaa5ad73b61",
+  "training": {
+    "features": 43,
+    "fights": 1,
+    "initial_loss": 1.050087,
+    "loss": 0.992511,
+    "pair_accuracy": 0.818182,
+    "pairs": 14
+  }
+}

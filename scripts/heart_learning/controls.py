@@ -55,6 +55,15 @@ def match(controls, paired):
 def sources(root, folder, frozen, split, dev):
     if split == "development":
         cases = [r["source"] for r in dev.values()]
+        for i in range(frozen["candidate"] + 1):
+            trial = trials.directory(root / "study", i)
+            proposal = read(trial / "proposal.json")
+            if "extend_dev" in proposal:
+                path = trial / "extra-dev"
+                extra, costs = panels.inspect(path, proposal["extend_dev"])
+                if read(path / "cohort.json") != costs:
+                    raise ValueError("Different development extension for control")
+                cases.extend(extra)
         path = trials.directory(root / "study", frozen["candidate"]) / "development.jsonl.gz"
         return cases, read(path), None
     if split not in ("validation", "final"):

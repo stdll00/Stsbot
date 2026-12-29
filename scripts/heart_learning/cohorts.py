@@ -82,6 +82,66 @@ def additions(history):
     return [r["proposal"]["supply"] for r in history if "supply" in r["proposal"]]
 
 
+def extensions(history):
+    return [r["proposal"]["extend_dev"] for r in history if "extend_dev" in r["proposal"]]
+
+
+def development_trial(character, dev, history):
+    """If no policy has won, broaden a sparse comparison without opening a holdout."""
+    if character not in ("silent", "defect") or len(dev) >= 8 or extensions(history):
+        return None
+    refill = next((r for r in history if "supply" in r["proposal"]), None)
+    if not refill or len(history) < refill["round"] + 5:
+        return None
+    if any(r["dev"][arm]["kills"] for r in history for arm in ("incumbent", "candidate")):
+        return None
+    discoveries = [
+        r for r in history[refill["round"] :] if r.get("single_changes") or r.get("double_changes")
+    ]
+    parent = learning_parent(discoveries or history)
+    base = parent["proposal"]
+    return {
+        "question": "Can more unselected development starts distinguish policies with no kills?",
+        "evidence": {"entrances": len(dev), "comparisons": len(history), "kills": 0},
+        "extend_dev": panels.plan(character, "dev", 2),
+        "parent": parent["round"],
+        "focus": base["focus"],
+        "search": base["search"],
+        "penalty": base["penalty"],
+        "fixed_state_weights": True,
+        "seeds": [],
+    }
+
+
+def broaden(folder, pool, initial, dev, history, spec, *, device=None, plans=()):
+    """Freeze one extra development cohort and evaluate only its public control."""
+    character = spec["character"]
+    if spec != panels.plan(character, "dev", 2) or extensions(history):
+        raise ValueError("Different development extension")
+    panels.check_splits(
+        character, initial, dev, plans, additions=additions(history), extensions=[spec]
+    )
+    path = folder / "extra-dev"
+    target = path / "reference.jsonl.gz"
+    if device is None or target.exists():
+        cases, stats = panels.inspect(path, spec)
+        if read(path / "cohort.json") != stats:
+            raise ValueError("Changed development extension")
+        rows = read(target)
+    else:
+        cases, _ = panels.collect(path, spec, device, pool=pool)
+        rows = trials.cached(pool, reference, cases, path / "reference")
+        write(target, rows)
+    if [row["source"] for row in rows] != cases or any(
+        set(row) != {"source", "reference"} for row in rows
+    ):
+        raise ValueError("Mismatched development extension")
+    extra = {row["source"]["seed"]: row for row in rows}
+    if len(extra) != len(rows) or dev.keys() & extra.keys():
+        raise ValueError("Repeated development entrance")
+    return {**dev, **extra}
+
+
 def replenish(
     folder, pool, initial, train, dev, character, history, used, batch, *, device=None, plans=()
 ):
@@ -92,7 +152,9 @@ def replenish(
     """
     previous = additions(history)
     spec = panels.plan(character, "train", len(previous) + 2)
-    panels.check_splits(character, initial, dev, plans, additions=[*previous, spec])
+    panels.check_splits(
+        character, initial, dev, plans, additions=[*previous, spec], extensions=extensions(history)
+    )
     path = folder / "supply"
     reference_file = path / "reference.jsonl.gz"
     if device is None or reference_file.exists():

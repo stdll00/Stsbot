@@ -83,7 +83,9 @@ def check_reserved(fresh):
             raise ValueError("Overlap with reserved evaluation")
 
 
-def check_splits(character, training, development, plans, *, historical=True, additions=()):
+def check_splits(
+    character, training, development, plans, *, historical=True, additions=(), extensions=()
+):
     seen = set()
     held = set()
     if historical and character == "watcher":
@@ -112,6 +114,12 @@ def check_splits(character, training, development, plans, *, historical=True, ad
     for spec in additions:
         if spec["split"] != "train" or spec["character"] != character:
             raise ValueError("Incorrect additional training stream")
+        group = seeds(spec)
+        reserve(seen, group)
+        held.update(s & (EVAL_BIT - 1) for s in group)
+    for spec in extensions:
+        if spec["split"] != "dev" or spec["character"] != character:
+            raise ValueError("Incorrect additional development stream")
         group = seeds(spec)
         reserve(seen, group)
         held.update(s & (EVAL_BIT - 1) for s in group)

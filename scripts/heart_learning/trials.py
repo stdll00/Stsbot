@@ -104,6 +104,7 @@ def learns_actions(proposal):
     return (
         proposal["search"].get("advice")
         and "middle_round" not in proposal
+        and "extend_dev" not in proposal
         and not proposal.get("empty_supply")
     )
 
@@ -228,6 +229,11 @@ def comparison_proposal(root, history, character):
 
 def next_experiment(root, pool, train, dev, history, used, batch, character):
     """Use saved development moves for targeted diagnostics, never a release panel."""
+    from .cohorts import development_trial
+
+    extend = development_trial(character, dev, history)
+    if extend:
+        return extend
     if history and history[-1]["proposal"].get("substitution_limit"):
         parent = history[-1]
         rows = read(directory(root, parent["round"]) / "teacher.jsonl.gz")
@@ -275,12 +281,59 @@ def prior_probes(root, proposal):
 
 
 def no_new_examples(proposal, rows):
+    if "extend_dev" in proposal:
+        if rows:
+            raise ValueError("Development observations cannot be teacher examples")
+        return True
     if proposal.get("empty_supply"):
         if rows:
             raise ValueError("Unexpected evidence for an empty training refill")
         return True
     follow = "follow_round" in proposal or "fresh_sweep" in proposal or "contrast" in proposal
     return follow and not any(r["labels"] for r in rows)
+
+
+def reuse_source(history, identity):
+    previous = [r for r in history if r["model"] == identity]
+    return max(previous, key=lambda r: r["dev"]["entrances"], default=None)
+
+
+def check_development(pairs, dev, incumbent, *, prefix=False):
+    """A saved comparison must still cover the same starts and reference decisions."""
+    expected = list(dev)
+    if prefix:
+        expected = expected[: len(pairs)]
+    if [r["seed"] for r in pairs] != expected or any(
+        r["index"] != dev[s]["source"]["index"]
+        or len(r["arms"]) != 2
+        or r["arms"][0] != incumbent[s]
+        for s, r in zip(expected, pairs, strict=True)
+    ):
+        raise ValueError("Development prefix changed")
+
+
+def public_scores(root, folder, pool, dev, incumbent, history, record, timer):
+    """When a sparse panel grows, infer the old policy only on new entrances."""
+    ref = reuse_source(history, digest(record))
+    pairs = []
+    reuse = {}
+    if ref is not None:
+        path = directory(root, ref["round"]) / "development.jsonl.gz"
+        pairs = read(path)
+        check_development(pairs, dev, incumbent, prefix=True)
+        if ref["dev"] != summarize(pairs) or ref["development"] != digest(pairs):
+            raise ValueError("Previous development scores changed")
+        if len(pairs) == len(dev):
+            return pairs, {"reused_from": ref["round"]}
+        reuse["extended_from"] = ref["round"]
+    remaining = list(dev)[len(pairs) :]
+    jobs = [(dev[s]["source"], [record]) for s in remaining]
+    scores = cached(pool, battles.compare, jobs, folder / "public", timer=timer)
+    if [r["seed"] for r in scores] != remaining or any(len(r["arms"]) != 1 for r in scores):
+        raise ValueError("Development cohort changed")
+    pairs.extend(dict(r, arms=[incumbent[r["seed"]], r["arms"][0]]) for r in scores)
+    check_development(pairs, dev, incumbent)
+    return pairs, reuse
 
 
 def fitted(folder, character, proposal, evidence, parent, forks, middle, *, partial_rows=None):
@@ -422,15 +475,7 @@ def run_trial(
         print("training choices", transfer["choice_stats"], flush=True)
     print("fit", index, training, flush=True)
     development = Elapsed(folder / "development-time.json")
-    reuse = next((r["round"] for r in history if r["model"] == digest(record)), None)
-    if reuse is not None:
-        pairs = read(directory(root, reuse) / "development.jsonl.gz")
-    else:
-        jobs = [(r["source"], [record]) for r in dev.values()]
-        scores = cached(pool, battles.compare, jobs, folder / "public", timer=development)
-        if [r["seed"] for r in scores] != list(dev):
-            raise ValueError("Development cohort changed")
-        pairs = [dict(r, arms=[incumbent[r["seed"]], r["arms"][0]]) for r in scores]
+    pairs, reuse = public_scores(root, folder, pool, dev, incumbent, history, record, development)
     write(folder / "development.jsonl.gz", pairs)
     report = summarize(pairs)
     previous = leader(history)
@@ -440,7 +485,7 @@ def run_trial(
         "model": digest(record),
         "teacher": digest(rows),
         **transfer,
-        **({"reused_from": reuse} if reuse is not None else {}),
+        **reuse,
         **({"actions": digest(forks)} if forks is not None else {}),
         **(
             {"endings": digest(endings), "ending_pairs": sum(len(r["pairs"]) for r in endings)}
@@ -475,7 +520,7 @@ def run(
     device=None,
     plans=(),
 ):
-    from .cohorts import replenish
+    from .cohorts import broaden, replenish
 
     if not train or not dev or train.keys() & dev.keys():
         raise ValueError("Empty or overlapping learning and development panels")
@@ -498,6 +543,7 @@ def run(
     )
     history, evidence, used = [], [], set()
     initial = train
+    original_dev = dev
     train = dict(initial)
     with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
         for index in range(rounds):
@@ -511,7 +557,7 @@ def run(
                     pool,
                     initial,
                     train,
-                    dev,
+                    original_dev,
                     character,
                     history,
                     used,
@@ -521,16 +567,33 @@ def run(
                 )
             if not proposal:
                 break
+            if "extend_dev" in proposal:
+                dev = broaden(
+                    folder,
+                    pool,
+                    initial,
+                    original_dev,
+                    history,
+                    proposal["extend_dev"],
+                    device=device,
+                    plans=plans,
+                )
+                incumbent = {**{s: row["reference"] for s, row in dev.items()}, **incumbent}
             print("round", index, proposal["question"], "cases", len(proposal["seeds"]), flush=True)
             if (folder / "result.json").exists():
                 result = read(folder / "result.json")
                 rows = read(folder / "teacher.jsonl.gz")
+                pairs = read(folder / "development.jsonl.gz")
+                check_development(pairs, dev, incumbent)
                 if (
-                    result["proposal"] != proposal
+                    result["round"] != index
+                    or result["proposal"] != proposal
+                    or read(folder / "proposal.json") != proposal
                     or result["teacher"] != digest(rows)
                     or any(result[k] != v for k, v in teacher_counts(rows).items())
                     or result["model"] != digest(read(folder / "model.json"))
-                    or result["development"] != digest(read(folder / "development.jsonl.gz"))
+                    or result["development"] != digest(pairs)
+                    or result["dev"] != summarize(pairs)
                     or (
                         checks_choices(proposal)
                         and result["choices"] != digest(read(folder / "choices.jsonl.gz"))

@@ -209,6 +209,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
         raise ValueError("Unexpected archive")
     history, evidence, used = [], [], set()
     initial = train
+    original_dev = dev
     train = dict(initial)
     while (folder := trials.directory(root, len(history))).joinpath("result.json").is_file():
         result = read(folder / "result.json")
@@ -217,7 +218,19 @@ def audit_study(pool, root, train, dev, character, reinfer):
         )
         if not proposal:
             proposal = cohorts.replenish(
-                folder, pool, initial, train, dev, character, history, used, manifest["batch"]
+                folder,
+                pool,
+                initial,
+                train,
+                original_dev,
+                character,
+                history,
+                used,
+                manifest["batch"],
+            )
+        if "extend_dev" in proposal:
+            dev = cohorts.broaden(
+                folder, pool, initial, original_dev, history, proposal["extend_dev"]
             )
         record = read(folder / "model.json")
         rows = read(folder / "teacher.jsonl.gz")
@@ -245,6 +258,15 @@ def audit_study(pool, root, train, dev, character, reinfer):
         lesson = trials.review(root, history, result)
         if result["incremental_kills"] != lesson["net"] or read(folder / "lesson.json") != lesson:
             raise ValueError("Inconsistent development lesson")
+        ref = trials.reuse_source(history, result["model"])
+        reuse = {k: result[k] for k in ("reused_from", "extended_from") if k in result}
+        if ref is None and reuse:
+            raise ValueError("No earlier version of this model")
+        if ref:
+            earlier = read(trials.directory(root, ref["round"]) / "development.jsonl.gz")
+            key = "reused_from" if len(earlier) == len(pairs) else "extended_from"
+            if reuse != {key: ref["round"]} or pairs[: len(earlier)] != earlier:
+                raise ValueError("Development prefix changed")
         tasks = [(train[r["seed"]]["source"], r) for r in rows]
         if sum(pool.map(check_teacher, tasks)) != result["labels"]:
             raise ValueError("Different number of comparisons")
@@ -316,13 +338,13 @@ def audit_study(pool, root, train, dev, character, reinfer):
                     raise ValueError("Different action transfer at the training forks")
         if trials.no_new_examples(proposal, rows):
             learned, stats = parent, {"unchanged": True, "pairs": 0}
+            parent_pairs = read(trials.directory(root, proposal["parent"]) / "development.jsonl.gz")
             if (
                 record != data
                 or result["training"] != stats
                 or result["fit_seconds"] != 0
-                or result.get("reused_from") is None
-                or pairs
-                != read(trials.directory(root, proposal["parent"]) / "development.jsonl.gz")
+                or ("reused_from" not in result and "extended_from" not in result)
+                or pairs[: len(parent_pairs)] != parent_pairs
             ):
                 raise ValueError("Changed a model without new training evidence")
         else:
@@ -456,7 +478,14 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
                 jobs = [(s, r, models) for s, r in zip(cases, pairs, strict=True)]
                 checked = list(pool.map(check_battle, jobs))
                 print("verified", attempt, split, len(checked), "/", spec["n"], flush=True)
-        panels.check_splits(character, train, dev, plans, additions=cohorts.additions(history))
+        panels.check_splits(
+            character,
+            train,
+            dev,
+            plans,
+            additions=cohorts.additions(history),
+            extensions=cohorts.extensions(history),
+        )
         if registry is not None and registry != {
             "character": character,
             "round": active,

@@ -10,6 +10,16 @@ from . import battles, controls, teacher, trials
 from .files import digest, read, write
 
 
+def fork_point(label, loss):
+    step = label["step"] - 1
+    if step < 0 or loss[step] != label["actions"][0]:
+        raise ValueError("Inconsistent prior action at training fork")
+    return {
+        **{k: label[k] for k in ("step", "turn", "prior", "alternative", "actions")},
+        "prefix": loss[:step],
+    }
+
+
 def cases(study, train, through):
     """Only training interventions. Held-out outcomes are not accepted here."""
     known = dict(train)
@@ -22,26 +32,29 @@ def cases(study, train, through):
         for row in read(folder / "teacher.jsonl.gz"):
             case = known[row["seed"]]
             row = teacher.origin(case, row)
-            if row.get("single") and row["single"]["win"]:
-                source = case["source"]
-                step = row["single"]["step"] - 1
-                label = next(item for item in row["labels"] if item["from"] == "recorded")
-                if label["step"] != step + 1:
-                    raise ValueError("Inconsistent training fork")
-                yield (
-                    source,
-                    {
-                        "round": i,
-                        "parent": result["proposal"].get("parent") if row.get("public") else None,
-                        "seed": row["seed"],
-                        "step": step + 1,
-                        "turn": label["turn"],
-                        "prior": label["prior"],
-                        "alternative": label["alternative"],
-                        "actions": label["actions"],
-                        "prefix": row["losses"][0][:step],
-                    },
-                )
+            success = row.get("single") or row.get("double")
+            if not success or not success["win"]:
+                continue
+            labels = [item for item in row["labels"] if item["from"] == "recorded"]
+            fork = {
+                "round": i,
+                "parent": result["proposal"].get("parent") if row.get("public") else None,
+                "seed": row["seed"],
+                **fork_point(labels[0], row["losses"][0]),
+            }
+            last = fork
+            if row.get("double"):
+                # The second decision only exists after making the first change.
+                last = fork_point(labels[1], row["losses"][1])
+                if (
+                    last["step"] <= fork["step"]
+                    or last["prefix"] != success["moves"][: last["step"] - 1]
+                ):
+                    raise ValueError("Different first intervention before the second choice")
+                fork["second"] = last
+            if last["step"] != success["step"]:
+                raise ValueError("Inconsistent training fork")
+            yield case["source"], fork
 
 
 def decision(fork, state, moves):
@@ -54,32 +67,29 @@ def decision(fork, state, moves):
     }
 
 
+def at_prefix(player, entry, fork, model, full):
+    state = teacher.branch(entry, fork["prefix"], len(fork["prefix"]))
+    n = len(fork["prefix"])
+    reached = full["moves"][:n] == fork["prefix"]
+    after = None if reached else player.play(state, model)
+    suffix = full["moves"][n:] if reached else after["moves"]
+    return {"after_prefix": after, "reached": reached, **decision(fork, state, suffix)}
+
+
 def probe(job):
     source, fork, policies = job
     player = battles.battles
     entry, _ = player.entrance(source)
-    state = teacher.branch(entry, fork["prefix"], len(fork["prefix"]))
     arms = []
     for record in policies:
         model = ValueModel.load(record)
         # Replaying the old prefix answers a different question from starting at
         # the entrance. A live player may never reach that particular decision.
         full = player.play(entry, model)
-        reached = full["moves"][: len(fork["prefix"])] == fork["prefix"]
-        if reached:
-            suffix = full["moves"][len(fork["prefix"]) :]
-            after = None
-        else:
-            after = player.play(state, model)
-            suffix = after["moves"]
-        arms.append(
-            {
-                "full": full,
-                "after_prefix": after,
-                "reached": reached,
-                **decision(fork, state, suffix),
-            }
-        )
+        arm = {"full": full, **at_prefix(player, entry, fork, model, full)}
+        if "second" in fork:
+            arm["second"] = at_prefix(player, entry, fork["second"], model, full)
+        arms.append(arm)
     return {"fork": fork, "arms": arms}
 
 
@@ -106,6 +116,20 @@ def evaluate(study, train, frozen, destination, workers):
     return verify(study, train, frozen, destination)
 
 
+def verify_choice(player, entry, fork, arm, full):
+    n = len(fork["prefix"])
+    state = teacher.branch(entry, fork["prefix"], n)
+    reached = full["moves"][:n] == fork["prefix"]
+    after = arm["after_prefix"]
+    if reached != arm["reached"] or reached != (after is None):
+        raise ValueError("Different public prefix")
+    if after:
+        replay(player.game, state, after["moves"], "at fork", after["stats"])
+    moves = full["moves"][n:] if reached else after["moves"]
+    if any(arm[k] != v for k, v in decision(fork, state, moves).items()):
+        raise ValueError("Different choice at the recorded fork")
+
+
 def verify(study, train, frozen, destination, *, inference_pool=None):
     candidate = frozen["models"][1]
     inputs = list(cases(study, train, frozen["through"]))
@@ -124,22 +148,21 @@ def verify(study, train, frozen, destination, *, inference_pool=None):
                 for role in ("full", "after_prefix"):
                     if (a[role] or {}).get("moves") != (b[role] or {}).get("moves"):
                         raise ValueError("Different training fork inference")
+                if "second" in b and (a["second"]["after_prefix"] or {}).get("moves") != (
+                    b["second"]["after_prefix"] or {}
+                ).get("moves"):
+                    raise ValueError("Different second training fork inference")
     player = battles.Battles(candidate["character"])
     for (source, fork), row in zip(inputs, rows, strict=True):
         if row["fork"] != fork or len(row["arms"]) != 2:
             raise ValueError("Wrong retention experiment")
         entry, _ = player.entrance(source)
-        n = len(fork["prefix"])
-        state = teacher.branch(entry, fork["prefix"], n)
         for arm in row["arms"]:
-            full, after = arm["full"], arm["after_prefix"]
+            full = arm["full"]
             replay(player.game, entry, full["moves"], "natural", full["stats"])
-            reached = full["moves"][:n] == fork["prefix"]
-            if reached != arm["reached"] or reached != (after is None):
-                raise ValueError("Different public prefix")
-            if after:
-                replay(player.game, state, after["moves"], "at fork", after["stats"])
-            moves = full["moves"][n:] if reached else after["moves"]
-            if any(arm[k] != v for k, v in decision(fork, state, moves).items()):
-                raise ValueError("Different choice at the recorded fork")
+            verify_choice(player, entry, fork, arm, full)
+            if ("second" in arm) != ("second" in fork):
+                raise ValueError("Missing or unexpected second training fork")
+            if "second" in fork:
+                verify_choice(player, entry, fork["second"], arm["second"], full)
     return rows

@@ -70,10 +70,20 @@ def model(root, index):
 
 
 def selection(root, history, start, incumbent, attempt, plans):
-    # A rejected model is ineligible for another holdout. Only new experiments
-    # since the previous release decision may compete for this pair of panels.
+    # A model that has reached a holdout can never try another. A new
+    # development cohort can break a zero-kill tie before any holdout opened.
     earlier = {r["model"] for r in history[:start]}
-    best = leader([r for r in history[start:] if r["model"] not in earlier])
+    eligible = [
+        r
+        for r in history[start:]
+        if r["model"] not in earlier
+        or (
+            "extended_from" in r
+            and incumbent is None
+            and all(old["dev"]["net"] <= 0 for old in history[:start])
+        )
+    ]
+    best = leader(eligible)
     if best is None:
         return None
     candidate = best["round"]
