@@ -1,0 +1,66 @@
+﻿seed,ascension,game_seed,step,floor,turn,reason,suggested,action,proposal_hp,proposal_end,proposal_actions,choice_hp,choice_end,choice_actions,hp_delta
+628735,12,17296567155658929872,123,12,1,follow_up,PLAY[0] Strike_G -> [0] SpikeSlime_S,PLAY[5] Neutralize+ -> [0] SpikeSlime_S,8,next_turn,"[2,32,1]",11,next_turn,"[37,8,15]",3
+628735,12,17296567155658929872,126,12,2,lethal_threat,PLAY[2] Survivor,PLAY[3] Dagger Throw -> [2] SpikeSlime_S,11,next_turn,"[15,111,11,111,4,111]",11,next_turn,"[25,111,18,114,8,111]",0
+628735,12,17296567155658929872,162,14,2,lethal_threat,USE_POTION[0] SpeedPotion,PLAY[3] Neutralize+ -> [0] AcidSlime_L,11,next_turn,"[71,23,1,15,16,16,2,9]",11,next_turn,"[23,22,37,71,1,16,2,9]",0
+628735,12,17296567155658929872,170,14,3,lethal_threat,PLAY[4] Survivor,PLAY[2] Dodge and Roll,11,next_turn,"[29,112,8,10,111]",11,next_turn,"[15,22,111,10,111]",0
+628735,12,17296567155658929872,175,14,4,lethal_threat,PLAY[3] Defend_G,PLAY[2] Neutralize+ -> [1] AcidSlime_M,11,next_turn,"[22,3,10,8]",11,next_turn,"[17,3,8,8]",0
+628735,12,17296567155658929872,179,14,5,lethal_threat,PLAY[4] Blade Dance,PLAY[3] Dagger Throw -> [0] AcidSlime_M,4,next_turn,"[29,24,117,24,1,16,16]",4,next_turn,"[23,112,15,1,31,17,17]",0
+628735,12,17296567155658929872,180,14,5,follow_up,SELECT_CARD[1] Deadly Poison,SELECT_CARD[2] Strike_G,4,next_turn,"[112,15,1,31,17,17]",4,next_turn,"[113,15,1,31,17,17]",0
+628735,12,17296567155658929872,181,14,5,follow_up,PLAY[2] Blade Dance,PLAY[0] Defend_G,4,next_turn,"[15,1,31,17,17]",4,next_turn,"[1,8,31,17,17]",0
+628735,12,17296567155658929872,182,14,5,follow_up,PLAY[1] Blade Dance,PLAY[2] Defend_G,4,next_turn,"[8,31,17,17]",9,next_turn,[15],5
+628735,12,17296567155658929872,183,14,6,lethal_threat,PLAY[0] Defend_G,PLAY[2] Neutralize+ -> [1] AcidSlime_M,9,next_turn,"[1,24,113,10,8]",9,next_turn,"[17,1,17,112,8]",0
+628735,12,17296567155658929872,184,14,6,follow_up,PLAY[0] Defend_G,PLAY[3] Dagger Throw -> [1] AcidSlime_M,9,next_turn,"[1,17,112,8]",9,next_turn,"[24,113,15,1]",0
+628735,12,17296567155658929872,241,16,8,lethal_threat,PLAY[1] Survivor,PLAY[3] Neutralize+ -> [0] Hexaghost,8,next_turn,"[8,112,9,9,1]",8,next_turn,"[23,15,1,9]",0
+628735,12,17296567155658929872,242,16,8,follow_up,PLAY[2] Defend_G,PLAY[0] Dodge and Roll,8,next_turn,"[15,1,9]",8,next_turn,"[1,16,1]",0
+628735,12,17296567155658929872,245,16,9,lethal_threat,PLAY[0] Blade Dance,PLAY[1] Defend_G,2,next_turn,"[1,1,1,16,16,16]",2,next_turn,"[8,1,1,16,16,16]",0
+628735,12,17296567155658929872,246,16,9,follow_up,PLAY[0] Blade Dance,PLAY[1] Defend_G,2,next_turn,"[1,1,16,16,16]",2,next_turn,"[8,1,16,16,16]",0
+628735,12,17296567155658929872,254,16,11,lethal_threat,PLAY[0] Blade Dance,PLAY[3] Strike_G -> [0] Hexaghost,2,combat_over,"[1,16]",2,combat_over,[23],0
+628735,12,17296567155658929872,268,18,2,heavy_attack,PLAY[1] Dagger Throw -> [0] Looter,PLAY[3] Wraith Form v2,17,next_turn,"[9,113,22,111,2]",29,next_turn,[22],12
+628735,12,17296567155658929872,336,20,7,lethal_threat,PLAY[3] Quick Slash -> [0] Chosen,PLAY[0] Neutralize+ -> [0] Chosen,6,combat_over,"[23,2,23]",6,combat_over,"[2,16,23]",0
+628735,12,17296567155658929872,337,20,7,follow_up,PLAY[2] Quick Slash -> [0] Chosen,PLAY[1] Bouncing Flask,6,combat_over,"[16,23]",6,combat_over,"[8,9]",0
+628735,12,17296567155658929872,389,22,9,lethal_threat,PLAY[2] Dagger Throw -> [0] Shelled Parasite,PLAY[5] Neutralize+ -> [0] Shelled Parasite,10,next_turn,"[16,112,23,22,111,2]",12,next_turn,"[37,29,16,112,15,111]",2
+628735,12,17296567155658929872,402,22,12,lethal_threat,PLAY[1] Defend_G,END_TURN,12,combat_over,"[8,8,22,112,9]",12,combat_over,[0],0
+628735,12,17296567155658929872,433,27,3,heavy_attack,PLAY[6] Wraith Form v2+,PLAY[2] Neutralize+ -> [1] SphericGuardian,39,next_turn,"[43,17,0,112]",39,next_turn,"[17,36,0,112]",0
+628735,12,17296567155658929872,469,28,1,heavy_attack,PLAY[3] Survivor,PLAY[4] Sucker Punch -> [0] Centurion,30,next_turn,"[22,113,1,9,0]",30,next_turn,"[30,22,113,1,0]",0
+628735,12,17296567155658929872,474,28,2,heavy_attack,PLAY[0] Backflip,PLAY[5] Wraith Form v2+,20,next_turn,"[1,16,36,1,30,30,30,0]",28,next_turn,"[36,23,0]",8
+628735,12,17296567155658929872,547,30,2,lethal_threat,PLAY[2] Defend_G,PLAY[1] Blade Dance,18,next_turn,"[15,15,15]",18,next_turn,"[8,8,8,24,24,24]",0
+628735,12,17296567155658929872,593,31,2,lethal_threat,PLAY[0] Blade Dance,PLAY[1] Accuracy,14,next_turn,"[1,15,22,23,23,23,23,23,23]",14,next_turn,"[8,1,22,23,23,23,23,23,23]",0
+628735,12,17296567155658929872,602,31,3,lethal_threat,PLAY[2] Footwork,PLAY[0] Neutralize+ -> [0] BookOfStabbing,10,next_turn,"[15,2,1,15]",10,next_turn,"[2,8,1,15]",0
+628735,12,17296567155658929872,606,31,4,lethal_threat,PLAY[2] Survivor,PLAY[0] Dodge and Roll,10,next_turn,"[15,113,8,1]",6,next_turn,"[1,8,112,16,111]",-4
+628735,12,17296567155658929872,611,31,5,lethal_threat,PLAY[1] Survivor,PLAY[4] Wraith Form v2+,1,next_turn,"[8,114,8,15]",6,next_turn,[29],5
+628735,12,17296567155658929872,616,31,7,lethal_threat,PLAY[2] Blade Dance,PLAY[1] Dagger Throw -> [0] BookOfStabbing,6,combat_over,"[15,37,9,111,43,58,23,23,23,23]",6,combat_over,"[9,111,1,29,23,58,23,23,23,23]",0
+628735,12,17296567155658929872,684,33,10,lethal_threat,PLAY[2] Quick Slash -> [1] BronzeOrb,PLAY[4] Dagger Throw -> [1] BronzeOrb,0,DEATH,"[17,36,52,1,112,30,30,112]",0,DEATH,"[31,114,1,113,15,30,30,30,239]",0
+628735,17,16052459837463643827,146,14,4,lethal_threat,PLAY[4] All Out Attack,PLAY[3] Backstab -> [2] Sentry,5,next_turn,"[29,8,10]",5,next_turn,"[25,8,15]",0
+628735,17,16052459837463643827,187,16,7,lethal_threat,PLAY[2] Bouncing Flask,PLAY[4] Defend_G,0,DEATH,"[15,1]",0,DEATH,"[29,15]",0
+628735,20,12408174598014938698,112,16,2,heavy_attack,PLAY[0] Footwork+,PLAY[4] Neutralize+ -> [0] Hexaghost,61,next_turn,"[1,23,15,111,2]",61,next_turn,"[30,1,15,111,2]",0
+628735,20,12408174598014938698,143,16,9,heavy_attack,PLAY[2] Defend_G+,PLAY[0] Survivor+,58,next_turn,"[15,15,1,111]",58,next_turn,"[1,111,1,0]",0
+628735,20,12408174598014938698,283,28,3,heavy_attack,PLAY[4] Sucker Punch+ -> [0] BookOfStabbing,PLAY[5] Ghostly,39,next_turn,"[30,36,111,9,113,8,8,2,2,2,2,2]",39,next_turn,"[36,9,9,111,1,2,16,8,9,9,9,111]",0
+628735,20,12408174598014938698,295,28,4,heavy_attack,PLAY[2] Malaise -> [0] BookOfStabbing,PLAY[0] Survivor,29,next_turn,"[16,37,9,112]",35,next_turn,"[1,115,16,9,2,9,111]",6
+628735,20,12408174598014938698,322,29,3,heavy_attack,PLAY[4] Dagger Spray,PLAY[2] Dagger Throw -> [0] Cultist,16,next_turn,"[29,16,113,9,1]",16,next_turn,"[16,113,15,9,1]",0
+628735,20,12408174598014938698,342,29,8,lethal_threat,PLAY[0] Strike_G -> [0] Chosen,PLAY[2] Dagger Throw -> [0] Chosen,0,DEATH,"[2,9,112,16,15,112]",0,DEATH,"[16,113,2,16,15,112]",0
+628735,20,12408174598014938698,343,29,8,follow_up,SELECT_CARD[2] Dazed,SELECT_CARD[1] Injury,0,DEATH,"[113,2,16,15,112]",0,DEATH,"[112,2,16,15,111]",0
+628736,12,17414993692219510261,91,8,2,heavy_attack,USE_POTION[1] Fire Potion -> [0] Lagavulin,PLAY[1] Footwork,50,next_turn,"[79,8,15,23,0]",50,next_turn,"[8,79,15,23,0]",0
+628736,12,17414993692219510261,96,8,3,scarce_potion,USE_POTION[0] GhostInAJar,PLAY[0] Defend_G,50,next_turn,"[71,9,23,1]",42,next_turn,"[1,8,2,0]",-8
+628736,12,17414993692219510261,110,8,6,heavy_attack,PLAY[1] Backflip,PLAY[0] Neutralize -> [0] Lagavulin,39,next_turn,"[8,2,1,2,23]",39,next_turn,"[2,1,1,2,23]",0
+628736,12,17414993692219510261,236,14,1,heavy_attack,PLAY[4] Blade Dance,PLAY[2] PiercingWail,33,next_turn,"[29,15,37,37,29,30,30,0]",33,next_turn,"[15,22,37,37,29,30,30,0]",0
+628736,12,17414993692219510261,290,16,2,heavy_attack,PLAY[4] Poisoned Stab -> [0] TheGuardian,PLAY[0] Footwork,48,next_turn,"[30,23,8,1,9,9,9]",48,next_turn,"[1,16,16,1,9,9,9]",0
+628736,12,17414993692219510261,322,16,9,heavy_attack,PLAY[3] Poisoned Stab -> [0] TheGuardian,PLAY[4] Neutralize -> [0] TheGuardian,32,next_turn,"[23,23,9,9,1,2,2,2]",32,next_turn,"[30,9,9,9,1,2,2,2]",0
+628736,12,17414993692219510261,435,24,2,heavy_attack,PLAY[4] Defend_G,PLAY[1] Neutralize -> [0] Shelled Parasite,33,next_turn,"[29,2,17,10,2]",33,next_turn,"[9,22,17,10,2]",0
+628736,12,17414993692219510261,440,24,3,heavy_attack,PLAY[4] Cloak And Dagger,PLAY[1] Survivor,26,next_turn,"[29,8,111,1,9,0]",26,next_turn,"[8,111,15,1,9,0]",0
+628736,12,17414993692219510261,461,24,7,lethal_threat,PLAY[1] Defend_G,PLAY[3] Neutralize -> [0] Shelled Parasite,11,next_turn,"[8,9,1,2,16,9,1]",11,next_turn,"[23,8,1,8,16,2,2]",0
+628736,12,17414993692219510261,473,24,9,lethal_threat,PLAY[1] Defend_G,PLAY[2] Poisoned Stab -> [0] Shelled Parasite,11,combat_over,"[8,22,2,2]",11,combat_over,"[16,8,15,2]",0
+628736,17,9351813540468607709,174,16,13,heavy_attack,PLAY[0] Dash -> [0] TheGuardian,PLAY[1] Masterful Stab -> [0] TheGuardian,63,combat_over,"[2,23]",63,combat_over,"[9,9]",0
+628736,17,9351813540468607709,209,18,7,heavy_attack,PLAY[6] Backflip,PLAY[9] Masterful Stab -> [0] Chosen,65,combat_over,"[43,51,51]",65,combat_over,[65],0
+628736,17,9351813540468607709,310,23,6,heavy_attack,PLAY[8] Defend_G+,USE_POTION[1] Block Potion,42,next_turn,"[57,57,36,117,0]",44,next_turn,"[78,57,57,51]",2
+628736,17,9351813540468607709,314,23,7,heavy_attack,PLAY[9] Neutralize+ -> [0] BookOfStabbing,PLAY[6] Wraith Form v2,36,next_turn,"[65,51,36,116]",38,next_turn,"[43,58]",2
+628736,17,9351813540468607709,319,23,9,lethal_threat,PLAY[6] Defend_G+,PLAY[9] Deadly Poison -> [0] BookOfStabbing,19,next_turn,"[43,50,36,117]",9,next_turn,"[65,43,36,116]",-10
+628736,17,9351813540468607709,323,23,10,lethal_threat,PLAY[7] Deadly Poison -> [0] BookOfStabbing,PLAY[0] Strike_G -> [0] BookOfStabbing,9,combat_over,"[51,2,2]",9,combat_over,"[2,2,2]",0
+628736,17,9351813540468607709,452,31,6,follow_up,PLAY[7] Crippling Poison+,PLAY[9] Masterful Stab+ -> [1] Cultist,20,next_turn,"[50,15,117,0]",24,next_turn,"[66,59,73]",4
+628736,17,9351813540468607709,453,31,6,follow_up,PLAY[8] Deadly Poison+ -> [1] Cultist,USE_POTION[0] Poison Potion -> [1] Cultist,24,next_turn,"[59,73]",24,next_turn,"[73,59]",0
+628736,17,9351813540468607709,455,31,7,lethal_threat,PLAY[8] Blade Dance,PLAY[5] Burst+,1,next_turn,"[57,50,58]",7,next_turn,"[36,50,15,116,116,37,37]",6
+628736,17,9351813540468607709,456,31,7,follow_up,PLAY[7] Blade Dance,PLAY[2] Survivor+,7,next_turn,"[50,15,116,116,37,37]",15,next_turn,"[15,116,116,1]",8
+628736,20,10131054787866911407,121,6,5,heavy_attack,PLAY[3] Survivor,PLAY[0] Dodge and Roll,44,next_turn,"[22,112,1,1]",44,next_turn,"[1,15,113,8]",0
+628736,20,10131054787866911407,145,6,12,lethal_threat,PLAY[2] Strike_G -> [0] Lagavulin,END_TURN,1,combat_over,"[16,1,9,1]",1,combat_over,[0],0
+628736,20,10131054787866911407,171,8,5,lethal_threat,PLAY[0] Defend_G,PLAY[1] Neutralize -> [0] Sentry,6,next_turn,"[1,2]",6,next_turn,"[9,1]",0
+628736,20,10131054787866911407,173,8,6,lethal_threat,PLAY[0] Blade Dance,PLAY[4] Dodge and Roll,2,next_turn,"[1,22,23,30,23,2]",2,next_turn,"[29,1,23,30,23,2]",0
+628736,20,10131054787866911407,181,8,8,lethal_threat,PLAY[2] Strike_G -> [0] Sentry,PLAY[2] Strike_G -> [1] Sentry,0,DEATH,"[16,16]",0,DEATH,"[17,16]",0
