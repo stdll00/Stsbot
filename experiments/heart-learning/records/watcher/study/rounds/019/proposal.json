@@ -1,0 +1,44 @@
+{
+  "endings": true,
+  "evidence": {
+    "endings": {
+      "pooled": {
+        "accuracy": 0.936286,
+        "loss": 0.23331
+      },
+      "separate": {
+        "accuracy": 0.962083,
+        "loss": 0.14622
+      }
+    },
+    "fights": 282,
+    "folds": 5,
+    "source": 14,
+    "starts": {
+      "pooled": {
+        "accuracy": 0.717517,
+        "loss": 0.55951
+      },
+      "separate": {
+        "accuracy": 0.726122,
+        "loss": 0.556
+      }
+    }
+  },
+  "focus": null,
+  "parent": 17,
+  "penalty": 1.0,
+  "question": "Do separate weights for unfinished turns and turn boundaries improve kills?",
+  "search": {
+    "blend": 0.5,
+    "depth": 14,
+    "horizon": 3,
+    "pressure": 0.3,
+    "samples": 5,
+    "spread": true,
+    "width": 24,
+    "wrath_width": 48
+  },
+  "seeds": [],
+  "split_values": true
+}

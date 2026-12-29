@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": -497199,
+  "against_round": 17,
+  "boss_hp_change": 7.541436464088398,
+  "common_turn4": 181,
+  "extra_nodes_per_kill": null,
+  "gained": 6,
+  "loss_change": {
+    "finish": 5,
+    "middle": 13,
+    "opening": -7
+  },
+  "lost": 17,
+  "net": -11,
+  "new_state_pairs": 0,
+  "outcome": "regressions offset recovered wins",
+  "player_hp_change": -0.24861878453038674,
+  "question": "Do separate weights for unfinished turns and turn boundaries improve kills?",
+  "round": 19,
+  "single_changes": 0,
+  "turn4_change": 7
+}

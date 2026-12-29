@@ -1,0 +1,28 @@
+{
+  "evidence": {
+    "development_change": -8,
+    "round": 12,
+    "took_alternative": [
+      1,
+      6
+    ]
+  },
+  "fixed_state_weights": true,
+  "focus": null,
+  "parent": 6,
+  "penalty": 0.5,
+  "question": "Does restricting learned choices to verified action pairs retain more wins?",
+  "search": {
+    "advice": 48.0,
+    "blend": 0.5,
+    "depth": 14,
+    "horizon": 3,
+    "matched": true,
+    "pressure": 0.3,
+    "samples": 5,
+    "spread": true,
+    "width": 24
+  },
+  "seeds": [],
+  "verified_actions": true
+}

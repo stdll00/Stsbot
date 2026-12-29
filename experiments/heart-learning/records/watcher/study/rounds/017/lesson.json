@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": 5968087,
+  "against_round": 14,
+  "boss_hp_change": -0.23036649214659685,
+  "common_turn4": 191,
+  "extra_nodes_per_kill": 5968087.0,
+  "gained": 4,
+  "loss_change": {
+    "finish": 2,
+    "middle": -1,
+    "opening": -2
+  },
+  "lost": 3,
+  "net": 1,
+  "new_state_pairs": 0,
+  "outcome": "more development kills",
+  "player_hp_change": 0.05235602094240838,
+  "question": "Does extra search during visibly lethal Wrath attacks recover more wins?",
+  "round": 17,
+  "single_changes": 0,
+  "turn4_change": 2
+}

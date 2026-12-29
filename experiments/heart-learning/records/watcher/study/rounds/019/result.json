@@ -1,0 +1,121 @@
+{
+  "dev": {
+    "boss_hp_change": 1.1823529411764706,
+    "candidate": {
+      "calls": 9954,
+      "fallback": 0,
+      "inference_seconds": 4922.427472,
+      "kills": 19,
+      "losses": {
+        "finish": 34,
+        "middle": 147,
+        "opening": 172
+      },
+      "nodes": 80156107,
+      "per_entrance": 0.051075268817204304,
+      "per_start": null,
+      "turn4": 200,
+      "wide_calls": 1704
+    },
+    "common_turn4": 170,
+    "entrances": 372,
+    "gained": 11,
+    "incumbent": {
+      "calls": 9097,
+      "fallback": 0,
+      "inference_seconds": null,
+      "kills": 15,
+      "losses": {
+        "finish": 32,
+        "middle": 135,
+        "opening": 190
+      },
+      "nodes": 14833374,
+      "per_entrance": 0.04032258064516129,
+      "per_start": null,
+      "turn4": 182
+    },
+    "lost": 7,
+    "net": 4,
+    "p": 0.480682373046875,
+    "player_hp_change": 0.6470588235294118,
+    "starts": null
+  },
+  "development": "aa834d18d677d4585cd66fbf04f44cfb061bbfd903b1afd7eff6a5282671df08",
+  "development_seconds": 1653.489183,
+  "diagnosis_seconds": 4.179751,
+  "discoveries": 0,
+  "ending_pairs": 1383,
+  "endings": "4d8752bad1c6b23ed5e4d84ae1093747ed578ffea93230732b15595971439230",
+  "fit_seconds": 0.140042,
+  "incremental_kills": -11,
+  "labels": 0,
+  "model": "37572734e01c7162d282b987a3200203a92055577844bc98ad5eb7bcce354448",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "endings": true,
+    "evidence": {
+      "endings": {
+        "pooled": {
+          "accuracy": 0.936286,
+          "loss": 0.23331
+        },
+        "separate": {
+          "accuracy": 0.962083,
+          "loss": 0.14622
+        }
+      },
+      "fights": 282,
+      "folds": 5,
+      "source": 14,
+      "starts": {
+        "pooled": {
+          "accuracy": 0.717517,
+          "loss": 0.55951
+        },
+        "separate": {
+          "accuracy": 0.726122,
+          "loss": 0.556
+        }
+      }
+    },
+    "focus": null,
+    "parent": 17,
+    "penalty": 1.0,
+    "question": "Do separate weights for unfinished turns and turn boundaries improve kills?",
+    "search": {
+      "blend": 0.5,
+      "depth": 14,
+      "horizon": 3,
+      "pressure": 0.3,
+      "samples": 5,
+      "spread": true,
+      "width": 24,
+      "wrath_width": 48
+    },
+    "seeds": [],
+    "split_values": true
+  },
+  "reason": "development gain only",
+  "round": 19,
+  "search_seconds": 0.265065,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "features": 204,
+    "fights": 282,
+    "initial_loss": 174.353802,
+    "loss": 153.746402,
+    "pair_accuracy": 0.752428,
+    "pairs": 4903,
+    "partial": {
+      "features": 184,
+      "fights": 281,
+      "initial_loss": 125.054642,
+      "loss": 48.256906,
+      "pair_accuracy": 0.96665,
+      "pairs": 1383
+    }
+  }
+}
