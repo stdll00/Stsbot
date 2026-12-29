@@ -490,6 +490,48 @@ def test_empty_refill_is_accounted_for_and_cannot_get_stuck_on_the_same_stream(
     assert release.selection(tmp_path, history, 1, None, 2, {}) is None
 
 
+def test_no_new_policy_advances_to_fresh_data_with_a_finite_budget(tmp_path, monkeypatch):
+    study = tmp_path / "study"
+    original = ValueModel("silent", PRIOR, Search()).export()
+    history = [{"round": 0, "model": digest(original)}]
+    targets = []
+
+    def develop(root, train, dev, character, *, rounds, plans):
+        assert root == study and character == "silent" and len(plans) == 2
+        targets.append(rounds)
+        for i in range(len(history), rounds):
+            record = original if i < 4 else ValueModel("silent", PRIOR, Search(samples=5)).export()
+            rows = [pair(19, False, i == 4)]
+            result = {
+                "round": i,
+                "model": digest(record),
+                "dev": summarize(rows),
+                **({"reused_from": 0} if i < 4 else {}),
+            }
+            folder = directory(root, i)
+            write(folder / "model.json", record)
+            write(folder / "development.jsonl.gz", rows)
+            write(folder / "result.json", result)
+            history.append(result)
+        return history
+
+    monkeypatch.setattr(trials, "run", develop)
+    plans = [{"validation": {"character": "silent"}}] * 2
+    args = (tmp_path, {}, {}, 1, None, plans)
+    assert release.advance(*args, rounds=1, empty_windows=2) is None
+    assert targets == [2, 3] and not (tmp_path / "cycles").exists()
+    chosen = release.advance(*args, rounds=1, empty_windows=2)
+    assert targets == [2, 3, 4, 5] and chosen["candidate"] == 4
+    assert chosen["attempt"] == 2 and chosen["dev"]["net"] == 1
+    path = tmp_path / "cycles/002/selection.json"
+    write(path, chosen)
+    assert release.advance(*args, rounds=8, empty_windows=3) == chosen
+    assert targets[-1] == 5
+    write(path, dict(chosen, candidate=2))
+    with pytest.raises(ValueError, match="pending selection"):
+        release.advance(*args, rounds=1, empty_windows=2)
+
+
 def test_sparse_development_extension_preserves_previous_scores_and_training(tmp_path):
     root = tmp_path / "study"
     record = ValueModel("silent", PRIOR, Search(advice=7.0), {}).export()

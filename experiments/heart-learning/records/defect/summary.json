@@ -76,7 +76,55 @@
         "starts": 65536
       },
       "incumbent": null,
-      "untrained_controls": {}
+      "untrained_controls": {},
+      "validation": {
+        "candidate": {
+          "calls": 1145,
+          "inference_seconds": 95.151085,
+          "kills": 2,
+          "nodes": 1448739,
+          "nodes_per_call": 1265.2742358078604,
+          "per_entrance": 0.038461538461538464,
+          "per_start": 1.52587890625e-05,
+          "turn4": 25,
+          "turn4_per_entrance": 0.4807692307692308
+        },
+        "ci95_pp": [
+          0.0,
+          0.002288818359375
+        ],
+        "cohort_decisions": 45627320,
+        "cohort_seconds": 7528.5163983,
+        "delta_pp": 0.000762939453125,
+        "entrance_rate": 0.000396728515625,
+        "gained": 1,
+        "heart_entrances": 52,
+        "incumbent": {
+          "calls": 965,
+          "inference_seconds": 8.17269,
+          "kills": 1,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "per_entrance": 0.019230769230769232,
+          "per_start": 7.62939453125e-06,
+          "turn4": 13,
+          "turn4_per_entrance": 0.25
+        },
+        "lost": 0,
+        "net": 1,
+        "node_ratio": null,
+        "paired_p": 1.0,
+        "reach_rates": {
+          "17": 0.8769683837890625,
+          "34": 0.12416839599609375,
+          "50": 0.01992034912109375,
+          "51": 0.004119873046875,
+          "55": 0.0008544921875,
+          "56": 0.000396728515625
+        },
+        "starts": 131072,
+        "wall_seconds": 120.003801
+      }
     }
   ],
   "retrospective_single_changes": [],

@@ -261,12 +261,54 @@ def next_target(study, completed, rounds):
     return target
 
 
-def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, device, freeze=False):
+def advance(root, train, dev, completed, active, plans, *, rounds, empty_windows, **options):
+    """Continue after an entirely reused budget, without opening or spending a holdout."""
+    study = root / "study"
+    attempt, pair = len(plans), plans[-1]
+    selection_path = root / f"cycles/{attempt:03d}/selection.json"
+    pending = read(selection_path) if selection_path.exists() else None
+    target = pending["through"] if pending is not None else next_target(study, completed, rounds)
+    for window in range(empty_windows):
+        history = trials.run(
+            study,
+            train,
+            dev,
+            pair["validation"]["character"],
+            rounds=target,
+            plans=plans,
+            **options,
+        )
+        frozen = selection(root, history, completed, active, attempt, pair)
+        if pending is not None and frozen != pending:
+            raise ValueError("Changed pending selection")
+        if frozen is not None or len(history) != target or window + 1 == empty_windows:
+            return frozen
+        following = next_target(study, completed, rounds)
+        if following <= target:
+            return None
+        print("no new policy through", target, "continuing to", following, flush=True)
+        target = following
+
+
+def campaign(
+    root,
+    character,
+    train,
+    dev,
+    *,
+    cycles,
+    rounds,
+    batch,
+    workers,
+    device,
+    freeze=False,
+    empty_windows=2,
+):
     """Targets are cumulative. Repeating the command resumes the current cycle."""
     plans = []
     active = None
     completed = 0
-    if min(rounds, batch, workers, cycles) < 1:
+    if min(rounds, batch, workers, cycles, empty_windows) < 1:
         raise ValueError("Positive experiment budgets required")
     if (root / "cycles" / f"{cycles + 1:03d}" / "decision.json").exists():
         raise ValueError("Cannot roll back a completed campaign")
@@ -283,22 +325,19 @@ def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, dev
         plans.append(pair)
         if not (folder / "decision.json").exists():
             panels.check_splits(character, train, dev, plans)
-            if (folder / "selection.json").exists():
-                target = read(folder / "selection.json")["through"]
-            else:
-                target = next_target(root / "study", completed, rounds)
-            history = trials.run(
-                root / "study",
+            frozen = advance(
+                root,
                 train,
                 dev,
-                character,
-                rounds=target,
+                completed,
+                active,
+                plans,
+                rounds=rounds,
+                empty_windows=empty_windows,
                 batch=batch,
                 workers=workers,
                 device=device,
-                plans=plans,
             )
-            frozen = selection(root, history, completed, active, attempt, pair)
             if frozen is None:
                 print("No further distinct experiments on this training cohort", flush=True)
                 break

@@ -72,6 +72,12 @@ def main():
         help="Development rounds per cycle (average per character for run --character all)",
     )
     parser.add_argument("--cycles", type=positive, default=1, help="Cumulative target for run")
+    parser.add_argument(
+        "--empty-windows",
+        type=positive,
+        default=2,
+        help="Stop run after this many development budgets with only reused policies",
+    )
     parser.add_argument("--batch", type=positive, help="Training fights per search (default 64)")
     parser.add_argument("--workers", type=positive, default=3)
     parser.add_argument("--seed", type=seed_value, default=2026, help="Master for play only")
@@ -141,6 +147,7 @@ def execute(args, parser):
                 cycles=args.cycles,
                 device=device,
                 freeze=args.freeze,
+                empty_windows=args.empty_windows,
                 **options,
             )
         if (root / "study/rounds/000/result.json").is_file():
