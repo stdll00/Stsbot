@@ -33,6 +33,7 @@ PROTECTED = frozenset(
 HP_TRIGGERS = frozenset({"Red Skull", "Meat on the Bone"})
 ELITES = frozenset({"ELITE", "EMERALD"})
 MAX_CHOICES = 3
+BOSS_FLOORS = {"first": (50,), "split": (50, 51), "double": (50, 51), "guarded": (50, 51)}
 
 
 def pick_card(offer, prior, values):
@@ -89,6 +90,8 @@ class Decision:
     turn: int  # Zero means the choice of the next room.
     actions: tuple[int, ...]
     hp_sensitive: bool
+    guarded: bool = False
+    columns = 3  # survived, final HP, potions spent
 
     def seeds(self, step, trials):
         """A public, reproducible schedule, shared across alternatives at this decision."""
@@ -129,6 +132,11 @@ class Decision:
 
     def select(self, results):
         """Rows are actions, columns are worlds. Prefer the actor when the evidence is weak."""
+        if self.guarded and results[0, :, 0].any():
+            return 0
+        return self.rank(results)
+
+    def rank(self, results):
         wins, hp, used = results.sum(axis=1).T
         if not wins.any():
             # Saving a potion in a fight nobody survives has no continuation value.
@@ -147,6 +155,37 @@ class Decision:
         return 0
 
 
+class DoubleBoss(Decision):
+    """From floor 50, play through both bosses in the same sampled world."""
+
+    columns = 5  # also HP and occupied potion slots on entering the second fight
+
+    def survivors(self, screen, trials):
+        if screen.shape[1] == trials:
+            return list(range(len(screen)))
+        keep = [0]
+        base = screen[0]
+        for k, candidate in enumerate(screen[1:], 1):
+            hp = candidate[:, 3] > base[:, 3]
+            if self.hp_sensitive:
+                hp = (candidate[:, 3] > 0) & (candidate[:, 3] != base[:, 3])
+            # A potion consumed in fight two was still available at entry.
+            if (hp | (candidate[:, 4] > base[:, 4]) | (candidate[:, 0] > base[:, 0])).any():
+                keep.append(k)
+        return keep
+
+    def rank(self, results):
+        wins, _, _, hp, potions = results.sum(axis=1).T
+        arrived = (results[:, :, 3] > 0).sum(axis=1)
+        # Do not let a large reserve compensate for fewer double clears.
+        # With no double clear, an extra first clear still has a continuation.
+        reserve = (0 if self.hp_sensitive else hp) + 6 * potions
+        best = max(range(len(results)), key=lambda j: (wins[j], arrived[j], reserve[j]))
+        if wins[best] > wins[0] or arrived[best] > arrived[0]:
+            return best
+        return best if reserve[best] - reserve[0] >= 3 * results.shape[1] else 0
+
+
 class Forecast:
     """Plan only from the offered choices. Never ask for the episode's true seed."""
 
@@ -161,7 +200,7 @@ class Forecast:
     def draft(self, obs, slot, prior):
         return pick_card(self.rewards.describe(obs, slot), prior, self.values)
 
-    def decision(self, obs, slot, prior, ordered, previous, *, route, battle):
+    def decision(self, obs, slot, prior, ordered, previous, *, route, battle, boss_mode=None):
         s = self.s
         st = obs["scalars"][slot]
         if (
@@ -188,7 +227,9 @@ class Forecast:
                 if name not in ELITES
             ]
             actions = (prior, *exits[: MAX_CHOICES - 1])
-        elif battle and kind == self.guard.choices["COMBAT_TURN"]:
+        elif kind == self.guard.choices["COMBAT_TURN"] and (
+            battle or floor in BOSS_FLOORS.get(boss_mode, ())
+        ):
             turn = int(st[s["turn"]])
             if previous == (floor, turn) or turn <= 0:
                 return None
@@ -210,4 +251,7 @@ class Forecast:
         sensitive = any(RELICS[r] in HP_TRIGGERS for r in obs["relics"][slot, :, 0] if r)
         # Divider scales with HP at the start of the Hexaghost encounter.
         sensitive |= floor < 16 and BOSSES[st[s["act_boss_id"]]] == "Hexaghost"
-        return Decision(floor, turn, actions, sensitive)
+        decision = DoubleBoss if boss_mode in ("double", "guarded") and floor == 50 else Decision
+        return decision(
+            floor, turn, actions, sensitive, guarded=boss_mode == "guarded" and turn > 0
+        )
