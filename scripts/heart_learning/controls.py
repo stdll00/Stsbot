@@ -2,12 +2,11 @@
 
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
-from time import perf_counter
 
 from stsbot.a20.heart_value import PRIOR, ValueModel
 
 from . import battles, panels, release, trials
-from .files import digest, read, write
+from .files import Elapsed, digest, read, write
 from .metrics import summarize
 
 
@@ -26,12 +25,12 @@ def sample(folder, policy, cases, workers):
     path = folder / "predictions.jsonl.gz"
     if not path.exists():
         jobs = [(source, [policy]) for source in cases]
-        started = perf_counter()
+        timer = Elapsed(folder / "comparison-time.json")
         with ProcessPoolExecutor(
             workers, initializer=battles.setup, initargs=(policy["character"],)
         ) as pool:
-            rows = trials.cached(pool, battles.compare, jobs, folder / "public")
-        write(folder / "time.json", {"seconds": round(perf_counter() - started, 6)})
+            rows = trials.cached(pool, battles.compare, jobs, folder / "public", timer=timer)
+        write(folder / "time.json", {"seconds": timer.checkpoint(done=True)})
         write(path, rows)
     return read(path)
 

@@ -3,7 +3,16 @@ from collections import Counter
 import pytest
 from sts_env import EVAL_BIT, eval_seed, train_seed
 
-from scripts.heart_learning import cohorts, controls, ledger, panels, release, summary
+from scripts.heart_learning import (
+    cohorts,
+    controls,
+    files,
+    ledger,
+    panels,
+    release,
+    summary,
+    trials,
+)
 from scripts.heart_learning.files import digest, read, write
 from scripts.heart_learning.metrics import summarize
 from scripts.heart_learning.trials import cached, directory
@@ -479,3 +488,53 @@ def test_resume_only_the_identical_completed_blocks(tmp_path):
     assert visits == [0, 1, 2, 3, 2, 3]
     assert cached(Inline, evaluate, [0, 1, 2, 4], tmp_path, group=2) == [0, 1, 4, 16]
     assert visits[-2:] == [2, 4]
+
+
+def test_interrupted_work_retains_completed_time_and_excludes_downtime(tmp_path, monkeypatch):
+    class Inline:
+        map = staticmethod(map)
+
+    wall = 0
+    monkeypatch.setattr(files, "perf_counter", lambda: wall)
+    trial = tmp_path / "timer.json"
+
+    def evaluate(i):
+        nonlocal wall
+        wall += 1
+        if i == 2 and wall < 100:
+            raise RuntimeError("interrupted")
+        return i
+
+    jobs = list(range(6))
+    with pytest.raises(RuntimeError, match="interrupted"):
+        cached(Inline, evaluate, jobs, tmp_path, group=2, timer=files.Elapsed(trial))
+    assert read(trial) == {"seconds": 2, "done": False}
+    wall += 500
+    timer = files.Elapsed(trial)
+    assert cached(Inline, evaluate, jobs, tmp_path, group=2, timer=timer) == jobs
+    assert timer.checkpoint(done=True) == 6
+    restarted = files.Elapsed(trial)
+    wall += 500
+    assert restarted.checkpoint(done=True) == 6
+
+
+def test_resume_uses_completed_fit_only_for_identical_evidence(tmp_path, monkeypatch):
+    parent = ValueModel("watcher", PRIOR, Search()).export()
+    proposal = {
+        "search": Search(samples=5).export(),
+        "fixed_state_weights": True,
+        "focus": None,
+        "penalty": 1,
+    }
+    args = (tmp_path, "watcher", proposal, [], parent, None, None)
+    result = trials.fitted(*args)
+    assert result[0]["search"]["samples"] == 5
+    monkeypatch.setattr(trials, "fit", lambda *a, **kw: pytest.fail("fit was repeated"))
+    assert trials.fitted(*args) == result
+    proposal["penalty"] = 2
+    with pytest.raises(ValueError, match="fit checkpoint"):
+        trials.fitted(*args)
+    proposal["penalty"] = 1
+    write(tmp_path / "model.json", parent)
+    with pytest.raises(ValueError, match="fit checkpoint"):
+        trials.fitted(*args)

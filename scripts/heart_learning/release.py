@@ -8,7 +8,7 @@ from pathlib import Path
 from scripts.verify_watcher_lines import replay
 
 from . import battles, panels, trials
-from .files import digest, read, write
+from .files import Elapsed, digest, read, write
 from .metrics import gate, relative_to, summarize
 from .research import leader
 
@@ -122,12 +122,12 @@ def measure(root, folder, frozen, split, workers, device):
             time.sleep(20)
     destination = folder / split
     trials.commit(destination / "binding.json", {"selection": digest(frozen), "cohort": costs})
-    started = time.perf_counter()
+    timer = Elapsed(destination / "comparison-time.json")
     path = destination / "pairs.jsonl.gz"
     if not path.exists():
         jobs = [(source, frozen["models"]) for source in cases]
         with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
-            pairs = trials.cached(pool, battles.compare, jobs, destination / "public")
+            pairs = trials.cached(pool, battles.compare, jobs, destination / "public", timer=timer)
         write(path, pairs)
     pairs = read(path)
     replay_pairs(battles.Battles(character), cases, pairs)
@@ -135,8 +135,8 @@ def measure(root, folder, frozen, split, workers, device):
     if report["entrances"] != costs["reached"]["56"]:
         raise ValueError("The Heart denominator changed")
     outcome = destination / "report.json"
-    seconds = read(outcome)["wall_seconds"] if outcome.exists() else time.perf_counter() - started
-    report.update(cohort=costs, pairs=digest(pairs), wall_seconds=round(seconds, 6))
+    seconds = read(outcome)["wall_seconds"] if outcome.exists() else timer.checkpoint(done=True)
+    report.update(cohort=costs, pairs=digest(pairs), wall_seconds=seconds)
     trials.commit(outcome, report)
     print(split, report, flush=True)
     return report

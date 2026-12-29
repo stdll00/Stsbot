@@ -6,7 +6,6 @@ from dataclasses import replace
 import numpy as np
 import torch
 
-from stsbot.a20.heart_action import pair_key
 from stsbot.a20.heart_value import FEATURES, PRIOR, SCALE, ValueModel
 
 from .battles import phase
@@ -78,6 +77,8 @@ def fit_actions(forks, focus, penalty, parent, *, matched=False):
     weights = dict(zip(names, beta.detach().tolist(), strict=True))
     support = Counter()
     if matched:
+        from stsbot.a20.heart_action import pair_key
+
         for delta, _ in contrasts:
             prior = [k for k, v in delta.items() if k.startswith("action/") and v < 0]
             alternative = [k for k, v in delta.items() if k.startswith("action/") and v > 0]

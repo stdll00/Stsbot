@@ -10,13 +10,13 @@ import torch
 from stsbot.a20.heart_value import Search, ValueModel
 
 from . import battles, teacher
-from .files import digest, read, write
+from .files import Elapsed, digest, read, write
 from .fit import encode, fit
 from .metrics import relative_to, summarize
 from .research import diagnose, leader, lesson, propose, verdict
 
 
-def cached(pool, function, jobs, folder, *, group=12):
+def cached(pool, function, jobs, folder, *, group=12, timer=None):
     """Only reuse complete groups of identical jobs, in their original order."""
     pending = []
     parts = []
@@ -34,6 +34,8 @@ def cached(pool, function, jobs, folder, *, group=12):
     for i, (path, size, missing) in enumerate(parts):
         if missing:
             write(path, list(islice(fresh, size)))
+            if timer:
+                timer.checkpoint()
         rows = read(path)
         if len(rows) != size:
             raise ValueError("Incomplete experiment block")
@@ -111,12 +113,46 @@ def review(root, history, result):
     return lesson(relative_to(pairs, control), prior, result)
 
 
+def fitted(folder, character, proposal, evidence, parent, forks, middle):
+    """Resume a completed fit only when all inputs and the learned model still match."""
+    path = folder / "fit.json"
+    target = folder / "model.json"
+    inputs = digest(
+        [character, proposal, evidence, parent, forks, middle.export() if middle else None]
+    )
+    if path.exists():
+        saved = read(path)
+        record = read(target)
+        if inputs != saved["inputs"] or digest(record) != saved["model"]:
+            raise ValueError("Changed fit checkpoint")
+        return record, saved["training"], saved["seconds"]
+    start = time.perf_counter()
+    model, training = fit(
+        evidence,
+        character,
+        Search(**proposal["search"]),
+        focus=proposal["focus"],
+        penalty=proposal["penalty"],
+        parent=ValueModel.load(parent) if parent else None,
+        forks=forks,
+        fixed=proposal.get("fixed_state_weights", False),
+        middle=middle,
+    )
+    seconds = round(time.perf_counter() - start, 6)
+    record = model.export()
+    commit(target, record)
+    write(
+        path, {"inputs": inputs, "model": digest(record), "training": training, "seconds": seconds}
+    )
+    return record, training, seconds
+
+
 def run_trial(root, pool, train, dev, character, history, evidence, proposal, incumbent):
     index = len(history)
     folder = directory(root, index)
     commit(folder / "proposal.json", proposal)
     parent = None
-    start = time.perf_counter()
+    search = Elapsed(folder / "search-time.json")
     labels = folder / "teacher.jsonl.gz"
     if index:
         parent = read(directory(root, proposal["parent"]) / "model.json")
@@ -133,7 +169,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
         operation = discover
     if not labels.exists():
-        rows = cached(pool, operation, jobs, folder / "branches")
+        rows = cached(pool, operation, jobs, folder / "branches", timer=search)
         write(labels, rows)
     rows = read(labels)
     expected = proposal["seeds"] if index else [r["source"]["seed"] for r in jobs]
@@ -143,50 +179,40 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     endings = []
     if learns_endings(proposal):
         jobs = teacher.ending_jobs(train, evidence)
-        endings = cached(pool, teacher.ending_pairs, jobs, root / "endings")
+        endings = cached(pool, teacher.ending_pairs, jobs, root / "endings", timer=search)
         commit(folder / "endings.jsonl.gz", endings)
     forks = None
     tasks = []
     if learns_actions(proposal):
         tasks = teacher.action_jobs(train, evidence, proposal)
-        forks = cached(pool, teacher.action_pairs, tasks, root / "forks")
+        forks = cached(pool, teacher.action_pairs, tasks, root / "forks", timer=search)
         commit(folder / "actions.jsonl.gz", forks)
-    search_seconds = time.perf_counter() - start
-    start = time.perf_counter()
-    model, training = fit(
-        evidence + endings,
-        character,
-        Search(**proposal["search"]),
-        focus=proposal["focus"],
-        penalty=proposal["penalty"],
-        parent=ValueModel.load(parent) if parent else None,
-        forks=forks,
-        fixed=proposal.get("fixed_state_weights", False),
-        middle=specialist(root, proposal),
+    search_seconds = search.checkpoint(done=True)
+    record, training, fit_seconds = fitted(
+        folder, character, proposal, evidence + endings, parent, forks, specialist(root, proposal)
     )
-    fit_seconds = time.perf_counter() - start
-    record = model.export()
-    commit(folder / "model.json", record)
     transfer = {}
     if checks_choices(proposal):
-        started = time.perf_counter()
+        timing = Elapsed(folder / "choice-time.json")
         jobs = [(source, row, parent, record) for source, row in tasks]
-        choices = cached(pool, teacher.compare_choices, jobs, folder / "choices", group=4)
+        choices = cached(
+            pool, teacher.compare_choices, jobs, folder / "choices", group=4, timer=timing
+        )
         commit(folder / "choices.jsonl.gz", choices)
         transfer = {
             "choices": digest(choices),
             "choice_stats": teacher.choice_stats(choices),
-            "choice_seconds": round(time.perf_counter() - started, 6),
+            "choice_seconds": timing.checkpoint(done=True),
         }
         print("training choices", transfer["choice_stats"], flush=True)
     print("fit", index, training, flush=True)
-    start = time.perf_counter()
+    development = Elapsed(folder / "development-time.json")
     reuse = next((r["round"] for r in history if r["model"] == digest(record)), None)
     if reuse is not None:
         pairs = read(directory(root, reuse) / "development.jsonl.gz")
     else:
         jobs = [(r["source"], [record]) for r in dev.values()]
-        scores = cached(pool, battles.compare, jobs, folder / "public")
+        scores = cached(pool, battles.compare, jobs, folder / "public", timer=development)
         if [r["seed"] for r in scores] != list(dev):
             raise ValueError("Development cohort changed")
         pairs = [dict(r, arms=[incumbent[r["seed"]], r["arms"][0]]) for r in scores]
@@ -209,9 +235,9 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         "development": digest(pairs),
         "training": training,
         **teacher_counts(rows),
-        "search_seconds": round(search_seconds, 6),
-        "fit_seconds": round(fit_seconds, 6),
-        "development_seconds": round(time.perf_counter() - start, 6),
+        "search_seconds": search_seconds,
+        "fit_seconds": fit_seconds,
+        "development_seconds": development.checkpoint(done=True),
         "dev": report,
         "incremental_kills": report["net"] - max(0, previous["dev"]["net"] if previous else 0),
         "reason": verdict(report),
