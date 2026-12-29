@@ -10,6 +10,7 @@ import pytest
 from sts_env import eval_seed
 
 from scripts import silent_forecast
+from scripts.play_browser import parse_seed
 from scripts.silent_forecast import DATA, Panel, Pilot, Run
 from scripts.silent_horizon_fit import DRAWS, checked, fit, parents, read, utility
 from scripts.verify_silent_forecast import (
@@ -26,7 +27,7 @@ from scripts.watcher_archive import trace
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_forecast import Decision, Forecast, combat_options, pick_card
 
-HEART_REPORTS = ("heart",)
+HEART_REPORTS = ("heart", "validation")
 
 
 def test_frozen_draft_is_reproducible_from_matched_futures():
@@ -444,3 +445,30 @@ def test_every_published_heart_pair_shares_a_legal_prefix(folder):
         replay(rows, costs)
         for field in ("heart_nodes", "heart_screened", "heart_deep"):
             assert costs[field] == report["arms"][key]["search"][field]
+
+
+def test_late_diagnostics_include_every_shield_and_spear_entrance():
+    data = DATA / "heart"
+    with gzip.open(data / "milestones.csv.gz", "rt", encoding="utf8") as f:
+        panel = list(csv.DictReader(f))
+    expected = [
+        (swap, row)
+        for swap in (0, 1)
+        for row in panel
+        if row["combined-swap" if swap else "combined"] in ("55", "56", "heart_killed")
+    ]
+    with (data / "diagnostics.csv").open(encoding="utf8") as f:
+        cases = list(csv.DictReader(f))
+    for (swap, row), case in zip(expected, cases, strict=True):
+        assert (case["swap"], case["index"]) == (str(swap), row["index"])
+        assert parse_seed(case["seed"]) == eval_seed(918460, int(row["index"]))
+        suffix = "-swap" if swap else ""
+        assert int(case["combined_kill"]) == (row["combined" + suffix] == "heart_killed")
+        if row["combined" + suffix] == "55":
+            assert not case["entry_samples_won"] and not case["heart_kill"]
+        else:
+            selected = "combined_kill" if int(case["entry_samples_won"]) else "beam_kill"
+            assert case["entry_only_kill"] == case[selected]
+            assert int(case["heart_kill"]) == (row["heart" + suffix] == "heart_killed")
+    assert sum(int(r["decisions_56"]) for r in cases) == 164
+    assert sum(int(r["winless_56"]) for r in cases) == 144
