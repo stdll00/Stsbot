@@ -55,13 +55,16 @@ class Battles:
         restore(game, entry)
         player = HeartPlayer(game, self.base, model)
         moves = []
+        overflows = 0
         hp4 = boss4 = None
         started = time.perf_counter()
         while True:
             obs = snapshot(game)
             state = obs["scalars"]
-            if state[s["floor"]] != 56 or state[s["obs_overflow"]]:
-                raise ValueError("Incomplete Heart decision")
+            if state[s["floor"]] != 56:
+                raise ValueError("Expected a Heart decision")
+            if state[s["obs_overflow"]]:
+                overflows += 1
             turn = int(state[s["turn"]])
             if turn >= 4 and hp4 is None:
                 hp4 = int(state[s["hp"]])
@@ -82,6 +85,7 @@ class Battles:
             "nodes": player.nodes,
             "calls": len(moves),
             "fallback": player.fallback,
+            **({"overflow_calls": overflows} if overflows else {}),
             "seconds": round(time.perf_counter() - started, 6),
         }
         replay(game, entry, moves, "public", stats)

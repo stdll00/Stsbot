@@ -32,6 +32,7 @@ def outcomes(report, *, development_starts=None):
             "turn4_per_entrance": fraction(arm["turn4"], cases),
             "nodes": arm["nodes"],
             "calls": arm["calls"],
+            **({"overflow_calls": arm["overflow_calls"]} if arm.get("overflow_calls") else {}),
             "nodes_per_call": fraction(arm["nodes"], arm["calls"]),
             "inference_seconds": arm["inference_seconds"],
         }

@@ -40,15 +40,19 @@ def inspect_line(entry, moves, won, *, last=False):
     for i, action in enumerate(moves):
         obs = state.observation()
         s = obs["scalars"][0]
-        if s[3] != 56 or s[31]:
+        if s[3] != 56:
             raise ValueError("Invalid training observation")
         turn = int(s[9])
         if last or turn not in turns:
-            turns[turn] = i, {key: obs[key].copy() for key in TABLES}
+            turns[turn] = i, None if s[31] else {key: obs[key].copy() for key in TABLES}
         if bool(state.step(action)) != (i + 1 == len(moves)):
             raise ValueError("Unexpected terminal step")
-    raw = {key: np.concatenate([row[key] for _, row in turns.values()]) for key in TABLES}
-    return {t: (turns[t][0], x) for t, x in zip(turns, features(raw), strict=True)}
+    complete = [row for _, row in turns.values() if row is not None]
+    encoded = iter(())
+    if complete:
+        raw = {key: np.concatenate([row[key] for row in complete]) for key in TABLES}
+        encoded = iter(features(raw))
+    return {t: (i, next(encoded) if row is not None else None) for t, (i, row) in turns.items()}
 
 
 def labels(entry, won, lost, *, endings=False):
@@ -63,6 +67,8 @@ def labels(entry, won, lost, *, endings=False):
         for loss, b in negatives:
             i = first_difference(win, loss)
             obs = {k: v[0] for k, v in branch(entry, loss, i).observation().items()}
+            if obs["scalars"][31]:
+                continue
             labels.append(
                 {
                     "from": name,
@@ -77,7 +83,7 @@ def labels(entry, won, lost, *, endings=False):
             # starts. Contrast the last decisions on its losing turn instead.
             shared = a.keys() & b.keys()
             for t in sorted(shared & {max(b)} if endings else shared):
-                if a[t][0] > i and b[t][0] > i:
+                if a[t][0] > i and b[t][0] > i and a[t][1] is not None and b[t][1] is not None:
                     delta = a[t][1] - b[t][1]
                     if delta.any():
                         pairs.append((t, delta))
@@ -227,6 +233,8 @@ def handoff(player, entry, loss, witness, model):
     """Force exactly one different move, then let the same public player finish."""
     step = first_difference(loss, witness)
     state = branch(entry, loss, step)
+    if state.observation()["scalars"][0, 31]:
+        return None
     prefix = witness[: step + 1]
     if state.step(witness[step]):
         tail = {"moves": [], "stats": {"calls": 0, "nodes": 0, "seconds": 0}}
@@ -258,10 +266,10 @@ def confirm(job):
         single = handoff(player, entry, line, witness, model)
         wins = {"recorded": witness}
         losses = [line]
-        if single["win"]:
+        if single and single["win"]:
             if single["moves"] != witness:
                 wins["single"] = single["moves"]
-        else:
+        elif single:
             losses.append(single["moves"])
     checked, pairs = labels(entry, wins, losses)
     return {
@@ -302,8 +310,10 @@ def discover(job):
     else:
         line = controls[0]
         turns = inspect_line(entry, line, False)
-        starts = [t for t in turns if t <= max(turns) - back]
+        starts = [t for t, (_, x) in turns.items() if x is not None and t <= max(turns) - back]
         for t in dict.fromkeys([max(starts, default=1), 1]):
+            if turns[t][1] is None:
+                continue
             step = turns[t][0]
             restore(player.game, branch(entry, line, step))
             rank = LearnedBeam(player.game, model) if model else None
@@ -319,10 +329,10 @@ def discover(job):
                 break
         if wins:
             single = handoff(player, entry, line, wins["recorded"], model)
-            if single["win"]:
+            if single and single["win"]:
                 if single["moves"] != wins["recorded"]:
                     wins["single"] = single["moves"]
-            else:
+            elif single:
                 controls.append(single["moves"])
     labels_, pairs = labels(entry, wins, controls)
     return {

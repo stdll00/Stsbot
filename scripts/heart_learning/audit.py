@@ -54,7 +54,7 @@ def check_intervention(job):
         raise ValueError("Different recorded policy")
     if row.get("single"):
         fresh = teacher.handoff(player, entry, original["moves"], row["wins"]["recorded"], parent)
-        if any(row["single"][key] != fresh[key] for key in ("step", "win", "moves")):
+        if not fresh or any(row["single"][key] != fresh[key] for key in ("step", "win", "moves")):
             raise ValueError("Cannot reproduce the public continuation")
     return row["seed"]
 

@@ -285,6 +285,7 @@ class HeartPlayer:
                 self.beam = HeartBeam(game, "deep")
         self.floor = game.schema.col("scalars", "floor")
         self.turn = game.schema.col("scalars", "turn")
+        self.overflow = game.schema.col("scalars", "obs_overflow")
         self.fallback = 0
 
     @property
@@ -293,6 +294,11 @@ class HeartPlayer:
 
     def __call__(self, obs, screen):
         if obs["scalars"][self.floor] != 56 or self.beam is None:
+            return self.base(obs, screen)
+        # Crowded Ironclad combats can exceed the observation table capacity.
+        # Keep playing from the legal mask without applying learned overrides.
+        if self.game.character != "watcher" and obs["scalars"][self.overflow]:
+            self.fallback += 1
             return self.base(obs, screen)
         if not isinstance(self.beam, LearnedBeam):
             turn = int(obs["scalars"][self.turn])

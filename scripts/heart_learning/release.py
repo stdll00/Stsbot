@@ -99,7 +99,7 @@ def replay_pairs(player, sources, pairs):
         for arm in row["arms"]:
             if len(arm["moves"]) != arm["stats"]["calls"]:
                 raise ValueError("Missing public decisions")
-            replay(player.game, entry, arm["moves"], "release", arm["stats"])
+            replay(player.game, entry, arm["moves"], "release", arm["stats"], check_overflow=True)
 
 
 def measure(root, folder, frozen, split, workers, device):

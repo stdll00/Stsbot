@@ -1,10 +1,11 @@
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from scripts.heart_learning import audit, battles, controls, interventions, teacher
+from scripts.heart_learning import audit, battles, cohorts, controls, interventions, teacher
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
@@ -18,10 +19,20 @@ from scripts.heart_learning.research import (
     verdict,
 )
 from scripts.heart_learning.trials import commit, run
-from scripts.verify_watcher_lines import DATA, records
+from scripts.verify_watcher_lines import DATA, records, replay
 from scripts.watcher_coverage import sources
+from stsbot.a20.environment import Runs
 from stsbot.a20.heart_beam import HeartBeam
-from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueModel, features, score
+from stsbot.a20.heart_value import (
+    PRIOR,
+    TABLES,
+    HeartPlayer,
+    LearnedBeam,
+    Search,
+    ValueModel,
+    features,
+    score,
+)
 from stsbot.a20.review import restore
 
 SEED = "7959190593377266078"
@@ -45,6 +56,68 @@ def test_offline_discovery_starts_from_a_loss_without_a_witness():
     row["pairs"][0][1][0][1] += 1
     with pytest.raises(ValueError, match="pairs changed"):
         audit.check_teacher((source, row))
+
+
+def saved_combat(character, source):
+    """Reconstruct a training game without the transfer policy or its weights."""
+    game = Runs(1, 2026, character=character)
+    columns = {c.name: c.offset for c in game.schema["scalars"].columns}
+    player = SimpleNamespace(game=game, s=columns)
+    entry, moves = battles.Battles.entrance(player, source)
+    return player, entry, moves
+
+
+def test_ironclad_overflow_keeps_the_game_and_uses_the_underlying_policy(monkeypatch):
+    source = next(r for r in cohorts.saved("ironclad") if r["seed"] == "12750221585079534577")
+    player, entry, moves = saved_combat("ironclad", source)
+    monkeypatch.setattr(battles, "battles", player, raising=False)
+    observed = []
+
+    def checked(raw):
+        assert not raw["scalars"][:, player.s["obs_overflow"]].any()
+        observed.append(len(raw["scalars"]))
+        return features(raw)
+
+    monkeypatch.setattr(teacher, "features", checked)
+    teacher.inspect_line(entry, moves, False)
+    teacher.inspect_line(entry, moves, False, last=True)
+    assert len(observed) == 2
+    episode = entry.copy()
+    for i, move in enumerate(moves):
+        obs = {k: v[0] for k, v in episode.observation().items()}
+        if obs["scalars"][player.s["obs_overflow"]]:
+            break
+        assert not episode.step(move)
+    else:
+        pytest.fail("Missing regression case for overflowing observations")
+    assert i == 79 and obs["mask"][move]
+    model = ValueModel("ironclad", PRIOR, Search())
+    policy = HeartPlayer(player.game, lambda *_: move, model)
+    monkeypatch.setattr(policy.beam, "choose", lambda: pytest.fail("applied learned override"))
+    assert policy(obs, int(obs["scalars"][player.s["decision_kind"]])) == move
+    assert policy.fallback == 1
+    saved = iter(moves)
+    player.base = lambda *_: next(saved)
+    stats = battles.Battles.play(player, entry, None)["stats"]
+    assert stats["overflow_calls"] >= 1 and stats["calls"] == len(moves)
+    replay(player.game, entry, moves, "overflow", stats, check_overflow=True)
+    stats.pop("overflow_calls")
+    with pytest.raises(ValueError, match="overflow count"):
+        replay(player.game, entry, moves, "overflow", stats, check_overflow=True)
+
+
+@pytest.mark.parametrize("character", ["ironclad", "silent", "defect"])
+def test_character_learner_uses_only_resampled_worlds(character):
+    player, entry, _ = saved_combat(character, next(cohorts.saved(character)))
+    model = ValueModel(character, PRIOR, Search(width=3, samples=2))
+    choices = []
+    for seed in (17, 93, 283):
+        state = entry.copy()
+        state.determinize(seed)
+        restore(player.game, state)
+        choices.append(LearnedBeam(player.game, model).choose())
+        assert player.game.env.pool_live == 0
+    assert len(set(choices)) == 1 and choices[0] is not None
 
 
 def test_replay_alone_is_not_proof_of_a_public_continuation():
