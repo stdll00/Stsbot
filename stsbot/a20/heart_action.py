@@ -44,8 +44,21 @@ def preference(obs, action, weights):
     return sum(v * weights.get(k, 0) for k, v in move_features(obs, action).items())
 
 
-def advise(obs, legal, costs, weights, scale):
+def pair_key(prior, alternative):
+    """The ordered pair of public action names. No slot or battle identity."""
+    return f"support/{prior}|{alternative}"
+
+
+def advise(obs, legal, costs, weights, scale, *, matched=False):
     """Use a bounded learned preference when sampled returns are close."""
-    logits = np.array([preference(obs, a, weights) for a in legal])
+    moves = [move_features(obs, a) for a in legal]
+    if matched:
+        best = int(np.argmin(costs))
+        keys = [next(k for k in move if k.startswith("action/")) for move in moves]
+        allowed = [
+            i == best or weights.get(pair_key(keys[best], key), 0) > 0 for i, key in enumerate(keys)
+        ]
+        costs = np.where(allowed, costs, np.inf)
+    logits = np.array([sum(v * weights.get(k, 0) for k, v in move.items()) for move in moves])
     # Opposite extremes can shift relative regret by at most twice the scale.
     return int(legal[np.argmin(costs - scale * np.tanh(logits))])

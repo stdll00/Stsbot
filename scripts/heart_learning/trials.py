@@ -81,6 +81,14 @@ def learns_endings(proposal):
     return proposal.get("endings") and not proposal.get("fixed_state_weights")
 
 
+def checks_choices(proposal):
+    return (
+        proposal.get("verified_actions")
+        and proposal.get("fixed_state_weights")
+        and learns_actions(proposal)
+    )
+
+
 def teacher_counts(rows):
     return {
         "discoveries": sum(
@@ -160,7 +168,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     record = model.export()
     commit(folder / "model.json", record)
     transfer = {}
-    if proposal.get("confirm"):
+    if checks_choices(proposal):
         started = time.perf_counter()
         jobs = [(source, row, parent, record) for source, row in tasks]
         choices = cached(pool, teacher.compare_choices, jobs, folder / "choices", group=4)
@@ -280,7 +288,7 @@ def run(
                     or result["model"] != digest(read(folder / "model.json"))
                     or result["development"] != digest(read(folder / "development.jsonl.gz"))
                     or (
-                        proposal.get("confirm")
+                        checks_choices(proposal)
                         and result["choices"] != digest(read(folder / "choices.jsonl.gz"))
                     )
                     or (

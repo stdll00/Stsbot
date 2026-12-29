@@ -137,11 +137,12 @@ class Search:
     spread: bool = False
     advice: float = 0.0
     assist: str | None = None
+    matched: bool = False
 
     def export(self):
         # Preserve the exact identity of recorded policies without these options.
         values = asdict(self)
-        for key in ("spread", "advice", "assist"):
+        for key in ("spread", "advice", "assist", "matched"):
             if not values[key]:
                 del values[key]
         return values
@@ -157,6 +158,8 @@ class Search:
             or type(self.spread) is not bool
             or not 0 <= self.advice <= 60
             or self.assist not in (None, "risk", "failure")
+            or type(self.matched) is not bool
+            or (self.matched and not self.advice)
         ):
             raise ValueError("Invalid public search budget")
 
@@ -259,7 +262,14 @@ class LearnedBeam(HeartBeam):
         if regret is None:
             return None
         obs = {k: v[0] for k, v in self.game.observe().items()}
-        return advise(obs, legal, regret.mean(0), self.model.actions, self.model.search.advice)
+        return advise(
+            obs,
+            legal,
+            regret.mean(0),
+            self.model.actions,
+            self.model.search.advice,
+            matched=self.model.search.matched,
+        )
 
     def _values(self, out):
         # HeartBeam adds these bonuses to carried boundaries itself. The learned

@@ -244,6 +244,39 @@ def closing_states(history):
     }
 
 
+def restrict_actions(history):
+    """Test narrower generalization if learning the handoffs lost development wins."""
+    prior = next((r for r in history if r["proposal"].get("confirm")), None)
+    if (
+        prior is None
+        or prior["incremental_kills"] >= 0
+        or history[-1]["incremental_kills"] > 0
+        or any(r["proposal"]["search"].get("matched") for r in history)
+    ):
+        return None
+    transfer = prior["choice_stats"]
+    before = transfer["parent"]["took_alternative"]
+    after = transfer["candidate"]["took_alternative"]
+    if after <= before:
+        return None
+    original = prior["proposal"]
+    return {
+        "question": "Does restricting learned choices to verified action pairs retain more wins?",
+        "evidence": {
+            "round": prior["round"],
+            "took_alternative": [before, after],
+            "development_change": prior["incremental_kills"],
+        },
+        "parent": original["parent"],
+        "verified_actions": True,
+        "fixed_state_weights": True,
+        "focus": None,
+        "search": replace(Search(**original["search"]), matched=True).export(),
+        "penalty": original["penalty"],
+        "seeds": [],
+    }
+
+
 def preserve_survival(history):
     """After lost Ironclad wins, test narrower interventions with the same weights."""
     if not history or history[0]["dev"]["net"] >= 0:
@@ -290,6 +323,7 @@ def propose(train, history, used, batch, *, character="watcher"):
         or confirmed_preference(train, history, batch)
         or middle_policy(history)
         or closing_states(history)
+        or restrict_actions(history)
     )
     if comparison:
         if character == "ironclad":

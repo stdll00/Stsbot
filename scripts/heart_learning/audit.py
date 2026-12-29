@@ -177,7 +177,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
             forks = list(pool.map(teacher.action_pairs, jobs))
             if forks != read(folder / "actions.jsonl.gz") or result["actions"] != digest(forks):
                 raise ValueError("Different public action features")
-            if proposal.get("confirm"):
+            if trials.checks_choices(proposal):
                 checks = [(source, row, data, record) for source, row in jobs]
                 choices = list(pool.map(teacher.compare_choices, checks))
                 if (

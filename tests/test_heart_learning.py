@@ -16,6 +16,7 @@ from scripts.heart_learning.research import (
     lesson,
     middle_policy,
     propose,
+    restrict_actions,
     verdict,
 )
 from scripts.heart_learning.trials import commit, run
@@ -369,6 +370,55 @@ def test_actions_are_learned_at_the_public_fork_and_can_be_ablated(case):
     row["labels"][0]["step"] = 2
     with pytest.raises(ValueError, match="fork"):
         teacher.action_pairs((case["source"], row))
+
+
+def test_matched_advice_is_directional_and_does_not_change_unrelated_decisions(case):
+    from stsbot.a20.heart_action import advise
+
+    row = encode(teacher.archive_example(case))
+    task = teacher.action_pairs((case["source"], row))
+    parent, _ = fit([row], "watcher", Search())
+    model, stats = fit(
+        [], "watcher", Search(advice=48, matched=True), parent=parent, fixed=True, forks=[task]
+    )
+    assert stats["actions"]["supported_pairs"] == 1
+    entry, _ = battles.battles.entrance(case["source"])
+    obs = {k: v[0] for k, v in entry.observation().items()}
+    original, alternative = row["labels"][0]["actions"]
+    costs = np.array([0, 0.1])
+    pair = [original, alternative]
+    assert advise(obs, pair, costs, model.actions, 48, matched=True) == alternative
+    # Reverse the scores, but keep the direction of the recorded substitution.
+    reverse = {k: v if k.startswith("support/") else -v for k, v in model.actions.items()}
+    assert advise(obs, pair[::-1], costs, reverse, 48) == original
+    assert advise(obs, pair[::-1], costs, reverse, 48, matched=True) == alternative
+    amplified = {**model.actions, "verb/END_TURN": 10.0}
+    assert obs["mask"][0]
+    assert advise(obs, [original, 0], costs, amplified, 48) == 0
+    assert advise(obs, [original, 0], costs, amplified, 48, matched=True) == original
+    with pytest.raises(ValueError, match="budget"):
+        Search(matched=True)
+
+
+def test_only_test_narrower_action_support_after_a_failed_transfer():
+    result = {
+        "round": 12,
+        "proposal": {
+            "confirm": True,
+            "search": Search(advice=48).export(),
+            "parent": 6,
+            "penalty": 0.5,
+        },
+        "choice_stats": {"parent": {"took_alternative": 1}, "candidate": {"took_alternative": 6}},
+        "incremental_kills": -8,
+    }
+    candidate = restrict_actions([result])
+    assert candidate["parent"] == 6 and candidate["search"]["matched"]
+    assert not candidate["seeds"]
+    assert restrict_actions([result, dict(result, proposal=candidate)]) is None
+    assert restrict_actions([dict(result, incremental_kills=1)]) is None
+    result["choice_stats"]["candidate"]["took_alternative"] = 0
+    assert restrict_actions([result]) is None
 
 
 def test_middle_comparison_conditions_on_reaching_turn_four():

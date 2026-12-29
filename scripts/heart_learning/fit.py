@@ -6,6 +6,7 @@ from dataclasses import replace
 import numpy as np
 import torch
 
+from stsbot.a20.heart_action import pair_key
 from stsbot.a20.heart_value import FEATURES, PRIOR, SCALE, ValueModel
 
 from .battles import phase
@@ -42,7 +43,7 @@ def matrix(rows, focus):
     return x, weights
 
 
-def fit_actions(forks, focus, penalty, parent):
+def fit_actions(forks, focus, penalty, parent, *, matched=False):
     """A separate logistic head for choices, including forks with no later shared turn."""
     counts = Counter(row["seed"] for row in forks for _ in row["pairs"])
     contrasts = [
@@ -74,10 +75,21 @@ def fit_actions(forks, focus, penalty, parent):
     after = float(objective().detach())
     if not 0 <= after <= before + 1e-8:
         raise ValueError("Action preference fit did not converge")
-    return dict(zip(names, beta.detach().tolist(), strict=True)), {
+    weights = dict(zip(names, beta.detach().tolist(), strict=True))
+    support = Counter()
+    if matched:
+        for delta, _ in contrasts:
+            prior = [k for k, v in delta.items() if k.startswith("action/") and v < 0]
+            alternative = [k for k, v in delta.items() if k.startswith("action/") and v > 0]
+            # Two copies of the same card can differ only in cost or upgrade.
+            if prior and alternative:
+                support[pair_key(prior[0], alternative[0])] += 1
+        weights.update(support)
+    return weights, {
         "fights": len(counts),
         "pairs": len(contrasts),
         "features": len(names),
+        **({"supported_pairs": len(support)} if matched else {}),
         "initial_loss": round(before, 6),
         "loss": round(after, 6),
     }
@@ -106,7 +118,9 @@ def fit(
         return replace(parent, middle=middle), {"fixed_state_weights": True, "pairs": 0}
     actions, extra = None, {}
     if search.advice:
-        actions, extra["actions"] = fit_actions(forks or [], focus, penalty, parent)
+        actions, extra["actions"] = fit_actions(
+            forks or [], focus, penalty, parent, matched=search.matched
+        )
     if fixed:
         if not parent or parent.character != character:
             raise ValueError("Missing state evaluation for controlled comparison")
