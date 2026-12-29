@@ -253,12 +253,39 @@ def handoff(player, entry, loss, witness, model):
     return {"step": step + 1, "win": win, "moves": moves, "cost": tail["stats"]}
 
 
-def substitutions(entry, case, limit):
+def surviving_attempts(case, row):
+    """Only consider a first change that extended the original loss."""
+    if row["wins"] or "followup" in row:
+        return []
+    turn = case["reference"]["stats"]["end_turn"]
+    return [
+        i
+        for i, attempt in enumerate(row["attempts"])
+        if attempt["cost"].get("end_turn", attempt["turn"]) > turn
+        and len(attempt["moves"]) > attempt["step"]
+    ]
+
+
+def followup(entry, case, previous):
+    """Rank failed training branches by Heart HP before the last move, then survival."""
+    endings = []
+    for i in surviving_attempts(case, previous):
+        line = previous["attempts"][i]["moves"]
+        obs = branch(entry, line, len(line) - 1).observation()
+        endings.append((int(obs["monsters"][0, 0, 3]), -int(obs["scalars"][0, 9]), i))
+    if not endings:
+        raise ValueError("No surviving first substitution")
+    hp, turn, index = min(endings)
+    first = previous["attempts"][index]
+    return first, {"index": index, "boss_before_last": hp, "end_turn": -turn, "step": first["step"]}
+
+
+def substitutions(entry, case, limit, first=None):
     """Latest decisions first. Skip a baseline substitution already tested at collection."""
-    loss = case["reference"]["moves"]
+    loss = (first or case["reference"])["moves"]
     prior = case.get("search", {}).get("single")
     tried = None
-    if prior:
+    if prior and not first:
         step = prior["step"] - 1
         tried = (step, prior["moves"][step])
     state = entry.copy()
@@ -266,7 +293,7 @@ def substitutions(entry, case, limit):
     for step, move in enumerate(loss):
         obs = state.observation()
         s = obs["scalars"][0]
-        if not s[31]:
+        if not s[31] and (not first or step >= first["step"]):
             options.append(
                 [
                     (step, int(s[9]), int(action))
@@ -280,26 +307,28 @@ def substitutions(entry, case, limit):
 
 
 def sweep(job):
-    """Try one legal change and give every subsequent decision back to the baseline."""
-    case, limit = job
+    """Hand control back to the baseline after each substitution, up to two in total."""
+    case, limit, *previous = job
     if limit <= 0 or case["reference"]["stats"]["win"]:
         raise ValueError("Expected a loss and a positive substitution budget")
     player = battles.battles
     entry, _ = player.entrance(case["source"])
-    loss = case["reference"]["moves"]
     attempts = []
-    single = None
     started = time.perf_counter()
-    for step, turn, move in substitutions(entry, case, limit):
+    first, origin = followup(entry, case, previous[0]) if previous else (None, None)
+    loss = (first or case["reference"])["moves"]
+    success = None
+    for step, turn, move in substitutions(entry, case, limit, first):
         alternative = handoff(player, entry, loss, [*loss[:step], move], None)
         if not alternative:
             raise ValueError("Missing substitution on a complete screen")
         attempts.append({"turn": turn, "action": move, **alternative})
         if alternative["win"]:
-            single = alternative
+            success = alternative
             break
-    wins = {"recorded": single["moves"]} if single else {}
-    checked, pairs = labels(entry, wins, [loss])
+    wins = {"recorded": success["moves"]} if success else {}
+    losses = [case["reference"]["moves"], loss] if first else [loss]
+    checked, pairs = labels(entry, wins, losses)
     return {
         "seed": case["source"]["seed"],
         "method": "counterfactual",
@@ -307,9 +336,10 @@ def sweep(job):
         "phase": battles.phase(case["reference"]["stats"]["end_turn"]),
         "attempts": attempts,
         "public": None,
-        "single": single,
+        "single": success if not first else None,
+        **({"followup": origin, "double": success} if first else {}),
         "wins": wins,
-        "losses": [loss],
+        "losses": losses,
         "labels": checked,
         "seconds": round(time.perf_counter() - started, 6),
     }, pairs

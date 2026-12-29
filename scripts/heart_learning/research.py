@@ -416,6 +416,24 @@ def sparse_recovery(train, history, batch, character):
     }
 
 
+def extend_survivors(parent, extended):
+    """One more intervention is a new hypothesis only after observed extra turns."""
+    proposal = parent["proposal"]
+    if not extended or "follow_round" in proposal:
+        return None
+    return {
+        "question": "Can another change convert the longer baseline continuations into kills?",
+        "evidence": {"extended_losses": extended},
+        "parent": parent["round"],
+        "follow_round": parent["round"],
+        "substitution_limit": proposal["substitution_limit"],
+        "seeds": list(extended),
+        "focus": proposal["focus"],
+        "search": proposal["search"],
+        "penalty": proposal["penalty"],
+    }
+
+
 def propose(train, history, used, batch, *, character="watcher"):
     """Prioritize recoverable losses. Never read validation/final cases here."""
     if not history:

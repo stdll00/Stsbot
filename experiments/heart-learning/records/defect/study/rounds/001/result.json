@@ -1,0 +1,90 @@
+{
+  "dev": {
+    "boss_hp_change": -61.25,
+    "candidate": {
+      "calls": 286,
+      "fallback": 0,
+      "inference_seconds": 20.022428,
+      "kills": 1,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 7
+      },
+      "nodes": 381069,
+      "per_entrance": 0.08333333333333333,
+      "per_start": null,
+      "turn4": 5
+    },
+    "common_turn4": 4,
+    "entrances": 12,
+    "gained": 1,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 1,
+    "p": 1.0,
+    "player_hp_change": -5.75,
+    "starts": null
+  },
+  "development": "2b21c51abc305b3f4af8600fb7ebf09b0d28902e729b0f51f36106412d707312",
+  "development_seconds": 20.84803,
+  "discoveries": 0,
+  "fit_seconds": 0.009657,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "fb4d4b0e8f2b945354e399fc808982a173b818eb7230e547136223f2f02ba85b",
+  "new_pairs": 0,
+  "offline_nodes": 32269,
+  "proposal": {
+    "back": 1,
+    "focus": "middle",
+    "parent": 0,
+    "penalty": 3.0,
+    "priorities": {
+      "middle": 1.6,
+      "opening": 1.384615
+    },
+    "question": "Can an earlier damage race convert survivors into kills?",
+    "search": {
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.65,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "2042145434196162062",
+      "7870857186211840712",
+      "15955821350016873072"
+    ],
+    "width": 72
+  },
+  "reason": "development gain only",
+  "round": 1,
+  "search_seconds": 5.609411,
+  "single_changes": 0,
+  "teacher": "fbd8710360212a3480fc154a6f7714347cbbdb92f44912a0f9acc0a9afe4a96a",
+  "training": {
+    "features": 19,
+    "fights": 2,
+    "initial_loss": 0.76896,
+    "loss": 0.724999,
+    "pair_accuracy": 0.84,
+    "pairs": 6
+  }
+}

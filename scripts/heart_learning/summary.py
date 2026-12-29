@@ -89,7 +89,7 @@ def collected(folder):
 
 
 def study(root, through, development_starts=None):
-    rounds, changes = [], []
+    rounds, changes, doubles = [], [], []
     for i in range(through):
         folder = directory(root / "study", i)
         result = read(folder / "result.json")
@@ -111,6 +111,17 @@ def study(root, through, development_starts=None):
             for attempt in row["attempts"]
         )
         for row in rows:
+            if row.get("double"):
+                doubles.append(
+                    {
+                        "round": i,
+                        "seed": row["seed"],
+                        "changes": [
+                            {k: label[k] for k in ("turn", "step", "prior", "alternative")}
+                            for label in row["labels"]
+                        ],
+                    }
+                )
             if row.get("single") and row["single"]["win"]:
                 label = next(item for item in row["labels"] if item["from"] == "recorded")
                 changes.append(
@@ -129,6 +140,7 @@ def study(root, through, development_starts=None):
                 "round": i,
                 "parent": result["proposal"].get("parent"),
                 "model": result["model"],
+                **({"reused_from": result["reused_from"]} if "reused_from" in result else {}),
                 "question": result["proposal"]["question"],
                 **(
                     {"supply": collected(folder / "supply")}
@@ -139,6 +151,16 @@ def study(root, through, development_starts=None):
                 "discoveries": result["discoveries"],
                 "single_changes": result["single_changes"],
                 **({"substitutions": result["substitutions"]} if "substitutions" in result else {}),
+                **(
+                    {"substitution_seconds": round(sum(row["seconds"] for row in rows), 6)}
+                    if "substitutions" in result
+                    else {}
+                ),
+                **(
+                    {"double_changes": result["double_changes"]}
+                    if "double_changes" in result
+                    else {}
+                ),
                 "new_pairs": result["new_pairs"],
                 **({"ending_pairs": result["ending_pairs"]} if "ending_pairs" in result else {}),
                 **(
@@ -160,7 +182,11 @@ def study(root, through, development_starts=None):
                 "lesson": read(folder / "lesson.json"),
             }
         )
-    return {"rounds": rounds, "retrospective_single_changes": changes}
+    return {
+        "rounds": rounds,
+        "retrospective_single_changes": changes,
+        **({"retrospective_double_changes": doubles} if doubles else {}),
+    }
 
 
 def report(root):

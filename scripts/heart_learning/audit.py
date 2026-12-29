@@ -90,35 +90,55 @@ def check_harvest(job):
 
 def check_sweep(job):
     """Account for every baseline substitution, including the losses before a win."""
-    case, row, limit, reinfer = job
+    case, row, limit, reinfer, *previous = job
     player = battles.battles
     entry, _ = player.entrance(case["source"])
-    loss = case["reference"]["moves"]
+    first, origin = teacher.followup(entry, case, previous[0]) if previous else (None, None)
+    original = case["reference"]["moves"]
+    loss = first["moves"] if first else original
     attempts = row["attempts"]
-    options = teacher.substitutions(entry, case, limit)
-    single = row["single"]
+    options = teacher.substitutions(entry, case, limit, first)
+    success = row["double"] if first else row["single"]
     if (
         row["substitution_limit"] != limit
         or row["public"] is not None
-        or row["losses"] != [loss]
+        or row.get("followup") != origin
+        or bool(first) != ("double" in row)
+        or (first and row["single"] is not None)
+        or row["losses"] != ([original, loss] if first else [loss])
         or case["reference"]["stats"]["win"]
         or len(attempts) > len(options)
-        or (not single and len(attempts) != len(options))
-        or (single and (not attempts or not single["win"]))
-        or row["wins"] != ({"recorded": single["moves"]} if single else {})
+        or (not success and len(attempts) != len(options))
+        or (success and (not attempts or not success["win"]))
+        or row["wins"] != ({"recorded": success["moves"]} if success else {})
     ):
         raise ValueError("Incomplete substitution record")
+    if first and success:
+        if player.play(entry, None)["moves"] != original:
+            raise ValueError("Different starting baseline for two changes")
+        one = teacher.handoff(player, entry, original, loss, None)
+        two = teacher.handoff(player, entry, loss, success["moves"], None)
+        if (
+            not one
+            or one["win"]
+            or one["moves"] != loss
+            or not two
+            or not two["win"]
+            or two["moves"] != success["moves"]
+            or one["step"] >= two["step"]
+        ):
+            raise ValueError("Cannot reproduce both public continuations")
     for i, attempt in enumerate(attempts):
         step, turn, action = options[i]
         moves = attempt["moves"]
         won, _ = replay(player.game, entry, moves, "substitution")
-        last_win = bool(single and i == len(attempts) - 1)
+        last_win = bool(success and i == len(attempts) - 1)
         if (
             (attempt["step"], attempt["turn"], attempt["action"]) != (step + 1, turn, action)
             or moves[: step + 1] != [*loss[:step], action]
             or won != attempt["win"]
             or won != last_win
-            or (last_win and any(attempt[k] != v for k, v in single.items()))
+            or (last_win and any(attempt[k] != v for k, v in success.items()))
             or attempt["cost"]["calls"] != len(moves) - step - 1
         ):
             raise ValueError("Different one-move result")
@@ -208,7 +228,13 @@ def audit_study(pool, root, train, dev, character, reinfer):
             parent = ValueModel.load(data)
             policy = data
             if limit := proposal.get("substitution_limit"):
-                checks = [(train[r["seed"]], r, limit, reinfer) for r in rows]
+                previous = trials.prior_probes(root, proposal)
+                checks = [
+                    (train[r["seed"]], r, limit, reinfer, previous[r["seed"]])
+                    if previous
+                    else (train[r["seed"]], r, limit, reinfer)
+                    for r in rows
+                ]
                 if sum(pool.map(check_sweep, checks)) != result["substitutions"]:
                     raise ValueError("Different number of baseline substitutions")
                 policy = None
@@ -235,17 +261,29 @@ def audit_study(pool, root, train, dev, character, reinfer):
                     or result["choice_stats"] != teacher.choice_stats(choices)
                 ):
                     raise ValueError("Different action transfer at the training forks")
-        learned, stats = fit(
-            evidence + endings,
-            character,
-            saved.search,
-            focus=proposal["focus"],
-            penalty=proposal["penalty"],
-            parent=parent,
-            forks=forks,
-            fixed=proposal.get("fixed_state_weights", False),
-            middle=trials.specialist(root, proposal),
-        )
+        if trials.no_new_examples(proposal, rows):
+            learned, stats = parent, {"unchanged": True, "pairs": 0}
+            if (
+                record != data
+                or result["training"] != stats
+                or result["fit_seconds"] != 0
+                or result.get("reused_from") is None
+                or pairs
+                != read(trials.directory(root, proposal["parent"]) / "development.jsonl.gz")
+            ):
+                raise ValueError("Changed a model without new training evidence")
+        else:
+            learned, stats = fit(
+                evidence + endings,
+                character,
+                saved.search,
+                focus=proposal["focus"],
+                penalty=proposal["penalty"],
+                parent=parent,
+                forks=forks,
+                fixed=proposal.get("fixed_state_weights", False),
+                middle=trials.specialist(root, proposal),
+            )
         if (
             not np.allclose(learned.weights, saved.weights, atol=1e-5)
             or stats["pairs"] != result["training"]["pairs"]

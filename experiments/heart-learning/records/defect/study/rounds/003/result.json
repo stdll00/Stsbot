@@ -1,0 +1,116 @@
+{
+  "actions": "cd57495f994da94ee512e8795333b6153f47d86beca54eb4b7438484dc5b18a6",
+  "choice_seconds": 0.002449,
+  "choice_stats": {
+    "candidate": {
+      "nodes": 0,
+      "preferred_alternative": 0,
+      "took_alternative": 0
+    },
+    "examples": 0,
+    "parent": {
+      "nodes": 0,
+      "preferred_alternative": 0,
+      "took_alternative": 0
+    }
+  },
+  "choices": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "dev": {
+    "boss_hp_change": -9.25,
+    "candidate": {
+      "calls": 269,
+      "fallback": 0,
+      "inference_seconds": 30.696217,
+      "kills": 1,
+      "losses": {
+        "finish": 2,
+        "middle": 1,
+        "opening": 8
+      },
+      "nodes": 595857,
+      "per_entrance": 0.08333333333333333,
+      "per_start": null,
+      "turn4": 4
+    },
+    "common_turn4": 4,
+    "entrances": 12,
+    "gained": 1,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 1,
+    "p": 1.0,
+    "player_hp_change": -2.75,
+    "starts": null
+  },
+  "development": "5a3a178678baae12ac3c47412b1574fc396c7bc2ec8fbb635e264689a6e7f54a",
+  "development_seconds": 31.508555,
+  "discoveries": 0,
+  "fit_seconds": 0.009232,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "8191b954d78a112eccd6b9f59e04547c52c8f7d789d61f1e9578c034559aeade",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "earlier_discoveries": 0,
+      "failed_baseline_searches": 12,
+      "initial_paired_fights": 2
+    },
+    "focus": null,
+    "parent": 0,
+    "penalty": 1.0,
+    "question": "Can one-move rescues and a broader range of hands improve sparse training?",
+    "search": {
+      "advice": 24.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "spread": true,
+      "width": 18
+    },
+    "seeds": [
+      "2042145434196162062",
+      "7870857186211840712",
+      "15955821350016873072"
+    ],
+    "substitution_limit": 96
+  },
+  "reason": "development gain only",
+  "round": 3,
+  "search_seconds": 22.957311,
+  "single_changes": 0,
+  "substitutions": 233,
+  "teacher": "5f6ff49b9d42d4d7ba9b8ba5016696b8f8dde48bf4191084389af4068652346f",
+  "training": {
+    "actions": {
+      "features": 17,
+      "fights": 2,
+      "initial_loss": 1.386294,
+      "loss": 0.894658,
+      "pairs": 2
+    },
+    "features": 19,
+    "fights": 2,
+    "initial_loss": 0.671844,
+    "loss": 0.671844,
+    "pair_accuracy": 0.75,
+    "pairs": 6
+  }
+}

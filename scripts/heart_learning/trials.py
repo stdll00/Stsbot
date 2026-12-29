@@ -13,7 +13,16 @@ from . import battles, teacher
 from .files import Elapsed, digest, read, write
 from .fit import encode, fit
 from .metrics import relative_to, summarize
-from .research import diagnose, leader, lesson, propose, verdict, warning_target, widen_on_warning
+from .research import (
+    diagnose,
+    extend_survivors,
+    leader,
+    lesson,
+    propose,
+    verdict,
+    warning_target,
+    widen_on_warning,
+)
 
 
 def cached(pool, function, jobs, folder, *, group=12, timer=None):
@@ -90,7 +99,7 @@ def learns_endings(proposal):
 def checks_choices(proposal):
     return (
         (proposal.get("verified_actions") and proposal.get("fixed_state_weights"))
-        or proposal.get("substitution_limit")
+        or (proposal.get("substitution_limit") and "follow_round" not in proposal)
     ) and learns_actions(proposal)
 
 
@@ -117,6 +126,11 @@ def teacher_counts(rows):
             if any("substitution_limit" in r for r in rows)
             else {}
         ),
+        **(
+            {"double_changes": sum(bool(r.get("double")) for r in rows)}
+            if any("followup" in r for r in rows)
+            else {}
+        ),
     }
 
 
@@ -132,6 +146,17 @@ def review(root, history, result):
 
 def next_experiment(root, pool, train, dev, history, used, batch, character):
     """Use saved development moves for targeted diagnostics, never a release panel."""
+    if history and history[-1]["proposal"].get("substitution_limit"):
+        parent = history[-1]
+        rows = read(directory(root, parent["round"]) / "teacher.jsonl.gz")
+        extended = {
+            row["seed"]: len(candidates)
+            for row in rows
+            if (candidates := teacher.surviving_attempts(train[row["seed"]], row))
+        }
+        follow = extend_survivors(parent, extended)
+        if follow:
+            return follow
     target = warning_target(history, character)
     if target:
         folder = directory(root, target["round"])
@@ -143,6 +168,17 @@ def next_experiment(root, pool, train, dev, history, used, batch, character):
         if proposal:
             return proposal
     return propose(train, history, used, batch, character=character)
+
+
+def prior_probes(root, proposal):
+    if "follow_round" not in proposal:
+        return {}
+    rows = read(directory(root, proposal["follow_round"]) / "teacher.jsonl.gz")
+    return {row["seed"]: row for row in rows}
+
+
+def no_new_examples(proposal, rows):
+    return "follow_round" in proposal and not any(r["labels"] for r in rows)
 
 
 def fitted(folder, character, proposal, evidence, parent, forks, middle):
@@ -198,7 +234,13 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         jobs = [(train[s], parent) for s in proposal["seeds"]]
         operation = confirm
     elif proposal.get("substitution_limit"):
-        jobs = [(train[s], proposal["substitution_limit"]) for s in proposal["seeds"]]
+        previous = prior_probes(root, proposal)
+        jobs = [
+            (train[s], proposal["substitution_limit"], previous[s])
+            if previous
+            else (train[s], proposal["substitution_limit"])
+            for s in proposal["seeds"]
+        ]
         operation = sweep
     else:
         jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
@@ -223,9 +265,19 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         forks = cached(pool, teacher.action_pairs, tasks, root / "forks", timer=search)
         commit(folder / "actions.jsonl.gz", forks)
     search_seconds = search.checkpoint(done=True)
-    record, training, fit_seconds = fitted(
-        folder, character, proposal, evidence + endings, parent, forks, specialist(root, proposal)
-    )
+    if no_new_examples(proposal, rows):
+        record, training, fit_seconds = parent, {"unchanged": True, "pairs": 0}, 0.0
+        commit(folder / "model.json", record)
+    else:
+        record, training, fit_seconds = fitted(
+            folder,
+            character,
+            proposal,
+            evidence + endings,
+            parent,
+            forks,
+            specialist(root, proposal),
+        )
     transfer = {}
     if checks_choices(proposal):
         timing = Elapsed(folder / "choice-time.json")

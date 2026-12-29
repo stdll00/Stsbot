@@ -252,6 +252,76 @@ def test_sparse_silent_recovery_checks_losing_probes_and_the_public_continuation
         audit.check_sweep((case, row, limit, False))
 
 
+def test_follow_up_keeps_both_substitutions_and_checks_the_intervening_policy(monkeypatch):
+    from scripts.heart_learning import trials
+    from scripts.heart_learning.research import extend_survivors
+
+    class Position:
+        def __init__(self):
+            self.moves = []
+
+        def copy(self):
+            return deepcopy(self)
+
+        def observation(self):
+            state = np.zeros((1, 68), dtype=int)
+            state[0, 9] = len(self.moves) + 1
+            return {
+                "scalars": state,
+                "monsters": np.full((1, 1, 4), 100),
+                "mask": np.ones((1, 2), dtype=bool),
+            }
+
+        def step(self, move):
+            self.moves.append(move)
+            return len(self.moves) == 3 + self.moves[0]
+
+    def play(state, model):
+        assert model is None
+        n = 3 + int(bool(state.moves and state.moves[0])) - len(state.moves)
+        return {"moves": [0] * n, "stats": {"calls": n, "nodes": 0, "seconds": 0}}
+
+    def replay(game, entry, moves, label):
+        assert len(moves) == 3 + moves[0]
+        return moves == [1, 0, 0, 1], {}
+
+    player = SimpleNamespace(game=None, entrance=lambda source: (Position(), []), play=play)
+    monkeypatch.setattr(battles, "battles", player, raising=False)
+    monkeypatch.setattr(teacher, "replay", replay)
+    monkeypatch.setattr(audit, "replay", replay)
+    monkeypatch.setattr(teacher, "labels", lambda e, wins, losses: (list(wins), []))
+    case = {
+        "source": {"seed": "111"},
+        "reference": {"moves": [0, 0, 0], "stats": {"win": False, "end_turn": 3}},
+    }
+    first = {"moves": [1, 0, 0, 0], "step": 1, "turn": 1, "cost": {"end_turn": 4}}
+    previous = {"attempts": [first], "wins": {}}
+    parent = {
+        "round": 3,
+        "proposal": {
+            "substitution_limit": 8,
+            "search": Search().export(),
+            "focus": None,
+            "penalty": 1,
+        },
+    }
+    assert extend_survivors(parent, {}) is None
+    proposal = extend_survivors(parent, {"111": 1})
+    assert proposal["follow_round"] == 3
+    assert not extend_survivors(dict(parent, proposal=proposal), {"111": 1})
+    row = trials.sweep((case, 8, previous))
+    assert row["single"] is None and row["double"]["moves"] == [1, 0, 0, 1]
+    assert row["losses"] == [[0, 0, 0], [1, 0, 0, 0]]
+    assert trials.teacher_counts([row])["double_changes"] == 1
+    assert trials.teacher_counts([row])["single_changes"] == 0
+    assert not trials.no_new_examples(proposal, [row])
+    assert trials.no_new_examples(proposal, [{"labels": []}])
+    assert audit.check_sweep((case, row, 8, True, previous)) == 1
+    first["moves"][2] = 1
+    with pytest.raises(ValueError, match="continuations"):
+        audit.check_sweep((case, row, 8, True, previous))
+
+
 def test_frozen_model_is_invariant_to_hidden_shuffles_at_the_six_interventions():
     battles.setup()
     game = battles.battles.game
