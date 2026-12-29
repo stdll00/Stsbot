@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サイレント A20H ｜ カード報酬の先読み</title>
+<style>
+  :root{color-scheme:light;--ink:#15342e;--sea:#086553;--muted:#516963;--line:#d7e2dd}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f3f6f3;color:var(--ink);font:15px/1.6 system-ui,"Yu Gothic UI",sans-serif}
+  main{max-width:1110px;margin:auto;padding:30px 24px 50px}
+  header,.bar,.line,nav,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  header,.bar{justify-content:space-between}
+  header{border-bottom:1px solid var(--line);padding-bottom:18px}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:clamp(22px,4vw,32px);letter-spacing:.03em}
+  h2{font-size:19px;margin:22px 0 10px}
+  h3{font-size:17px}
+  small,footer,.muted{color:var(--muted);font-size:13px}
+  .eyebrow{color:var(--sea);font-size:12px;letter-spacing:.12em;font-weight:750}
+  select,button{font:inherit;font-weight:600;padding:7px 11px;border:1px solid #b4c9c0;border-radius:7px;background:white;color:var(--ink);max-width:100%;cursor:pointer}
+  button:disabled{opacity:.35;cursor:default}
+  button:enabled:hover,select:hover{border-color:var(--sea)}
+  button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+  .tools{margin:18px 0 8px}
+  #note{margin-bottom:18px}
+  #note.private{color:#89440c}
+  nav{gap:6px}
+  #point{flex:1;min-width:0;width:285px}
+  .decision{background:var(--ink);color:#f4faf7;border-radius:12px;padding:20px 24px}
+  #pick{font-size:clamp(22px,4vw,29px);font-weight:700;line-height:1.35}
+  #context{color:#c5ded5;margin-top:5px;font-size:14px}
+  #why{margin-top:6px;font-size:14px}
+  #pointInfo{font-size:13px;color:#b0dccb}
+  #samples{display:flex;gap:5px}
+  #samples button{padding:5px 12px}
+  article,#actual{background:white;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-top:10px}
+  article.best{border-color:var(--sea);box-shadow:inset 4px 0 var(--sea)}
+  .tag{color:#0a5d50;background:#def2e9;font-weight:600;font-size:12px;border-radius:5px;padding:3px 7px}
+  .prior{color:#51615c;background:#edf1ef}
+  .line{border-top:1px solid #e7eeeb;margin-top:10px;padding-top:10px;gap:6px}
+  .line:first-child{border-top:none;margin-top:0;padding-top:0}
+  .floor{font-variant-numeric:tabular-nums;font-weight:700;width:52px}
+  .chip{background:#f2f5f3;color:#415c54;font-size:14px;padding:3px 9px;border-radius:5px}
+  .chosen{background:#d7efe4;color:#045a4a;font-weight:650}
+  .lost{color:#9c4221}
+  .empty{padding-top:7px;font-size:14px;color:var(--muted)}
+  footer{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+  [hidden]{display:none!important}
+  @media(max-width:650px){
+    main{padding:18px 12px 30px}.decision,article,#actual{padding:13px}
+    .tools{display:block}.tools nav{margin-top:10px}.floor{width:100%}
+    #mode{width:100%}.line{gap:5px}.bar{gap:6px}
+  }
+</style>
+<main>
+  <header>
+    <div><div class="eyebrow">SILENT &nbsp; / &nbsp; A20H</div><h1>カード報酬の先読み</h1></div>
+    <div id="game"></div>
+  </header>
+  <div class="tools">
+    <select aria-label="先読みの条件" id="mode"></select>
+    <nav aria-label="報酬の選択">
+      <button id="prev" aria-label="前の報酬">←</button>
+      <select aria-label="報酬の階と選択" id="point"></select>
+      <button id="next" aria-label="次の報酬">→</button>
+    </nav>
+  </div>
+  <p id="note" class="muted"></p>
+  <section class="decision" aria-live="polite">
+    <div id="pointInfo"></div><div id="pick"></div><p id="context"></p><p id="why"></p>
+  </section>
+  <section id="branches">
+    <div class="bar"><h2>今の選択ごとの未来</h2><div id="samples" role="group" aria-label="比較する未来"></div></div>
+    <p id="legend" class="muted"></p>
+    <div id="scenarios"></div>
+  </section>
+  <section id="observed">
+    <h2>実際に進んだ先の報酬</h2>
+    <p id="match"></p>
+    <p class="muted">同じ範囲で再び先読みした報酬を表示します。進路や途中の取り方を変えると、実シードでも予測とずれます。</p>
+    <div id="actual"></div>
+  </section>
+  <footer>同じ番号の未来では、全候補が共通の状態から出発します。✓ はその場で選んだカードまたは見送りです。先読み中の戦闘と次の報酬は既存の方策に任せ、本番では今の一手だけを決めます。通過数は先読みの範囲を生き延びた数で、心臓撃破数とは異なります。</footer>
+</main>
+<script id="report" type="application/json">__REPORT__</script>
+<script>
+  "use strict";
+  const el = id => document.getElementById(id);
+  const data = JSON.parse(el("report").textContent);
+  const modes = {
+    rewards: ["仮想の未来", "公開情報のみ。カード報酬や戦闘などの未公開情報を引き直します。"],
+    card_rng: ["カード乱数を固定", "検証用。実シードの cardRng だけを引き継ぎ、戦闘などは引き直します。乱数の消費順で報酬は変わります。"],
+    blind_cards: ["カード乱数だけ引き直す", "対照実験用。戦闘などの未公開情報は実シードのまま、cardRng だけを引き直します。"],
+    seeded_rewards: ["実シード全体", "検証用。カード報酬に加えて戦闘などの未公開情報も引き継ぎ、各候補を1回ずつ試します。"]
+  };
+  const name = card => card === "SKIP" ? "見送り" : card;
+  const selected = e => name(e.cards[e.pick]);
+  function add(parent, tag, text, cls = "") {
+    const node = document.createElement(tag);
+    node.className = cls;
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  function offers(parent, list, empty) {
+    if (!list.length) add(parent, "p", empty, "empty");
+    for (const [floor, cards, pick] of list) {
+      const line = add(parent, "div", "", "line");
+      add(line, "span", floor + "階", "floor");
+      cards.forEach((card, k) => add(line, "span", (k === pick ? "✓ " : "") + name(card),
+                                      k === pick ? "chip chosen" : "chip"));
+    }
+  }
+  const point = el("point");
+  let run;
+  function reason(e, n) {
+    if (e.prior === e.pick) {
+      return n > 2 ? "追加の未来も試しましたが、変更条件を満たしませんでした。"
+                   : "最初の比較で、元の提案を変えるだけの差は出ませんでした。";
+    }
+    const clears = k => e.results[k].filter(line => line.clear).length;
+    const a = clears(e.pick), b = clears(e.prior);
+    if (a > b) return "元の提案より多くの未来で通過しました（" + b + " → " + a + "）。";
+    if (a === 0) return "どちらも全滅しましたが、より先の階まで進めました。";
+    return "通過数は同じで、残りの HP やポーションの評価が上回りました。";
+  }
+  function show(sample = 0) {
+    const i = point.selectedIndex, e = run.rewards[i];
+    el("prev").disabled = i <= 0;
+    el("next").disabled = i + 1 >= run.rewards.length;
+    el("branches").hidden = !e;
+    el("observed").hidden = !e || !!run.at;
+    el("pointInfo").textContent = e ? e.floor + "階　 " + (i + 1) + " / " + run.rewards.length : "";
+    el("context").textContent = "";
+    el("why").textContent = "";
+    if (!e) {
+      el("pick").textContent = "先読み対象の報酬なし";
+      return;
+    }
+    el("pick").textContent = (run.at ? "提案　" : "選択　") + selected(e);
+    el("context").textContent = "元の提案　" + name(e.cards[e.prior]) +
+      (e.prior === e.pick ? "（維持）" : "（変更）") +
+      (run.at ? "　操作番号 " + run.suggestion + " ・ 未実行" : "");
+    const n = Math.max(...e.results.map(r => r.length));
+    el("why").textContent = reason(e, n);
+    el("samples").replaceChildren();
+    for (let j = 0; j < n; j++) {
+      const b = add(el("samples"), "button", "未来 " + (j + 1));
+      b.setAttribute("aria-pressed", j === sample);
+      b.onclick = () => show(j);
+    }
+    el("legend").textContent = (e.floor + data.horizon) + "階以降のマップか終局まで。" +
+      (n > 2 ? "未来 1・2 で全候補を比べ、元の提案と有力な1候補だけを追加で比べます。" : "");
+    const root = el("scenarios");
+    root.replaceChildren();
+    e.results.forEach((lines, k) => {
+      const branch = add(root, "article", "", k === e.pick ? "best" : "");
+      const bar = add(branch, "div", "", "bar");
+      const title = add(bar, "div", "", "bar");
+      add(title, "h3", name(e.cards[k]));
+      if (run.at) add(title, "small", "操作 " + e.choices[k]);
+      if (k === e.pick) add(title, "span", run.at ? "提案" : "選択", "tag");
+      if (k === e.prior) add(title, "span", "元の提案", "tag prior");
+      add(bar, "small", "通過 " + lines.filter(r => r.clear).length + " / " + lines.length);
+      const r = lines[sample];
+      if (!r) {
+        add(branch, "p", "最初の比較で枝刈り。この未来は未試行です。", "empty");
+        return;
+      }
+      const status = r.clear ? "通過　HP " + r.hp + " ・ ポーション " + r.potions : "敗北";
+      add(branch, "div", r.floor + "階で" + status, r.clear ? "" : "lost");
+      offers(branch, r.offers, "この先読みでは次のカード報酬なし");
+    });
+    el("actual").replaceChildren();
+    const later = run.rewards.slice(i + 1).filter(x => x.floor <= e.floor + data.horizon);
+    const first = e.results[e.pick][sample].offers[0];
+    const same = first && later.length && first[0] === later[0].floor &&
+      JSON.stringify(first[1]) === JSON.stringify(later[0].cards);
+    el("match").textContent = first && later.length ?
+      "選んだ分岐の未来 " + (sample + 1) + " と、次の報酬の階・提示カードが" +
+      (same ? "一致しました。" : "異なりました。") : "";
+    offers(el("actual"), later.map(x => [x.floor, x.cards, x.pick]), "この範囲に次の先読み対象の報酬なし");
+  }
+  function switchMode() {
+    run = data.runs[el("mode").selectedIndex];
+    el("game").textContent = data.seed + "　／　" +
+      (run.at ? "確認待ち" : run.heart_killed ? "心臓撃破" : run.floor + "階で終了");
+    el("note").textContent = modes[run.variant][1];
+    el("note").classList.toggle("private", run.variant !== "rewards");
+    point.replaceChildren();
+    for (const e of run.rewards) {
+      add(point, "option", e.floor + "階　" + selected(e) + (e.prior === e.pick ? "" : "　・ 変更"));
+    }
+    point.disabled = !run.rewards.length;
+    point.selectedIndex = data.focus ?? Math.max(0, run.rewards.findIndex(e => e.prior !== e.pick));
+    show();
+  }
+  for (const r of data.runs) add(el("mode"), "option", modes[r.variant][0]);
+  el("mode").onchange = switchMode;
+  point.onchange = () => show();
+  el("prev").onclick = () => { point.selectedIndex--; show(); };
+  el("next").onclick = () => { point.selectedIndex++; show(); };
+  switchMode();
+</script>
+</html>

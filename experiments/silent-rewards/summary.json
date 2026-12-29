@@ -1,0 +1,578 @@
+{
+  "seed": 918526,
+  "start": 0,
+  "games": 4096,
+  "arms": {
+    "combined": {
+      "variant": "combined",
+      "swap": false,
+      "trials": 4,
+      "counts": {
+        "17": 1697,
+        "33": 566,
+        "34": 176,
+        "50": 88,
+        "51": 31,
+        "55": 6,
+        "56": 0,
+        "heart_killed": 0
+      },
+      "search": {
+        "budget": 28720,
+        "draft_changed": 3497,
+        "route": 3386,
+        "route_changed": 585,
+        "samples": 23571
+      },
+      "wins": []
+    },
+    "rewards": {
+      "variant": "rewards",
+      "swap": false,
+      "trials": 4,
+      "counts": {
+        "17": 1696,
+        "33": 570,
+        "34": 159,
+        "50": 72,
+        "51": 14,
+        "55": 3,
+        "56": 0,
+        "heart_killed": 0
+      },
+      "search": {
+        "budget": 28456,
+        "draft_changed": 3612,
+        "future_offers": 656767,
+        "next_match": 387,
+        "next_observed": 29443,
+        "next_predicted": 29568,
+        "reward": 33833,
+        "reward_budget": 542268,
+        "reward_changed": 4388,
+        "reward_samples": 319254,
+        "route": 3358,
+        "route_changed": 627,
+        "samples": 23449
+      },
+      "wins": []
+    },
+    "card_rng": {
+      "variant": "card_rng",
+      "swap": false,
+      "trials": 4,
+      "counts": {
+        "17": 1751,
+        "33": 603,
+        "34": 163,
+        "50": 59,
+        "51": 17,
+        "55": 7,
+        "56": 3,
+        "heart_killed": 1
+      },
+      "search": {
+        "budget": 28720,
+        "draft_changed": 3595,
+        "future_offers": 665771,
+        "next_match": 21401,
+        "next_observed": 29792,
+        "next_predicted": 29912,
+        "reward": 34191,
+        "reward_budget": 547832,
+        "reward_changed": 4554,
+        "reward_samples": 322920,
+        "route": 3382,
+        "route_changed": 600,
+        "samples": 23641
+      },
+      "wins": [
+        4044
+      ]
+    },
+    "blind_cards": {
+      "variant": "blind_cards",
+      "swap": false,
+      "trials": 4,
+      "counts": {
+        "17": 2418,
+        "33": 1130,
+        "34": 366,
+        "50": 203,
+        "51": 54,
+        "55": 3,
+        "56": 0,
+        "heart_killed": 0
+      },
+      "search": {
+        "budget": 30628,
+        "draft_changed": 4207,
+        "future_offers": 326605,
+        "next_match": 549,
+        "next_observed": 37403,
+        "next_predicted": 37440,
+        "reward": 41927,
+        "reward_budget": 167822,
+        "reward_changed": 14641,
+        "reward_samples": 167822,
+        "route": 3609,
+        "route_changed": 696,
+        "samples": 25398
+      },
+      "wins": []
+    },
+    "seeded_rewards": {
+      "variant": "seeded_rewards",
+      "swap": false,
+      "trials": 4,
+      "counts": {
+        "17": 2906,
+        "33": 1703,
+        "34": 698,
+        "50": 447,
+        "51": 152,
+        "55": 26,
+        "56": 5,
+        "heart_killed": 0
+      },
+      "search": {
+        "budget": 33816,
+        "draft_changed": 4078,
+        "future_offers": 389634,
+        "next_match": 43641,
+        "next_observed": 44067,
+        "next_predicted": 43984,
+        "reward": 48742,
+        "reward_budget": 195132,
+        "reward_changed": 12894,
+        "reward_samples": 195132,
+        "route": 3981,
+        "route_changed": 681,
+        "samples": 27854
+      },
+      "wins": []
+    }
+  },
+  "paired": {
+    "combined -> rewards": {
+      "17": {
+        "gain": 259,
+        "loss": 260,
+        "p": 1.0
+      },
+      "33": {
+        "gain": 214,
+        "loss": 210,
+        "p": 0.88418605
+      },
+      "34": {
+        "gain": 78,
+        "loss": 95,
+        "p": 0.22370497
+      },
+      "50": {
+        "gain": 33,
+        "loss": 49,
+        "p": 0.097030911
+      },
+      "51": {
+        "gain": 10,
+        "loss": 27,
+        "p": 0.0076320786
+      },
+      "55": {
+        "gain": 2,
+        "loss": 5,
+        "p": 0.453125
+      },
+      "56": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "combined -> card_rng": {
+      "17": {
+        "gain": 303,
+        "loss": 249,
+        "p": 0.023993933
+      },
+      "33": {
+        "gain": 259,
+        "loss": 222,
+        "p": 0.10060226
+      },
+      "34": {
+        "gain": 81,
+        "loss": 94,
+        "p": 0.36438839
+      },
+      "50": {
+        "gain": 28,
+        "loss": 57,
+        "p": 0.0021949089
+      },
+      "51": {
+        "gain": 7,
+        "loss": 21,
+        "p": 0.012540951
+      },
+      "55": {
+        "gain": 5,
+        "loss": 4,
+        "p": 1.0
+      },
+      "56": {
+        "gain": 3,
+        "loss": 0,
+        "p": 0.25
+      },
+      "heart_killed": {
+        "gain": 1,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "combined -> blind_cards": {
+      "17": {
+        "gain": 921,
+        "loss": 200,
+        "p": 5.8083172e-111
+      },
+      "33": {
+        "gain": 742,
+        "loss": 178,
+        "p": 1.8390728e-82
+      },
+      "34": {
+        "gain": 291,
+        "loss": 101,
+        "p": 1.9139258e-22
+      },
+      "50": {
+        "gain": 169,
+        "loss": 54,
+        "p": 5.4853561e-15
+      },
+      "51": {
+        "gain": 47,
+        "loss": 24,
+        "p": 0.0085545385
+      },
+      "55": {
+        "gain": 3,
+        "loss": 6,
+        "p": 0.5078125
+      },
+      "56": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "combined -> seeded_rewards": {
+      "17": {
+        "gain": 1287,
+        "loss": 78,
+        "p": 8.5993656e-283
+      },
+      "33": {
+        "gain": 1236,
+        "loss": 99,
+        "p": 1.9788332e-250
+      },
+      "34": {
+        "gain": 581,
+        "loss": 59,
+        "p": 8.1771163e-109
+      },
+      "50": {
+        "gain": 392,
+        "loss": 33,
+        "p": 4.4213087e-79
+      },
+      "51": {
+        "gain": 141,
+        "loss": 20,
+        "p": 1.3071098e-23
+      },
+      "55": {
+        "gain": 25,
+        "loss": 5,
+        "p": 0.00032491423
+      },
+      "56": {
+        "gain": 5,
+        "loss": 0,
+        "p": 0.0625
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "rewards -> card_rng": {
+      "17": {
+        "gain": 346,
+        "loss": 291,
+        "p": 0.032309415
+      },
+      "33": {
+        "gain": 262,
+        "loss": 229,
+        "p": 0.1486249
+      },
+      "34": {
+        "gain": 94,
+        "loss": 90,
+        "p": 0.82504035
+      },
+      "50": {
+        "gain": 41,
+        "loss": 54,
+        "p": 0.21805368
+      },
+      "51": {
+        "gain": 14,
+        "loss": 11,
+        "p": 0.69003797
+      },
+      "55": {
+        "gain": 6,
+        "loss": 2,
+        "p": 0.2890625
+      },
+      "56": {
+        "gain": 3,
+        "loss": 0,
+        "p": 0.25
+      },
+      "heart_killed": {
+        "gain": 1,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "rewards -> blind_cards": {
+      "17": {
+        "gain": 926,
+        "loss": 204,
+        "p": 2.9263643e-110
+      },
+      "33": {
+        "gain": 751,
+        "loss": 191,
+        "p": 4.3660184e-79
+      },
+      "34": {
+        "gain": 294,
+        "loss": 87,
+        "p": 2.2201258e-27
+      },
+      "50": {
+        "gain": 174,
+        "loss": 43,
+        "p": 7.0306106e-20
+      },
+      "51": {
+        "gain": 50,
+        "loss": 10,
+        "p": 1.6163815e-07
+      },
+      "55": {
+        "gain": 3,
+        "loss": 3,
+        "p": 1.0
+      },
+      "56": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "rewards -> seeded_rewards": {
+      "17": {
+        "gain": 1286,
+        "loss": 76,
+        "p": 2.0920979e-284
+      },
+      "33": {
+        "gain": 1230,
+        "loss": 97,
+        "p": 1.7499946e-250
+      },
+      "34": {
+        "gain": 583,
+        "loss": 44,
+        "p": 3.7444759e-121
+      },
+      "50": {
+        "gain": 396,
+        "loss": 21,
+        "p": 7.7123411e-91
+      },
+      "51": {
+        "gain": 144,
+        "loss": 6,
+        "p": 2.0892552e-35
+      },
+      "55": {
+        "gain": 26,
+        "loss": 3,
+        "p": 1.5236437e-05
+      },
+      "56": {
+        "gain": 5,
+        "loss": 0,
+        "p": 0.0625
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    },
+    "card_rng -> blind_cards": {
+      "17": {
+        "gain": 897,
+        "loss": 230,
+        "p": 2.0133606e-93
+      },
+      "33": {
+        "gain": 729,
+        "loss": 202,
+        "p": 1.4667589e-70
+      },
+      "34": {
+        "gain": 295,
+        "loss": 92,
+        "p": 6.5851158e-26
+      },
+      "50": {
+        "gain": 183,
+        "loss": 39,
+        "p": 1.704238e-23
+      },
+      "51": {
+        "gain": 51,
+        "loss": 14,
+        "p": 4.4752248e-06
+      },
+      "55": {
+        "gain": 3,
+        "loss": 7,
+        "p": 0.34375
+      },
+      "56": {
+        "gain": 0,
+        "loss": 3,
+        "p": 0.25
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 1,
+        "p": 1.0
+      }
+    },
+    "card_rng -> seeded_rewards": {
+      "17": {
+        "gain": 1252,
+        "loss": 97,
+        "p": 2.1803197e-256
+      },
+      "33": {
+        "gain": 1206,
+        "loss": 106,
+        "p": 8.6631861e-237
+      },
+      "34": {
+        "gain": 590,
+        "loss": 55,
+        "p": 3.7309178e-114
+      },
+      "50": {
+        "gain": 409,
+        "loss": 21,
+        "p": 1.8190575e-94
+      },
+      "51": {
+        "gain": 146,
+        "loss": 11,
+        "p": 2.9574523e-31
+      },
+      "55": {
+        "gain": 26,
+        "loss": 7,
+        "p": 0.0013187272
+      },
+      "56": {
+        "gain": 5,
+        "loss": 3,
+        "p": 0.7265625
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 1,
+        "p": 1.0
+      }
+    },
+    "blind_cards -> seeded_rewards": {
+      "17": {
+        "gain": 668,
+        "loss": 180,
+        "p": 1.1698388e-66
+      },
+      "33": {
+        "gain": 833,
+        "loss": 260,
+        "p": 2.0454804e-70
+      },
+      "34": {
+        "gain": 481,
+        "loss": 149,
+        "p": 1.1288807e-41
+      },
+      "50": {
+        "gain": 337,
+        "loss": 93,
+        "p": 1.5047422e-33
+      },
+      "51": {
+        "gain": 136,
+        "loss": 38,
+        "p": 3.8624311e-14
+      },
+      "55": {
+        "gain": 26,
+        "loss": 3,
+        "p": 1.5236437e-05
+      },
+      "56": {
+        "gain": 5,
+        "loss": 0,
+        "p": 0.0625
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    }
+  }
+}

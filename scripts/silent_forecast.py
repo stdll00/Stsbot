@@ -18,6 +18,7 @@ from scripts.model_versions import MODELS
 from scripts.play_browser import parse_seed
 from scripts.silent_ascent import Choices
 from scripts.silent_battles import BattleStudent
+from stsbot.a20 import silent_rewards
 from stsbot.a20.environment import Runs, config_for
 from stsbot.a20.heart import terminal_result
 from stsbot.a20.heart_value import PRIOR, LearnedBeam, Search, ValueModel
@@ -31,7 +32,7 @@ DATA = Path(__file__).resolve().parents[1] / "experiments" / "silent-forecast"
 CONFIG = config_for("silent")
 DEFAULT_BATCH = 192
 HEART = ("heart", "beam")
-PLANNERS = ("combined", "forecast", *HEART, *BOSS_FLOORS)
+PLANNERS = ("combined", "forecast", *HEART, *BOSS_FLOORS, *silent_rewards.MODES)
 VARIANTS = ("control", "draft", "route", *PLANNERS)
 DRAFT = ("draft", *PLANNERS)
 ROUTE = ("route", *PLANNERS)
@@ -60,6 +61,7 @@ class Pilot:
         self.route = variant in ROUTE
         self.battle = variant == "forecast"
         self.boss_mode = variant if variant in BOSS_FLOORS else None
+        self.reward_mode = variant if variant in silent_rewards.MODES else None
         self.heart = None
         self.always_deep = variant == "beam"
         if variant in HEART:
@@ -181,6 +183,7 @@ class Run:
     previous: tuple | None = None
     offset: int = 0
     heart_search: list = field(default_factory=list)
+    rewards: list = field(default_factory=list)
 
     def __post_init__(self):
         self.episode = EnvEpisode(CONFIG, self.seed)
@@ -204,6 +207,7 @@ class Run:
             "draft": self.edits,
             "forecasts": self.forecasts,
             **({"heart_search": self.heart_search} if self.heart_search else {}),
+            **({"rewards": self.rewards} if self.rewards else {}),
             **result,
         }
 
@@ -289,6 +293,8 @@ class Runner:
         self.active = np.zeros(n, bool)
         self.real = np.zeros(n, bool)
         self.awaiting_second = np.zeros(n, bool)
+        self.reward_mode = getattr(pilot, "reward_mode", None)
+        self.reward_target = np.zeros(n, np.int32)
         self.slots = [None] * n
         self.ready = deque()
         self.events = [
@@ -303,10 +309,22 @@ class Runner:
                 run.edits.append([len(run.actions), old, int(moves[i])])
         if not (self.pilot.route or self.pilot.battle):
             return
+        if self.reward_mode:
+            view = self.pilot.plan.rewards
+            screen = obs["scalars"][:, view.s["decision_kind"]] == view.reward
+            for i in np.flatnonzero(screen & (self.reward_target > 0)):
+                panel, k, j = self.slots[i]
+                panel.record_offer(k, j, obs, i, view, int(moves[i]))
         for i in np.flatnonzero(self.real & (obs["mask"].sum(1) > 1)):
             run = self.slots[i]
             s = self.pilot.guard.s
             state = obs["scalars"][i]
+            if self.reward_mode and screen[i]:
+                reward = silent_rewards.decision(obs, i, view, int(moves[i]), mode=self.reward_mode)
+                if reward:
+                    self.ready.extend(silent_rewards.RewardPanel(run, reward, self.trials).tasks())
+                    self.active[i] = self.real[i] = False
+                continue
             if self.pilot.heart is not None and state[s["floor"]] == 56:
                 if not state[s["obs_overflow"]]:
                     turn = int(state[s["turn"]])
@@ -335,12 +353,42 @@ class Runner:
             self.slots[i] = owner
             self.real[i] = isinstance(owner, Run)
             self.awaiting_second[i] = not self.real[i] and isinstance(owner[0].decision, DoubleBoss)
+            if (
+                self.reward_mode
+                and not self.real[i]
+                and isinstance(owner[0], silent_rewards.RewardPanel)
+            ):
+                self.reward_target[i] = owner[0].decision.target
             self.active[i] = True
             moves[i] = action
+
+    def resolve_rewards(self, step, done):
+        """Keep playing through intervening fights, offers and map transitions."""
+        guard = self.pilot.guard
+        scalars = step["scalars"]
+        at_map = scalars[:, guard.s["decision_kind"]] == guard.choices["MAP"]
+        floor = scalars[:, guard.s["floor"]]
+        end = done | (at_map & (floor >= self.reward_target))
+        for i in np.flatnonzero((self.reward_target > 0) & end):
+            panel, k, j = self.slots[i]
+            if done[i]:
+                # The observation is already for a new game.
+                stats = self.game.result(i)
+                won = stats["heart_killed"]
+                panel.complete(k, j, stats["floor"], won, stats["hp"] if won else 0, 0, self.ready)
+            else:
+                hp = int(scalars[i, guard.s["hp"]])
+                potions = int(np.count_nonzero(step["potions"][i, :, guard.potion_id]))
+                panel.complete(k, j, int(floor[i]), 1, hp, potions, self.ready)
+            self.active[i] = False
+            self.reward_target[i] = 0
 
     def resolve(self, step, done):
         """Keep double-boss samples alive across the map between the two combats."""
         simulated = self.active & ~self.real
+        if self.reward_mode:
+            simulated &= self.reward_target == 0
+            self.resolve_rewards(step, done)
         if not simulated.any():
             return
         won, used, escaped = step["events"][:, self.events].T
@@ -447,6 +495,8 @@ def collect(starts, args):
         info["batch"] = args.batch
     if args.output_dir:
         size = 1024 if args.variant == "forecast" else 2048
+        if args.variant in silent_rewards.MODES:
+            size = 256
     for offset in range(0, len(starts), size):
         part = starts[offset : offset + size]
         path = args.output
@@ -477,7 +527,12 @@ def collect(starts, args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("variant", choices=VARIANTS)
+    p.add_argument(
+        "variant",
+        choices=VARIANTS,
+        help="Card lookahead uses public samples in rewards. Research only: card_rng retains "
+        "the real card stream, blind_cards retains all other hidden state, seeded_rewards both.",
+    )
     p.add_argument("--trials", type=int, choices=range(2, 17), default=4)
     p.add_argument("--batch", type=positive, default=DEFAULT_BATCH)
     dest = p.add_mutually_exclusive_group()

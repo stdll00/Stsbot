@@ -25,14 +25,118 @@ from scripts.silent_forecast import (
 )
 from scripts.silent_horizon_fit import read
 from scripts.watcher_archive import trace
+from stsbot.a20 import silent_rewards
 from stsbot.a20.compare import mcnemar
 from stsbot.a20.environment import Runs
 from stsbot.a20.heart import terminal_result
 from stsbot.a20.silent_forecast import MAX_CHOICES, DoubleBoss, Forecast
+from stsbot.a20.tactics import CARDS
 from stsbot.cli import positive, seed_value
 
 STAGES = (17, 33, 34, 50, 51, 55, 56)
 METRICS = (*[str(f) for f in STAGES], "heart_killed")
+CARD_NAMES = frozenset(CARDS[1:])
+
+
+def check_reward(d, entry, trials):
+    """Recount the paired draws and the action from their logged outcomes."""
+    n = d.draws(trials)
+    first = min(2, n)
+    lines = entry["results"]
+    if (
+        entry["floor"] != d.floor
+        or entry["prior"] != d.prior
+        or entry["cards"] != list(d.cards)
+        or entry["choices"] != list(d.actions)
+        or len(lines) != len(d.actions)
+    ):
+        raise ValueError("Mismatched card offer")
+    for branch in lines:
+        if not first <= len(branch) <= n:
+            raise ValueError("Missing reward draws")
+        for r in branch:
+            floor, clear, hp, pots = (r[k] for k in ("floor", "clear", "hp", "potions"))
+            if (
+                not all(type(v) is int for v in (floor, clear, hp, pots))
+                or not d.floor <= floor <= 57
+                or clear not in (0, 1)
+                or not 0 <= pots <= 5
+                or (clear and (hp <= 0 or floor < d.target))
+                or (not clear and (hp or pots))
+            ):
+                raise ValueError("Invalid reward continuation")
+            last = d.floor
+            for f, cards, pick in r["offers"]:
+                if (
+                    type(f) is not int
+                    or not last <= f <= floor
+                    or not isinstance(cards, list)
+                    or not cards
+                    or type(pick) is not int
+                    or not 0 <= pick < len(cards)
+                    or any(
+                        not isinstance(c, str) or (c != "SKIP" and c.rstrip("+") not in CARD_NAMES)
+                        for c in cards
+                    )
+                ):
+                    raise ValueError("Invalid future card offer")
+                last = f
+    keep = d.shortlist(lines, first)
+    for k, branch in enumerate(lines):
+        if len(branch) != (n if len(keep) > 1 and k in keep else first):
+            raise ValueError("Unexpected reward pruning")
+    if type(entry["pick"]) is not int or entry["pick"] != d.select(lines, trials):
+        raise ValueError("Reward choice does not follow the logged draws")
+
+
+def compare_offers(entries, counts):
+    """Ex post only. Compare the first draw, never the luckiest forecast in hindsight."""
+    for i, entry in enumerate(entries):
+        draws = entry["results"][entry["pick"]]
+        predicted = draws[0]["offers"]
+        counts["next_predicted"] += bool(predicted)
+        if i + 1 == len(entries):
+            continue
+        actual = entries[i + 1]
+        if actual["floor"] > entry["floor"] + silent_rewards.HORIZON:
+            continue
+        counts["next_observed"] += 1
+        expected = [actual["floor"], actual["cards"]]
+        counts["next_match"] += int(bool(predicted) and predicted[0][:2] == expected)
+
+
+def audit_rewards(view, obs, moves, active, logged, rows, counts):
+    """Require a record at every eligible real reward. Return the pre-search proposals."""
+    screen = obs["scalars"][:, view.s["decision_kind"]] == view.reward
+    proposals = {}
+    for i in np.flatnonzero(active & screen):
+        entry = logged.get(i)
+        prior = int(moves[i])
+        if entry is not None:
+            k = entry["prior"]
+            if type(k) is not int or not 0 <= k < len(entry["choices"]):
+                raise ValueError("Invalid original reward action")
+            prior = entry["choices"][k]
+        row = rows[i]
+        d = silent_rewards.decision(obs, i, view, prior, mode=row["variant"])
+        if d is None:
+            continue
+        if entry is None:
+            raise ValueError("Missing card lookahead")
+        check_reward(d, entry, row["trials"])
+        if moves[i] != d.actions[entry["pick"]]:
+            raise ValueError("Actual reward does not match the recorded pick")
+        proposals[i] = prior
+        counts["reward"] += 1
+        counts["reward_changed"] += int(prior != moves[i])
+        counts["reward_budget"] += len(d.actions) * d.draws(row["trials"])
+        counts["reward_samples"] += sum(map(len, entry["results"]))
+        counts["future_offers"] += sum(
+            len(r["offers"]) for branch in entry["results"] for r in branch
+        )
+    if proposals.keys() != logged.keys():
+        raise ValueError("Misplaced card lookahead")
+    return proposals
 
 
 def check_panel(d, trials, lines):
@@ -136,6 +240,9 @@ def replay(rows, counts):
     values = json.loads((DATA / "draft.json").read_text(encoding="utf8"))["values"]
     plan = Forecast(game.schema, values)
     forecasts, draft, heart = defaultdict(list), defaultdict(list), defaultdict(list)
+    rewards = defaultdict(dict)
+    planning = np.array([r["variant"] in silent_rewards.MODES for r in rows])
+    has_rewards = bool(planning.any())
     players = [i for i, r in enumerate(rows) if r["variant"] in HEART and r["floor"] >= 56]
     last_turn = dict.fromkeys(players, 0)
     lengths = np.array([len(r["actions"]) for r in rows])
@@ -144,6 +251,13 @@ def replay(rows, counts):
     actions = np.zeros((int(lengths.max()), len(rows)), dtype=np.int32)
     for i, r in enumerate(rows):
         actions[: lengths[i], i] = r["actions"]
+        previous = -1
+        for entry in r.get("rewards", []):
+            t = entry["step"]
+            if not planning[i] or type(t) is not int or not previous < t < lengths[i]:
+                raise ValueError("Duplicate or unexpected card lookahead")
+            rewards[t][i] = entry
+            previous = t
         seen = set()
         for e in r["forecasts"]:
             point = e["floor"], e["turn"]
@@ -182,9 +296,14 @@ def replay(rows, counts):
                 last_turn[i] = turn
         if expected != heart.get(t, []):
             raise ValueError("Missing or misplaced Heart search")
+        proposals = {}
+        if has_rewards:
+            proposals = audit_rewards(
+                plan.rewards, obs, moves, planning & ~inactive, rewards.get(t, {}), rows, counts
+            )
         for i, old, new in draft.get(t, ()):
             if (
-                moves[i] != new
+                proposals.get(i, moves[i]) != new
                 or new == old
                 or not obs["mask"][i, old]
                 or plan.draft(obs, i, old) != new
@@ -199,6 +318,8 @@ def replay(rows, counts):
             actual = terminal_result(game, i, obs["scalars"][i], step)
             if any(rows[i][k] != v for k, v in actual.items()):
                 raise ValueError(f"Replay mismatch at index {rows[i]['index']}")
+            if planning[i]:
+                compare_offers(rows[i].get("rewards", []), counts)
 
 
 def validate(row, seed, index):

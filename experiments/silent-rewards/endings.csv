@@ -1,0 +1,17 @@
+seed,mode,step,floor,card,prior,picked,end_floor,hp,heart_killed
+2YQN4WG9KC3WH,card_rng,318,27,Masterful Stab,0,0,51,0,0
+2YQN4WG9KC3WH,card_rng,318,27,Backflip,1,0,51,0,0
+2YQN4WG9KC3WH,card_rng,318,27,All Out Attack,0,0,51,0,0
+2YQN4WG9KC3WH,card_rng,318,27,SKIP,0,1,57,13,1
+2YQN4WG9KC3WH,card_rng,657,41,Outmaneuver,0,1,57,13,1
+2YQN4WG9KC3WH,card_rng,657,41,Bane,0,0,57,21,1
+2YQN4WG9KC3WH,card_rng,657,41,Eviscerate,0,0,57,21,1
+2YQN4WG9KC3WH,card_rng,657,41,SKIP,1,0,57,2,1
+2YQN4WG9KC3WH,card_rng,724,45,Deflect,0,0,57,18,1
+2YQN4WG9KC3WH,card_rng,724,45,Terror+,1,0,57,18,1
+2YQN4WG9KC3WH,card_rng,724,45,Prepared+,0,0,57,21,1
+2YQN4WG9KC3WH,card_rng,724,45,SKIP,0,1,57,13,1
+2YQN4WG9KC3WH,card_rng,763,47,Deadly Poison,0,1,57,13,1
+2YQN4WG9KC3WH,card_rng,763,47,Bullet Time,0,0,57,10,1
+2YQN4WG9KC3WH,card_rng,763,47,Backflip,1,0,57,19,1
+2YQN4WG9KC3WH,card_rng,763,47,SKIP,0,0,57,17,1
