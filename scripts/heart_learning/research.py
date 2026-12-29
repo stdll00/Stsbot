@@ -231,6 +231,47 @@ def separate_targets(history, source, comparison):
     }
 
 
+def public_pair(history, character):
+    """Find a state-evaluation change with the same public search settings."""
+    if character != "watcher" or any("contrast" in r["proposal"] for r in history):
+        return None
+    newer = next((r for r in history if r.get("ending_pairs")), None)
+    # First allow five follow-ups on the new targets and decision rules.
+    if not newer or len(history) < newer["round"] + 6 or newer["incremental_kills"] <= 0:
+        return None
+    proposal = newer["proposal"]
+    prior = history[proposal["parent"]]
+    if (
+        prior["proposal"]["search"] != proposal["search"]
+        or proposal["search"].get("advice")
+        or "middle_round" in proposal
+    ):
+        return None
+    return prior, newer
+
+
+def public_comparison(prior, newer, comparison, rounds, seeds):
+    """Opposing changes in development justify new *training* comparisons."""
+    if min(comparison["gained"], comparison["lost"]) < 5 or not seeds:
+        return None
+    base = newer["proposal"]
+    return {
+        "question": "Can comparing public training wins in both directions recover lost wins?",
+        "parent": newer["round"],
+        "contrast": {"earlier": prior["round"], "rounds": rounds},
+        "evidence": {
+            "development_gained": comparison["gained"],
+            "development_lost": comparison["lost"],
+            "cached_training_plays": len(seeds),
+        },
+        "seeds": seeds,
+        "focus": base["focus"],
+        "search": base["search"],
+        "penalty": base["penalty"],
+        **inherited(base),
+    }
+
+
 def middle_policy(history):
     """Try a specialist only when better middle survival cost wins in the opening."""
     if len(history) < 12 or any("middle_round" in r["proposal"] for r in history):

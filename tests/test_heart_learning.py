@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from scripts.heart_learning import audit, battles, cohorts, controls, interventions, teacher
+from scripts.heart_learning import audit, battles, cohorts, controls, interventions, teacher, trials
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
@@ -19,6 +19,7 @@ from scripts.heart_learning.research import (
     middle_policy,
     preserve_survival,
     propose,
+    public_comparison,
     restrict_actions,
     sparse_recovery,
     verdict,
@@ -63,6 +64,57 @@ def test_offline_discovery_starts_from_a_loss_without_a_witness():
     row["pairs"][0][1][0][1] += 1
     with pytest.raises(ValueError, match="pairs changed"):
         audit.check_teacher((source, row))
+
+
+def test_comparison_uses_previous_public_training_plays_and_never_a_development_seed():
+    study = FROZEN / "study"
+    history = [read(trials.directory(study, i) / "result.json") for i in range(15)]
+    assert trials.comparison_proposal(study, history, "watcher") is None
+    later = [*history, *[{"proposal": {}} for _ in range(5)]]
+    proposal = trials.comparison_proposal(study, later, "watcher")
+    assert proposal["contrast"] == {"earlier": 6, "rounds": [9, 10, 11, 12]}
+    assert proposal["parent"] == 14
+    assert proposal["evidence"] == {
+        "development_gained": 13,
+        "development_lost": 12,
+        "cached_training_plays": 222,
+    }
+    assert set(proposal["seeds"]) <= {source["seed"] for _, source in sources()}
+    assert trials.comparison_proposal(study, later, "defect") is None
+    assert trials.comparison_proposal(study, [*later, {"proposal": proposal}], "watcher") is None
+    assert public_comparison(history[6], history[14], {"gained": 13, "lost": 4}, [], ["1"]) is None
+    assert trials.no_new_examples(proposal, [{"labels": []}])
+    with pytest.raises(ValueError, match="Inconsistent public training history"):
+        trials.public_plays(study, [9], 14)
+    with pytest.raises(ValueError, match="duplicate"):
+        trials.public_plays(study, [9, 9], 6)
+
+
+def test_public_comparison_requires_a_win_and_a_loss_from_the_same_fight(monkeypatch):
+    study = FROZEN / "study"
+    seed = "10628799624491957834"
+    source = next(src for _, src in sources() if src["seed"] == seed)
+    loss = trials.public_plays(study, [3], 2)[seed]
+    win = trials.public_plays(study, [12], 6)[seed]
+    assert teacher.public_lines(win, loss) == ({"recorded": win["moves"]}, [loss["moves"]])
+    assert teacher.public_lines(loss, loss) == teacher.public_lines(win, win) == ({}, [])
+    battles.setup()
+    winner = read(trials.directory(study, 6) / "model.json")
+    monkeypatch.setattr(battles.battles, "play", lambda entry, model: win)
+    row = trials.contrast((source, loss, winner))
+    assert audit.check_teacher((source, row)) == 1
+    assert audit.check_comparison((source, loss, row, None)) == seed
+    assert row["single"] is None
+    assert trials.teacher_counts([row])["public_comparison"] == {
+        "fights": 1,
+        "gained": 1,
+        "lost": 0,
+    }
+    with pytest.raises(ValueError, match="Invalid public training"):
+        audit.check_comparison((source, win, row, None))
+    row["public"]["moves"] = row["public"]["moves"][:-1]
+    with pytest.raises(ValueError):
+        audit.check_comparison((source, loss, row, None))
 
 
 def saved_combat(character, source):

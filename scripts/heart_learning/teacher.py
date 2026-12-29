@@ -296,6 +296,44 @@ def handoff(player, entry, loss, witness, model):
     return {"step": step + 1, "win": win, "moves": moves, "cost": tail["stats"]}
 
 
+def public_lines(earlier, current):
+    """Only a win and a loss from the same entrance supply a preference."""
+    before = bool(earlier["stats"]["win"])
+    after = bool(current["stats"]["win"])
+    if before == after:
+        return {}, []
+    if before:
+        return {"recorded": earlier["moves"]}, [current["moves"]]
+    return {"public": current["moves"]}, [earlier["moves"]]
+
+
+def contrast(job):
+    """Recover wins lost between two public players, reusing the first play."""
+    source, earlier, parent = job
+    player = battles.battles
+    entry, _ = player.entrance(source)
+    replay(player.game, entry, earlier["moves"], "earlier", earlier["stats"], check_overflow=True)
+    model = ValueModel.load(parent)
+    public = player.play(entry, model)
+    wins, losses = public_lines(earlier, public)
+    single = None
+    if "recorded" in wins:
+        # Returning to the newer model after one move isolates a possible
+        # rescue. The ordinary pair still compares the two unmodified plays.
+        single = handoff(player, entry, losses[0], wins["recorded"], model)
+    checked, pairs = labels(entry, wins, losses)
+    return {
+        "seed": source["seed"],
+        "method": "public comparison",
+        "earlier_win": bool(earlier["stats"]["win"]),
+        "public": public,
+        "wins": wins,
+        "losses": losses,
+        "single": single,
+        "labels": checked,
+    }, pairs
+
+
 def certify(case):
     """Recover every successful single change in a historical Watcher training game."""
     started = time.perf_counter()

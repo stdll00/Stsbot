@@ -163,6 +163,11 @@ def study(root, through, development_starts=None):
                 "training_fights": len(rows),
                 "discoveries": result["discoveries"],
                 "single_changes": result["single_changes"],
+                **(
+                    {"public_comparison": result["public_comparison"]}
+                    if "public_comparison" in result
+                    else {}
+                ),
                 **({"rechecked": result["rechecked"]} if "rechecked" in result else {}),
                 **({"substitutions": result["substitutions"]} if "substitutions" in result else {}),
                 **(

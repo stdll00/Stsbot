@@ -182,6 +182,22 @@ def check_battle(job):
     return row["seed"]
 
 
+def check_comparison(job):
+    """Prove the preference is between actual plays, including unchanged outcomes."""
+    source, earlier, row, models = job
+    wins, losses = teacher.public_lines(earlier, row["public"])
+    if (
+        row["method"] != "public comparison"
+        or row["earlier_win"] != bool(earlier["stats"]["win"])
+        or row["wins"] != wins
+        or row["losses"] != losses
+        or bool(row["single"]) != ("recorded" in wins and bool(row["labels"]))
+    ):
+        raise ValueError("Invalid public training comparison")
+    pair = {"seed": row["seed"], "index": source["index"], "arms": [earlier, row["public"]]}
+    return check_battle((source, pair, models))
+
+
 def audit_study(pool, root, train, dev, character, reinfer):
     manifest = read(root / "experiment.json")
     if (
@@ -256,6 +272,14 @@ def audit_study(pool, root, train, dev, character, reinfer):
             data = read(trials.directory(root, proposal["parent"]) / "model.json")
             parent = ValueModel.load(data)
             policy = data
+            if "contrast" in proposal:
+                ref = proposal["contrast"]
+                earlier = trials.public_plays(root, ref["rounds"], ref["earlier"])
+                first = read(trials.directory(root, ref["earlier"]) / "model.json")
+                models = [first, data] if reinfer else None
+                jobs = [(train[r["seed"]]["source"], earlier[r["seed"]], r, models) for r in rows]
+                if list(pool.map(check_comparison, jobs)) != expected:
+                    raise ValueError("Different paired training fights")
             if limit := proposal.get("substitution_limit"):
                 previous = trials.prior_probes(root, proposal)
                 checks = [

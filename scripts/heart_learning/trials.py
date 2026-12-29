@@ -19,6 +19,8 @@ from .research import (
     leader,
     lesson,
     propose,
+    public_comparison,
+    public_pair,
     separate_targets,
     split_source,
     verdict,
@@ -76,6 +78,10 @@ def certify(case):
     return encode(teacher.certify(case))
 
 
+def contrast(job):
+    return encode(teacher.contrast(job))
+
+
 def commit(path, value):
     if path.exists():
         if read(path) != value:
@@ -121,11 +127,23 @@ def choice_jobs(train, evidence, parent, candidate):
 
 
 def teacher_counts(rows):
+    compared = [r for r in rows if r["method"] == "public comparison"]
     return {
         "discoveries": sum(
             r["method"] == "counterfactual" and "recorded" in r["wins"] for r in rows
         ),
         "single_changes": sum(bool(r.get("single") and r["single"]["win"]) for r in rows),
+        **(
+            {
+                "public_comparison": {
+                    "fights": len(compared),
+                    "gained": sum("public" in r["wins"] for r in compared),
+                    "lost": sum("recorded" in r["wins"] for r in compared),
+                }
+            }
+            if compared
+            else {}
+        ),
         **(
             {"rechecked": sum(len(r.get("continuations", {})) for r in rows)}
             if any("continuations" in r for r in rows)
@@ -157,6 +175,55 @@ def review(root, history, result):
         control = read(directory(root, prior) / "development.jsonl.gz")
     pairs = read(directory(root, result["round"]) / "development.jsonl.gz")
     return lesson(relative_to(pairs, control), prior, result)
+
+
+def public_plays(root, rounds, parent):
+    """Reuse only the original public plays made by the requested model."""
+    arms = {}
+    for i in rounds:
+        folder = directory(root, i)
+        result = read(folder / "result.json")
+        rows = read(folder / "teacher.jsonl.gz")
+        if result["proposal"].get("parent") != parent or digest(rows) != result["teacher"]:
+            raise ValueError("Inconsistent public training history")
+        for row in rows:
+            if row["method"] not in ("counterfactual", "known witness confirmation"):
+                raise ValueError("Expected an unmodified training play")
+            if not row.get("public") or row["seed"] in arms:
+                raise ValueError("Missing or duplicate public training play")
+            arms[row["seed"]] = row["public"]
+    return arms
+
+
+def comparison_proposal(root, history, character):
+    pair = public_pair(history, character)
+    if not pair:
+        return None
+    prior, newer = pair
+
+    def development(result):
+        rows = read(directory(root, result["round"]) / "development.jsonl.gz")
+        if digest(rows) != result["development"]:
+            raise ValueError("Changed development comparison")
+        return rows
+
+    report = relative_to(development(newer), development(prior))
+    rounds = [
+        r["round"]
+        for r in history[: newer["round"]]
+        if r["proposal"].get("parent") == prior["round"]
+        and ("width" in r["proposal"] or r["proposal"].get("confirm"))
+    ]
+    already_played = {
+        seed
+        for r in history
+        if r["proposal"].get("parent") == newer["round"]
+        and ("width" in r["proposal"] or r["proposal"].get("confirm"))
+        for seed in r["proposal"]["seeds"]
+    }
+    earlier = public_plays(root, rounds, prior["round"])
+    seeds = [s for s in earlier if s not in already_played]
+    return public_comparison(prior, newer, report, rounds, seeds)
 
 
 def next_experiment(root, pool, train, dev, history, used, batch, character):
@@ -195,7 +262,9 @@ def next_experiment(root, pool, train, dev, history, used, batch, character):
         proposal = separate_targets(history, source, compare_targets(starts, endings))
         if proposal:
             return proposal
-    return propose(train, history, used, batch, character=character)
+    return comparison_proposal(root, history, character) or propose(
+        train, history, used, batch, character=character
+    )
 
 
 def prior_probes(root, proposal):
@@ -210,7 +279,7 @@ def no_new_examples(proposal, rows):
         if rows:
             raise ValueError("Unexpected evidence for an empty training refill")
         return True
-    follow = "follow_round" in proposal or "fresh_sweep" in proposal
+    follow = "follow_round" in proposal or "fresh_sweep" in proposal or "contrast" in proposal
     return follow and not any(r["labels"] for r in rows)
 
 
@@ -284,6 +353,11 @@ def run_trial(
     elif proposal.get("certify"):
         jobs = [train[s] for s in proposal["seeds"]]
         operation = certify
+    elif "contrast" in proposal:
+        ref = proposal["contrast"]
+        earlier = public_plays(root, ref["rounds"], ref["earlier"])
+        jobs = [(train[s]["source"], earlier[s], parent) for s in proposal["seeds"]]
+        operation = contrast
     elif proposal.get("substitution_limit"):
         previous = prior_probes(root, proposal)
         jobs = [
@@ -297,7 +371,7 @@ def run_trial(
         jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
         operation = discover
     if not labels.exists():
-        group = 1 if operation is certify else 12
+        group = 1 if operation is certify else 4 if operation is contrast else 12
         rows = cached(pool, operation, jobs, folder / "branches", timer=search, group=group)
         write(labels, rows)
     rows = read(labels)
