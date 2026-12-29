@@ -12,7 +12,7 @@ from stsbot.a20.heart_value import HeartPlayer, ValueModel
 from stsbot.a20.teacher import prepare
 from stsbot.cli import positive, seed_value
 
-from . import audit, battles, cohorts, controls, ledger, release, summary, trials
+from . import audit, battles, cohorts, controls, interventions, ledger, release, summary, trials
 from .files import digest, read, write
 
 
@@ -100,6 +100,12 @@ def main():
             write(ledger.RECORDS / character / "summary.json", summary.report(root))
         elif args.action == "control":
             controls.evaluate(root, character, dev, args.cycles, args.workers)
+            folder = root / "cycles" / f"{args.cycles:03d}"
+            frozen = read(folder / "selection.json")
+            rows = interventions.evaluate(
+                root / "study", train, frozen, folder / "interventions", args.workers
+            )
+            print("verified training forks", len(rows), flush=True)
         elif args.action == "develop":
             trials.run(root / "study", train, dev, character, device=device, **options)
         else:

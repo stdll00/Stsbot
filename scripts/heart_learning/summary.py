@@ -104,6 +104,18 @@ def report(root):
             "development": outcomes(frozen["dev"]),
             "untrained_controls": {},
         }
+        retention = folder / "interventions" / "retention.jsonl.gz"
+        if retention.exists():
+            rows = read(retention)
+            release["training_forks"] = {
+                key: {
+                    "cases": len(rows),
+                    "chose_alternative": sum(r["arms"][i]["chose_alternative"] for r in rows),
+                    "natural_prefix": sum(r["arms"][i]["reached"] for r in rows),
+                    "wins_from_entrance": sum(r["arms"][i]["full"]["stats"]["win"] for r in rows),
+                }
+                for i, key in enumerate(("untrained", "candidate"))
+            }
         for split in ("development", "validation", "final"):
             main = folder / split / "report.json"
             control = folder / "controls" / split / "report.json"

@@ -9,7 +9,7 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from stsbot.a20.heart_value import ValueModel
 
-from . import battles, cohorts, controls, panels, release, teacher, trials
+from . import battles, cohorts, controls, interventions, panels, release, teacher, trials
 from .files import digest, read, serialize
 from .fit import encode, fit
 from .metrics import summarize
@@ -123,13 +123,13 @@ def audit_study(pool, root, train, dev, character, reinfer):
         if history:
             data = read(trials.directory(root, proposal["parent"]) / "model.json")
             parent = ValueModel.load(data)
-            interventions = [
+            intervention_jobs = [
                 (train[r["seed"]]["source"], r, data)
                 for r in rows
                 if r.get("single") and (reinfer or r["single"]["win"])
             ]
-            if interventions:
-                verified = list(pool.map(check_intervention, interventions))
+            if intervention_jobs:
+                verified = list(pool.map(check_intervention, intervention_jobs))
                 print("verified public continuations", len(verified), flush=True)
         forks = None
         if saved.search.advice:
@@ -206,6 +206,12 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
                 raise ValueError("Unexpected candidate selection")
             decision = release.checked_decision(root, folder, attempt, specs, active)
             active, through = decision["active"], decision["through"]
+            forks = folder / "interventions"
+            if (forks / "retention.jsonl.gz").is_file():
+                rows = interventions.verify(
+                    root / "study", train, frozen, forks, inference_pool=pool if reinfer else None
+                )
+                print("verified training forks", len(rows), flush=True)
             for split in ("development", "validation", "final"):
                 dest = folder / "controls" / split
                 if not (dest / "report.json").exists():

@@ -39,6 +39,9 @@ def evidence(root):
         folder = root / "cycles" / f"{attempt:03d}"
         yield folder / "selection.json"
         yield folder / "decision.json"
+        if (folder / "interventions/retention.jsonl.gz").exists():
+            yield folder / "interventions/binding.json"
+            yield folder / "interventions/retention.jsonl.gz"
         decision = read(folder / "decision.json")
         for split in ("development", "validation", "final"):
             if split != "development":

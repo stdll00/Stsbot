@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from scripts.heart_learning import audit, battles, controls, teacher
+from scripts.heart_learning import audit, battles, controls, interventions, teacher
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
@@ -76,6 +76,23 @@ def test_frozen_model_is_invariant_to_hidden_shuffles_at_the_six_interventions()
             assert len(set(choices)) == 1 and choices[0] is not None
             checked.add(row["seed"])
     assert len(checked) == 6
+
+
+def test_recorded_fork_evaluation_distinguishes_forced_prefix_and_live_play(tmp_path):
+    study = FROZEN / "study"
+    folder = FROZEN / "cycles/001"
+    train = {r["seed"]: {"source": r} for _, r in sources()}
+    frozen = read(folder / "selection.json")
+    stored = folder / "interventions"
+    rows = interventions.verify(study, train, frozen, stored)
+    assert [sum(r["arms"][i]["chose_alternative"] for r in rows) for i in (0, 1)] == [1, 1]
+    assert [sum(r["arms"][i]["full"]["stats"]["win"] for r in rows) for i in (0, 1)] == [2, 4]
+    assert all(arm["reached"] == (arm["after_prefix"] is None) for r in rows for arm in r["arms"])
+    write(tmp_path / "binding.json", read(stored / "binding.json"))
+    rows[0]["arms"][1]["chose_alternative"] = not rows[0]["arms"][1]["chose_alternative"]
+    write(tmp_path / "retention.jsonl.gz", rows)
+    with pytest.raises(ValueError, match="Different choice"):
+        interventions.verify(study, train, frozen, tmp_path)
 
 
 @pytest.fixture(scope="module")
