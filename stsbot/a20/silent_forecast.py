@@ -130,6 +130,9 @@ class Decision:
     def select(self, results):
         """Rows are actions, columns are worlds. Prefer the actor when the evidence is weak."""
         wins, hp, used = results.sum(axis=1).T
+        if not wins.any():
+            # Saving a potion in a fight nobody survives has no continuation value.
+            return 0
         draws = results.shape[1]
         # A potion is roughly six HP in the tie break. Avoid raw HP comparisons
         # with threshold relics. Never sacrifice a sampled win for extra HP.
