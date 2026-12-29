@@ -130,14 +130,19 @@ def _score(parts, weights):
     return result
 
 
-def wrath_warning(state):
-    """The current visible attack covers HP and block while in Wrath."""
-    return bool(
+def threatened_stance(state):
+    """Return the current stance only for a visible attack covering HP and block."""
+    if (
         not state[17]  # Runic Dome hides intent.
         and not state[31]  # Incomplete observation.
-        and state[61] == 2
         and state[67] >= state[4] + state[6]
-    )
+    ):
+        return int(state[61])
+    return None
+
+
+def wrath_warning(state):
+    return threatened_stance(state) == 2
 
 
 @dataclass(frozen=True)
@@ -154,6 +159,7 @@ class Search:
     matched: bool = False
     wrath_width: int = 0
     reserve: bool = False
+    extra_stance: int | None = None
 
     def export(self):
         # Preserve the exact identity of recorded policies without these options.
@@ -161,6 +167,8 @@ class Search:
         for key in ("spread", "advice", "assist", "matched", "wrath_width", "reserve"):
             if not values[key]:
                 del values[key]
+        if self.extra_stance is None:
+            del values["extra_stance"]
         return values
 
     def __post_init__(self):
@@ -180,6 +188,14 @@ class Search:
             or (self.reserve and (not self.advice or self.matched))
             or type(self.wrath_width) is not int
             or (self.wrath_width != 0 and self.wrath_width <= self.width)
+            or (
+                self.extra_stance is not None
+                and (
+                    type(self.extra_stance) is not int
+                    or self.extra_stance not in (0, 1, 3)
+                    or not self.wrath_width
+                )
+            )
         ):
             raise ValueError("Invalid public search budget")
 
@@ -291,7 +307,8 @@ class LearnedBeam(HeartBeam):
             return action
         config = self.model.search
         if config.wrath_width:
-            widen = wrath_warning(state)
+            stance = threatened_stance(state)
+            widen = stance is not None and stance in (2, config.extra_stance)
             self.width = config.wrath_width if widen else config.width
             self.carry_width = max(1, self.width // 2)
             self.wide_calls += int(widen)

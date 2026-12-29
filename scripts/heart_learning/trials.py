@@ -9,7 +9,7 @@ import torch
 
 from stsbot.a20.heart_value import Search, ValueModel
 
-from . import battles, teacher
+from . import battles, stances, teacher
 from .files import Elapsed, digest, read, write
 from .fit import compare_targets, encode, fit
 from .metrics import relative_to, summarize
@@ -245,14 +245,18 @@ def next_experiment(root, pool, train, dev, history, used, batch, character):
         follow = extend_survivors(parent, extended)
         if follow:
             return follow
-    target = warning_target(history, character)
+    extra = stances.target(history, character)
+    target = extra or warning_target(history, character)
     if target:
         folder = directory(root, target["round"])
         rows = read(folder / "development.jsonl.gz")
         if [r["seed"] for r in rows] != list(dev) or digest(rows) != target["development"]:
             raise ValueError("Changed development cohort for loss diagnosis")
         jobs = [(dev[r["seed"]]["source"], r["arms"][1]) for r in rows]
-        proposal = widen_on_warning(target, pool.map(battles.warning_history, jobs))
+        if extra:
+            proposal = stances.propose(target, pool.map(battles.stance_history, jobs))
+        else:
+            proposal = widen_on_warning(target, pool.map(battles.warning_history, jobs))
         if proposal:
             return proposal
     source = split_source(history, character)
@@ -312,8 +316,8 @@ def check_development(pairs, dev, incumbent, *, prefix=False):
         raise ValueError("Development prefix changed")
 
 
-def public_scores(root, folder, pool, dev, incumbent, history, record, timer):
-    """When a sparse panel grows, infer the old policy only on new entrances."""
+def public_scores(root, folder, pool, dev, incumbent, history, record, timer, *, proposal=None):
+    """Evaluate only new or affected development games. Release panels never use this cache."""
     ref = reuse_source(history, digest(record))
     pairs = []
     reuse = {}
@@ -326,12 +330,20 @@ def public_scores(root, folder, pool, dev, incumbent, history, record, timer):
         if len(pairs) == len(dev):
             return pairs, {"reused_from": ref["round"]}
         reuse["extended_from"] = ref["round"]
-    remaining = list(dev)[len(pairs) :]
+    retained = {r["seed"]: r for r in pairs}
+    if proposal and "stance_coverage" in proposal:
+        if ref is not None:
+            raise ValueError("Duplicate stance experiment")
+        retained, reuse["unchanged_games"] = stances.reusable(root, proposal, record, history)
+        if retained.keys() - dev.keys():
+            raise ValueError("Different development coverage")
+    remaining = [s for s in dev if s not in retained]
     jobs = [(dev[s]["source"], [record]) for s in remaining]
     scores = cached(pool, battles.compare, jobs, folder / "public", timer=timer)
     if [r["seed"] for r in scores] != remaining or any(len(r["arms"]) != 1 for r in scores):
         raise ValueError("Development cohort changed")
-    pairs.extend(dict(r, arms=[incumbent[r["seed"]], r["arms"][0]]) for r in scores)
+    retained.update({r["seed"]: dict(r, arms=[incumbent[r["seed"]], r["arms"][0]]) for r in scores})
+    pairs = [retained[s] for s in dev]
     check_development(pairs, dev, incumbent)
     return pairs, reuse
 
@@ -476,7 +488,9 @@ def run_trial(
         print("training choices", transfer["choice_stats"], flush=True)
     print("fit", index, training, flush=True)
     development = Elapsed(folder / "development-time.json")
-    pairs, reuse = public_scores(root, folder, pool, dev, incumbent, history, record, development)
+    pairs, reuse = public_scores(
+        root, folder, pool, dev, incumbent, history, record, development, proposal=proposal
+    )
     write(folder / "development.jsonl.gz", pairs)
     report = summarize(pairs)
     previous = leader(history)
@@ -497,7 +511,11 @@ def run_trial(
         "training": training,
         **teacher_counts(rows),
         "search_seconds": search_seconds,
-        **({"diagnosis_seconds": diagnosis_seconds} if proposal.get("split_values") else {}),
+        **(
+            {"diagnosis_seconds": diagnosis_seconds}
+            if proposal.get("split_values") or "stance_coverage" in proposal
+            else {}
+        ),
         "fit_seconds": fit_seconds,
         "development_seconds": development.checkpoint(done=True),
         "dev": report,

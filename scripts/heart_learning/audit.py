@@ -9,7 +9,7 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from stsbot.a20.heart_value import ValueModel
 
-from . import battles, cohorts, controls, interventions, panels, release, teacher, trials
+from . import battles, cohorts, controls, interventions, panels, release, stances, teacher, trials
 from .files import digest, read, serialize
 from .fit import encode, fit
 from .metrics import summarize
@@ -267,6 +267,14 @@ def audit_study(pool, root, train, dev, character, reinfer):
             key = "reused_from" if len(earlier) == len(pairs) else "extended_from"
             if reuse != {key: ref["round"]} or pairs[: len(earlier)] != earlier:
                 raise ValueError("Development prefix changed")
+        if "stance_coverage" in proposal:
+            retained, costs = stances.reusable(root, proposal, record, history)
+            if costs != result.get("unchanged_games") or any(
+                row != retained.get(row["seed"], row) for row in pairs
+            ):
+                raise ValueError("Different unchanged development games")
+        elif "unchanged_games" in result:
+            raise ValueError("Unexpected partial development reuse")
         tasks = [(train[r["seed"]]["source"], r) for r in rows]
         if sum(pool.map(check_teacher, tasks)) != result["labels"]:
             raise ValueError("Different number of comparisons")

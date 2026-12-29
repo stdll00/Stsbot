@@ -171,6 +171,11 @@ def study(root, through, development_starts=None):
                 "model": result["model"],
                 **({"reused_from": result["reused_from"]} if "reused_from" in result else {}),
                 **({"extended_from": result["extended_from"]} if "extended_from" in result else {}),
+                **(
+                    {"unchanged_games": result["unchanged_games"]}
+                    if "unchanged_games" in result
+                    else {}
+                ),
                 **extension,
                 "question": result["proposal"]["question"],
                 **({"supply": refill(folder / "supply")} if "supply" in result["proposal"] else {}),

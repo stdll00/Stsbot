@@ -11,7 +11,7 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_archive import trace
 from stsbot.a20 import heart
 from stsbot.a20.environment import Runs, config_for
-from stsbot.a20.heart_value import HeartPlayer, ValueModel, wrath_warning
+from stsbot.a20.heart_value import HeartPlayer, ValueModel, threatened_stance
 from stsbot.a20.review import restore, snapshot
 
 TEACHER = Path("runs/a20/teacher")
@@ -106,20 +106,26 @@ def setup(character="watcher"):
     battles = Battles(character)
 
 
-def warning_history(job):
-    """Replay a development arm and count visible warnings before each action."""
+def stance_history(job):
+    """Count only warnings visible to the player, including at the final decision."""
     source, arm = job
     state, _ = battles.entrance(source)
     moves = arm["moves"]
     if not moves:
         raise ValueError("Missing decisions during loss diagnosis")
-    warnings = 0
+    warnings = [0, 0, 0, 0]
     for i, move in enumerate(moves, 1):
-        warning = wrath_warning(state.observation()["scalars"][0])
-        warnings += int(warning)
+        warning = threatened_stance(state.observation()["scalars"][0])
+        if warning is not None:
+            warnings[warning] += 1
         if bool(state.step(move)) != (i == len(moves)):
             raise ValueError("Different terminal action during loss diagnosis")
     return bool(arm["stats"]["win"]), len(moves), warnings, warning
+
+
+def warning_history(job):
+    won, calls, warnings, last = stance_history(job)
+    return won, calls, warnings[2], last == 2
 
 
 def compare(job):

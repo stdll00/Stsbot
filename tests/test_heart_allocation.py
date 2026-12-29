@@ -83,6 +83,12 @@ def test_extension_charges_only_the_new_starts_and_decisions(tmp_path):
     assert second["development_extension_seconds"] == 20
     assert second["seconds"] == 30 and second["gain_per_start_hour"] == 0.3
     assert third["seconds"] == 30 and "development_extension_seconds" not in third
+    path = tmp_path / "study/rounds/002/result.json"
+    unchanged = {"round": 1, "entrances": 1, "calls": 50, "nodes": 1500, "inference_seconds": 17}
+    write(path, dict(read(path), unchanged_games=unchanged, diagnosis_seconds=1.5))
+    partial = allocation.feedback(tmp_path, "silent", 3)
+    assert partial["seconds"] == 14.5
+    assert partial["candidate_nodes"] == 1500 and partial["candidate_calls"] == 85
 
 
 def test_four_character_campaign_resumes_frozen_allocation_and_skips_completed_studies(

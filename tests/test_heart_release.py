@@ -11,6 +11,7 @@ from scripts.heart_learning import (
     ledger,
     panels,
     release,
+    stances,
     summary,
     trials,
 )
@@ -627,6 +628,68 @@ def test_pending_record_retains_development_without_declaring_a_promotion(tmp_pa
     with pytest.raises(ValueError, match="drop published"):
         ledger.export(fresh, "watcher")
     assert ledger.check(ledger.RECORDS / "watcher") == ledger.manifest(root)
+
+
+def test_visible_warning_reuses_only_unaffected_games_of_an_otherwise_identical_model(tmp_path):
+    search = Search(wrath_width=24)
+    model = ValueModel("watcher", PRIOR, search).export()
+    pairs = [pair(41, False, False), pair(42, False, False), pair(43, False, True)]
+    folder = directory(tmp_path, 0)
+    write(folder / "development.jsonl.gz", pairs)
+    write(folder / "model.json", model)
+    parent = {
+        "round": 0,
+        "proposal": {"search": search.export(), "penalty": 1.0},
+        "incremental_kills": 1,
+        "model": digest(model),
+        "development": digest(pairs),
+        "dev": summarize(pairs),
+    }
+    assert not stances.target([parent], "watcher")
+    latest = dict(parent, proposal={"search": search.export()})
+    history = [parent, dict(parent, proposal={"study_penalty": True}), latest]
+    assert stances.target(history, "watcher") == parent
+    assert not stances.target(history, "silent")
+    lost = (False, 9, [0, 1, 2, 0], 2)
+    new = (False, 9, [2, 0, 4, 0], 0)
+    won = (True, 9, [0, 1, 2, 0], 1)
+    assert stances.propose(parent, [lost, lost, won]) is None
+    assert stances.propose(parent, [new, new]) is None
+    proposal = stances.propose(parent, [lost, new, won])
+    assert proposal["search"]["extra_stance"] == 0
+    assert proposal["stance_coverage"]["affected"] == [1]
+    assert not stances.target([*history, {"proposal": proposal}], "watcher")
+    updated = dict(model, search=proposal["search"])
+    with pytest.raises(ValueError, match="other changes"):
+        stances.reusable(tmp_path, proposal, dict(updated, weights={}), history)
+    dev = {r["seed"]: {"source": {"seed": r["seed"], "index": r["index"]}} for r in pairs}
+    incumbent = {r["seed"]: r["arms"][0] for r in pairs}
+    fresh = pair(42, False, True)
+
+    class Inline:
+        def map(self, function, jobs):
+            assert jobs == [(dev["42"]["source"], [updated])]
+            return iter([dict(fresh, arms=[fresh["arms"][1]])])
+
+    records, costs = trials.public_scores(
+        tmp_path,
+        directory(tmp_path, 3),
+        Inline(),
+        dev,
+        incumbent,
+        [parent],
+        updated,
+        None,
+        proposal=proposal,
+    )
+    assert records == [pairs[0], fresh, pairs[2]]
+    assert costs["unchanged_games"] == {
+        "round": 0,
+        "entrances": 2,
+        "calls": 18,
+        "nodes": 400,
+        "inference_seconds": 0.24,
+    }
 
 
 def test_untrained_comparison_uses_the_same_cases_in_order():

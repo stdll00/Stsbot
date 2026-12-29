@@ -59,6 +59,12 @@ def feedback(root, character, cycle):
             calls += arm["calls"]
             # Parallel inference sums are more comparable between worker counts.
             seconds = arm["inference_seconds"]
+            if "unchanged_games" in result:
+                reused = result["unchanged_games"]
+                nodes -= reused["nodes"]
+                calls -= reused["calls"]
+                if seconds is not None:
+                    seconds -= reused["inference_seconds"]
             if "extended_from" in result:
                 prior = root / f"study/rounds/{result['extended_from']:03d}/result.json"
                 previous = read(prior)["dev"]["candidate"]

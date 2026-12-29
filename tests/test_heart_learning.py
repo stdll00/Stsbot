@@ -695,6 +695,20 @@ def test_two_rankings_train_on_disjoint_fights_and_must_both_improve():
     assert separate_targets(history, source, scores) is None
 
 
+def test_shared_weights_use_only_training_pairs_and_reproduce_the_negative_result():
+    from scripts.heart_learning.transfer import report
+
+    result = report()
+    assert read(FROZEN.parent.parent / "transfer.json") == result
+    silent = result["silent"]["combined"]
+    defect = result["defect"]["starts"]
+    assert len(silent["prior"]["fights"]) == 3
+    assert len(defect["prior"]["fights"]) == 2
+    for name in ("watcher", "ironclad", "average"):
+        assert silent[name]["accuracy"] < silent["prior"]["accuracy"]
+        assert defect[name]["accuracy"] == defect["prior"]["accuracy"]
+
+
 def test_regularization_requires_consistent_gain_across_fights_and_unchanged_search():
     from scripts.heart_learning.fit import compare_penalties
     from scripts.heart_learning.research import regularization_trial
@@ -1051,6 +1065,20 @@ def test_wrath_search_budget_is_recomputed_from_the_current_public_screen(monkey
         state[0, s[name]] = old
     assert beam.choose() == (24, 12)
     assert beam.wide_calls == 2
+    for option in (False, -1, 2, 4):
+        with pytest.raises(ValueError, match="budget"):
+            Search(wrath_width=24, extra_stance=option)
+    with pytest.raises(ValueError, match="budget"):
+        Search(extra_stance=0)
+    neutral = ValueModel("watcher", PRIOR, Search(wrath_width=24, extra_stance=0))
+    updated = LearnedBeam(game, ValueModel.load(neutral.export()))
+    state[0, s["stance"]] = 0
+    assert beam.choose() == (12, 6) and updated.choose() == (24, 12)
+    state[0, s["runic_dome"]] = 1
+    assert updated.choose() == (12, 6)
+    state[0, s["runic_dome"]] = 0
+    state[0, s["stance"]] = 2
+    assert updated.choose() == (24, 12)
 
 
 def test_runic_dome_never_triggers_the_wrath_budget_on_a_recorded_loss(case):
