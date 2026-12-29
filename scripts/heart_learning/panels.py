@@ -73,8 +73,18 @@ def reserve(seen, group):
         seen.add(value)
 
 
+def check_reserved(fresh):
+    """Exclude earlier evaluation games even if a new training stream clears its flag."""
+    if not fresh:
+        return
+    for master, size in RESERVED.items():
+        if any(int(eval_seed(master, i)) & (EVAL_BIT - 1) in fresh for i in range(size)):
+            raise ValueError("Overlap with reserved evaluation")
+
+
 def check_splits(character, training, development, plans, *, historical=True, additions=()):
     seen = set()
+    held = set()
     if historical and character == "watcher":
         reserve(seen, training)
         old = read(PLAN)
@@ -94,10 +104,10 @@ def check_splits(character, training, development, plans, *, historical=True, ad
             elif not set(map(int, present)) <= set(group):
                 raise ValueError("Unregistered development seed")
             reserve(seen, group)
+            held.update(s & (EVAL_BIT - 1) for s in group)
     else:
         reserve(seen, training)
         reserve(seen, development)
-    held = set()
     for spec in additions:
         if spec["split"] != "train" or spec["character"] != character:
             raise ValueError("Incorrect additional training stream")
@@ -113,9 +123,7 @@ def check_splits(character, training, development, plans, *, historical=True, ad
             reserve(seen, group)
             held.update(s & (EVAL_BIT - 1) for s in group)
     if historical:
-        for master, size in RESERVED.items():
-            if any(int(eval_seed(master, i)) & (EVAL_BIT - 1) in held for i in range(size)):
-                raise ValueError("Overlap with reserved evaluation")
+        check_reserved(held)
 
 
 @torch.inference_mode()

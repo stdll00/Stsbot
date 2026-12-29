@@ -61,6 +61,13 @@ def test_replay_alone_is_not_proof_of_a_public_continuation():
     assert checked["single"]["moves"] == row["single"]["moves"]
     assert checked["labels"] == row["labels"] and checked["single"]["win"]
     assert audit.check_intervention((source, checked, parent)) == row["seed"]
+    (task,) = teacher.action_jobs(
+        {row["seed"]: {"source": source}}, [checked], {"verified_actions": True}
+    )
+    choice = teacher.compare_choices((*task, parent, parent))
+    assert choice["arms"][0] == choice["arms"][1]
+    assert choice["arms"][0]["action"] == choice["label"]["actions"][0]
+    assert teacher.choice_stats([choice])["parent"]["took_alternative"] == 0
     row["single"]["moves"].pop()
     with pytest.raises(ValueError, match="public continuation"):
         audit.check_intervention((source, row, parent))

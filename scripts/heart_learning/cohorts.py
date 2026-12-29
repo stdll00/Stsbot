@@ -137,12 +137,14 @@ def load(root, character, workers, device, *, readonly=False):
     specs = {role: panels.plan(character, role) for role in ("train", "dev")}
     history = list(saved(character))
     seen = set()
+    for spec in specs.values():
+        panels.reserve(seen, panels.seeds(spec))
+    panels.check_reserved(seen)
     panels.reserve(seen, (s["seed"] for s in history))
     result = []
     with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
         for split, operation in (("train", harvest), ("dev", reference)):
             spec = specs[split]
-            panels.reserve(seen, panels.seeds(spec))
             folder = root / split
             if readonly or (folder / "cohort.json").exists():
                 cases, stats = panels.inspect(folder, spec)

@@ -69,6 +69,17 @@ def test_streams_check_actual_seed_aliases_and_repeat_panels():
     assert panels.plan("watcher", "final", 2)["master"] != spec["final"]["master"]
 
 
+def test_new_character_training_keeps_reserved_evaluations_out(monkeypatch):
+    specs = {k: panels.plan("ironclad", k) for k in ("train", "dev")}
+    monkeypatch.setattr(panels, "RESERVED", {int(specs["dev"]["master"]): 1})
+    with pytest.raises(ValueError, match="reserved evaluation"):
+        panels.check_splits("ironclad", [], [], [])
+    seen = set()
+    panels.reserve(seen, [panels.seeds(specs["dev"])[0] ^ EVAL_BIT])
+    with pytest.raises(ValueError, match="reserved evaluation"):
+        panels.check_reserved(seen)
+
+
 def test_unfiltered_neow_counts_and_resume(tmp_path, monkeypatch):
     spec = dict(panels.plan("watcher", "validation"), n=6, block=4)
     generated = []

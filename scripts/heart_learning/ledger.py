@@ -57,6 +57,8 @@ def evidence(root):
             yield folder / "actions.jsonl.gz"
         if "endings" in result:
             yield folder / "endings.jsonl.gz"
+        if "choices" in result:
+            yield folder / "choices.jsonl.gz"
         if "supply" in read(folder / "proposal.json"):
             for name in (*PANEL_FILES, "reference.jsonl.gz"):
                 yield folder / "supply" / name

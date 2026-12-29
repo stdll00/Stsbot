@@ -7,9 +7,17 @@ import numpy as np
 from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from scripts.watcher_recorded_lines import RecordedLines
-from stsbot.a20.heart_action import move_features
-from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueModel, features
-from stsbot.a20.review import describe, restore
+from stsbot.a20.heart_action import move_features, preference
+from stsbot.a20.heart_value import (
+    PRIOR,
+    TABLES,
+    HeartPlayer,
+    LearnedBeam,
+    Search,
+    ValueModel,
+    features,
+)
+from stsbot.a20.review import describe, restore, snapshot
 
 from . import battles
 
@@ -136,6 +144,63 @@ def action_jobs(train, evidence, proposal):
             row = dict(row, labels=[first])
         jobs.append((train[row["seed"]]["source"], row))
     return jobs
+
+
+def compare_choices(job):
+    """Measure action transfer at a forced training prefix, separately from live wins."""
+    source, row, parent, candidate = job
+    (label,) = row["labels"]
+    step = label["step"] - 1
+    prior, alternative = label["actions"]
+    loss = row["losses"][0]
+    if (
+        row["seed"] != source["seed"]
+        or not row["single"]["win"]
+        or loss[step] != prior
+        or row["single"]["moves"][: step + 1] != [*loss[:step], alternative]
+    ):
+        raise ValueError("Expected a verified substitution")
+    player = battles.battles
+    entry, _ = player.entrance(source)
+    state = branch(entry, loss, step)
+    arms = []
+    for record in (parent, candidate):
+        restore(player.game, state)
+        obs = snapshot(player.game)
+        model = ValueModel.load(record)
+        policy = HeartPlayer(player.game, player.base, model)
+        action = policy(obs, int(obs["scalars"][player.s["decision_kind"]]))
+        if not obs["mask"][action] or player.game.env.pool_live:
+            raise ValueError("Invalid public choice at the training fork")
+        turn = int(obs["scalars"][player.s["turn"]])
+        active = model.middle if model.middle and 4 <= turn <= 6 else model
+        weights = active.actions or {}
+        gap = preference(obs, alternative, weights) - preference(obs, prior, weights)
+        arms.append(
+            {
+                "action": int(action),
+                "choice": describe(obs, action),
+                "took_alternative": action == alternative,
+                "preference_gap": round(float(gap), 9),
+                "nodes": policy.nodes,
+            }
+        )
+    return {"seed": row["seed"], "label": label, "arms": arms}
+
+
+def choice_stats(rows):
+    """A higher learned score need not change the move selected after public search."""
+    return {
+        "examples": len(rows),
+        **{
+            name: {
+                "preferred_alternative": sum(r["arms"][i]["preference_gap"] > 0 for r in rows),
+                "took_alternative": sum(r["arms"][i]["took_alternative"] for r in rows),
+                "nodes": sum(r["arms"][i]["nodes"] for r in rows),
+            }
+            for i, name in enumerate(("parent", "candidate"))
+        },
+    }
 
 
 def archive_example(case):

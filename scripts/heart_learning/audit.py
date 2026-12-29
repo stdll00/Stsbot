@@ -104,16 +104,18 @@ def audit_study(pool, root, train, dev, character, reinfer):
             or read(folder / "proposal.json") != proposal
             or result["model"] != digest(record)
             or result["teacher"] != digest(rows)
+            or any(result[k] != v for k, v in trials.teacher_counts(rows).items())
             or result["development"] != digest(pairs)
             or [r["seed"] for r in rows] != expected
             or [r["seed"] for r in pairs] != list(dev)
             or any(r["arms"][0] != dev[r["seed"]]["reference"] for r in pairs)
             or result["dev"] != summarize(pairs)
             or result["reason"] != verdict(result["dev"])
-            or (folder / "lesson.json").exists()
-            and read(folder / "lesson.json") != trials.review(root, history, result)
         ):
             raise ValueError("Development artifact mismatch")
+        lesson = trials.review(root, history, result)
+        if result["incremental_kills"] != lesson["net"] or read(folder / "lesson.json") != lesson:
+            raise ValueError("Inconsistent development lesson")
         tasks = [(train[r["seed"]]["source"], r) for r in rows]
         if sum(pool.map(check_teacher, tasks)) != result["labels"]:
             raise ValueError("Different number of comparisons")
@@ -146,6 +148,15 @@ def audit_study(pool, root, train, dev, character, reinfer):
             forks = list(pool.map(teacher.action_pairs, jobs))
             if forks != read(folder / "actions.jsonl.gz") or result["actions"] != digest(forks):
                 raise ValueError("Different public action features")
+            if proposal.get("confirm"):
+                checks = [(source, row, data, record) for source, row in jobs]
+                choices = list(pool.map(teacher.compare_choices, checks))
+                if (
+                    choices != read(folder / "choices.jsonl.gz")
+                    or result["choices"] != digest(choices)
+                    or result["choice_stats"] != teacher.choice_stats(choices)
+                ):
+                    raise ValueError("Different action transfer at the training forks")
         learned, stats = fit(
             evidence + endings,
             character,
@@ -202,6 +213,12 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
         registry = read(root / "registry.json") if (root / "registry.json").is_file() else None
         completed = registry["cycle"] if registry else 0
         pending = (root / "cycles" / f"{completed + 1:03d}" / "selection.json").is_file()
+        if completed or pending:
+            study = read(root / "study/experiment.json")
+            if read(root / "campaign.json") != {
+                k: study[k] for k in ("character", "batch", "train", "dev")
+            }:
+                raise ValueError("Different campaign and study inputs")
         plans = []
         through = 0
         active = None

@@ -81,6 +81,18 @@ def learns_endings(proposal):
     return proposal.get("endings") and not proposal.get("fixed_state_weights")
 
 
+def teacher_counts(rows):
+    return {
+        "discoveries": sum(
+            r["method"] == "counterfactual" and "recorded" in r["wins"] for r in rows
+        ),
+        "single_changes": sum(bool(r.get("single") and r["single"]["win"]) for r in rows),
+        "labels": sum(len(r["labels"]) for r in rows),
+        "new_pairs": sum(len(r["pairs"]) for r in rows),
+        "offline_nodes": sum(a["nodes"] for r in rows for a in r.get("attempts", [])),
+    }
+
+
 def review(root, history, result):
     previous = leader(history)
     control = prior = None
@@ -126,6 +138,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         endings = cached(pool, teacher.ending_pairs, jobs, root / "endings")
         commit(folder / "endings.jsonl.gz", endings)
     forks = None
+    tasks = []
     if learns_actions(proposal):
         tasks = teacher.action_jobs(train, evidence, proposal)
         forks = cached(pool, teacher.action_pairs, tasks, root / "forks")
@@ -146,6 +159,18 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     fit_seconds = time.perf_counter() - start
     record = model.export()
     commit(folder / "model.json", record)
+    transfer = {}
+    if proposal.get("confirm"):
+        started = time.perf_counter()
+        jobs = [(source, row, parent, record) for source, row in tasks]
+        choices = cached(pool, teacher.compare_choices, jobs, folder / "choices", group=4)
+        commit(folder / "choices.jsonl.gz", choices)
+        transfer = {
+            "choices": digest(choices),
+            "choice_stats": teacher.choice_stats(choices),
+            "choice_seconds": round(time.perf_counter() - started, 6),
+        }
+        print("training choices", transfer["choice_stats"], flush=True)
     print("fit", index, training, flush=True)
     start = time.perf_counter()
     reuse = next((r["round"] for r in history if r["model"] == digest(record)), None)
@@ -165,6 +190,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         "proposal": proposal,
         "model": digest(record),
         "teacher": digest(rows),
+        **transfer,
         **({"reused_from": reuse} if reuse is not None else {}),
         **({"actions": digest(forks)} if forks is not None else {}),
         **(
@@ -174,13 +200,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         ),
         "development": digest(pairs),
         "training": training,
-        "discoveries": sum(
-            r["method"] == "counterfactual" and "recorded" in r["wins"] for r in rows
-        ),
-        "single_changes": sum(bool(r.get("single") and r["single"]["win"]) for r in rows),
-        "labels": sum(len(r["labels"]) for r in rows),
-        "new_pairs": sum(len(r["pairs"]) for r in rows),
-        "offline_nodes": sum(a["nodes"] for r in rows for a in r.get("attempts", [])),
+        **teacher_counts(rows),
         "search_seconds": round(search_seconds, 6),
         "fit_seconds": round(fit_seconds, 6),
         "development_seconds": round(time.perf_counter() - start, 6),
@@ -256,8 +276,13 @@ def run(
                 if (
                     result["proposal"] != proposal
                     or result["teacher"] != digest(rows)
+                    or any(result[k] != v for k, v in teacher_counts(rows).items())
                     or result["model"] != digest(read(folder / "model.json"))
                     or result["development"] != digest(read(folder / "development.jsonl.gz"))
+                    or (
+                        proposal.get("confirm")
+                        and result["choices"] != digest(read(folder / "choices.jsonl.gz"))
+                    )
                     or (
                         learns_endings(proposal)
                         and result["endings"] != digest(read(folder / "endings.jsonl.gz"))
