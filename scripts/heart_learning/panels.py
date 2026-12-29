@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 import torch
-from sts_env import EVAL_BIT, eval_seed
+from sts_env import EVAL_BIT, eval_seed, train_seed
 
 from scripts.model_versions import MODELS
 from scripts.seed_audit import RESERVED, read_rows
@@ -37,6 +37,7 @@ def plan(character, split, attempt=1):
         "character": character,
         "ascension": 20,
         "split": split,
+        **({"seed_stream": "train"} if split == "train" else {}),
         "master": str(master),
         "n": sizes[SPLITS.index(split)],
         "block": 16 if character == "ironclad" else 8192,
@@ -55,7 +56,12 @@ def seeds(spec):
     model = MODELS[spec["character"]]
     if hashlib.sha256(model.read_bytes()).hexdigest() != spec["model_sha256"]:
         raise ValueError("Different pre-Heart model")
-    return [int(eval_seed(int(spec["master"]), i)) for i in range(spec["n"])]
+    master = int(spec["master"])
+    if spec.get("split") == "train":
+        if spec.get("seed_stream") != "train":
+            raise ValueError("Unmarked training stream")
+        return [int(train_seed(master, 0, i)) for i in range(spec["n"])]
+    return [int(eval_seed(master, i)) for i in range(spec["n"])]
 
 
 def reserve(seen, group):
@@ -118,7 +124,11 @@ def ironclad(spec, group, start):
     heart._init(battles.TEACHER, MODELS["ironclad"], "ironclad")
     for i, seed in enumerate(group, start):
         run = heart._run(
-            int(spec["master"]), i, "ironclad", lambda game: heart.for_game(game, "survival")
+            int(spec["master"]),
+            i,
+            "ironclad",
+            lambda game: heart.for_game(game, "survival"),
+            training=spec["split"] == "train",
         )
         if seed != run["game_seed"]:
             raise ValueError("Ironclad stream changed")

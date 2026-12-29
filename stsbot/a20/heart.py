@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import torch
-from sts_env import eval_seed, replay_games, vocab_names
+from sts_env import eval_seed, replay_games, train_seed, vocab_names
 
 from .backbone import Backbone
 from .characters import DEFAULT, PROFILES
@@ -76,8 +76,8 @@ def for_game(game, strategy):
     return SmallPolicy(game, model, strategy).single
 
 
-def run(seed, index, policy, character=DEFAULT):
-    return _run(seed, index, character, lambda _game: policy)
+def run(seed, index, policy, character=DEFAULT, *, training=False):
+    return _run(seed, index, character, lambda _game: policy, training=training)
 
 
 def terminal_result(game, slot, state, step):
@@ -98,8 +98,8 @@ def terminal_result(game, slot, state, step):
     return dict(**result, keys=key_count, last_encounter=last)
 
 
-def _run(seed, index, character, bind):
-    game_seed = int(eval_seed(seed, index))
+def _run(seed, index, character, bind, *, training=False):
+    game_seed = int(train_seed(seed, 0, index) if training else eval_seed(seed, index))
     game = Runs(1, seed, [game_seed], character)
     policy = bind(game)
     schema = game.schema
@@ -120,6 +120,7 @@ def _run(seed, index, character, bind):
             seed=seed,
             index=index,
             game_seed=game_seed,
+            **({"seed_stream": "train"} if training else {}),
             **terminal_result(game, 0, state, step),
             actions=actions,
         )
@@ -166,7 +167,11 @@ def evaluate(
 def replay(record):
     actions = iter(record["actions"])
     actual = run(
-        record["seed"], record["index"], lambda *_: next(actions, None), record["character"]
+        record["seed"],
+        record["index"],
+        lambda *_: next(actions, None),
+        record["character"],
+        training=record.get("seed_stream") == "train",
     )
     if any(actual[k] != record[k] for k in actual):
         raise ValueError(f"Replay mismatch at index {record['index']}")

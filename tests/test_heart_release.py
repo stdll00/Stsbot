@@ -1,12 +1,13 @@
 from collections import Counter
 
 import pytest
-from sts_env import EVAL_BIT
+from sts_env import EVAL_BIT, eval_seed, train_seed
 
 from scripts.heart_learning import cohorts, controls, ledger, panels, release, summary
 from scripts.heart_learning.files import digest, read, write
 from scripts.heart_learning.metrics import summarize
 from scripts.heart_learning.trials import cached, directory
+from stsbot.a20 import heart
 from stsbot.a20.heart_value import PRIOR, Search, ValueModel
 
 
@@ -28,6 +29,18 @@ def pair(seed, control, candidate):
     return {"seed": str(seed), "index": seed, "arms": [arm(control), arm(candidate)]}
 
 
+@pytest.mark.parametrize("training", [False, True])
+def test_training_and_evaluation_episode_queues_replay_their_own_stream(training):
+    def first(obs, screen):
+        return int(obs["mask"].argmax())
+
+    row = heart.run(9143841, 0, first, training=training)
+    expected = train_seed(9143841, 0, 0) if training else eval_seed(9143841, 0)
+    assert row["game_seed"] == int(expected)
+    assert ("seed_stream" in row) == training
+    assert heart.replay(row)["game_seed"] == row["game_seed"]
+
+
 def test_streams_check_actual_seed_aliases_and_repeat_panels():
     spec = {role: dict(panels.plan("watcher", role), n=4) for role in ("validation", "final")}
     cases = panels.seeds(spec["final"])
@@ -36,9 +49,15 @@ def test_streams_check_actual_seed_aliases_and_repeat_panels():
         panels.check_splits("watcher", [str(cases[-1] ^ EVAL_BIT)], [], [spec], historical=False)
     with pytest.raises(ValueError, match="Repeated"):
         panels.check_splits("watcher", [], [], [spec, spec], historical=False)
-    training = dict(spec["final"], split="train")
+    training = dict(panels.plan("watcher", "train", 2), n=4)
+    assert all(not s & EVAL_BIT for s in panels.seeds(training))
+    assert all(s & EVAL_BIT for s in cases)
     with pytest.raises(ValueError, match="Repeated"):
-        panels.check_splits("watcher", [], [], [spec], historical=False, additions=[training])
+        panels.check_splits(
+            "watcher", [], [], [spec], historical=False, additions=[training, training]
+        )
+    with pytest.raises(ValueError, match="Unmarked"):
+        panels.seeds(dict(spec["final"], split="train"))
     with pytest.raises(ValueError, match="training stream"):
         panels.check_splits("watcher", [], [], [], historical=False, additions=[spec["final"]])
     with pytest.raises(ValueError, match="role"):
