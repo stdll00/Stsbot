@@ -26,11 +26,14 @@
   最終評価で純増し、両側正確 McNemar 検定で第 k 回の有意水準
   `0.05 / (k * (k + 1))` 以下を満たし、行動の再生確認に成功した場合に限り、
   自律学習用の既定モデルを更新する。次回の判定には別のシードを使う。
+- 副次比較では候補の学習済みの重みだけを初期値に戻す。探索幅、先読みターン数、
+  仮の山札の数、候補の残し方は固定する。これで探索の変更と重みの学習を区別する。
+  副次比較は選抜・昇格・追加学習に使用しない。
 
 ## 保存戦で仮説を比較する
 
 ```sh
-uv run --locked python -m scripts.heart_learning develop --rounds 6 --workers 6
+uv run --locked python -m scripts.heart_learning develop --rounds 9 --workers 6
 uv run --locked pytest -q tests/test_heart_learning.py
 ```
 
@@ -50,10 +53,22 @@ uv run --locked pytest -q tests/test_heart_learning.py
 全手順で死亡が確認済みの戦闘は追加探索から除く。予算切れの戦闘は未解決のまま扱う。
 過去の教師を残して追加学習し、開発群の全戦を再び比較する。
 
+6回の学習の後、状態評価の重みを固定する比較を行う。まず手札の異なる候補を
+残す広い探索を試す。次に開発群で最もよかった設定を使い、分岐で勝った側が選んだ
+行動を学習する。同じ局面で合法だった2手を比べるので、そのターンに勝負が決まった
+分岐も使える。カードの種類、使用時のコスト、構えなどから学んだ選好を、上限を
+付けて探索の判断に加える。広い探索が首位なら仮の山札を減らして費用を比較する。
+その後は残っている学習用の敗戦から追加探索を続ける。
+
+開発中に探索幅24、仮の山札5通り、異なる手札を残す設定を試した。
+同じ設定をループの中でも再実行して再現を確認する。開発用の試行を独立した
+検証として数えない。
+
 ## 新規シードの比較まで自動実行する
 
 ```sh
-uv run --locked python -m scripts.heart_learning run --rounds 6 --cycles 1 --workers 6
+uv run --locked python -m scripts.heart_learning run --rounds 9 --cycles 1 --workers 6
+uv run --locked python -m scripts.heart_learning control --cycles 1 --workers 6
 uv run --locked python -m scripts.heart_learning verify --workers 6
 uv run --locked python -m scripts.heart_learning play --seed 3737616924613868908 --index 15532
 ```
@@ -74,6 +89,8 @@ uv run --locked python -m scripts.heart_learning play --seed 3737616924613868908
   上の例は既知の開発シード。既存のブラウザ版や `models/a20` は書き換えない。
 - `verify` は教師データの作り直し、重みの再学習、両方策の手順の再生、
   シード分離、採否の再計算を行う。`--reinfer` では両方策の推論も繰り返す。
+- `control` は採否が確定済みの回を指定し、開発群とその回で評価した群だけで
+  学習前の重みとの比較を行う。毎回の実行には必要ない。
 - `--character` で `watcher`、`silent`、`defect`、`ironclad` を選べる。
   ウォッチャー以外では各キャラクターの過去の手順に加え、学習・開発用にも
   新規のネオー開始を用意する。アイアンクラッドは `grouped.npz` と `survival`、

@@ -3,7 +3,7 @@ from copy import deepcopy
 import numpy as np
 import pytest
 
-from scripts.heart_learning import audit, battles, teacher
+from scripts.heart_learning import audit, battles, controls, teacher
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, summarize
@@ -90,10 +90,67 @@ def test_live_features_ignore_draw_order_and_replay_metadata(case):
         ValueModel.load({"version": 1, "weights": {"seed": 1}})
 
 
-def test_hidden_reshuffle_cannot_change_live_decision(case, monkeypatch):
+def test_actions_are_learned_at_the_public_fork_and_can_be_ablated(case):
+    from stsbot.a20.heart_action import move_features, preference
+
+    row = encode(teacher.archive_example(case))
+    forks = teacher.action_pairs((case["source"], row))
+    assert len(forks["pairs"]) == 1
+    parent, _ = fit([row], "watcher", Search())
+    search = Search(width=4, samples=2, advice=32, spread=True)
+    model, report = fit([], "watcher", search, parent=parent, fixed=True, forks=[forks])
+    assert np.array_equal(model.weights, parent.weights)
+    assert report["actions"]["loss"] < report["actions"]["initial_loss"]
+    assert ValueModel.load(model.export()).export() == model.export()
+    entry, _ = battles.battles.entrance(case["source"])
+    obs = {k: v[0].copy() for k, v in entry.observation().items()}
+    loss, win = row["labels"][0]["actions"]
+    assert preference(obs, win, model.actions) > preference(obs, loss, model.actions)
+    public = move_features(obs, win)
+    obs["cards"][10:] = 0
+    obs["seed"] = 42
+    assert move_features(obs, win) == public
+    control = ValueModel.load(controls.untrained(model.export()))
+    assert control.search == model.search and not control.actions
+    assert np.array_equal(control.weights, PRIOR)
+    row["labels"][0]["step"] = 2
+    with pytest.raises(ValueError, match="fork"):
+        teacher.action_pairs((case["source"], row))
+
+
+def test_frozen_state_and_action_comparisons_follow_the_development_history():
+    results = []
+    for i, draws in enumerate((3, 3, 5, 7, 9, 3)):
+        results.append(
+            {
+                "round": i,
+                "dev": {"net": i, "candidate": {"nodes": draws * 1000}},
+                "proposal": {"search": Search(samples=draws).export()},
+            }
+        )
+    wide = propose({}, results, set(), 5)
+    assert wide["fixed_state_weights"] and wide["parent"] == 2
+    assert wide["search"]["spread"] and not wide["seeds"]
+    results.append(
+        {"round": 6, "dev": {"net": 10, "candidate": {"nodes": 10000}}, "proposal": wide}
+    )
+    action = propose({}, results, set(), 5)
+    assert action["search"] == {**wide["search"], "advice": 32.0}
+    assert action["parent"] == 6
+    results.append(
+        {"round": 7, "dev": {"net": 3, "candidate": {"nodes": 9000}}, "proposal": action}
+    )
+    efficient = propose({}, results, set(), 5)
+    assert efficient["parent"] == 6 and efficient["search"]["samples"] == 3
+
+
+@pytest.mark.parametrize("action", [False, True])
+def test_hidden_reshuffle_cannot_change_live_decision(case, monkeypatch, action):
     game = battles.battles.game
     entry, _ = battles.battles.entrance(case["source"])
-    beam = LearnedBeam(game, ValueModel("watcher", PRIOR, Search(width=3, samples=2)))
+    search = Search(width=3, samples=2, advice=32 if action else 0, spread=action)
+    actions = {"verb/PLAY": 0.5} if action else None
+    beam = LearnedBeam(game, ValueModel("watcher", PRIOR, search, actions))
     roots = game.env.pool_roots
     samples = []
 

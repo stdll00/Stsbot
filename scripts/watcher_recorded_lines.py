@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from stsbot.a20.heart_beam import HeartBeam
+from stsbot.a20.heart_beam import HeartBeam, spread_order
 
 
 class RecordedLines:
@@ -24,6 +24,8 @@ class RecordedLines:
 
     @staticmethod
     def distinct(scores, keys, width):
+        if keys.ndim == 2:
+            return spread_order(scores, keys, width)
         order = np.argsort(-scores, kind="stable")
         _, indices = np.unique(keys[order], return_index=True)
         return order[np.sort(indices)[:width]]

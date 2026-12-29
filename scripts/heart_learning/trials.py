@@ -85,6 +85,11 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     if [r["seed"] for r in rows] != expected:
         raise ValueError("Teacher rows do not match selected training seeds")
     evidence.extend(rows)
+    forks = None
+    if proposal["search"].get("advice"):
+        tasks = [(train[r["seed"]]["source"], r) for r in evidence]
+        forks = cached(pool, teacher.action_pairs, tasks, root / "forks")
+        commit(folder / "actions.jsonl.gz", forks)
     search_seconds = time.perf_counter() - start
     start = time.perf_counter()
     model, training = fit(
@@ -94,6 +99,8 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         focus=proposal["focus"],
         penalty=proposal["penalty"],
         parent=ValueModel.load(parent) if parent else None,
+        forks=forks,
+        fixed=proposal.get("fixed_state_weights", False),
     )
     fit_seconds = time.perf_counter() - start
     record = model.export()
@@ -113,6 +120,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         "proposal": proposal,
         "model": digest(record),
         "teacher": digest(rows),
+        **({"actions": digest(forks)} if forks is not None else {}),
         "development": digest(pairs),
         "training": training,
         "discoveries": sum("recorded" in r["wins"] for r in rows),
@@ -167,6 +175,10 @@ def run(root: Path, train, dev, character, *, rounds, batch, workers, incumbent=
                     or result["teacher"] != digest(rows)
                     or result["model"] != digest(read(folder / "model.json"))
                     or result["development"] != digest(read(folder / "development.jsonl.gz"))
+                    or (
+                        proposal["search"].get("advice")
+                        and result["actions"] != digest(read(folder / "actions.jsonl.gz"))
+                    )
                 ):
                     raise ValueError("Completed experiment changed")
                 evidence.extend(rows)

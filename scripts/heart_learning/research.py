@@ -1,7 +1,7 @@
 """Use development losses and measured costs to choose the next experiment."""
 
 from collections import Counter
-from dataclasses import asdict
+from dataclasses import replace
 
 from stsbot.a20.heart_value import Search
 
@@ -52,16 +52,56 @@ def verdict(dev):
     return "no additional Heart kills"
 
 
+def controlled(history):
+    """Re-use public state weights to isolate a change in decision making."""
+    best = leader(history)
+    if not best:
+        return None
+    if len(history) == 6:
+        # Broaden the cheapest promising sampler. Do not multiply the most
+        # expensive existing budget by increasing both width and samples.
+        improved = [
+            r for r in history if r["dev"]["net"] > 0 and r["proposal"]["search"]["samples"] >= 5
+        ]
+        parent = min(improved, key=lambda r: r["dev"]["candidate"]["nodes"], default=best)
+        question = "Do diverse future hands and one more turn convert more wins?"
+        search = Search(
+            width=24, samples=5, depth=14, horizon=3, blend=0.5, pressure=0.3, spread=True
+        )
+    elif len(history) == 7:
+        parent = best
+        question = "Can a learned action preference improve the leader at the same search budget?"
+        search = replace(Search(**best["proposal"]["search"]), advice=32.0)
+    elif len(history) == 8 and best["proposal"]["search"].get("spread"):
+        parent = best
+        question = "Can fewer shuffles preserve the gains from diverse hands at lower cost?"
+        search = replace(Search(**best["proposal"]["search"]), samples=3)
+    else:
+        return None
+    return {
+        "question": question,
+        "parent": parent["round"],
+        "fixed_state_weights": True,
+        "focus": None,
+        "search": search.export(),
+        "penalty": 1.0,
+        "seeds": [],
+    }
+
+
 def propose(train, history, used, batch):
     """Prioritize recoverable losses. Never read validation/final cases here."""
     if not history:
         return {
             "question": "Can recorded wins improve the ranking of public combat states?",
             "focus": None,
-            "search": asdict(Search()),
+            "search": Search().export(),
             "penalty": 1.0,
             "seeds": [],
         }
+    comparison = controlled(history)
+    if comparison:
+        return comparison
     best = leader(history)
     dev = best["dev"]
     diag = diagnose(train)
@@ -127,7 +167,7 @@ def propose(train, history, used, batch):
         "focus": area,
         "priorities": priorities,
         "parent": best["round"],
-        "search": asdict(search),
+        "search": search.export(),
         "penalty": 3.0 if count % 2 == 0 else 1.0,
         "back": back,
         "width": 48 if multiplier < 1 else 72 if multiplier == 1 else 96,

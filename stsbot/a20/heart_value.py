@@ -5,7 +5,8 @@ from dataclasses import asdict, dataclass
 import numpy as np
 
 from .characters import PROFILES
-from .heart_beam import HEART, PLAYER, HeartBeam
+from .heart_action import advise
+from .heart_beam import HEART, PLAYER, HeartBeam, SpreadBeam, hand_buckets
 from .review import V
 from .spear import SpearSearch
 
@@ -133,6 +134,16 @@ class Search:
     depth: int = 12
     blend: float = 1.0
     pressure: float = 0.0
+    spread: bool = False
+    advice: float = 0.0
+
+    def export(self):
+        # Preserve the exact identity of recorded policies without these options.
+        values = asdict(self)
+        for key in ("spread", "advice"):
+            if not values[key]:
+                del values[key]
+        return values
 
     def __post_init__(self):
         if (
@@ -142,6 +153,8 @@ class Search:
             )
             or not 0 < self.blend <= 1
             or not 0 <= self.pressure <= 3
+            or type(self.spread) is not bool
+            or not 0 <= self.advice <= 60
         ):
             raise ValueError("Invalid public search budget")
 
@@ -151,19 +164,25 @@ class ValueModel:
     character: str
     weights: np.ndarray
     search: Search
+    actions: dict[str, float] | None = None
 
     def __post_init__(self):
         if self.character not in PROFILES:
             raise ValueError("Unknown character")
         if self.weights.shape != PRIOR.shape or not np.isfinite(self.weights).all():
             raise ValueError("Invalid Heart weights")
+        if (self.actions is not None) != bool(self.search.advice) or (
+            self.actions and not np.isfinite(list(self.actions.values())).all()
+        ):
+            raise ValueError("Inconsistent action preferences")
 
     def export(self):
         return {
             "version": 1,
             "character": self.character,
-            "search": asdict(self.search),
+            "search": self.search.export(),
             "weights": {k: float(v) for k, v in zip(FEATURES, self.weights, strict=True) if v},
+            **({"actions": self.actions} if self.actions is not None else {}),
         }
 
     @classmethod
@@ -171,7 +190,7 @@ class ValueModel:
         if record["version"] != 1 or not record["weights"].keys() <= set(FEATURES):
             raise ValueError("Unknown Heart model format")
         weights = np.array([record["weights"].get(k, 0) for k in FEATURES], dtype=float)
-        return cls(record["character"], weights, Search(**record["search"]))
+        return cls(record["character"], weights, Search(**record["search"]), record.get("actions"))
 
 
 class LearnedBeam(HeartBeam):
@@ -193,6 +212,24 @@ class LearnedBeam(HeartBeam):
         turn = int(self.game.observe()["scalars"][0, 9])
         self.turns = 4 - turn if turn <= 3 else self.model.search.horizon
         return super().choose()
+
+    def _bucket(self, out, value):
+        keys = super()._bucket(out, value)
+        return hand_buckets(out, keys) if self.model.search.spread else keys
+
+    def _prune(self, sample, scores, bucket, opening, *, carry):
+        if self.model.search.spread:
+            return SpreadBeam._prune(self, sample, scores, bucket, opening, carry=carry)
+        return super()._prune(sample, scores, bucket, opening, carry=carry)
+
+    def _select(self, best, legal):
+        if not self.model.actions:
+            return super()._select(best, legal)
+        regret = self._regrets(best, legal)
+        if regret is None:
+            return None
+        obs = {k: v[0] for k, v in self.game.observe().items()}
+        return advise(obs, legal, regret.mean(0), self.model.actions, self.model.search.advice)
 
     def _values(self, out):
         # HeartBeam adds these bonuses to carried boundaries itself. The learned

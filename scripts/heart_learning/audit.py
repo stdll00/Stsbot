@@ -9,7 +9,7 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from stsbot.a20.heart_value import ValueModel
 
-from . import battles, panels, release, teacher, trials
+from . import battles, controls, panels, release, teacher, trials
 from .files import digest, read, serialize
 from .fit import encode, fit
 from .metrics import summarize
@@ -87,6 +87,12 @@ def audit_study(pool, root, train, dev, character, reinfer):
         if history:
             data = read(trials.directory(root, proposal["parent"]) / "model.json")
             parent = ValueModel.load(data)
+        forks = None
+        if saved.search.advice:
+            jobs = [(train[r["seed"]]["source"], r) for r in evidence]
+            forks = list(pool.map(teacher.action_pairs, jobs))
+            if forks != read(folder / "actions.jsonl.gz") or result["actions"] != digest(forks):
+                raise ValueError("Different public action features")
         learned, stats = fit(
             evidence,
             character,
@@ -94,11 +100,22 @@ def audit_study(pool, root, train, dev, character, reinfer):
             focus=proposal["focus"],
             penalty=proposal["penalty"],
             parent=parent,
+            forks=forks,
+            fixed=proposal.get("fixed_state_weights", False),
         )
         if (
             not np.allclose(learned.weights, saved.weights, atol=1e-5)
             or stats["pairs"] != result["training"]["pairs"]
             or record["search"] != proposal["search"]
+            or learned.actions is not None
+            and (
+                saved.actions.keys() != learned.actions.keys()
+                or not np.allclose(
+                    [saved.actions[k] for k in learned.actions],
+                    list(learned.actions.values()),
+                    atol=1e-5,
+                )
+            )
         ):
             raise ValueError("Cannot reproduce the trained model")
         models = [None, record] if reinfer else None
@@ -142,6 +159,19 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
                 raise ValueError("Unexpected candidate selection")
             decision = release.checked_decision(root, folder, attempt, specs, active)
             active, through = decision["active"], decision["through"]
+            for split in ("development", "validation", "final"):
+                dest = folder / "controls" / split
+                if not (dest / "report.json").exists():
+                    continue
+                cases, paired, starts = controls.sources(root, folder, frozen, split, dev)
+                pairs, report = controls.check(dest, frozen, cases, paired, starts)
+                if read(dest / "report.json") != report:
+                    raise ValueError("Different untrained comparison")
+                model = frozen["models"][1]
+                models = [controls.untrained(model), model] if reinfer else None
+                jobs = [(s, r, models) for s, r in zip(cases, pairs, strict=True)]
+                checked = list(pool.map(check_battle, jobs))
+                print("verified control", attempt, split, len(checked), flush=True)
             for split, spec in specs.items():
                 if decision[split] == digest(None):
                     continue

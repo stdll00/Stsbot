@@ -7,6 +7,7 @@ import numpy as np
 from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from scripts.watcher_recorded_lines import RecordedLines
+from stsbot.a20.heart_action import move_features
 from stsbot.a20.heart_value import PRIOR, TABLES, LearnedBeam, Search, ValueModel, features
 from stsbot.a20.review import describe, restore
 
@@ -68,6 +69,38 @@ def labels(entry, won, lost):
                     if delta.any():
                         pairs.append((t, delta))
     return labels, pairs
+
+
+def action_pairs(job):
+    """Recreate the common prefix. Both choices must be legal on that same screen."""
+    source, row = job
+    if row["seed"] != source["seed"]:
+        raise ValueError("Mismatched intervention source")
+    pairs = []
+    if row["labels"]:
+        entry, _ = battles.battles.entrance(source)
+        for label in row["labels"]:
+            path = row["wins"][label["from"]]
+            i = label["step"] - 1
+            loss, win = label["actions"]
+            if (
+                i < 0
+                or path[i] != win
+                or not any(
+                    line[:i] == path[:i] and line[i] == loss
+                    for line in row["losses"]
+                    if len(line) > i
+                )
+            ):
+                raise ValueError("Unmatched fork")
+            state = branch(entry, path, i)
+            obs = {k: v[0] for k, v in state.observation().items()}
+            delta = move_features(obs, win)
+            for feature, value in move_features(obs, loss).items():
+                delta[feature] = delta.get(feature, 0.0) - value
+            if any(delta.values()):
+                pairs.append([label["turn"], {k: v for k, v in delta.items() if v}])
+    return {"seed": row["seed"], "pairs": pairs}
 
 
 def archive_example(case):

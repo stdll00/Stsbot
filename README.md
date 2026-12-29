@@ -38,7 +38,7 @@ python -m scripts.silent_ascent --game 4Z8883R2KZSYF --device cpu
 ブラウザ版の成績とは別に集計する。
 
 ```sh
-uv run --locked python -m scripts.heart_learning develop --rounds 6
+uv run --locked python -m scripts.heart_learning develop --rounds 9
 ```
 
 ## ウォッチャーの心臓戦に勝ち筋はあるか

@@ -12,7 +12,7 @@ from stsbot.a20.heart_value import HeartPlayer, ValueModel
 from stsbot.a20.teacher import prepare
 from stsbot.cli import positive, seed_value
 
-from . import audit, battles, cohorts, release, trials
+from . import audit, battles, cohorts, controls, release, trials
 from .files import digest, read, write
 
 
@@ -46,12 +46,12 @@ def play(root, character, seed, index):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["develop", "run", "play", "verify"])
+    parser.add_argument("action", choices=["develop", "run", "play", "verify", "control"])
     parser.add_argument("--reinfer", action="store_true", help="Also recompute every public move")
     parser.add_argument("--root", type=Path)
     parser.add_argument("--character", choices=tuple(PROFILES), default="watcher")
     parser.add_argument("--device", choices=("cpu", "cuda"))
-    parser.add_argument("--rounds", type=positive, default=6, help="Development rounds per cycle")
+    parser.add_argument("--rounds", type=positive, default=9, help="Development rounds per cycle")
     parser.add_argument("--cycles", type=positive, default=1, help="Cumulative target for run")
     parser.add_argument("--batch", type=positive, default=64, help="Training fights per search")
     parser.add_argument("--workers", type=positive, default=3)
@@ -73,6 +73,8 @@ def main():
         options = {"rounds": args.rounds, "batch": args.batch, "workers": args.workers}
         if args.action == "verify":
             audit.verify(root, character, train, dev, args.workers, reinfer=args.reinfer)
+        elif args.action == "control":
+            controls.evaluate(root, character, dev, args.cycles, args.workers)
         elif args.action == "develop":
             trials.run(root / "study", train, dev, character, **options)
         else:

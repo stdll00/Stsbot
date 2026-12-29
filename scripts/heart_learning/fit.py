@@ -41,12 +41,64 @@ def matrix(rows, focus):
     return x, weights
 
 
-def fit(rows, character, search, *, focus=None, penalty=1.0, parent=None):
+def fit_actions(forks, focus, penalty, parent):
+    """A separate logistic head for choices, including forks with no later shared turn."""
+    counts = Counter(row["seed"] for row in forks for _ in row["pairs"])
+    contrasts = [
+        (delta, (2.5 if phase(turn) == focus else 1) / counts[row["seed"]])
+        for row in forks
+        for turn, delta in row["pairs"]
+    ]
+    if not contrasts:
+        raise ValueError("No legal contrasting actions")
+    names = sorted({k for delta, _ in contrasts for k in delta})
+    x = torch.tensor([[d.get(k, 0.0) for k in names] for d, _ in contrasts], dtype=torch.float64)
+    w = torch.tensor([weight for _, weight in contrasts], dtype=torch.float64)
+    initial = (parent.actions if parent else None) or {}
+    beta = torch.nn.Parameter(
+        torch.tensor([initial.get(k, 0.0) for k in names], dtype=torch.float64)
+    )
+    optimizer = torch.optim.LBFGS(
+        [beta], max_iter=80, line_search_fn="strong_wolfe", tolerance_change=1e-10
+    )
+
+    def objective():
+        optimizer.zero_grad()
+        loss = w @ torch.nn.functional.softplus(-(x @ beta)) + penalty * beta.square().sum() / 2
+        loss.backward()
+        return loss
+
+    before = float(objective().detach())
+    optimizer.step(objective)
+    after = float(objective().detach())
+    if not 0 <= after <= before + 1e-8:
+        raise ValueError("Action preference fit did not converge")
+    return dict(zip(names, beta.detach().tolist(), strict=True)), {
+        "fights": len(counts),
+        "pairs": len(contrasts),
+        "features": len(names),
+        "initial_loss": round(before, 6),
+        "loss": round(after, 6),
+    }
+
+
+def fit(rows, character, search, *, focus=None, penalty=1.0, parent=None, forks=None, fixed=False):
     """Bradley-Terry preference likelihood, with a prior for rare features.
 
     Continue from the parent, retaining earlier examples so a newly discovered
     path cannot erase the evidence for earlier decisions.
     """
+    actions, extra = None, {}
+    if search.advice:
+        actions, extra["actions"] = fit_actions(forks or [], focus, penalty, parent)
+    if fixed:
+        if not parent or parent.character != character:
+            raise ValueError("Missing state evaluation for controlled comparison")
+        return ValueModel(character, parent.weights.copy(), search, actions), {
+            "fixed_state_weights": True,
+            "pairs": 0,
+            **extra,
+        }
     x, w = matrix(rows, focus)
     active = np.flatnonzero(x.any(0))
     features = torch.from_numpy(x[:, active] / 100)
@@ -73,8 +125,9 @@ def fit(rows, character, search, *, focus=None, penalty=1.0, parent=None):
         raise ValueError("Fitting did not converge")
     weights = initial.copy()
     weights[active] = (prior + scale * offset).detach().numpy()
-    model = ValueModel(character, weights, search)
+    model = ValueModel(character, weights, search, actions)
     return model, {
+        **extra,
         "fights": len({r["seed"] for r in rows if r["pairs"]}),
         "pairs": len(x),
         "features": len(active),
