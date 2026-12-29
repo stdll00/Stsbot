@@ -101,7 +101,7 @@ def replenish(
             raise ValueError("Training cohort changed")
         rows = read(reference_file)
     else:
-        cases, _ = panels.collect(path, spec, device)
+        cases, _ = panels.collect(path, spec, device, pool=pool)
         rows = trials.cached(pool, harvest, cases, path / "reference")
         write(reference_file, rows)
     if [r["source"] for r in rows] != cases:
@@ -151,7 +151,7 @@ def load(root, character, workers, device, *, readonly=False):
                 if read(folder / "cohort.json") != stats:
                     raise ValueError("Changed character cohort")
             else:
-                cases, _ = panels.collect(folder, spec, device)
+                cases, _ = panels.collect(folder, spec, device, pool=pool)
             if split == "train":
                 cases = [*history, *cases]
             path = folder / "reference.jsonl.gz"

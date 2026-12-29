@@ -44,6 +44,8 @@ def outcomes(report, *, development_starts=None):
             level: fraction(n, starts) for level, n in cohort["reached"].items()
         }
         summary["cohort_seconds"] = cohort["seconds"]
+        if "worker_seconds" in cohort:
+            summary["cohort_worker_seconds"] = cohort["worker_seconds"]
         summary["cohort_decisions"] = cohort["calls"]
     if report["starts"]:
         summary["delta_pp"] = report["delta_pp"]

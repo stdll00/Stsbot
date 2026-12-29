@@ -1,4 +1,5 @@
 from collections import Counter
+from concurrent.futures import Future
 
 import pytest
 from sts_env import EVAL_BIT, eval_seed, train_seed
@@ -115,6 +116,51 @@ def test_unfiltered_neow_counts_and_resume(tmp_path, monkeypatch):
     write(tmp_path / "runs.jsonl.gz", [])
     with pytest.raises(ValueError):
         panels.collect(tmp_path, spec, "cpu")
+
+
+def test_independent_ironclad_blocks_commit_out_of_order_and_resume(tmp_path, monkeypatch):
+    spec = dict(panels.plan("ironclad", "train"), n=5, block=2)
+    generated = []
+
+    def ironclad(spec, group, start):
+        generated.append(start)
+        assert group == panels.seeds(spec)[start : start + len(group)]
+        for i in range(start, start + len(group)):
+            yield {"index": i, "steps": i + 1, "floor": 1, "outcome": "DEATH"}
+
+    class Interrupted:
+        def submit(self, function, task):
+            future = Future()
+            if task[2] == 2:
+                future.set_exception(RuntimeError("interrupted"))
+            else:
+                future.set_result(function(task))
+            return future
+
+    monkeypatch.setattr(panels, "ironclad", ironclad)
+    monkeypatch.setattr(panels, "as_completed", reversed)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        panels.stage(tmp_path, spec, "cpu", pool=Interrupted())
+    saved = read(tmp_path / "elapsed.json")
+    assert not (tmp_path / "runs.jsonl.gz").exists()
+    generated.clear()
+    cases, costs = panels.collect(tmp_path, spec, "cpu")
+    assert generated == [0, 2]
+    assert [r["index"] for r in read(tmp_path / "runs.jsonl.gz")] == list(range(5))
+    assert cases == [] and costs["n"] == 5 and costs["calls"] == 15
+    assert (
+        costs["seconds"] >= saved["seconds"] and costs["worker_seconds"] >= saved["worker_seconds"]
+    )
+    assert panels.collect(tmp_path, spec, "cpu", pool=Interrupted()) == (cases, costs)
+    assert generated == [0, 2]
+
+
+def test_incomplete_ironclad_block_never_becomes_a_resume_point(tmp_path, monkeypatch):
+    spec = dict(panels.plan("ironclad", "dev"), n=2, block=2)
+    monkeypatch.setattr(panels, "ironclad", lambda *args: [{"index": 0}])
+    with pytest.raises(ValueError, match="Incomplete Neow"):
+        panels.stage(tmp_path, spec, "cpu")
+    assert not list(tmp_path.rglob("*.jsonl.gz"))
 
 
 @pytest.mark.parametrize(

@@ -3,6 +3,7 @@
 import hashlib
 import time
 from collections import Counter
+from concurrent.futures import as_completed
 from pathlib import Path
 
 import torch
@@ -154,10 +155,43 @@ def ironclad(spec, group, start):
         yield row
 
 
-def stage(folder, spec, device):
+def generate_block(job):
+    spec, device, start, group = job
+    begin = time.perf_counter()
+    character = spec["character"]
+    rows = (
+        ironclad(spec, group, start)
+        if character == "ironclad"
+        else generate(spec, device, group, start, character=character, model_path=MODELS[character])
+    )
+    rows = sorted(rows, key=lambda r: r["index"])
+    if [r["index"] for r in rows] != list(range(start, start + len(group))):
+        raise ValueError("Incomplete Neow block")
+    return start, rows, time.perf_counter() - begin
+
+
+def produce(jobs, pool):
+    if pool is None:
+        yield from map(generate_block, jobs)
+        return
+    # Each independent Ironclad game still has width and thread count one.
+    # Save finished blocks immediately even when an earlier game takes longer.
+    pending = [pool.submit(generate_block, job) for job in jobs]
+    try:
+        for future in as_completed(pending):
+            yield future.result()
+    finally:
+        for future in pending:
+            future.cancel()
+
+
+def stage(folder, spec, device, *, pool=None):
     """Save complete unselected batches without opening them for comparison."""
     if spec["character"] == "ironclad":
         device = "cpu"
+    else:
+        # GPU batches have a fixed shape and must not share a device across workers.
+        pool = None
     if (folder / "runs.jsonl.gz").exists() and not (folder / "plan.json").is_file():
         raise ValueError("Unbound panel data")
     commit(folder / "plan.json", {**spec, "device": device})
@@ -168,37 +202,33 @@ def stage(folder, spec, device):
     cache.mkdir(parents=True, exist_ok=True)
     if not destination.exists():
         torch.set_num_threads(1)
-        paths = []
-        elapsed = read(timing)["seconds"] if timing.exists() else 0
+        paths = {}
+        jobs = []
+        previous = read(timing) if timing.exists() else {"seconds": 0}
         for start in range(0, spec["n"], spec["block"]):
             path = cache / f"{start:06d}.jsonl.gz"
-            group = game_seeds[start : start + spec["block"]]
+            paths[start] = path
             if not path.exists():
-                begin = time.perf_counter()
-                character = spec["character"]
-                rows = (
-                    ironclad(spec, group, start)
-                    if character == "ironclad"
-                    else generate(
-                        spec,
-                        device,
-                        group,
-                        start,
-                        character=character,
-                        model_path=MODELS[character],
-                    )
-                )
-                save(sorted(rows, key=lambda r: r["index"]), path)
-                elapsed += time.perf_counter() - begin
-                write(timing, {"seconds": elapsed})
-                print(spec["split"], start + len(group), "/", spec["n"], flush=True)
-            paths.append(path)
-        save((r for path in paths for r in read_rows(path)), destination)
+                jobs.append((spec, device, start, game_seeds[start : start + spec["block"]]))
+        completed = spec["n"] - sum(len(job[-1]) for job in jobs)
+        worker_seconds = previous.get("worker_seconds", previous["seconds"])
+        begin = time.perf_counter()
+        for start, rows, cost in produce(jobs, pool):
+            save(rows, paths[start])
+            worker_seconds += cost
+            elapsed = previous["seconds"] + (time.perf_counter() - begin)
+            totals = {"seconds": elapsed}
+            if spec["character"] == "ironclad":
+                totals["worker_seconds"] = worker_seconds
+            write(timing, totals)
+            completed += len(rows)
+            print(spec["split"], completed, "/", spec["n"], flush=True)
+        save((r for path in paths.values() for r in read_rows(path)), destination)
 
 
-def collect(folder, spec, device):
+def collect(folder, spec, device, *, pool=None):
     """Resume by complete batches with the same seeds, model, batch shape and device."""
-    stage(folder, spec, device)
+    stage(folder, spec, device, pool=pool)
     cases, stats = inspect(folder, spec)
     commit(folder / "cohort.json", stats)
     return cases, stats
@@ -218,10 +248,12 @@ def inspect(folder, spec):
         calls += row["steps"]
     if sum(levels.values()) != spec["n"]:
         raise ValueError("Incomplete panel")
+    timing = read(folder / "elapsed.json")
     stats = {
         "n": spec["n"],
         "calls": calls,
-        "seconds": read(folder / "elapsed.json")["seconds"],
+        "seconds": timing["seconds"],
+        **({"worker_seconds": timing["worker_seconds"]} if "worker_seconds" in timing else {}),
         "reached": {
             str(k): sum(v for floor, v in levels.items() if floor >= k)
             for k in (17, 34, 50, 51, 55, 56)

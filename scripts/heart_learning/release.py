@@ -102,33 +102,36 @@ def replay_pairs(player, sources, pairs):
             replay(player.game, entry, arm["moves"], "release", arm["stats"], check_overflow=True)
 
 
-def measure(root, folder, frozen, split, workers, device):
-    spec = frozen["plans"][split]
-    character = spec["character"]
-    # The first campaign can collect the fixed common prefixes before selection.
-    cohort = (root if frozen["attempt"] == 1 else folder) / split
+def collect_prefix(cohort, spec, device, pool):
     # A separate producer can stage the common prefix in parallel with development.
     # Wait on its OS lock. If it exits early, collect resumes from complete blocks.
     waiting = False
     while True:
         try:
             with single_writer(cohort):
-                cases, costs = panels.collect(cohort, spec, device)
-            break
+                return panels.collect(cohort, spec, device, pool=pool)
         except Busy:
             if not waiting:
-                print("waiting for common prefix", split, flush=True)
+                print("waiting for common prefix", spec["split"], flush=True)
                 waiting = True
             time.sleep(20)
+
+
+def measure(root, folder, frozen, split, workers, device):
+    spec = frozen["plans"][split]
+    character = spec["character"]
+    # The first campaign can collect the fixed common prefixes before selection.
+    cohort = (root if frozen["attempt"] == 1 else folder) / split
     destination = folder / split
-    trials.commit(destination / "binding.json", {"selection": digest(frozen), "cohort": costs})
-    timer = Elapsed(destination / "comparison-time.json")
     path = destination / "pairs.jsonl.gz"
-    if not path.exists():
-        jobs = [(source, frozen["models"]) for source in cases]
-        with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+        cases, costs = collect_prefix(cohort, spec, device, pool)
+        trials.commit(destination / "binding.json", {"selection": digest(frozen), "cohort": costs})
+        timer = Elapsed(destination / "comparison-time.json")
+        if not path.exists():
+            jobs = [(source, frozen["models"]) for source in cases]
             pairs = trials.cached(pool, battles.compare, jobs, destination / "public", timer=timer)
-        write(path, pairs)
+            write(path, pairs)
     pairs = read(path)
     replay_pairs(battles.Battles(character), cases, pairs)
     report = summarize(pairs, starts=spec["n"])
