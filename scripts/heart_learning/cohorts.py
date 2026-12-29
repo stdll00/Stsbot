@@ -8,6 +8,7 @@ from scripts.seed_audit import read_rows
 from stsbot.a20.heart_value import PRIOR, Search, ValueModel
 
 from . import archive, battles, panels, teacher, trials
+from .files import read, write
 
 
 def saved(character):
@@ -76,7 +77,7 @@ def harvest(source):
     return case
 
 
-def load(root, character, workers, device):
+def load(root, character, workers, device, *, readonly=False):
     if character == "watcher":
         return archive.training(), archive.development()
     specs = {role: panels.plan(character, role) for role in ("train", "dev")}
@@ -88,10 +89,21 @@ def load(root, character, workers, device):
         for split, operation in (("train", harvest), ("dev", reference)):
             spec = specs[split]
             panels.reserve(seen, panels.seeds(spec))
-            cases, _ = panels.collect(root / split, spec, device)
+            folder = root / split
+            if readonly or (folder / "cohort.json").exists():
+                cases, stats = panels.inspect(folder, spec)
+                if read(folder / "cohort.json") != stats:
+                    raise ValueError("Changed character cohort")
+            else:
+                cases, _ = panels.collect(folder, spec, device)
             if split == "train":
                 cases = [*history, *cases]
-            rows = trials.cached(pool, operation, cases, root / split / "reference")
+            path = folder / "reference.jsonl.gz"
+            if readonly or path.exists():
+                rows = read(path)
+            else:
+                rows = trials.cached(pool, operation, cases, folder / "reference")
+                write(path, rows)
             if [r["source"] for r in rows] != cases:
                 raise ValueError("Reference cohort changed")
             result.append({r["source"]["seed"]: r for r in rows})

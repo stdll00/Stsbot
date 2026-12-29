@@ -64,7 +64,7 @@ def trace(schema, seed, actions, *, character=HERO):
         or not result["terminated"][0]
         or result["truncated"][0]
         or not out["mask"][np.arange(len(moves)), moves].all()
-        or outcome not in ("VICTORY", "DEATH", "STALLED", "TURN_CAP")
+        or outcome not in ("VICTORY", "DEATH", "STALLED", "TURN_CAP", "DECISION_CAP")
     ):
         raise ValueError(f"Invalid replay for {seed}")
     state = out["scalars"]

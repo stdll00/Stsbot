@@ -91,6 +91,13 @@ uv run --locked python -m scripts.heart_learning play --seed 3737616924613868908
   シード分離、採否の再計算を行う。`--reinfer` では両方策の推論も繰り返す。
 - `control` は採否が確定済みの回を指定し、開発群とその回で評価した群だけで
   学習前の重みとの比較を行う。毎回の実行には必要ない。
+- `run --freeze` なら比較対象の保存で停止する。通常の `run` を実行すると
+  同じ組で検証を続ける。出力先を変えても、同じキャラクターの同じ回を別の方策で
+  評価することはできない。ローカルの対応表は `runs/heart-learning-claims/` に残す。
+- `record` は採否を再検査し、完了した回の教師、重み、全開始の終局記録と比較を
+  `experiments/heart-learning/records/<キャラクター>/` に書き出す。中間キャッシュは除く。
+  記録がある場合、`run` は新しい作業先にもこれを引き継ぐ。次回の評価には
+  `--cycles` を増やす。独立した開発実験は `develop --root runs/別の作業先` で実行できる。
 - `--character` で `watcher`、`silent`、`defect`、`ironclad` を選べる。
   ウォッチャー以外では各キャラクターの過去の手順に加え、学習・開発用にも
   新規のネオー開始を用意する。アイアンクラッドは `grouped.npz` と `survival`、

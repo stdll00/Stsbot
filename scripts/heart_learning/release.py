@@ -3,6 +3,7 @@
 import time
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
+from pathlib import Path
 
 from scripts.verify_watcher_lines import replay
 
@@ -10,6 +11,12 @@ from . import battles, panels, trials
 from .files import digest, read, write
 from .metrics import gate, summarize
 from .research import leader
+
+CLAIMS = Path("runs/heart-learning-claims")
+
+
+class Busy(RuntimeError):
+    """Another process is still writing a cohort or campaign."""
 
 
 @contextmanager
@@ -30,7 +37,20 @@ def single_writer(root):
 
                 fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
-            raise RuntimeError("Another writer is using this experiment directory") from exc
+            raise Busy("Another writer is using this experiment directory") from exc
+        yield
+
+
+@contextmanager
+def claim(frozen):
+    """The same panel may only compare the same policies, even with a different --root."""
+    spec = frozen["plans"]["validation"]
+    folder = CLAIMS / spec["character"] / f"{frozen['attempt']:03d}"
+    with single_writer(folder):
+        trials.commit(
+            folder / "pair.json",
+            {"plans": frozen["plans"], "policies": [digest(r) for r in frozen["models"]]},
+        )
         yield
 
 
@@ -92,7 +112,19 @@ def measure(root, folder, frozen, split, workers, device):
     character = spec["character"]
     # The first campaign can collect the fixed common prefixes before selection.
     cohort = (root if frozen["attempt"] == 1 else folder) / split
-    cases, costs = panels.collect(cohort, spec, device)
+    # A separate producer can stage the common prefix in parallel with development.
+    # Wait on its OS lock. If it exits early, collect resumes from complete blocks.
+    waiting = False
+    while True:
+        try:
+            with single_writer(cohort):
+                cases, costs = panels.collect(cohort, spec, device)
+            break
+        except Busy:
+            if not waiting:
+                print("waiting for common prefix", split, flush=True)
+                waiting = True
+            time.sleep(20)
     destination = folder / split
     trials.commit(destination / "binding.json", {"selection": digest(frozen), "cohort": costs})
     started = time.perf_counter()
@@ -142,6 +174,7 @@ def checked_decision(root, folder, attempt, pair, previous):
     decision = read(folder / "decision.json")
     if (
         decision["selection"] != digest(frozen)
+        or not 0 <= frozen["candidate"] < frozen["through"]
         or frozen["attempt"] != attempt
         or frozen["plans"] != pair
         or frozen["incumbent"] != previous
@@ -180,14 +213,18 @@ def approved(root, character, cycles):
     if cycles < 1:
         raise ValueError("No completed evaluation")
     active = None
+    through = 0
     for attempt in range(1, cycles + 1):
         folder = root / "cycles" / f"{attempt:03d}"
         plans = {role: panels.plan(character, role, attempt) for role in ("validation", "final")}
-        active = checked_decision(root, folder, attempt, plans, active)["active"]
+        decision = checked_decision(root, folder, attempt, plans, active)
+        if read(folder / "selection.json")["candidate"] < through:
+            raise ValueError("Reusing an earlier release candidate")
+        active, through = decision["active"], decision["through"]
     return active
 
 
-def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, device):
+def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, device, freeze=False):
     """Targets are cumulative. Repeating the command resumes the current cycle."""
     plans = []
     active = None
@@ -196,6 +233,9 @@ def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, dev
         raise ValueError("Positive experiment budgets required")
     if (root / "cycles" / f"{cycles + 1:03d}" / "decision.json").exists():
         raise ValueError("Cannot roll back a completed campaign")
+    registered = read(root / "registry.json")["cycle"] if (root / "registry.json").exists() else 0
+    if registered > cycles:
+        raise ValueError("Cannot roll back a registered campaign")
     trials.commit(
         root / "campaign.json",
         {"character": character, "train": digest(train), "dev": digest(dev), "batch": batch},
@@ -222,11 +262,20 @@ def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, dev
             if frozen is None:
                 print("No further distinct experiments on this training cohort", flush=True)
                 break
-            decide(root, folder, frozen, workers, device)
+            with claim(frozen):
+                if freeze:
+                    trials.commit(folder / "selection.json", frozen)
+                    print(
+                        "frozen", attempt, digest(frozen), "round", frozen["candidate"], flush=True
+                    )
+                    return active
+                decide(root, folder, frozen, workers, device)
         decision = checked_decision(root, folder, attempt, pair, active)
         active = decision["active"]
         completed = decision["through"]
         print("release", attempt, decision, flush=True)
+        if attempt < registered:
+            continue
         write(
             root / "registry.json",
             {

@@ -3,7 +3,7 @@ from collections import Counter
 import pytest
 from sts_env import EVAL_BIT
 
-from scripts.heart_learning import panels, release
+from scripts.heart_learning import controls, ledger, panels, release
 from scripts.heart_learning.files import digest, read, write
 from scripts.heart_learning.metrics import summarize
 from scripts.heart_learning.trials import cached, directory
@@ -149,6 +149,109 @@ def test_single_writer_can_resume_after_exception(tmp_path):
     with release.single_writer(tmp_path):
         calls["resume"] += 1
     assert calls == {"resume": 1}
+
+
+def test_fresh_root_cannot_claim_a_used_pair_for_different_policies(tmp_path, monkeypatch):
+    monkeypatch.setattr(release, "CLAIMS", tmp_path / "unique-panels")
+    frozen = {
+        "attempt": 1,
+        "models": [None, {"weights": {"hp": 1}}],
+        "plans": {"validation": {"character": "watcher"}, "final": {"master": "123"}},
+    }
+    with release.claim(frozen):
+        pass
+    with release.claim({**frozen, "different_timing": True}):
+        pass
+    other = {**frozen, "models": [None, {"weights": {"hp": 2}}]}
+    with pytest.raises(ValueError, match="input changed"), release.claim(other):
+        pass
+
+
+def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
+    monkeypatch.setattr(release, "CLAIMS", tmp_path / "claims")
+    monkeypatch.setattr(panels, "check_splits", lambda *args: None)
+    model = ValueModel("watcher", PRIOR, Search()).export()
+    source = directory(tmp_path / "study", 0)
+    write(source / "model.json", model)
+    dev = [pair(4, False, True)]
+    write(source / "development.jsonl.gz", dev)
+    history = [{"round": 0, "model": digest(model), "dev": summarize(dev)}]
+    requested = []
+
+    def run(*args, **kwargs):
+        requested.append(kwargs["rounds"])
+        return history
+
+    monkeypatch.setattr(release.trials, "run", run)
+    monkeypatch.setattr(release, "measure", lambda *args: pytest.fail("opened panel during freeze"))
+    for budget in (1, 9):
+        release.campaign(
+            tmp_path,
+            "watcher",
+            {},
+            {},
+            cycles=1,
+            rounds=budget,
+            batch=1,
+            workers=1,
+            device="cpu",
+            freeze=True,
+        )
+    assert requested == [1, 1]
+    assert read(tmp_path / "cycles/001/selection.json")["models"] == [None, model]
+    assert not (tmp_path / "registry.json").exists()
+    assert not (tmp_path / "validation").exists()
+    assert not (tmp_path / "final").exists()
+
+
+def test_staged_prefix_stays_closed_until_requested(tmp_path, monkeypatch):
+    spec = dict(panels.plan("watcher", "validation"), n=1, block=1)
+    rows = [{"index": 0, "steps": 2, "floor": 1, "outcome": "DEATH"}]
+    monkeypatch.setattr(panels, "generate", lambda *args, **kwargs: iter(rows))
+    panels.stage(tmp_path, spec, "cpu")
+    assert not (tmp_path / "cohort.json").exists()
+    monkeypatch.setattr(panels, "generate", lambda *args, **kwargs: pytest.fail("rerolled"))
+    assert panels.collect(tmp_path, spec, "cpu")[1]["n"] == 1
+
+
+def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, monkeypatch):
+    monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
+    root = tmp_path / "local"
+    write(root / "campaign.json", {"character": "watcher"})
+    write(root / "study/experiment.json", {"train": "hash"})
+    folder = directory(root / "study", 0)
+    for name in ("proposal", "model", "result"):
+        write(folder / f"{name}.json", {"name": name})
+    for name in ("teacher", "development"):
+        write(folder / f"{name}.jsonl.gz", [{"seed": "5"}])
+    write(folder / "public/cache.jsonl.gz", [{"scratch": True}])
+    write(root / "cycles/001/selection.json", {"through": 1})
+    write(root / "cycles/001/decision.json", {"validation": digest(None), "final": digest(None)})
+    write(root / "registry.json", {"character": "watcher", "cycle": 1, "completed_rounds": 1})
+    ledger.export(root, "watcher")
+    published = ledger.RECORDS / "watcher"
+    assert not (published / "study/rounds/000/public").exists()
+    assert not (published / "final").exists()
+    working = tmp_path / "fresh"
+    ledger.restore(working, "watcher")
+    ledger.restore(working, "watcher")
+    assert ledger.manifest(working) == ledger.check(published) == ledger.manifest(root)
+    write(working / "study/rounds/000/model.json", {"weights": "incompatible"})
+    with pytest.raises(ValueError, match="Conflicting"):
+        ledger.restore(working, "watcher")
+    write(published / "study/rounds/000/model.json", {"weights": "changed"})
+    with pytest.raises(ValueError, match="manifest"):
+        ledger.restore(tmp_path / "third", "watcher")
+
+
+def test_untrained_comparison_uses_the_same_cases_in_order():
+    pairs = [pair(42, True, True), pair(43, False, False)]
+    control = [dict(r, arms=[r["arms"][0]]) for r in pairs]
+    assert controls.match(control, pairs) == pairs
+    with pytest.raises(ValueError, match="untrained"):
+        controls.match(control[::-1], pairs)
+    with pytest.raises(ValueError):
+        controls.match(control[:1], pairs)
 
 
 def test_resume_only_the_identical_completed_blocks(tmp_path):

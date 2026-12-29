@@ -12,7 +12,7 @@ from stsbot.a20.heart_value import HeartPlayer, ValueModel
 from stsbot.a20.teacher import prepare
 from stsbot.cli import positive, seed_value
 
-from . import audit, battles, cohorts, controls, release, trials
+from . import audit, battles, cohorts, controls, ledger, release, trials
 from .files import digest, read, write
 
 
@@ -24,7 +24,7 @@ def play(root, character, seed, index):
     if active["character"] != character:
         raise ValueError("Wrong character in registry")
     record = active["model"]
-    if record:
+    if path.is_file():
         if release.approved(root, character, active["cycle"]) != active["round"]:
             raise ValueError("Unverified registry entry")
         if record != release.model(root, active["round"]):
@@ -46,8 +46,11 @@ def play(root, character, seed, index):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["develop", "run", "play", "verify", "control"])
+    parser.add_argument("action", choices=["develop", "run", "play", "verify", "control", "record"])
     parser.add_argument("--reinfer", action="store_true", help="Also recompute every public move")
+    parser.add_argument(
+        "--freeze", action="store_true", help="Stop run after locking the next candidate"
+    )
     parser.add_argument("--root", type=Path)
     parser.add_argument("--character", choices=tuple(PROFILES), default="watcher")
     parser.add_argument("--device", choices=("cpu", "cuda"))
@@ -58,28 +61,54 @@ def main():
     parser.add_argument("--seed", type=seed_value, default=2026, help="Master for play only")
     parser.add_argument("--index", type=seed_value, default=0, help="Neow index for play only")
     args = parser.parse_args()
+    if args.freeze and args.action != "run":
+        parser.error("--freeze applies to run only")
     character = args.character
     default = "heart-learning" if character == "watcher" else f"heart-learning-{character}"
     root = args.root or Path("runs") / default
     device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
     torch.set_num_threads(1)
+    if character == "ironclad":
+        prepare(battles.TEACHER, character)
+    if args.action == "verify":
+        if not args.root and not (root / "study").exists():
+            root = ledger.RECORDS / character
+        if (root / "manifest.json").exists():
+            ledger.check(root)
+        train, dev = cohorts.load(root, character, args.workers, device, readonly=True)
+        audit.verify(root, character, train, dev, args.workers, reinfer=args.reinfer)
+        return
+    if root.resolve().is_relative_to(ledger.RECORDS.resolve()):
+        parser.error("Work in runs/ and use record to save completed experiments")
     with release.single_writer(root):
-        if character == "ironclad":
-            prepare(battles.TEACHER, character)
+        if args.action in ("run", "play", "control") or (
+            not args.root and args.action == "develop"
+        ):
+            ledger.restore(root, character)
         if args.action == "play":
             play(root, character, args.seed, args.index)
             return
-        train, dev = cohorts.load(root, character, args.workers, device)
+        train, dev = cohorts.load(
+            root, character, args.workers, device, readonly=args.action in ("control", "record")
+        )
         options = {"rounds": args.rounds, "batch": args.batch, "workers": args.workers}
-        if args.action == "verify":
+        if args.action == "record":
             audit.verify(root, character, train, dev, args.workers, reinfer=args.reinfer)
+            ledger.export(root, character)
         elif args.action == "control":
             controls.evaluate(root, character, dev, args.cycles, args.workers)
         elif args.action == "develop":
             trials.run(root / "study", train, dev, character, **options)
         else:
             release.campaign(
-                root, character, train, dev, cycles=args.cycles, device=device, **options
+                root,
+                character,
+                train,
+                dev,
+                cycles=args.cycles,
+                device=device,
+                freeze=args.freeze,
+                **options,
             )
 
 

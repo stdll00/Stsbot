@@ -130,8 +130,8 @@ def ironclad(spec, group, start):
         yield row
 
 
-def collect(folder, spec, device):
-    """Resume by complete batches with the same seeds, model, batch shape and device."""
+def stage(folder, spec, device):
+    """Save complete unselected batches without opening them for comparison."""
     if spec["character"] == "ironclad":
         device = "cpu"
     if (folder / "runs.jsonl.gz").exists() and not (folder / "plan.json").is_file():
@@ -170,6 +170,11 @@ def collect(folder, spec, device):
                 print(spec["split"], start + len(group), "/", spec["n"], flush=True)
             paths.append(path)
         save((r for path in paths for r in read_rows(path)), destination)
+
+
+def collect(folder, spec, device):
+    """Resume by complete batches with the same seeds, model, batch shape and device."""
+    stage(folder, spec, device)
     cases, stats = inspect(folder, spec)
     commit(folder / "cohort.json", stats)
     return cases, stats
