@@ -1,0 +1,351 @@
+"""Silent Heart runs with automatic routine play and explicit, resumable review points."""
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import numpy as np
+import torch
+from sts_env import eval_seed
+
+from scripts.silent_copilot_policy import Policy
+from stsbot.a20.copilot_gate import Gate
+from stsbot.a20.copilot_view import action_name, describe
+from stsbot.a20.environment import Runs
+from stsbot.a20.keys import KeyGuard
+from stsbot.cli import seed_value
+
+
+def counts(log):
+    total = len(log["actions"])
+    forced = len(log["forced"])
+    reviews = log["reviews"]
+    model = total - forced - len(reviews)
+    return {
+        "steps": total,
+        "forced": forced,
+        "automatic": model,
+        "reviewed": len(reviews),
+        "overrides": sum(r["choice"] != r["proposal"] for r in reviews),
+        "automatic_pct": round(100 * model / (total - forced), 2) if total > forced else None,
+    }
+
+
+def current(game):
+    return {k: a[0] for k, a in game.observe().items()}
+
+
+def initial(level, seed, index, automatic=False):
+    return {
+        "version": 1,
+        "character": "silent",
+        "ascension": level,
+        "seed": seed,
+        "index": index,
+        "game_seed": str(int(eval_seed(seed, index))),
+        "automatic_only": automatic,
+        "actions": [],
+        "forced": [],
+        "reviews": [],
+        "pending": None,
+    }
+
+
+def token(log):
+    # Includes the run and its prefix so a reply cannot slide to a different prompt.
+    data = [log[k] for k in ("ascension", "game_seed", "model_id", "actions", "pending")]
+    digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+    return f"{len(log['actions'])}-{digest[:10]}"
+
+
+def apply(game, action):
+    obs = current(game)
+    legal = np.flatnonzero(obs["mask"])
+    if type(action) is not int or action not in legal:
+        raise ValueError(f"Illegal action {action}")
+    return bool(game.step([action])["terminated"][0])
+
+
+def _check_checkpoint(guard, obs, item, step, choice=None):
+    """Validate both the proposed ID and its visible meaning on the replayed screen."""
+    legal = np.flatnonzero(obs["mask"])
+    if not isinstance(item, dict) or len(legal) < 2:
+        raise ValueError(f"Missing checkpoint or forced action at {step}")
+    pos = {"step": step, **{k: obs["scalars"][guard.s[k]] for k in ("floor", "turn")}}
+    if any(type(item.get(k)) is not int or item[k] != v for k, v in pos.items()):
+        raise ValueError(f"Checkpoint position mismatch at {step}")
+    pairs = [("proposal", "suggested")]
+    if choice is not None:
+        why = item.get("why")
+        if item.get("choice") != choice or not isinstance(why, str) or not why.strip():
+            raise ValueError(f"Review mismatch at {step}")
+        pairs.append(("choice", "action"))
+    for key, label in pairs:
+        move = item.get(key)
+        if (
+            type(move) is not int
+            or move not in legal
+            or guard.restrict(obs, move)
+            or item.get(label) != action_name(obs, guard.schema, move)
+        ):
+            raise ValueError(f"Invalid {key} or label at {step}")
+
+
+def restore(log):
+    """Replay committed choices without asking the model to reconsider old turns."""
+    if (
+        log["version"] != 1
+        or log["character"] != "silent"
+        or log["game_seed"] != str(int(eval_seed(log["seed"], log["index"])))
+    ):
+        raise ValueError("Run identity mismatch")
+    game = Runs(1, 2026, [int(log["game_seed"])], "silent", ascension=log["ascension"])
+    if (
+        log.get("schema_hash", game.schema.schema_hash) != game.schema.schema_hash
+        or log.get("static_digest", game.schema.static_digest) != game.schema.static_digest
+    ):
+        raise ValueError("Engine schema or static data changed")
+    n = len(log["actions"])
+    forced = []
+    if type(log["automatic_only"]) is not bool or (
+        log["automatic_only"] and (log["reviews"] or log["pending"] is not None)
+    ):
+        raise ValueError("Automatic baselines cannot have reviews or pending choices")
+    guard = KeyGuard(game.schema)
+    reviewed = {}
+    last = -1
+    for review in log["reviews"]:
+        index = review.get("step") if isinstance(review, dict) else None
+        if type(index) is not int or not last < index < n:
+            raise ValueError("Invalid review positions")
+        reviewed[index] = review
+        last = index
+    done = False
+    for i, a in enumerate(log["actions"]):
+        obs = current(game)
+        if obs["mask"].sum() == 1:
+            forced.append(i)
+        if i in reviewed:
+            _check_checkpoint(guard, obs, reviewed[i], i, a)
+        done = apply(game, a)
+        if done and i != n - 1:
+            raise ValueError("Extra moves after terminal action")
+    if forced != log["forced"] or done != ("outcome" in log):
+        raise ValueError("Forced moves or outcome mismatch")
+    if done:
+        if log["pending"] is not None or any(log.get(k) != v for k, v in game.result(0).items()):
+            raise ValueError("Terminal result mismatch")
+    elif n or log["pending"] is not None:
+        _check_checkpoint(guard, current(game), log["pending"], n)
+    return game
+
+
+def blocked_by_key(obs, schema):
+    """Report engine-legal moves the reviewer cannot take on a Heart run."""
+    guard = KeyGuard(schema)
+    return {
+        int(move): change[0]
+        for move in np.flatnonzero(obs["mask"])
+        if (change := guard.restrict(obs, move)) is not None
+    }
+
+
+def brief(game, log):
+    result = {"ascension": log["ascension"], **counts(log)}
+    if "outcome" in log:
+        return dict(result, **game.result(0))
+    obs = current(game)
+    return {
+        **result,
+        "at": token(log),
+        **log["pending"],
+        **describe(obs, game.schema),
+        "blocked": blocked_by_key(obs, game.schema),
+    }
+
+
+class InvalidReply(ValueError):
+    """Rejected before applying a move. It is safe to retry this same checkpoint."""
+
+
+def decide(game, log, at, pick, why):
+    pending = log.get("pending")
+    if not pending or at != token(log):
+        raise InvalidReply("Stale or unexpected reply. Read the current checkpoint.")
+    if not isinstance(why, str) or not why.strip():
+        raise InvalidReply("Supply a short reason for the choice")
+    obs = current(game)
+    if pick == "ok":
+        pick = pending["proposal"]
+    if type(pick) is not int or pick not in np.flatnonzero(obs["mask"]):
+        raise InvalidReply(f"Not a legal action at {at}")
+    if KeyGuard(game.schema).restrict(obs, pick):
+        raise InvalidReply("Action would forfeit a required Heart key")
+    log["reviews"].append(
+        dict(pending, choice=pick, why=why.strip(), action=action_name(obs, game.schema, pick))
+    )
+    log["pending"] = None
+    return pick
+
+
+def advance(game, log, policy, reply=None, *, follow=False):
+    """Advance until a review or terminal. 'follow' requests one more choice this turn."""
+    if type(follow) is not bool:
+        raise InvalidReply("follow must be a boolean")
+    if "outcome" in log:
+        if reply is not None:
+            raise InvalidReply("This run is already complete")
+        return
+    if log.get("model_id", policy.model_id) != policy.model_id:
+        raise ValueError("Checkpoint model changed")
+    if reply is None and log["pending"]:
+        return
+    gate = Gate(game.schema)
+    manual = decide(game, log, *reply) if reply is not None else None
+    log.update(
+        model_id=policy.model_id,
+        schema_hash=game.schema.schema_hash,
+        static_digest=game.schema.static_digest,
+    )
+    previous = log["reviews"][-1] if manual is not None and follow else None
+    while True:
+        obs = current(game)
+        st = obs["scalars"]
+        floor, turn = (int(st[gate.s[k]]) for k in ("floor", "turn"))
+        legal = np.flatnonzero(obs["mask"])
+        if manual is not None:
+            action, manual = manual, None
+        elif len(legal) == 1:
+            log["forced"].append(len(log["actions"]))
+            action = int(legal[0])
+        else:
+            action, scores = policy.suggest()
+            if not log["automatic_only"]:
+                reason = gate.reason(obs, action, scores, log["reviews"])
+                if previous and (floor, turn) == (previous["floor"], previous["turn"]):
+                    reason = reason or "follow_up"
+                if reason and len(legal) - len(blocked_by_key(obs, game.schema)) > 1:
+                    top = sorted(scores, key=scores.get, reverse=True)[:3]
+                    log["pending"] = {
+                        "step": len(log["actions"]),
+                        "floor": floor,
+                        "turn": turn,
+                        "reason": reason,
+                        "proposal": action,
+                        "suggested": action_name(obs, game.schema, action),
+                        "ml_top": [[k, round(scores[k], 5)] for k in top],
+                    }
+                    return
+        done = apply(game, action)
+        log["actions"].append(action)
+        if done:
+            log.update(game.result(0))
+            return
+
+
+def save(path, log, original):
+    """Reject concurrent writers and only publish a complete JSON snapshot."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        tmp = Path(f.name)
+    lock = path.with_suffix(path.suffix + ".lock")
+    try:
+        raw = (json.dumps(log, ensure_ascii=False, indent=2) + "\n").encode()
+        tmp.write_bytes(raw)
+        lock.touch(exist_ok=False)
+        try:
+            if (path.read_bytes() if path.exists() else None) != original:
+                raise ValueError("Another session changed this run. Reload it.")
+            os.replace(tmp, path)
+            return raw
+        finally:
+            lock.unlink()
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def parse_reply(line):
+    try:
+        item = json.loads(line)
+    except json.JSONDecodeError as exc:
+        raise InvalidReply(f"Malformed JSON: {exc.msg}") from exc
+    required = {"at", "pick", "why"}
+    if (
+        not isinstance(item, dict)
+        or not required <= item.keys()
+        or item.keys() - required - {"follow"}
+    ):
+        raise InvalidReply("Expected at, pick, why and optional follow")
+    return (item["at"], item["pick"], item["why"]), item.get("follow", False)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("session", type=Path)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--new", type=int, choices=range(21), metavar="ASCENSION")
+    group.add_argument("--reply", nargs=3, metavar=("TOKEN", "ACTION_OR_OK", "WHY"))
+    group.add_argument("--verify", action="store_true")
+    parser.add_argument("--seed", type=seed_value)
+    parser.add_argument("--index", type=seed_value)
+    parser.add_argument("--auto", action="store_true", help="New fully automatic baseline")
+    parser.add_argument("--follow", action="store_true", help="Review next choice this floor/turn")
+    parser.add_argument("--stream", action="store_true", help="Read subsequent replies as JSONL")
+    args = parser.parse_args()
+    if args.new is None and (args.seed is not None or args.index is not None or args.auto):
+        parser.error("--seed, --index and --auto require --new")
+    if args.follow and not args.reply:
+        parser.error("--follow requires --reply")
+    torch.set_num_threads(1)
+    path = args.session
+    original = path.read_bytes() if path.exists() else None
+    if args.new is not None:
+        if original is not None:
+            parser.error("Session exists. Omit --new to resume.")
+        if args.seed is None:
+            parser.error("--new requires --seed")
+        index = args.index if args.index is not None else args.new
+        log = initial(args.new, args.seed, index, args.auto)
+    elif original is None:
+        parser.error("Session does not exist. Start it with --new and --seed.")
+    else:
+        log = json.loads(original)
+    game = restore(log)
+    policy = None
+
+    def run(reply=None, follow=False):
+        nonlocal original, policy
+        if policy is None:
+            policy = Policy(game)
+        advance(game, log, policy, reply, follow=follow)
+        original = save(path, log, original)
+
+    if args.new is not None:
+        run()
+    elif args.reply:
+        at, choice, why = args.reply
+        try:
+            run((at, int(choice) if choice.isdecimal() else choice, why), args.follow)
+        except InvalidReply as exc:
+            parser.error(str(exc))
+    print(json.dumps(brief(game, log), ensure_ascii=False), flush=True)
+    if args.stream and not args.verify:
+        while "outcome" not in log:
+            line = sys.stdin.readline()
+            if not line:
+                break
+            # Never catch model, engine or write errors: the in-memory game may have advanced.
+            try:
+                run(*parse_reply(line))
+                response = brief(game, log)
+            except InvalidReply as exc:
+                response = {**brief(game, log), "error": str(exc)}
+            print(json.dumps(response, ensure_ascii=False), flush=True)
+
+
+if __name__ == "__main__":
+    main()

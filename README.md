@@ -28,6 +28,10 @@ python -m scripts.silent_forecast combined --game 2TTPC1D7SUD7M
 python -m scripts.silent_forecast heart --game 4RW3ZZQK0ZKQN
 ```
 
+## サイレントの重要な判断だけを Astra に任せる
+
+[途中から再開できる実験用コマンドと判断記録](experiments/silent-copilot/README.md)を追加した。通常の手は既存モデルと先読みで進め、致死の恐れやデッキの軸を決める場面で停止する。A12・A17・A20 の計6ランでは、選択肢が複数ある2,139手のうち1,973手（92.24%）を自動化した。同じシードで比べた心臓撃破は、全自動と Astra 併用のどちらも0/6だった。
+
 ## サイレントで A0 を遊ぶ
 
 Python 版に[サイレント A0 専用の方策](experiments/silent-a0/README.md)を追加した。先読み付きで未使用の256シードを試すと、**第3幕突破は109戦（42.6%）、心臓撃破は10戦（3.9%）** だった。先読みなしの同じ1,024シードで前回候補と比べると、第3幕突破は228戦から352戦に増えた。第1幕突破は972戦から916戦に減り、序盤の生存には課題が残る。
