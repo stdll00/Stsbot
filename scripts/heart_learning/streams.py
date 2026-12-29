@@ -8,7 +8,7 @@ from sts_env import EVAL_BIT, eval_seed
 from scripts.watcher_coverage import sources
 from scripts.watcher_fresh import PLAN
 
-from . import cohorts, panels
+from . import cohorts, panels, routes
 from .files import read
 
 
@@ -22,12 +22,16 @@ def groups(roots, through):
             yield "dev", panels.seeds(old)
             yield "train", [row["seed"] for _, row in sources()]
         else:
+            if character == "silent":
+                yield "prior_training", routes.draft_starts()
             yield "train", [row["seed"] for row in cohorts.saved(character)]
             yield "train", panels.seeds(panels.plan(character, "train"))
             yield "dev", panels.seeds(panels.plan(character, "dev"))
         last = max([through, *(int(p.parent.name) for p in root.glob("cycles/*/selection.json"))])
         # Replenishment ordinals advance independently of release attempts.
         extra = sum(1 for _ in root.glob("study/rounds/*/supply/plan.json"))
+        # Even shorter training routes reserve the whole ordinal so the unused
+        # tail of that stream cannot later be opened as a different split.
         for i in range(2, max(last, 1 + extra) + 1):
             yield "train", panels.seeds(panels.plan(character, "train", i))
         if any(root.glob("study/rounds/*/extra-dev/plan.json")) or (

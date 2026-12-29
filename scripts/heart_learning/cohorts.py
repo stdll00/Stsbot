@@ -7,7 +7,7 @@ from pathlib import Path
 from scripts.seed_audit import read_rows
 from stsbot.a20.heart_value import PRIOR, Search, ValueModel
 
-from . import archive, battles, panels, teacher, trials
+from . import archive, battles, panels, routes, teacher, trials
 from .files import read, write
 from .research import inherited, leader, learning_parent, propose
 
@@ -151,7 +151,7 @@ def replenish(
     a device, audit an existing stream without generating new games or labels.
     """
     previous = additions(history)
-    spec = panels.plan(character, "train", len(previous) + 2)
+    spec = routes.select(panels.plan(character, "train", len(previous) + 2), folder, history)
     panels.check_splits(
         character, initial, dev, plans, additions=[*previous, spec], extensions=extensions(history)
     )

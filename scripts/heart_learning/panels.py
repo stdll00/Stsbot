@@ -15,7 +15,7 @@ from scripts.watcher_fresh import PLAN, block_tag, check_terminal, generate, sav
 from scripts.watcher_fresh_battles import entrances
 from stsbot.a20 import heart
 
-from . import battles
+from . import battles, routes
 from .files import digest, read, write
 from .trials import commit
 
@@ -52,6 +52,7 @@ def plan(character, split, attempt=1):
 
 
 def seeds(spec):
+    routes.validate(spec)
     if spec["ascension"] != 20 or min(spec[k] for k in ("n", "width", "threads", "block")) < 1:
         raise ValueError("Expected complete A20H starts")
     model = MODELS[spec["character"]]
@@ -99,6 +100,8 @@ def check_splits(
         reserve(seen, (eval_seed(int(pilot["master"]), i) for i in range(pilot["n"])))
     elif historical:
         # Include every earlier start, not just those that reached the Heart.
+        if character == "silent":
+            reserve(seen, routes.draft_starts())
         for split, present in (("train", training), ("dev", development)):
             group = seeds(plan(character, split))
             if split == "train":
@@ -167,11 +170,14 @@ def generate_block(job):
     spec, device, start, group = job
     begin = time.perf_counter()
     character = spec["character"]
-    rows = (
-        ironclad(spec, group, start)
-        if character == "ironclad"
-        else generate(spec, device, group, start, character=character, model_path=MODELS[character])
-    )
+    if "training_route" in spec:
+        rows = routes.collect(spec, group, start)
+    elif character == "ironclad":
+        rows = ironclad(spec, group, start)
+    else:
+        rows = generate(
+            spec, device, group, start, character=character, model_path=MODELS[character]
+        )
     rows = sorted(rows, key=lambda r: r["index"])
     if [r["index"] for r in rows] != list(range(start, start + len(group))):
         raise ValueError("Incomplete Neow block")
@@ -182,7 +188,7 @@ def produce(jobs, pool):
     if pool is None:
         yield from map(generate_block, jobs)
         return
-    # Each independent Ironclad game still has width and thread count one.
+    # Each CPU worker retains the planned block shape and thread count.
     # Save finished blocks immediately even when an earlier game takes longer.
     pending = [pool.submit(generate_block, job) for job in jobs]
     try:
@@ -195,7 +201,7 @@ def produce(jobs, pool):
 
 def stage(folder, spec, device, *, pool=None):
     """Save complete unselected batches without opening them for comparison."""
-    if spec["character"] == "ironclad":
+    if spec["character"] == "ironclad" or "training_route" in spec:
         device = "cpu"
     else:
         # GPU batches have a fixed shape and must not share a device across workers.
@@ -226,7 +232,7 @@ def stage(folder, spec, device, *, pool=None):
             worker_seconds += cost
             elapsed = previous["seconds"] + (time.perf_counter() - begin)
             totals = {"seconds": elapsed}
-            if spec["character"] == "ironclad":
+            if spec["character"] == "ironclad" or "training_route" in spec:
                 totals["worker_seconds"] = worker_seconds
             write(timing, totals)
             completed += len(rows)
@@ -245,15 +251,31 @@ def collect(folder, spec, device, *, pool=None):
 def inspect(folder, spec):
     """Audit a saved panel without generating any missing starts."""
     bound = read(folder / "plan.json")
+    routes.validate(bound)
     if bound != {**spec, "device": bound["device"]}:
         raise ValueError("Different generation settings")
     destination = folder / "runs.jsonl.gz"
     cases = list(entrances(destination, seeds(spec), 0))
     levels = Counter()
     calls = 0
+    route = "training_route" in spec
+    forecasts = samples = simulated = 0
     for row in read_rows(destination):
         levels[row["floor"]] += 1
         calls += row["steps"]
+        if route:
+            boundary = row["index"] % spec["block"] == 0
+            if (
+                boundary != ("block_simulated_steps" in row)
+                or row.get("block_simulated_steps", 0) < 0
+                or not 0 <= row["forecasts"] <= row["samples"]
+            ):
+                raise ValueError("Incomplete training route costs")
+            forecasts += row["forecasts"]
+            samples += row["samples"]
+            simulated += row.get("block_simulated_steps", 0)
+    if simulated < samples:
+        raise ValueError("Missing training route decisions")
     if sum(levels.values()) != spec["n"]:
         raise ValueError("Incomplete panel")
     timing = read(folder / "elapsed.json")
@@ -268,4 +290,11 @@ def inspect(folder, spec):
         },
         "sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
     }
+    if route:
+        stats.update(
+            training_route=spec["training_route"],
+            forecasts=forecasts,
+            forecast_samples=samples,
+            simulated_steps=simulated,
+        )
     return cases, stats

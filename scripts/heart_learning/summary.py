@@ -101,6 +101,11 @@ def refill(folder):
         "cohort_seconds": cost["seconds"],
         "cohort_decisions": cost["calls"],
         **({"worker_seconds": cost["worker_seconds"]} if "worker_seconds" in cost else {}),
+        **{
+            key: cost[key]
+            for key in ("training_route", "forecasts", "forecast_samples", "simulated_steps")
+            if key in cost
+        },
     }
 
 
