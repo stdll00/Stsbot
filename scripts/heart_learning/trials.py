@@ -91,7 +91,11 @@ def specialist(root, proposal):
 
 
 def learns_actions(proposal):
-    return proposal["search"].get("advice") and "middle_round" not in proposal
+    return (
+        proposal["search"].get("advice")
+        and "middle_round" not in proposal
+        and not proposal.get("empty_supply")
+    )
 
 
 def learns_endings(proposal):
@@ -193,7 +197,12 @@ def prior_probes(root, proposal):
 
 
 def no_new_examples(proposal, rows):
-    return "follow_round" in proposal and not any(r["labels"] for r in rows)
+    if proposal.get("empty_supply"):
+        if rows:
+            raise ValueError("Unexpected evidence for an empty training refill")
+        return True
+    follow = "follow_round" in proposal or "fresh_sweep" in proposal
+    return follow and not any(r["labels"] for r in rows)
 
 
 def fitted(folder, character, proposal, evidence, parent, forks, middle, *, partial_rows=None):

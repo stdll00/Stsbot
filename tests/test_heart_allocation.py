@@ -32,6 +32,16 @@ def test_gain_per_start_and_time_guides_a_bounded_budget(tmp_path):
     assert report["rounds"] == [2, 5] and report["additional_kills"] == 3
     assert report["candidate_calls"] == 40 and report["candidate_nodes"] == 80
     assert report["seconds"] == 24 and report["gain_per_start_hour"] == 2.25
+    folder = root / "study/rounds/004"
+    result = read(folder / "result.json")
+    write(folder / "result.json", dict(result, proposal={"supply": {}}, diagnosis_seconds=1))
+    write(
+        folder / "supply/cohort.json", {"seconds": 7, "calls": 1000, "n": 200, "reached": {"56": 0}}
+    )
+    write(folder / "supply/reference.jsonl.gz", [])
+    updated = allocation.feedback(root, "silent", 2)
+    assert updated["training_refill_seconds"] == 7 and updated["seconds"] == 32
+    assert updated["gain_per_start_hour"] < report["gain_per_start_hour"]
     evidence = dict.fromkeys(allocation.ORDER)
     assert allocation.distribute(evidence, 9) == dict.fromkeys(allocation.ORDER, 9)
     evidence["silent"] = report

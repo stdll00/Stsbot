@@ -273,6 +273,39 @@ def test_sparse_silent_recovery_checks_losing_probes_and_the_public_continuation
         audit.check_sweep((case, row, limit, False))
 
 
+def test_refill_recovers_only_untested_late_fights_and_reuses_empty_sweeps():
+    from scripts.heart_learning import trials
+
+    def case(turn):
+        return {
+            "reference": {"stats": {"win": False, "end_turn": turn}},
+            "status": "open",
+            "wins": {},
+            "losses": [[0]],
+        }
+
+    parent = {
+        "round": 0,
+        "dev": {"net": 1, "candidate": {"nodes": 20}},
+        "proposal": {"search": Search().export(), "focus": None, "penalty": 1.0},
+        "single_changes": 0,
+        "discoveries": 0,
+    }
+    history = [parent, parent, parent]
+    train = {"old": case(7)}
+    first = sparse_recovery(train, history, 8, "defect")
+    history.append(dict(parent, proposal=first))
+    train.update(early=case(3), late=case(6))
+    assert sparse_recovery(train, history, 8, "defect") is None
+    history.append(dict(parent, proposal={"supply": {"split": "train"}}))
+    extra = sparse_recovery(train, history, 8, "defect")
+    assert extra["seeds"] == ["late"] and extra["search"] == parent["proposal"]["search"]
+    assert trials.no_new_examples(extra, [{"labels": []}])
+    assert not trials.no_new_examples(extra, [{"labels": [{"turn": 6}]}])
+    history.append(dict(parent, proposal=extra))
+    assert sparse_recovery(train, history, 8, "defect") is None
+
+
 def test_follow_up_keeps_both_substitutions_and_checks_the_intervening_policy(monkeypatch):
     from scripts.heart_learning import trials
     from scripts.heart_learning.research import extend_survivors

@@ -237,6 +237,20 @@ def approved(root, character, cycles):
     return active
 
 
+def next_target(study, completed, rounds):
+    """Skip completed windows containing only identical policies, never a partial window."""
+    target = completed + rounds
+    while (trials.directory(study, target - 1) / "result.json").is_file():
+        if any(
+            read(trials.directory(study, i) / "result.json").get("reused_from") is None
+            for i in range(completed, target)
+        ):
+            break
+        completed = target
+        target += rounds
+    return target
+
+
 def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, device, freeze=False):
     """Targets are cumulative. Repeating the command resumes the current cycle."""
     plans = []
@@ -259,9 +273,10 @@ def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, dev
         plans.append(pair)
         if not (folder / "decision.json").exists():
             panels.check_splits(character, train, dev, plans)
-            target = completed + rounds
             if (folder / "selection.json").exists():
                 target = read(folder / "selection.json")["through"]
+            else:
+                target = next_target(root / "study", completed, rounds)
             history = trials.run(
                 root / "study",
                 train,

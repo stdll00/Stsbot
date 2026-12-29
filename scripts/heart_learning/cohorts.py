@@ -126,8 +126,23 @@ def replenish(
             "seeds": seeds,
         }
     proposal = propose(train, history, used, batch, character=character)
-    if proposal:
-        proposal["supply"] = spec
+    if not proposal:
+        # A stream may have no Heart entrances, or only victories without
+        # contrasting losses. Consume its ordinal and account for its cost.
+        parent = leader(history)
+        original = parent["proposal"]
+        proposal = {
+            "question": "Did the next unfiltered training stream supply a usable fight?",
+            "evidence": {"starts": spec["n"], "entrances": len(cases)},
+            "parent": parent["round"],
+            "focus": original["focus"],
+            "search": original["search"],
+            "penalty": original["penalty"],
+            "bootstrap": True,
+            "empty_supply": True,
+            "seeds": [],
+        }
+    proposal["supply"] = spec
     return proposal
 
 

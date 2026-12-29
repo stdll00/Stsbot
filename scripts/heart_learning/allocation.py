@@ -5,7 +5,7 @@ from pathlib import Path
 
 from scripts.watcher_fresh import PLAN
 
-from . import ledger, release
+from . import ledger, release, summary
 from .files import read, write
 
 ORDER = ("watcher", "silent", "defect", "ironclad")
@@ -33,23 +33,31 @@ def feedback(root, character, cycle):
     starts = read(PLAN if character == "watcher" else root / "dev/cohort.json")["n"]
     gains = nodes = calls = 0
     effort = 0.0
+    supply_seconds = 0.0
     for i in range(start, stop):
-        result = read(root / f"study/rounds/{i:03d}/result.json")
+        folder = root / f"study/rounds/{i:03d}"
+        result = read(folder / "result.json")
         gains += max(0, result["incremental_kills"])
         effort += result["search_seconds"] + result["fit_seconds"] + result.get("choice_seconds", 0)
         effort += result.get("diagnosis_seconds", 0)
+        if "supply" in result.get("proposal", {}):
+            supply = summary.refill(folder / "supply")
+            supply_seconds += supply.get("worker_seconds", supply["cohort_seconds"])
+            supply_seconds += supply["reference_seconds"] + supply["search_seconds"]
         if "reused_from" not in result:
             arm = result["dev"]["candidate"]
             nodes += arm["nodes"]
             calls += arm["calls"]
             # Parallel inference sums are more comparable between worker counts.
             effort += arm["inference_seconds"] or result["development_seconds"]
+    effort += supply_seconds
     return {
         "rounds": [start, stop],
         "development_starts": starts,
         "additional_kills": gains,
         "candidate_nodes": nodes,
         "candidate_calls": calls,
+        "training_refill_seconds": round(supply_seconds, 6),
         "seconds": round(effort, 6),
         "gain_per_start_hour": 3600 * gains / starts / max(effort, 1),
     }

@@ -57,7 +57,9 @@ def lesson(comparison, previous, result):
     before, after = comparison["incumbent"], comparison["candidate"]
     delta = comparison["net"]
     nodes = after["nodes"] - before["nodes"]
-    if result.get("reused_from") is not None:
+    if result["proposal"].get("empty_supply"):
+        outcome = "no paired wins or unexplored losses in the training refill"
+    elif result.get("reused_from") is not None:
         outcome = "identical policy, reused existing comparison"
     elif delta > 0:
         outcome = "more development kills"
@@ -403,12 +405,13 @@ def widen_on_warning(parent, observations):
     }
 
 
-def substitution_seeds(train, batch):
+def substitution_seeds(train, batch, *, tested=()):
     """Use the furthest surviving losses when positive fights are very sparse."""
     eligible = [
         seed
         for seed, case in train.items()
-        if not case["reference"]["stats"]["win"]
+        if seed not in tested
+        and not case["reference"]["stats"]["win"]
         and case["status"] != "death"
         and case["reference"]["stats"]["end_turn"] >= 5
         and not (case.get("search", {}).get("single") or {}).get("win")
@@ -425,16 +428,33 @@ def sparse_recovery(train, history, batch, character):
     """If broad branching found little, vary a single late move under the baseline."""
     if character not in ("silent", "defect") or len(history) < 3:
         return None
-    if any(r["proposal"].get("substitution_limit") for r in history):
+    previous = [r["proposal"] for r in history if r["proposal"].get("substitution_limit")]
+    if previous and not any("supply" in r["proposal"] for r in history):
         return None
     matched = sum(bool(c["wins"] and c["losses"]) for c in train.values())
     if matched >= 8 or sum(r["single_changes"] for r in history) >= 6:
         return None
-    seeds = substitution_seeds(train, batch)
+    tested = {s for proposal in previous for s in proposal["seeds"]}
+    seeds = substitution_seeds(train, batch, tested=tested)
     if not seeds:
         return None
     parent = leader(history)
     original = parent["proposal"]
+    if previous:
+        # Only the new training evidence changes. Preserve the search budget
+        # and avoid rerunning the first cohort's intervention experiments.
+        return {
+            "question": "Do untested late substitutions add wins after a training refill?",
+            "evidence": {"earlier_sweeps": len(tested), "paired_fights": matched},
+            "parent": parent["round"],
+            "fresh_sweep": True,
+            "substitution_limit": previous[0]["substitution_limit"],
+            "seeds": seeds,
+            "focus": original["focus"],
+            "search": original["search"],
+            "penalty": original["penalty"],
+            **inherited(original),
+        }
     search = Search(**original["search"])
     return {
         "question": "Can one-move rescues and a broader range of hands improve sparse training?",
@@ -469,6 +489,7 @@ def extend_survivors(parent, extended):
         "focus": proposal["focus"],
         "search": proposal["search"],
         "penalty": proposal["penalty"],
+        **inherited(proposal),
     }
 
 

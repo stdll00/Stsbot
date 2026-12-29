@@ -88,6 +88,16 @@ def collected(folder):
     }
 
 
+def refill(folder):
+    cost = read(folder / "cohort.json")
+    return {
+        **collected(folder),
+        "cohort_seconds": cost["seconds"],
+        "cohort_decisions": cost["calls"],
+        **({"worker_seconds": cost["worker_seconds"]} if "worker_seconds" in cost else {}),
+    }
+
+
 def study(root, through, development_starts=None):
     rounds, changes, doubles = [], [], []
     for i in range(through):
@@ -142,11 +152,7 @@ def study(root, through, development_starts=None):
                 "model": result["model"],
                 **({"reused_from": result["reused_from"]} if "reused_from" in result else {}),
                 "question": result["proposal"]["question"],
-                **(
-                    {"supply": collected(folder / "supply")}
-                    if "supply" in result["proposal"]
-                    else {}
-                ),
+                **({"supply": refill(folder / "supply")} if "supply" in result["proposal"] else {}),
                 "training_fights": len(rows),
                 "discoveries": result["discoveries"],
                 "single_changes": result["single_changes"],

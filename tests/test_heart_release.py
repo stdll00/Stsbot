@@ -424,6 +424,53 @@ def test_fresh_training_supply_is_recovered_without_generating_or_reading_holdou
     assert cohorts.additions([*history, {"proposal": proposals[0]}]) == [spec]
 
 
+def test_empty_refill_is_accounted_for_and_cannot_get_stuck_on_the_same_stream(
+    tmp_path, monkeypatch
+):
+    specs = {i: dict(panels.plan("watcher", "train", i), n=1, block=1) for i in (2, 3)}
+    monkeypatch.setattr(panels, "plan", lambda character, split, index: specs[index])
+    generated = []
+
+    def generate(spec, device, group, start, **kwargs):
+        generated.append(group)
+        yield {"index": 0, "steps": 1, "floor": 1, "outcome": "DEATH"}
+
+    monkeypatch.setattr(panels, "generate", generate)
+
+    class Inline:
+        def map(self, function, jobs):
+            assert not jobs
+            return iter(())
+
+    parent = ValueModel("watcher", PRIOR, Search(advice=7.0), {}).export()
+    pairs = [pair(19, False, False)]
+    original = {
+        "round": 0,
+        "dev": summarize(pairs),
+        "model": digest(parent),
+        "proposal": {"search": parent["search"], "penalty": 1.0, "focus": None},
+    }
+    write(directory(tmp_path, 0) / "model.json", parent)
+    write(directory(tmp_path, 0) / "development.jsonl.gz", pairs)
+    history = [original]
+    for i in (1, 2):
+        folder = directory(tmp_path, i)
+        args = (folder, Inline(), {}, {}, {}, "watcher", history, set(), 8)
+        proposal = cohorts.replenish(*args, device="cpu")
+        assert proposal == cohorts.replenish(*args)
+        assert proposal["supply"] == specs[i + 1] and proposal["empty_supply"]
+        assert not trials.learns_actions(proposal)
+        assert summary.refill(folder / "supply")["cohort_decisions"] == 1
+        result = trials.run_trial(tmp_path, Inline(), {}, {}, "watcher", history, [], proposal, {})
+        assert result["fit_seconds"] == 0 and result["reused_from"] == 0
+        history.append(result)
+    assert len(generated) == 2 and generated[0] != generated[1]
+    assert release.next_target(tmp_path, 1, 1) == 4
+    assert release.next_target(tmp_path, 1, 3) == 4
+    assert release.next_target(tmp_path, 0, 1) == 1
+    assert release.selection(tmp_path, history, 1, None, 2, {}) is None
+
+
 def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
     root = tmp_path / "local"
