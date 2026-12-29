@@ -8,7 +8,7 @@ from scripts.heart_learning import audit, battles, controls, interventions, teac
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
-from scripts.heart_learning.research import diagnose, lesson, propose, verdict
+from scripts.heart_learning.research import confirmed_preference, diagnose, lesson, propose, verdict
 from scripts.heart_learning.trials import commit, run
 from scripts.verify_watcher_lines import DATA, records
 from scripts.watcher_coverage import sources
@@ -47,6 +47,11 @@ def test_replay_alone_is_not_proof_of_a_public_continuation():
     source = records(DATA / "entrances.jsonl.gz")[row["seed"]]
     assert row["single"]["win"] and row["single"]["step"] == 9
     assert audit.check_intervention((source, row, parent)) == row["seed"]
+    case = {"source": source, "reference": row["public"], "wins": {"old": row["wins"]["recorded"]}}
+    checked = encode(teacher.confirm((case, parent)))
+    assert checked["single"]["moves"] == row["single"]["moves"]
+    assert checked["labels"] == row["labels"] and checked["single"]["win"]
+    assert audit.check_intervention((source, checked, parent)) == row["seed"]
     row["single"]["moves"].pop()
     with pytest.raises(ValueError, match="public continuation"):
         audit.check_intervention((source, row, parent))
@@ -93,6 +98,25 @@ def test_recorded_fork_evaluation_distinguishes_forced_prefix_and_live_play(tmp_
     write(tmp_path / "retention.jsonl.gz", rows)
     with pytest.raises(ValueError, match="Different choice"):
         interventions.verify(study, train, frozen, tmp_path)
+
+
+def test_stalled_action_learning_requests_only_verified_contrasts(case):
+    study = FROZEN / "study/rounds"
+    history = [read(study / f"{i:03d}/result.json") for i in range(9)]
+    rows = [r for i in range(9) for r in read(study / f"{i:03d}/teacher.jsonl.gz")]
+    train = {r["seed"]: {"source": r} for _, r in sources()}
+    assert confirmed_preference(train, history, 8) is None
+    while len(history) < 12:
+        history.append(dict(history[0], round=len(history), single_changes=0))
+    choice = confirmed_preference({SEED: case}, history, 8)
+    assert choice["parent"] == 6 and choice["seeds"] == [SEED]
+    assert choice["evidence"] == {"prior_single_wins": 6, "best_action_gain": 0}
+    jobs = teacher.action_jobs(train, rows, choice)
+    assert len(jobs) == 6
+    assert all(len(r["labels"]) == 1 and r["single"]["win"] for _, r in jobs)
+    assert confirmed_preference({}, history + [{"proposal": choice}], 8) is None
+    history[7] = dict(history[7], incremental_kills=2)
+    assert confirmed_preference({SEED: case}, history, 8) is None
 
 
 @pytest.fixture(scope="module")

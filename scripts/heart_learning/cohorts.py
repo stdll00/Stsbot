@@ -121,6 +121,7 @@ def replenish(
             "search": parent["proposal"]["search"],
             "penalty": parent["proposal"]["penalty"],
             "bootstrap": True,
+            **({"verified_actions": True} if parent["proposal"].get("verified_actions") else {}),
             "supply": spec,
             "seeds": seeds,
         }

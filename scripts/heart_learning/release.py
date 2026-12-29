@@ -178,14 +178,34 @@ def checked_decision(root, folder, attempt, pair, previous):
         or frozen["through"] != decision["through"]
     ):
         raise ValueError("Release history changed")
+    reports = checked_reports(folder, frozen)
+    if any(digest(report) != decision[split] for split, report in reports.items()):
+        raise ValueError("Changed evaluation report")
+    if (frozen["dev"]["net"] > 0) != (reports["validation"] is not None) or (
+        bool(reports["validation"] and reports["validation"]["net"] > 0)
+        != (reports["final"] is not None)
+    ):
+        raise ValueError("Incomplete release panels")
+    expected = gate(frozen["dev"], reports["validation"], reports["final"], attempt)
+    expected["active"] = frozen["candidate"] if expected["promote"] else previous
+    if any(decision[key] != value for key, value in expected.items()):
+        raise ValueError("Inconsistent model promotion")
+    return decision
+
+
+def checked_reports(folder, frozen):
+    """Check completed comparisons only. Never open a staged, unmeasured panel."""
     reports = {}
+    allowed = frozen["dev"]["net"] > 0
     for split in ("validation", "final"):
         destination = folder / split
         path = destination / "report.json"
+        if path.exists() and not allowed:
+            raise ValueError("An evaluation panel was opened without a prior gain")
         report = read(path) if path.exists() else None
-        if report:
+        if report is not None:
             pairs = read(destination / "pairs.jsonl.gz")
-            stats = summarize(pairs, starts=pair[split]["n"])
+            stats = summarize(pairs, starts=frozen["plans"][split]["n"])
             if (
                 report["pairs"] != digest(pairs)
                 or any(report[key] != value for key, value in stats.items())
@@ -194,14 +214,9 @@ def checked_decision(root, folder, attempt, pair, previous):
                 != {"selection": digest(frozen), "cohort": report["cohort"]}
             ):
                 raise ValueError("Changed release evidence")
-        if digest(report) != decision[split]:
-            raise ValueError("Changed evaluation report")
         reports[split] = report
-    expected = gate(frozen["dev"], reports["validation"], reports["final"], attempt)
-    expected["active"] = frozen["candidate"] if expected["promote"] else previous
-    if any(decision[key] != value for key, value in expected.items()):
-        raise ValueError("Inconsistent model promotion")
-    return decision
+        allowed = report is not None and report["net"] > 0
+    return reports
 
 
 def approved(root, character, cycles):

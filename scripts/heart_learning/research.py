@@ -125,6 +125,47 @@ def controlled(history):
     }
 
 
+def confirmed_preference(train, history, batch):
+    """If imitating all forks stalls, test only verified one-move rescues."""
+    if len(history) < 12 or any(r["proposal"].get("confirm") for r in history):
+        return None
+    actions = [r for r in history if r["proposal"]["search"].get("advice")]
+    certified = sum(r["single_changes"] for r in history)
+    if not actions or max(r["incremental_kills"] for r in actions) > 0 or certified < 6:
+        return None
+    best = leader(history)
+    # A known witness alone is not evidence that its first differing action is
+    # effective. Recheck it with the current leader, skipping its prior probes.
+    tested = {
+        s
+        for r in history
+        if r["proposal"].get("parent") == best["round"]
+        for s in r["proposal"]["seeds"]
+    }
+    possible = [
+        s
+        for s, c in train.items()
+        if c["wins"] and not c["reference"]["stats"]["win"] and s not in tested
+    ]
+    selected = sorted(possible, key=lambda s: digest(["confirm", s]))[:batch]
+    search = replace(Search(**best["proposal"]["search"]), advice=48.0)
+    return {
+        "question": "Do preferences supported by a single successful substitution improve play?",
+        "evidence": {
+            "prior_single_wins": certified,
+            "best_action_gain": max(r["incremental_kills"] for r in actions),
+        },
+        "confirm": True,
+        "verified_actions": True,
+        "fixed_state_weights": True,
+        "focus": None,
+        "parent": best["round"],
+        "search": search.export(),
+        "penalty": 0.5,
+        "seeds": selected,
+    }
+
+
 def propose(train, history, used, batch):
     """Prioritize recoverable losses. Never read validation/final cases here."""
     if not history:
@@ -135,7 +176,7 @@ def propose(train, history, used, batch):
             "penalty": 1.0,
             "seeds": [],
         }
-    comparison = controlled(history)
+    comparison = controlled(history) or confirmed_preference(train, history, batch)
     if comparison:
         return comparison
     best = leader(history)
@@ -211,6 +252,7 @@ def propose(train, history, used, batch):
     return {
         "question": question,
         "focus": area,
+        **({"verified_actions": True} if best["proposal"].get("verified_actions") else {}),
         "priorities": priorities,
         "parent": best["round"],
         "search": search.export(),

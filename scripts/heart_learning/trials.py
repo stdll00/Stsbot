@@ -51,6 +51,10 @@ def discover(job):
     return encode(teacher.discover(job))
 
 
+def confirm(job):
+    return encode(teacher.confirm(job))
+
+
 def commit(path, value):
     if path.exists():
         if read(path) != value:
@@ -88,6 +92,9 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     elif proposal.get("bootstrap"):
         jobs = [train[s] for s in proposal["seeds"]]
         operation = bootstrap
+    elif proposal.get("confirm"):
+        jobs = [(train[s], parent) for s in proposal["seeds"]]
+        operation = confirm
     else:
         jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
         operation = discover
@@ -101,7 +108,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     evidence.extend(rows)
     forks = None
     if proposal["search"].get("advice"):
-        tasks = [(train[r["seed"]]["source"], r) for r in evidence]
+        tasks = teacher.action_jobs(train, evidence, proposal)
         forks = cached(pool, teacher.action_pairs, tasks, root / "forks")
         commit(folder / "actions.jsonl.gz", forks)
     search_seconds = time.perf_counter() - start
@@ -142,7 +149,9 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
         **({"actions": digest(forks)} if forks is not None else {}),
         "development": digest(pairs),
         "training": training,
-        "discoveries": sum("recorded" in r["wins"] for r in rows),
+        "discoveries": sum(
+            r["method"] == "counterfactual" and "recorded" in r["wins"] for r in rows
+        ),
         "single_changes": sum(bool(r.get("single") and r["single"]["win"]) for r in rows),
         "labels": sum(len(r["labels"]) for r in rows),
         "new_pairs": sum(len(r["pairs"]) for r in rows),

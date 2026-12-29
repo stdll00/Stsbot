@@ -54,6 +54,15 @@ def study(root, through):
         folder = directory(root / "study", i)
         result = read(folder / "result.json")
         rows = read(folder / "teacher.jsonl.gz")
+        training_search = [
+            stats
+            for row in rows
+            for stats in (
+                (row.get("public") or {}).get("stats"),
+                (row.get("single") or {}).get("cost"),
+            )
+            if stats
+        ]
         for row in rows:
             if row.get("single") and row["single"]["win"]:
                 label = next(item for item in row["labels"] if item["from"] == "recorded")
@@ -79,6 +88,9 @@ def study(root, through):
                 "single_changes": result["single_changes"],
                 "new_pairs": result["new_pairs"],
                 "offline_nodes": result["offline_nodes"],
+                "training_policy_nodes": sum(s["nodes"] for s in training_search),
+                "training_policy_calls": sum(s["calls"] for s in training_search),
+                "training_policy_seconds": round(sum(s["seconds"] for s in training_search), 6),
                 "search_seconds": result["search_seconds"],
                 "fit_seconds": result["fit_seconds"],
                 "development_seconds": result["development_seconds"],

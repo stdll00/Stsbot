@@ -295,6 +295,15 @@ def test_staged_prefix_stays_closed_until_requested(tmp_path, monkeypatch):
     assert panels.collect(tmp_path, spec, "cpu")[1]["n"] == 1
 
 
+def test_pending_audit_does_not_open_or_accept_an_unearned_final_panel(tmp_path):
+    write(tmp_path / "final/runs.jsonl.gz", [{"do_not_read": True}])
+    frozen = {"dev": {"net": 1}}
+    assert release.checked_reports(tmp_path, frozen) == {"validation": None, "final": None}
+    write(tmp_path / "final/report.json", {"net": 1})
+    with pytest.raises(ValueError, match="prior gain"):
+        release.checked_reports(tmp_path, frozen)
+
+
 def test_fresh_training_supply_is_recovered_without_generating_or_reading_holdouts(
     tmp_path, monkeypatch
 ):

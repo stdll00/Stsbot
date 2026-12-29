@@ -103,6 +103,21 @@ def action_pairs(job):
     return {"seed": row["seed"], "pairs": pairs}
 
 
+def action_jobs(train, evidence, proposal):
+    """Each successful intervention contributes one contrast, regardless of other wins."""
+    jobs = []
+    for row in evidence:
+        if proposal.get("verified_actions"):
+            if not row.get("single") or not row["single"]["win"]:
+                continue
+            first = next(item for item in row["labels"] if item["from"] == "recorded")
+            if first["step"] != row["single"]["step"]:
+                raise ValueError("Wrong verified action")
+            row = dict(row, labels=[first])
+        jobs.append((train[row["seed"]]["source"], row))
+    return jobs
+
+
 def archive_example(case):
     entry, baseline = battles.battles.entrance(case["source"])
     wins = {}
@@ -135,6 +150,45 @@ def handoff(player, entry, loss, witness, model):
     moves = prefix + tail["moves"]
     win, _ = replay(player.game, entry, moves, "single change")
     return {"step": step + 1, "win": win, "moves": moves, "cost": tail["stats"]}
+
+
+def confirm(job):
+    """Try a known training witness once with the strongest current continuation."""
+    case, parent = job
+    player = battles.battles
+    entry, baseline = player.entrance(case["source"])
+    model = ValueModel.load(parent)
+    public = player.play(entry, model)
+    started = time.perf_counter()
+    single = None
+    if public["stats"]["win"]:
+        wins = {"public": public["moves"]}
+        losses = [case["reference"]["moves"]]
+    else:
+        line = public["moves"]
+        # Keep the longest common prefix. Avoid attributing a distant sequence
+        # of unrelated choices to the first move whenever a closer fork exists.
+        paths = [baseline if key == "baseline" else path for key, path in case["wins"].items()]
+        witness = max(paths, key=lambda path: (first_difference(line, path), -len(path), path))
+        single = handoff(player, entry, line, witness, model)
+        wins = {"recorded": witness}
+        losses = [line]
+        if single["win"]:
+            if single["moves"] != witness:
+                wins["single"] = single["moves"]
+        else:
+            losses.append(single["moves"])
+    checked, pairs = labels(entry, wins, losses)
+    return {
+        "seed": case["source"]["seed"],
+        "method": "known witness confirmation",
+        "public": public,
+        "single": single,
+        "wins": wins,
+        "losses": losses,
+        "labels": checked,
+        "seconds": round(time.perf_counter() - started, 6),
+    }, pairs
 
 
 def discover(job):

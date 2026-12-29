@@ -133,7 +133,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
                 print("verified public continuations", len(verified), flush=True)
         forks = None
         if saved.search.advice:
-            jobs = [(train[r["seed"]]["source"], r) for r in evidence]
+            jobs = teacher.action_jobs(train, evidence, proposal)
             forks = list(pool.map(teacher.action_pairs, jobs))
             if forks != read(folder / "actions.jsonl.gz") or result["actions"] != digest(forks):
                 raise ValueError("Different public action features")
@@ -188,13 +188,13 @@ def audit_study(pool, root, train, dev, character, reinfer):
 def verify(root, character, train, dev, workers, *, reinfer=False):
     with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
         history = audit_study(pool, root / "study", train, dev, character, reinfer)
-        if not (root / "registry.json").is_file():
-            return
-        registry = read(root / "registry.json")
+        registry = read(root / "registry.json") if (root / "registry.json").is_file() else None
+        completed = registry["cycle"] if registry else 0
+        pending = (root / "cycles" / f"{completed + 1:03d}" / "selection.json").is_file()
         plans = []
         through = 0
         active = None
-        for attempt in range(1, registry["cycle"] + 1):
+        for attempt in range(1, completed + int(pending) + 1):
             folder = root / "cycles" / f"{attempt:03d}"
             frozen = read(folder / "selection.json")
             specs = {s: panels.plan(character, s, attempt) for s in ("validation", "final")}
@@ -204,8 +204,14 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
             )
             if selection != frozen:
                 raise ValueError("Unexpected candidate selection")
-            decision = release.checked_decision(root, folder, attempt, specs, active)
-            active, through = decision["active"], decision["through"]
+            if attempt <= completed:
+                decision = release.checked_decision(root, folder, attempt, specs, active)
+                active, through = decision["active"], decision["through"]
+                measured = {s for s in specs if decision[s] != digest(None)}
+            else:
+                reports = release.checked_reports(folder, frozen)
+                measured = {s for s in specs if reports[s] is not None}
+                print("verified pending selection", attempt, flush=True)
             forks = folder / "interventions"
             if (forks / "retention.jsonl.gz").is_file():
                 rows = interventions.verify(
@@ -226,7 +232,7 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
                 checked = list(pool.map(check_battle, jobs))
                 print("verified control", attempt, split, len(checked), flush=True)
             for split, spec in specs.items():
-                if decision[split] == digest(None):
+                if split not in measured:
                     continue
                 cohort = (root if attempt == 1 else folder) / split
                 cases, costs = panels.inspect(cohort, spec)
@@ -239,11 +245,11 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
                 checked = list(pool.map(check_battle, jobs))
                 print("verified", attempt, split, len(checked), "/", spec["n"], flush=True)
         panels.check_splits(character, train, dev, plans, additions=cohorts.additions(history))
-        if registry != {
+        if registry is not None and registry != {
             "character": character,
             "round": active,
             "model": release.model(root, active),
-            "cycle": len(plans),
+            "cycle": completed,
             "completed_rounds": through,
         }:
             raise ValueError("Different registered model")
