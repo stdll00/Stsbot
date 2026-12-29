@@ -4,7 +4,7 @@ import json
 from collections import Counter, deque
 from copy import deepcopy
 from dataclasses import replace
-from itertools import combinations
+from itertools import combinations, product
 
 import numpy as np
 import pytest
@@ -25,7 +25,7 @@ from scripts.verify_silent_forecast import (
 )
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView
-from stsbot.a20.silent_rewards import MODES, Reward, RewardPanel, decision
+from stsbot.a20.silent_rewards import MODES, Reward, RewardPanel, decision, offer
 
 ROOT = DATA.parent / "silent-rewards"
 EXAMPLE = ROOT / "example.jsonl.gz"
@@ -199,6 +199,44 @@ def test_post_game_comparison_includes_every_alternative_and_checks_the_factual_
         next(summarize(dict(winner, rewards=[first_pick]), [dict(wrong, hp=0)]))
 
 
+def test_all_two_reward_combinations_from_the_winning_prefix():
+    winner = next(read(ROOT / "wins.jsonl.gz"))
+    first, second = [e for e in winner["rewards"] if e["floor"] in (27, 29)]
+    rows = list(read(ROOT / "pairs.jsonl.gz"))
+    assert [tuple(r["picks"]) for r in rows] == list(product(first["cards"], second["cards"]))
+    assert [r["picks"] for r in rows if r["heart_killed"]] == [["SKIP", "Catalyst"]]
+    game = Runs(len(rows), 2026, [int(winner["game_seed"])] * len(rows), character="silent")
+    view = RewardView(game.schema)
+    prefixes = {}
+    for r in rows:
+        a, b = r["steps"]
+        assert a == first["step"] and a < b < len(r["actions"])
+        assert r["game_seed"] == winner["game_seed"]
+        assert r["actions"][:a] == winner["actions"][:a]
+        before_second = r["actions"][:b]
+        assert prefixes.setdefault(r["picks"][0], before_second) == before_second
+    for t in range(max(len(r["actions"]) for r in rows)):
+        obs = game.observe()
+        moves = obs["mask"].argmax(1)
+        for i, r in enumerate(rows):
+            if t >= len(r["actions"]):
+                continue
+            moves[i] = r["actions"][t]
+            if t in r["steps"]:
+                j = r["steps"].index(t)
+                actions, cards = offer(obs, i, view)
+                assert obs["scalars"][i, view.s["floor"]] == (27, 29)[j]
+                assert cards == (first, second)[j]["cards"]
+                assert cards[actions.index(moves[i])] == r["picks"][j]
+        out = game.step(moves)
+        for i, r in enumerate(rows):
+            if t < len(r["actions"]):
+                assert bool(out["terminated"][i]) == (t + 1 == len(r["actions"]))
+                if out["terminated"][i]:
+                    result = game.result(i)
+                    assert all(result[key] == r[key] for key in ("floor", "hp", "heart_killed"))
+
+
 def test_copilot_preview_does_not_act_and_uses_only_the_committed_prefix():
     row = next(read(EXAMPLE))
     run, _, _, d = root(row, "card_rng")
@@ -260,7 +298,15 @@ def test_next_match_never_uses_hindsight_or_counts_unobserved_rewards():
     e["results"] = [[a, b], [b, b]]
     counts = Counter()
     compare_offers([e, e, dict(e, floor=10)], counts)
-    assert counts == {"next_predicted": 3, "next_observed": 1, "next_match": 0}
+    assert counts == {
+        "next_predicted": 3,
+        "next_observed": 1,
+        "next_cards_match": 0,
+        "next_match": 0,
+    }
+    shifted = Counter()
+    compare_offers([dict(e, pick=1), dict(e, floor=3)], shifted)
+    assert shifted["next_cards_match"] == 1 and shifted["next_match"] == 0
 
 
 def test_paired_milestones_and_heart_kills_can_be_recounted():

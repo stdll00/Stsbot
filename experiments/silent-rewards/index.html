@@ -174,11 +174,14 @@
     el("actual").replaceChildren();
     const later = run.rewards.slice(i + 1).filter(x => x.floor <= e.floor + data.horizon);
     const first = e.results[e.pick][sample].offers[0];
-    const same = first && later.length && first[0] === later[0].floor &&
-      JSON.stringify(first[1]) === JSON.stringify(later[0].cards);
-    el("match").textContent = first && later.length ?
-      "選んだ分岐の未来 " + (sample + 1) + " と、次の報酬の階・提示カードが" +
-      (same ? "一致しました。" : "異なりました。") : "";
+    el("match").textContent = "";
+    if (first && later.length) {
+      const sameCards = JSON.stringify(first[1]) === JSON.stringify(later[0].cards);
+      const sameFloor = first[0] === later[0].floor;
+      el("match").textContent = "未来 " + (sample + 1) + " の次の報酬と" +
+        (sameCards ? "カードが一致。" : "カードが異なります。") +
+        (sameFloor ? "階は予測どおりです。" : "予測は" + first[0] + "階、実際は" + later[0].floor + "階でした。");
+    }
     offers(el("actual"), later.map(x => [x.floor, x.cards, x.pick]), "この範囲に次の先読み対象の報酬なし");
   }
   function switchMode() {

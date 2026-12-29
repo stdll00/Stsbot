@@ -101,8 +101,9 @@ def compare_offers(entries, counts):
         if actual["floor"] > entry["floor"] + silent_rewards.HORIZON:
             continue
         counts["next_observed"] += 1
-        expected = [actual["floor"], actual["cards"]]
-        counts["next_match"] += int(bool(predicted) and predicted[0][:2] == expected)
+        same_cards = bool(predicted) and predicted[0][1] == actual["cards"]
+        counts["next_cards_match"] += int(same_cards)
+        counts["next_match"] += int(same_cards and predicted[0][0] == actual["floor"])
 
 
 def audit_rewards(view, obs, moves, active, logged, rows, counts):
