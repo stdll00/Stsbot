@@ -97,12 +97,19 @@ def study(root, through, development_starts=None):
         training_search = [
             stats
             for row in rows
+            if "substitution_limit" not in row
             for stats in (
                 (row.get("public") or {}).get("stats"),
                 (row.get("single") or {}).get("cost"),
             )
             if stats
         ]
+        training_search.extend(
+            attempt["cost"]
+            for row in rows
+            if "substitution_limit" in row
+            for attempt in row["attempts"]
+        )
         for row in rows:
             if row.get("single") and row["single"]["win"]:
                 label = next(item for item in row["labels"] if item["from"] == "recorded")
@@ -110,7 +117,7 @@ def study(root, through, development_starts=None):
                     {
                         "round": i,
                         "seed": row["seed"],
-                        "parent": result["proposal"]["parent"],
+                        "parent": result["proposal"]["parent"] if row.get("public") else None,
                         "turn": label["turn"],
                         "step": label["step"],
                         "prior": label["prior"],
@@ -131,6 +138,7 @@ def study(root, through, development_starts=None):
                 "training_fights": len(rows),
                 "discoveries": result["discoveries"],
                 "single_changes": result["single_changes"],
+                **({"substitutions": result["substitutions"]} if "substitutions" in result else {}),
                 "new_pairs": result["new_pairs"],
                 **({"ending_pairs": result["ending_pairs"]} if "ending_pairs" in result else {}),
                 **(

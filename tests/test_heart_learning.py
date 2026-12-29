@@ -17,6 +17,7 @@ from scripts.heart_learning.research import (
     middle_policy,
     propose,
     restrict_actions,
+    sparse_recovery,
     verdict,
     warning_target,
     widen_on_warning,
@@ -206,6 +207,49 @@ def test_replay_alone_is_not_proof_of_a_public_continuation():
     row["single"]["moves"].pop()
     with pytest.raises(ValueError, match="public continuation"):
         audit.check_intervention((source, row, parent))
+
+
+def test_sparse_silent_recovery_checks_losing_probes_and_the_public_continuation(monkeypatch):
+    from scripts.heart_learning import trials
+
+    monkeypatch.setattr(battles, "battles", battles.Battles("silent"), raising=False)
+    source = next(cohorts.saved("silent"))
+    case = cohorts.harvest(source)
+    assert not case["reference"]["stats"]["win"]
+    train = {source["seed"]: case}
+    history = [
+        {
+            "round": i,
+            "proposal": {"search": Search().export()},
+            "dev": {"net": 0, "candidate": {"nodes": 100}},
+            "discoveries": 0,
+            "single_changes": 0,
+        }
+        for i in range(3)
+    ]
+    assert sparse_recovery(train, history[:2], 8, "silent") is None
+    proposal = sparse_recovery(train, history, 8, "silent")
+    assert proposal["seeds"] == list(train) and trials.checks_choices(proposal)
+    enough = [*history[:2], dict(history[2], single_changes=6)]
+    assert not sparse_recovery(train, enough, 8, "silent")
+    assert sparse_recovery(train, [*history[:2], dict(history[2], single_changes=5)], 8, "silent")
+    assert not sparse_recovery(train, history + [{"proposal": proposal}], 8, "silent")
+    limit = proposal["substitution_limit"]
+    row = trials.sweep((case, limit))
+    assert trials.teacher_counts([row])["substitutions"] == 5
+    assert row["single"]["win"] and row["labels"][0]["alternative"] == "Expertise"
+    assert audit.check_teacher((source, row)) == 1
+    assert audit.check_sweep((case, row, limit, True)) == 5
+    assert audit.check_intervention((source, row, None)) == source["seed"]
+    assert len(trials.choice_jobs(train, [row], None, None)) == 1
+    partial = trials.sweep((case, 3))
+    assert not partial["wins"] and not partial["single"]
+    assert audit.check_sweep((case, partial, 3, False)) == 3
+    with pytest.raises(ValueError, match="Incomplete"):
+        audit.check_sweep((case, dict(partial, attempts=partial["attempts"][:2]), 3, False))
+    row["attempts"][0]["step"] += 1
+    with pytest.raises(ValueError, match="one-move"):
+        audit.check_sweep((case, row, limit, False))
 
 
 def test_frozen_model_is_invariant_to_hidden_shuffles_at_the_six_interventions():

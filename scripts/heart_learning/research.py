@@ -365,6 +365,57 @@ def widen_on_warning(parent, observations):
     }
 
 
+def substitution_seeds(train, batch):
+    """Use the furthest surviving losses when positive fights are very sparse."""
+    eligible = [
+        seed
+        for seed, case in train.items()
+        if not case["reference"]["stats"]["win"]
+        and case["status"] != "death"
+        and case["reference"]["stats"]["end_turn"] >= 5
+        and not (case.get("search", {}).get("single") or {}).get("win")
+    ]
+
+    def priority(seed):
+        case = train[seed]
+        return bool(case["wins"]), -case["reference"]["stats"]["end_turn"], digest(["fork", seed])
+
+    return sorted(eligible, key=priority)[: min(8, batch)]
+
+
+def sparse_recovery(train, history, batch, character):
+    """If broad branching found little, vary a single late move under the baseline."""
+    if character not in ("silent", "defect") or len(history) < 3:
+        return None
+    if any(r["proposal"].get("substitution_limit") for r in history):
+        return None
+    matched = sum(bool(c["wins"] and c["losses"]) for c in train.values())
+    if matched >= 8 or sum(r["single_changes"] for r in history) >= 6:
+        return None
+    seeds = substitution_seeds(train, batch)
+    if not seeds:
+        return None
+    parent = leader(history)
+    original = parent["proposal"]
+    search = Search(**original["search"])
+    return {
+        "question": "Can one-move rescues and a broader range of hands improve sparse training?",
+        "evidence": {
+            "initial_paired_fights": matched,
+            "earlier_discoveries": sum(r["discoveries"] for r in history),
+            "failed_baseline_searches": sum(
+                bool(case.get("search") and not case["wins"]) for case in train.values()
+            ),
+        },
+        "parent": parent["round"],
+        "substitution_limit": 96,
+        "seeds": seeds,
+        "focus": None,
+        "search": replace(search, width=max(18, search.width), spread=True, advice=24.0).export(),
+        "penalty": 1.0,
+    }
+
+
 def propose(train, history, used, batch, *, character="watcher"):
     """Prioritize recoverable losses. Never read validation/final cases here."""
     if not history:
@@ -377,6 +428,7 @@ def propose(train, history, used, batch, *, character="watcher"):
         }
     comparison = (
         (preserve_survival(history) if character == "ironclad" else None)
+        or sparse_recovery(train, history, batch, character)
         or controlled(history)
         or confirmed_preference(train, history, batch)
         or middle_policy(history)

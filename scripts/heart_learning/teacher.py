@@ -253,6 +253,68 @@ def handoff(player, entry, loss, witness, model):
     return {"step": step + 1, "win": win, "moves": moves, "cost": tail["stats"]}
 
 
+def substitutions(entry, case, limit):
+    """Latest decisions first. Skip a baseline substitution already tested at collection."""
+    loss = case["reference"]["moves"]
+    prior = case.get("search", {}).get("single")
+    tried = None
+    if prior:
+        step = prior["step"] - 1
+        tried = (step, prior["moves"][step])
+    state = entry.copy()
+    options = []
+    for step, move in enumerate(loss):
+        obs = state.observation()
+        s = obs["scalars"][0]
+        if not s[31]:
+            options.append(
+                [
+                    (step, int(s[9]), int(action))
+                    for action in np.flatnonzero(obs["mask"][0])
+                    if action != move and (step, action) != tried
+                ]
+            )
+        if bool(state.step(move)) != (step + 1 == len(loss)):
+            raise ValueError("Different baseline terminal step")
+    return [item for group in reversed(options) for item in group][:limit]
+
+
+def sweep(job):
+    """Try one legal change and give every subsequent decision back to the baseline."""
+    case, limit = job
+    if limit <= 0 or case["reference"]["stats"]["win"]:
+        raise ValueError("Expected a loss and a positive substitution budget")
+    player = battles.battles
+    entry, _ = player.entrance(case["source"])
+    loss = case["reference"]["moves"]
+    attempts = []
+    single = None
+    started = time.perf_counter()
+    for step, turn, move in substitutions(entry, case, limit):
+        alternative = handoff(player, entry, loss, [*loss[:step], move], None)
+        if not alternative:
+            raise ValueError("Missing substitution on a complete screen")
+        attempts.append({"turn": turn, "action": move, **alternative})
+        if alternative["win"]:
+            single = alternative
+            break
+    wins = {"recorded": single["moves"]} if single else {}
+    checked, pairs = labels(entry, wins, [loss])
+    return {
+        "seed": case["source"]["seed"],
+        "method": "counterfactual",
+        "substitution_limit": limit,
+        "phase": battles.phase(case["reference"]["stats"]["end_turn"]),
+        "attempts": attempts,
+        "public": None,
+        "single": single,
+        "wins": wins,
+        "losses": [loss],
+        "labels": checked,
+        "seconds": round(time.perf_counter() - started, 6),
+    }, pairs
+
+
 def confirm(job):
     """Try a known training witness once with the strongest current continuation."""
     case, parent = job

@@ -57,6 +57,10 @@ def confirm(job):
     return encode(teacher.confirm(job))
 
 
+def sweep(job):
+    return encode(teacher.sweep(job))
+
+
 def commit(path, value):
     if path.exists():
         if read(path) != value:
@@ -85,10 +89,16 @@ def learns_endings(proposal):
 
 def checks_choices(proposal):
     return (
-        proposal.get("verified_actions")
-        and proposal.get("fixed_state_weights")
-        and learns_actions(proposal)
-    )
+        (proposal.get("verified_actions") and proposal.get("fixed_state_weights"))
+        or proposal.get("substitution_limit")
+    ) and learns_actions(proposal)
+
+
+def choice_jobs(train, evidence, parent, candidate):
+    return [
+        (source, row, parent, candidate)
+        for source, row in teacher.action_jobs(train, evidence, {"verified_actions": True})
+    ]
 
 
 def teacher_counts(rows):
@@ -99,7 +109,14 @@ def teacher_counts(rows):
         "single_changes": sum(bool(r.get("single") and r["single"]["win"]) for r in rows),
         "labels": sum(len(r["labels"]) for r in rows),
         "new_pairs": sum(len(r["pairs"]) for r in rows),
-        "offline_nodes": sum(a["nodes"] for r in rows for a in r.get("attempts", [])),
+        "offline_nodes": sum(
+            a["nodes"] for r in rows if "substitution_limit" not in r for a in r.get("attempts", [])
+        ),
+        **(
+            {"substitutions": sum(len(r["attempts"]) for r in rows if "substitution_limit" in r)}
+            if any("substitution_limit" in r for r in rows)
+            else {}
+        ),
     }
 
 
@@ -180,6 +197,9 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     elif proposal.get("confirm"):
         jobs = [(train[s], parent) for s in proposal["seeds"]]
         operation = confirm
+    elif proposal.get("substitution_limit"):
+        jobs = [(train[s], proposal["substitution_limit"]) for s in proposal["seeds"]]
+        operation = sweep
     else:
         jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
         operation = discover
@@ -209,7 +229,7 @@ def run_trial(root, pool, train, dev, character, history, evidence, proposal, in
     transfer = {}
     if checks_choices(proposal):
         timing = Elapsed(folder / "choice-time.json")
-        jobs = [(source, row, parent, record) for source, row in tasks]
+        jobs = choice_jobs(train, evidence, parent, record)
         choices = cached(
             pool, teacher.compare_choices, jobs, folder / "choices", group=4, timer=timing
         )

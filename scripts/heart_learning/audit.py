@@ -88,6 +88,47 @@ def check_harvest(job):
     return int(succeeded)
 
 
+def check_sweep(job):
+    """Account for every baseline substitution, including the losses before a win."""
+    case, row, limit, reinfer = job
+    player = battles.battles
+    entry, _ = player.entrance(case["source"])
+    loss = case["reference"]["moves"]
+    attempts = row["attempts"]
+    options = teacher.substitutions(entry, case, limit)
+    single = row["single"]
+    if (
+        row["substitution_limit"] != limit
+        or row["public"] is not None
+        or row["losses"] != [loss]
+        or case["reference"]["stats"]["win"]
+        or len(attempts) > len(options)
+        or (not single and len(attempts) != len(options))
+        or (single and (not attempts or not single["win"]))
+        or row["wins"] != ({"recorded": single["moves"]} if single else {})
+    ):
+        raise ValueError("Incomplete substitution record")
+    for i, attempt in enumerate(attempts):
+        step, turn, action = options[i]
+        moves = attempt["moves"]
+        won, _ = replay(player.game, entry, moves, "substitution")
+        last_win = bool(single and i == len(attempts) - 1)
+        if (
+            (attempt["step"], attempt["turn"], attempt["action"]) != (step + 1, turn, action)
+            or moves[: step + 1] != [*loss[:step], action]
+            or won != attempt["win"]
+            or won != last_win
+            or (last_win and any(attempt[k] != v for k, v in single.items()))
+            or attempt["cost"]["calls"] != len(moves) - step - 1
+        ):
+            raise ValueError("Different one-move result")
+        if reinfer and not won:
+            check = teacher.handoff(player, entry, loss, moves, None)
+            if not check or check["moves"] != moves:
+                raise ValueError("Changed baseline continuation")
+    return len(attempts)
+
+
 def check_battle(job):
     source, row, models = job
     player = battles.battles
@@ -165,8 +206,14 @@ def audit_study(pool, root, train, dev, character, reinfer):
         if history:
             data = read(trials.directory(root, proposal["parent"]) / "model.json")
             parent = ValueModel.load(data)
+            policy = data
+            if limit := proposal.get("substitution_limit"):
+                checks = [(train[r["seed"]], r, limit, reinfer) for r in rows]
+                if sum(pool.map(check_sweep, checks)) != result["substitutions"]:
+                    raise ValueError("Different number of baseline substitutions")
+                policy = None
             intervention_jobs = [
-                (train[r["seed"]]["source"], r, data)
+                (train[r["seed"]]["source"], r, policy)
                 for r in rows
                 if r.get("single") and (reinfer or r["single"]["win"])
             ]
@@ -180,7 +227,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
             if forks != read(folder / "actions.jsonl.gz") or result["actions"] != digest(forks):
                 raise ValueError("Different public action features")
             if trials.checks_choices(proposal):
-                checks = [(source, row, data, record) for source, row in jobs]
+                checks = trials.choice_jobs(train, evidence, data, record)
                 choices = list(pool.map(teacher.compare_choices, checks))
                 if (
                     choices != read(folder / "choices.jsonl.gz")
