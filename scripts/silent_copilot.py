@@ -17,6 +17,8 @@ from stsbot.a20.copilot_gate import Gate
 from stsbot.a20.copilot_view import action_name, describe
 from stsbot.a20.environment import Runs
 from stsbot.a20.keys import KeyGuard
+from stsbot.a20.silent_credit import RewardView
+from stsbot.a20.silent_rewards import decision as reward_decision
 from stsbot.a20.tactics import VERB
 from stsbot.cli import seed_value
 
@@ -43,9 +45,11 @@ def current(game):
     return {k: a[0] for k, a in game.observe().items()}
 
 
-def initial(level, seed, index, automatic=False, *, focus=False):
+def initial(level, seed, index, automatic=False, *, focus=False, review_rewards=False):
     if automatic and focus:
         raise ValueError("Focus requires interactive review")
+    if review_rewards and (automatic or level != 20):
+        raise ValueError("Reward review requires an interactive A20 run")
     return {
         "version": 1,
         "character": "silent",
@@ -54,6 +58,7 @@ def initial(level, seed, index, automatic=False, *, focus=False):
         "index": index,
         "game_seed": str(int(eval_seed(seed, index))),
         "automatic_only": automatic,
+        **({"review_rewards": True} if review_rewards else {}),
         **({"finishes": []} if focus else {}),
         "actions": [],
         "forced": [],
@@ -160,6 +165,10 @@ def restore(log):
         or log["game_seed"] != str(int(eval_seed(log["seed"], log["index"])))
     ):
         raise ValueError("Run identity mismatch")
+    if "review_rewards" in log and (
+        log["review_rewards"] is not True or log["ascension"] != 20 or log["automatic_only"]
+    ):
+        raise ValueError("Invalid reward review mode")
     game = Runs(1, 2026, [int(log["game_seed"])], "silent", ascension=log["ascension"])
     if (
         log.get("schema_hash", game.schema.schema_hash) != game.schema.schema_hash
@@ -283,6 +292,7 @@ def advance(game, log, policy, reply=None, *, follow=False):
         return
     gate = Gate(game.schema)
     manual = decide(game, log, *reply) if reply is not None else None
+    reward_view = RewardView(game.schema) if log.get("review_rewards") else None
     log.update(
         model_id=policy.model_id,
         schema_hash=game.schema.schema_hash,
@@ -307,6 +317,13 @@ def advance(game, log, policy, reply=None, *, follow=False):
             action, scores = policy.suggest()
             if not log["automatic_only"]:
                 reason = gate.reason(obs, action, scores, log["reviews"])
+                if (
+                    not reason
+                    and reward_view
+                    and st[gate.s["decision_kind"]] == reward_view.reward
+                    and reward_decision(game.observe(), 0, reward_view, action, mode="rewards")
+                ):
+                    reason = "card_reward"
                 requested = previous and (floor, turn) == (previous["floor"], previous["turn"])
                 if requested:
                     reason = reason or "follow_up"
@@ -403,6 +420,11 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--auto", action="store_true", help="New fully automatic baseline")
     mode.add_argument("--focus", action="store_true", help="Skip verified clean combat finishes")
+    parser.add_argument(
+        "--review-rewards",
+        action="store_true",
+        help="Also pause at each A20H reward with lookahead",
+    )
     parser.add_argument("--follow", action="store_true", help="Review next choice this floor/turn")
     parser.add_argument("--stream", action="store_true", help="Read subsequent replies as JSONL")
     args = parser.parse_args()
@@ -410,6 +432,8 @@ def main():
         parser.error("--seed, --index and --auto require --new")
     if args.focus and args.new is None:
         parser.error("--focus requires --new and is preserved on resume")
+    if args.review_rewards and (args.new != 20 or args.auto):
+        parser.error("--review-rewards requires interactive --new 20 and is preserved on resume")
     if args.follow and not args.reply:
         parser.error("--follow requires --reply")
     torch.set_num_threads(1)
@@ -421,7 +445,14 @@ def main():
         if args.seed is None:
             parser.error("--new requires --seed")
         index = args.index if args.index is not None else args.new
-        log = initial(args.new, args.seed, index, args.auto, focus=args.focus)
+        log = initial(
+            args.new,
+            args.seed,
+            index,
+            args.auto,
+            focus=args.focus,
+            review_rewards=args.review_rewards,
+        )
     elif original is None:
         parser.error("Session does not exist. Start it with --new and --seed.")
     else:

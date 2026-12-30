@@ -1,0 +1,21 @@
+seed,index,game,mode,floor,heart_killed,first_divergence_floor,was,now
+918460,5811,2TTPC1D7SUD7M,rewards,50,0,16,SKIP,Die Die Die
+918460,21517,4CIXT5UBFXU7Q,rewards,50,0,5,Bane,SKIP
+918477,1665,3KAU3V6L6QV7C,rewards,33,0,18,Deflect,Sucker Punch
+918477,14922,53D4PT2C0T74L,rewards,50,0,5,Well Laid Plans,Setup
+918492,21,4CH2E84F2CJMF,rewards,33,0,2,Infinite Blades,SKIP
+918460,5811,2TTPC1D7SUD7M,card_rng,57,1,18,SKIP,Choke+
+918460,21517,4CIXT5UBFXU7Q,card_rng,21,0,5,Bane,SKIP
+918477,1665,3KAU3V6L6QV7C,card_rng,33,0,18,Deflect,Sucker Punch
+918477,14922,53D4PT2C0T74L,card_rng,50,0,5,Well Laid Plans,Setup
+918492,21,4CH2E84F2CJMF,card_rng,51,0,6,Noxious Fumes,SKIP
+918460,5811,2TTPC1D7SUD7M,blind_cards,16,0,3,Deadly Poison,Finisher
+918460,21517,4CIXT5UBFXU7Q,blind_cards,51,0,12,Poisoned Stab,SKIP
+918477,1665,3KAU3V6L6QV7C,blind_cards,23,0,1,Bouncing Flask,Masterful Stab
+918477,14922,53D4PT2C0T74L,blind_cards,51,0,4,Dagger Spray,Prepared
+918492,21,4CH2E84F2CJMF,blind_cards,50,0,2,Infinite Blades,Skewer
+918460,5811,2TTPC1D7SUD7M,seeded_rewards,56,0,25,Deflect+,Dagger Throw
+918460,21517,4CIXT5UBFXU7Q,seeded_rewards,33,0,13,Deflect,SKIP
+918477,1665,3KAU3V6L6QV7C,seeded_rewards,33,0,1,Bouncing Flask,Masterful Stab
+918477,14922,53D4PT2C0T74L,seeded_rewards,56,0,5,Well Laid Plans,Setup
+918492,21,4CH2E84F2CJMF,seeded_rewards,56,0,1,Deadly Poison,Expertise
