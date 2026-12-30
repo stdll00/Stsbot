@@ -31,7 +31,8 @@ EVENTS = {"Ghosts", "MindBloom", "Vampires", "Falling", "Duplicator", "Forgotten
 
 
 class Gate:
-    def __init__(self, schema):
+    def __init__(self, schema, *, strategy=False):
+        self.strategy = strategy
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.enums = schema.enums
         self.path = {c.name: c.offset for c in schema["paths"].columns}
@@ -57,7 +58,7 @@ class Gate:
             # A redraw or an earlier review must not hide a newly fatal turn.
             if kind == "COMBAT_TURN" and danger >= hp and "lethal_threat" not in prior:
                 return "lethal_threat"
-            if VERB[proposal] == "USE_POTION" and "scarce_potion" not in prior:
+            if VERB[proposal] == "USE_POTION" and (self.strategy or "scarce_potion" not in prior):
                 potion = NAMES["potion"][obs["potions"][SOURCE[proposal], 1]]
                 if potion in ("DuplicationPotion", "GhostInAJar", "SmokeBomb"):
                     return "scarce_potion"
@@ -76,6 +77,28 @@ class Gate:
                 )
             ):
                 return "combo_discard"
+            # A discard can make Sneaky Strike energy-neutral. Spending the last
+            # two energy first silently loses that attack, even after an earlier review.
+            if (
+                self.strategy
+                and kind == "COMBAT_TURN"
+                and st[s["discarded_this_turn"]]
+                and "discard_refund" not in prior
+                and VERB[proposal] in ("PLAY", "END_TURN")
+            ):
+                energy = int(st[s["energy"]])
+                cost = energy if VERB[proposal] == "END_TURN" else obs["cards"][SOURCE[proposal], 6]
+                remaining = energy - cost if cost >= 0 else 0
+                if any(
+                    VERB[a] == "PLAY"
+                    and CARDS[obs["cards"][SOURCE[a], 0]] == "Underhanded Strike"
+                    and remaining < obs["cards"][SOURCE[a], 6] <= 2
+                    for a in scores
+                ) and (
+                    VERB[proposal] != "PLAY"
+                    or CARDS[obs["cards"][SOURCE[proposal], 0]] != "Underhanded Strike"
+                ):
+                    return "discard_refund"
             if prior:
                 return None
             if st[s["act"]] == 4 and turn == 1:
@@ -145,6 +168,14 @@ class Gate:
                 return "contested_card"
         if kind == "DECK_SELECT":
             purpose = self.enums["select_purpose"][st[s["select_purpose"]]]
+            # This event uses the generic CHOOSE purpose for its second screen.
+            if (
+                self.strategy
+                and purpose == "CHOOSE"
+                and room == "EVENT"
+                and NAMES["event"][st[s["event_id"]]] == "Duplicator"
+            ):
+                return "card_duplicate"
             if purpose in ("BOTTLE", "DUPLICATE"):
                 return "card_" + purpose.lower()
             # Neow transforms have purpose CHOOSE rather than TRANSFORM.

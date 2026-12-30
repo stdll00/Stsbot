@@ -13,6 +13,7 @@ import torch
 from sts_env import eval_seed
 
 from scripts.silent_copilot_policy import Policy
+from stsbot.a20 import copilot_strategy
 from stsbot.a20.copilot_gate import Gate
 from stsbot.a20.copilot_view import action_name, describe
 from stsbot.a20.environment import Runs
@@ -72,6 +73,8 @@ def token(log):
     data = [log[k] for k in ("ascension", "game_seed", "model_id", "actions", "pending")]
     if "finishes" in log:
         data.append(log["finishes"])
+    if log.get("strategy"):
+        data.append("strategy")
     digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
     return f"{len(log['actions'])}-{digest[:10]}"
 
@@ -157,6 +160,46 @@ def _by_step(items, n):
     return positions
 
 
+def valid_control(value):
+    return type(value) is int and 0 <= value <= 6
+
+
+def _check_strategy(guard, obs, item, previous, step, pending=False):
+    window = copilot_strategy.boss_window(obs, guard.schema, previous)
+    if item is not None:
+        if "control" in item and (pending or not window or not valid_control(item["control"])):
+            raise ValueError(f"Invalid boss control at {step}")
+        if "pivot" in item or item["reason"] == "deck_pivot":
+            plan = item.get("pivot")
+            old = plan.get("wave7") if isinstance(plan, dict) else None
+            if (
+                type(old) is not int
+                or old not in np.flatnonzero(obs["mask"])
+                or plan != copilot_strategy.pivot(obs, guard.schema, old)
+                or item["proposal"] != old
+                or item["reason"] != "deck_pivot"
+            ):
+                raise ValueError(f"Invalid deck pivot at {step}")
+    if not window:
+        if item is not None and (
+            "boss_until" in item or item["reason"] in ("boss_opening", "boss_control")
+        ):
+            raise ValueError(f"Boss control outside battle at {step}")
+        return
+    first, until = window
+    if item is None:
+        if until and obs["mask"].sum() - len(blocked_by_key(obs, guard.schema)) > 1:
+            raise ValueError(f"Missing boss review at {step}")
+        return
+    reason = "boss_opening" if first else "boss_control" if until else "follow_up"
+    if (
+        type(item.get("boss_until")) is not int
+        or item["boss_until"] != until
+        or item["reason"] != reason
+    ):
+        raise ValueError(f"Invalid boss window at {step}")
+
+
 def restore(log):
     """Replay committed choices without asking the model to reconsider old turns."""
     if (
@@ -186,6 +229,16 @@ def restore(log):
     finishes = _by_step(log.get("finishes", []), n)
     if ("finishes" in log and log["automatic_only"]) or reviewed.keys() & finishes.keys():
         raise ValueError("Invalid finish checks")
+    strategy = log.get("strategy", False)
+    if "strategy" in log and (strategy is not True or log["automatic_only"]):
+        raise ValueError("Invalid strategy mode")
+    if not strategy and any(
+        key in item
+        for item in [*reviewed.values(), log.get("pending") or {}]
+        for key in ("control", "boss_until", "pivot")
+    ):
+        raise ValueError("Strategy data outside strategy mode")
+    previous = None
     gate = Gate(game.schema)
     expected = None
     done = False
@@ -196,6 +249,9 @@ def restore(log):
         if i in reviewed:
             _check_checkpoint(guard, obs, reviewed[i], i, a)
             expected = None
+        if strategy:
+            _check_strategy(guard, obs, reviewed.get(i), previous, i)
+            previous = reviewed.get(i, previous)
         if expected is not None:
             step = i - expected["step"]
             line = expected["forecast"]["line"]
@@ -227,6 +283,8 @@ def restore(log):
             raise ValueError("Terminal result mismatch")
     elif n or log["pending"] is not None:
         _check_checkpoint(guard, current(game), log["pending"], n)
+        if strategy:
+            _check_strategy(guard, current(game), log["pending"], previous, n, pending=True)
     return game
 
 
@@ -258,7 +316,7 @@ class InvalidReply(ValueError):
     """Rejected before applying a move. It is safe to retry this same checkpoint."""
 
 
-def decide(game, log, at, pick, why):
+def decide(game, log, at, pick, why, control=None):
     pending = log.get("pending")
     if not pending or at != token(log):
         raise InvalidReply("Stale or unexpected reply. Read the current checkpoint.")
@@ -271,9 +329,12 @@ def decide(game, log, at, pick, why):
         raise InvalidReply(f"Not a legal action at {at}")
     if KeyGuard(game.schema).restrict(obs, pick):
         raise InvalidReply("Action would forfeit a required Heart key")
-    log["reviews"].append(
-        dict(pending, choice=pick, why=why.strip(), action=action_name(obs, game.schema, pick))
-    )
+    record = dict(pending, choice=pick, why=why.strip(), action=action_name(obs, game.schema, pick))
+    if control is not None:
+        if not (log.get("strategy") and "boss_until" in pending and valid_control(control)):
+            raise InvalidReply("control requires a strategy boss prompt and 0 to 6 turns")
+        record["control"] = control
+    log["reviews"].append(record)
     log["pending"] = None
     return pick
 
@@ -290,7 +351,7 @@ def advance(game, log, policy, reply=None, *, follow=False):
         raise ValueError("Checkpoint model changed")
     if reply is None and log["pending"]:
         return
-    gate = Gate(game.schema)
+    gate = Gate(game.schema, strategy=log.get("strategy", False))
     manual = decide(game, log, *reply) if reply is not None else None
     reward_view = RewardView(game.schema) if log.get("review_rewards") else None
     log.update(
@@ -325,6 +386,10 @@ def advance(game, log, policy, reply=None, *, follow=False):
                 ):
                     reason = "card_reward"
                 requested = previous and (floor, turn) == (previous["floor"], previous["turn"])
+                extra = {}
+                if log.get("strategy"):
+                    last = log["reviews"][-1] if log["reviews"] else None
+                    reason, extra = copilot_strategy.review(obs, game.schema, last, action, reason)
                 if requested:
                     reason = reason or "follow_up"
                 if expected is not None:
@@ -343,6 +408,7 @@ def advance(game, log, policy, reply=None, *, follow=False):
                         "proposal": action,
                         "suggested": action_name(obs, game.schema, action),
                         "ml_top": [[k, round(scores[k], 5)] for k in top],
+                        **extra,
                     }
                     if (
                         "finishes" in log
@@ -402,10 +468,11 @@ def parse_reply(line):
     if (
         not isinstance(item, dict)
         or not required <= item.keys()
-        or item.keys() - required - {"follow"}
+        or item.keys() - required - {"follow", "control"}
+        or ("control" in item and not valid_control(item["control"]))
     ):
-        raise InvalidReply("Expected at, pick, why and optional follow")
-    return (item["at"], item["pick"], item["why"]), item.get("follow", False)
+        raise InvalidReply("Expected at, pick, why and optional follow or control (0 to 6)")
+    return (item["at"], item["pick"], item["why"], item.get("control")), item.get("follow", False)
 
 
 def main():
@@ -417,6 +484,15 @@ def main():
     group.add_argument("--verify", action="store_true")
     parser.add_argument("--seed", type=seed_value)
     parser.add_argument("--index", type=seed_value)
+    parser.add_argument(
+        "--strategy", action="store_true", help="Review deck pivots and boss openings"
+    )
+    parser.add_argument(
+        "--control",
+        type=int,
+        choices=range(7),
+        help="Review this many boss turns including this one, 0 to release",
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--auto", action="store_true", help="New fully automatic baseline")
     mode.add_argument("--focus", action="store_true", help="Skip verified clean combat finishes")
@@ -430,6 +506,10 @@ def main():
     args = parser.parse_args()
     if args.new is None and (args.seed is not None or args.index is not None or args.auto):
         parser.error("--seed, --index and --auto require --new")
+    if args.strategy and (args.new is None or args.auto):
+        parser.error("--strategy requires interactive --new and is preserved on resume")
+    if args.control is not None and not args.reply:
+        parser.error("--control requires --reply")
     if args.focus and args.new is None:
         parser.error("--focus requires --new and is preserved on resume")
     if args.review_rewards and (args.new != 20 or args.auto):
@@ -457,6 +537,8 @@ def main():
         parser.error("Session does not exist. Start it with --new and --seed.")
     else:
         log = json.loads(original)
+    if args.strategy:
+        log["strategy"] = True
     game = restore(log)
     policy = None
 
@@ -472,7 +554,7 @@ def main():
     elif args.reply:
         at, choice, why = args.reply
         try:
-            run((at, int(choice) if choice.isdecimal() else choice, why), args.follow)
+            run((at, int(choice) if choice.isdecimal() else choice, why, args.control), args.follow)
         except InvalidReply as exc:
             parser.error(str(exc))
     print(json.dumps(brief(game, log), ensure_ascii=False), flush=True)

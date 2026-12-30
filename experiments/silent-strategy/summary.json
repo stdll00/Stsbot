@@ -1,0 +1,58 @@
+{
+  "offers": 798,
+  "reviews": 99,
+  "matched": 167,
+  "changed": 43,
+  "changed_seeds": 31,
+  "agreed_before": 67,
+  "agreed_after": 76,
+  "farther": 7,
+  "same": 21,
+  "shorter": 15,
+  "before_win": 0,
+  "after_win": 0,
+  "Acrobatics": {
+    "switch_to": {
+      "farther": 2,
+      "same": 14,
+      "shorter": 10
+    },
+    "all": {
+      "offered": 66,
+      "reviews": 66,
+      "raw": 4,
+      "before": 0,
+      "after": 26
+    },
+    "matched_act1": {
+      "offered": 10,
+      "reviews": 10,
+      "human": 6,
+      "raw": 0,
+      "before": 0,
+      "after": 3
+    }
+  },
+  "Terror": {
+    "switch_to": {
+      "farther": 5,
+      "same": 7,
+      "shorter": 5
+    },
+    "all": {
+      "offered": 33,
+      "reviews": 33,
+      "raw": 31,
+      "before": 0,
+      "after": 17
+    },
+    "matched_act1": {
+      "offered": 7,
+      "reviews": 7,
+      "human": 7,
+      "raw": 6,
+      "before": 0,
+      "after": 4
+    }
+  }
+}
