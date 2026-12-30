@@ -1,6 +1,5 @@
 """Separate the contribution of learning from changes to the public search budget."""
 
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 
 from stsbot.a20.heart_value import PRIOR, ValueModel
@@ -60,9 +59,7 @@ def sample(folder, policy, cases, workers, *, previous=0):
                 break
         jobs = [(source, [policy]) for source in cases[len(rows) :]]
         timer = Elapsed(folder / "comparison-time.json")
-        with ProcessPoolExecutor(
-            workers, initializer=battles.setup, initargs=(policy["character"],)
-        ) as pool:
+        with battles.executor(workers, policy["character"]) as pool:
             rows.extend(trials.cached(pool, battles.compare, jobs, folder / "public", timer=timer))
         write(folder / "time.json", {"seconds": timer.checkpoint(done=True), **reuse})
         write(path, rows)

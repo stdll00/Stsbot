@@ -641,6 +641,18 @@ def case():
     }
 
 
+def test_single_worker_uses_current_process_and_reproduces_recorded_public_play(case):
+    import os
+
+    with battles.executor(1, "watcher") as pool:
+        assert pool.submit(os.getpid).result() == os.getpid()
+        (result,) = pool.map(battles.compare, [(case["source"], [None])])
+    assert result["seed"] == case["source"]["seed"]
+    assert result["arms"][0]["moves"] == case["reference"]["moves"]
+    assert not result["arms"][0]["stats"]["win"]
+    assert not battles.battles.game.env.pool_live
+
+
 def test_replay_labels_and_fit_a_real_watcher_loss(case):
     row = encode(teacher.archive_example(case))
     (decision,) = row["labels"]

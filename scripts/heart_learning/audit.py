@@ -1,7 +1,6 @@
 """Read-only replay of the evidence behind development and release decisions."""
 
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -429,7 +428,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
 
 
 def verify(root, character, train, dev, workers, *, reinfer=False):
-    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+    with battles.executor(workers, character) as pool:
         history = audit_study(pool, root / "study", train, dev, character, reinfer)
         registry = read(root / "registry.json") if (root / "registry.json").is_file() else None
         completed = registry["cycle"] if registry else 0

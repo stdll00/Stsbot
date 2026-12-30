@@ -662,6 +662,56 @@ def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, mo
         ledger.restore(tmp_path / "third", "watcher")
 
 
+def test_record_resumes_interrupted_publication_only_for_identical_evidence(tmp_path, monkeypatch):
+    monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
+    root, published = tmp_path / "source", ledger.RECORDS / "watcher"
+    write(root / "study/experiment.json", {"character": "watcher"})
+    for i in range(2):
+        folder = directory(root / "study", i)
+        for name in ("proposal", "model", "lesson", "result"):
+            write(folder / f"{name}.json", {"trial": i})
+        for name in ("teacher", "development"):
+            write(folder / f"{name}.jsonl.gz", [{"seed": "5"}])
+        write(root / "campaign.json", {"character": "watcher"})
+        write(root / f"cycles/{i + 1:03}/selection.json", {"through": i + 1})
+        write(
+            root / f"cycles/{i + 1:03}/decision.json",
+            {"validation": digest(None), "final": digest(None)},
+        )
+        write(
+            root / "registry.json",
+            {"character": "watcher", "cycle": i + 1, "completed_rounds": i + 1},
+        )
+        if i == 0:
+            ledger.export(root, "watcher")
+    with monkeypatch.context() as patch:
+
+        def interrupt(path, data):
+            if path.name == "manifest.json":
+                raise InterruptedError
+            write(path, data)
+
+        patch.setattr(ledger, "write", interrupt)
+        with pytest.raises(InterruptedError):
+            ledger.export(root, "watcher")
+    assert read(published / "registry.json")["cycle"] == 2
+    with pytest.raises(ValueError, match="manifest"):
+        ledger.restore(tmp_path / "new", "watcher")
+    write(folder / "model.json", {"trial": 42})
+    with pytest.raises(ValueError, match="manifest"):
+        ledger.export(root, "watcher")
+    write(folder / "model.json", {"trial": 1})
+    old = directory(published / "study", 0) / "model.json"
+    write(old, {"changed": True})
+    with pytest.raises(ValueError, match="manifest"):
+        ledger.export(root, "watcher")
+    write(old, {"trial": 0})
+    ledger.export(root, "watcher")
+    assert not (root / "publication.json").exists()
+    ledger.restore(tmp_path / "new", "watcher")
+    assert ledger.manifest(tmp_path / "new") == ledger.manifest(root)
+
+
 def test_pending_record_retains_development_without_declaring_a_promotion(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
     root = tmp_path / "working"
@@ -803,7 +853,7 @@ def test_untrained_extension_reuses_only_the_exact_development_prefix(tmp_path, 
             assert jobs == [(cases[1], [policy])]
             return iter(rows[1:])
 
-    monkeypatch.setattr(controls, "ProcessPoolExecutor", Inline)
+    monkeypatch.setattr(controls.battles, "executor", Inline)
     assert controls.sample(dest, policy, cases, 1, previous=1) == rows
     matched, report = controls.check(dest, frozen, cases, pairs, None)
     assert matched == pairs

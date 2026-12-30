@@ -1,7 +1,6 @@
 """Freeze a development choice, compare on untouched starts, and gate promotion."""
 
 import time
-from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -134,7 +133,7 @@ def measure(root, folder, frozen, split, workers, device):
     cohort = (root if frozen["attempt"] == 1 else folder) / split
     destination = folder / split
     path = destination / "pairs.jsonl.gz"
-    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+    with battles.executor(workers, character) as pool:
         cases, costs = collect_prefix(cohort, spec, device, pool)
         trials.commit(destination / "binding.json", {"selection": digest(frozen), "cohort": costs})
         timer = Elapsed(destination / "comparison-time.json")

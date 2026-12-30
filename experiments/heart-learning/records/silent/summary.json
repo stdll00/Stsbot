@@ -32,6 +32,27 @@
       "sha256": "ea1efb60995af5df3b2fc44b172721272039df0b89355f7fbc169282eee269ce"
     }
   },
+  "combined_development": {
+    "calls": 47138116,
+    "reach_rates": {
+      "17": 0.7489852905273438,
+      "34": 0.05109405517578125,
+      "50": 0.0063629150390625,
+      "51": 0.00090789794921875,
+      "55": 6.866455078125e-05,
+      "56": 4.57763671875e-05
+    },
+    "reached": {
+      "17": 98171,
+      "34": 6697,
+      "50": 834,
+      "51": 119,
+      "55": 9,
+      "56": 6
+    },
+    "seconds": 9488.257028,
+    "starts": 131072
+  },
   "releases": [
     {
       "candidate": 7,
@@ -79,7 +100,55 @@
         "starts": 65536
       },
       "incumbent": null,
-      "untrained_controls": {}
+      "training_forks": {
+        "candidate": {
+          "cases": 2,
+          "chose_alternative": 1,
+          "natural_prefix": 0,
+          "wins_from_entrance": 0
+        },
+        "untrained": {
+          "cases": 2,
+          "chose_alternative": 1,
+          "natural_prefix": 0,
+          "wins_from_entrance": 0
+        }
+      },
+      "untrained_controls": {
+        "development": {
+          "candidate": {
+            "calls": 110,
+            "inference_seconds": 9.569782,
+            "kills": 0,
+            "nodes": 193313,
+            "nodes_per_call": 1757.3909090909092,
+            "per_entrance": 0.0,
+            "per_start": 0.0,
+            "turn4": 1,
+            "turn4_per_entrance": 0.25
+          },
+          "entrance_rate": 6.103515625e-05,
+          "gained": 0,
+          "heart_entrances": 4,
+          "incumbent": {
+            "calls": 127,
+            "inference_seconds": 8.47235,
+            "kills": 0,
+            "nodes": 199302,
+            "nodes_per_call": 1569.3070866141732,
+            "per_entrance": 0.0,
+            "per_start": 0.0,
+            "turn4": 1,
+            "turn4_per_entrance": 0.25
+          },
+          "lost": 0,
+          "net": 0,
+          "node_ratio": 0.969950125939529,
+          "paired_p": 1.0,
+          "starts": 65536,
+          "wall_seconds": 12.986425
+        }
+      }
     },
     {
       "candidate": 10,
@@ -190,6 +259,122 @@
           "paired_p": 1.0,
           "starts": 65536,
           "wall_seconds": 11.848213
+        }
+      }
+    },
+    {
+      "candidate": 13,
+      "cycle": 3,
+      "decision": {
+        "active": null,
+        "alpha": 0.004166666666666667,
+        "final": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "promote": false,
+        "reason": "no verified gain on development",
+        "selection": "1db41204b31a6afd8fd094c6af763d085a2b35f5cde7f80758efd2b3caf3c841",
+        "through": 14,
+        "validation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "development": {
+        "candidate": {
+          "calls": 213,
+          "inference_seconds": 19.484257,
+          "kills": 0,
+          "nodes": 441472,
+          "nodes_per_call": 2072.6384976525824,
+          "per_entrance": 0.0,
+          "per_start": 0.0,
+          "turn4": 3,
+          "turn4_per_entrance": 0.5
+        },
+        "entrance_rate": 4.57763671875e-05,
+        "gained": 0,
+        "heart_entrances": 6,
+        "incumbent": {
+          "calls": 254,
+          "inference_seconds": 1.56961,
+          "kills": 0,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "per_entrance": 0.0,
+          "per_start": 0.0,
+          "turn4": 3,
+          "turn4_per_entrance": 0.5
+        },
+        "lost": 0,
+        "net": 0,
+        "node_ratio": null,
+        "paired_p": 1.0,
+        "starts": 131072
+      },
+      "incumbent": null,
+      "training_forks": {
+        "candidate": {
+          "cases": 2,
+          "chose_alternative": 1,
+          "natural_prefix": 0,
+          "wins_from_entrance": 0
+        },
+        "untrained": {
+          "cases": 2,
+          "chose_alternative": 1,
+          "natural_prefix": 0,
+          "wins_from_entrance": 0
+        }
+      },
+      "training_sequences": {
+        "candidate": {
+          "both_from_entrance": 0,
+          "cases": 1,
+          "first_after_prefix": 1,
+          "second_after_prefix": 1,
+          "wins_from_entrance": 0
+        },
+        "untrained": {
+          "both_from_entrance": 0,
+          "cases": 1,
+          "first_after_prefix": 1,
+          "second_after_prefix": 1,
+          "wins_from_entrance": 0
+        }
+      },
+      "untrained_controls": {
+        "development": {
+          "candidate": {
+            "calls": 213,
+            "inference_seconds": 19.484257,
+            "kills": 0,
+            "nodes": 441472,
+            "nodes_per_call": 2072.6384976525824,
+            "per_entrance": 0.0,
+            "per_start": 0.0,
+            "turn4": 3,
+            "turn4_per_entrance": 0.5
+          },
+          "entrance_rate": 4.57763671875e-05,
+          "gained": 0,
+          "heart_entrances": 6,
+          "incumbent": {
+            "calls": 226,
+            "inference_seconds": 18.42468,
+            "kills": 0,
+            "nodes": 439957,
+            "nodes_per_call": 1946.712389380531,
+            "per_entrance": 0.0,
+            "per_start": 0.0,
+            "turn4": 3,
+            "turn4_per_entrance": 0.5
+          },
+          "lost": 0,
+          "net": 0,
+          "node_ratio": 1.0034435183438382,
+          "paired_p": 1.0,
+          "reused": {
+            "cycle": 2,
+            "entrances": 4
+          },
+          "starts": 131072,
+          "wall_seconds": 14.680221
         }
       }
     }
@@ -1222,6 +1407,93 @@
       "question": "Do last decisions on losing turns complement the turn-start labels?",
       "round": 12,
       "search_seconds": 0.487145,
+      "single_changes": 0,
+      "training_fights": 0,
+      "training_policy_calls": 0,
+      "training_policy_nodes": 0,
+      "training_policy_seconds": 0
+    },
+    {
+      "development": {
+        "candidate": {
+          "calls": 213,
+          "inference_seconds": 19.484257,
+          "kills": 0,
+          "nodes": 441472,
+          "nodes_per_call": 2072.6384976525824,
+          "per_entrance": 0.0,
+          "per_start": 0.0,
+          "turn4": 3,
+          "turn4_per_entrance": 0.5
+        },
+        "entrance_rate": 4.57763671875e-05,
+        "gained": 0,
+        "heart_entrances": 6,
+        "incumbent": {
+          "calls": 254,
+          "inference_seconds": 1.56961,
+          "kills": 0,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "per_entrance": 0.0,
+          "per_start": 0.0,
+          "turn4": 3,
+          "turn4_per_entrance": 0.5
+        },
+        "lost": 0,
+        "net": 0,
+        "node_ratio": null,
+        "paired_p": 1.0,
+        "starts": 131072
+      },
+      "development_extension": {
+        "calls": 23587978,
+        "n": 65536,
+        "reached": {
+          "17": 49151,
+          "34": 3316,
+          "50": 403,
+          "51": 49,
+          "55": 3,
+          "56": 2
+        },
+        "seconds": 3966.4458797000007,
+        "sha256": "508c86e200195717545cc36c4bc42019d020d496e26de15359b7c1fbdfe35545"
+      },
+      "development_seconds": 11.176178,
+      "discoveries": 0,
+      "extended_from": 10,
+      "fit_seconds": 0.0,
+      "lesson": {
+        "additional_fights": 0,
+        "additional_nodes": 441472,
+        "against_round": null,
+        "boss_hp_change": -18.666666666666668,
+        "common_turn4": 3,
+        "extra_nodes_per_kill": null,
+        "gained": 0,
+        "loss_change": {
+          "finish": 1,
+          "middle": -1,
+          "opening": 0
+        },
+        "lost": 0,
+        "net": 0,
+        "new_state_pairs": 0,
+        "outcome": "no additional Heart kills",
+        "player_hp_change": -6.666666666666667,
+        "question": "Can more unselected development starts distinguish policies with no kills?",
+        "round": 13,
+        "single_changes": 0,
+        "turn4_change": 0
+      },
+      "model": "a104300c73d89bb9f50950e07e1cef5664f78b0f6a74e513ffe083b90968aba7",
+      "new_pairs": 0,
+      "offline_nodes": 0,
+      "parent": 10,
+      "question": "Can more unselected development starts distinguish policies with no kills?",
+      "round": 13,
+      "search_seconds": 0.003897,
       "single_changes": 0,
       "training_fights": 0,
       "training_policy_calls": 0,

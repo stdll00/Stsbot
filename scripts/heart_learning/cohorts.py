@@ -1,7 +1,6 @@
 """Extend the Watcher experiment to characters without a large witness catalog."""
 
 import json
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from scripts.seed_audit import read_rows
@@ -219,7 +218,7 @@ def load(root, character, workers, device, *, readonly=False):
     panels.check_reserved(seen)
     panels.reserve(seen, (s["seed"] for s in history))
     result = []
-    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+    with battles.executor(workers, character) as pool:
         for split, operation in (("train", harvest), ("dev", reference)):
             spec = specs[split]
             folder = root / split

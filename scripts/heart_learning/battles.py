@@ -1,6 +1,7 @@
 """Reconstruct entrances from Neow, then play and independently replay each arm."""
 
 import time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import torch
@@ -104,6 +105,16 @@ def setup(character="watcher"):
     global battles
     torch.set_num_threads(1)
     battles = Battles(character)
+
+
+def executor(workers, character):
+    """Keep a single worker in this CLI process to avoid a second PyTorch runtime.
+
+    Each command processes one character at a time. Concurrent workers require
+    independent native games and process-local policy bindings.
+    """
+    pool = ThreadPoolExecutor if workers == 1 else ProcessPoolExecutor
+    return pool(workers, initializer=setup, initargs=(character,))
 
 
 def stance_history(job):

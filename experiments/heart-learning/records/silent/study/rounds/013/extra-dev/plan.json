@@ -1,0 +1,13 @@
+{
+  "ascension": 20,
+  "block": 8192,
+  "character": "silent",
+  "device": "cuda",
+  "master": "2858176612743999133",
+  "model": "engines.npz + KeyGuard",
+  "model_sha256": "c9eb4a56307e283c442b40efa7ceb980f71f5dd51200f6f6452ec70ac712412f",
+  "n": 65536,
+  "split": "dev",
+  "threads": 3,
+  "width": 384
+}

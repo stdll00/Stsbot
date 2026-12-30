@@ -1,0 +1,35 @@
+{
+  "evidence": {
+    "comparisons": 13,
+    "entrances": 4,
+    "kills": 0
+  },
+  "extend_dev": {
+    "ascension": 20,
+    "block": 8192,
+    "character": "silent",
+    "device": "cuda",
+    "master": "2858176612743999133",
+    "model": "engines.npz + KeyGuard",
+    "model_sha256": "c9eb4a56307e283c442b40efa7ceb980f71f5dd51200f6f6452ec70ac712412f",
+    "n": 65536,
+    "split": "dev",
+    "threads": 3,
+    "width": 384
+  },
+  "fixed_state_weights": true,
+  "focus": null,
+  "parent": 10,
+  "penalty": 1.0,
+  "question": "Can more unselected development starts distinguish policies with no kills?",
+  "search": {
+    "advice": 32.0,
+    "blend": 0.5,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.65,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": []
+}

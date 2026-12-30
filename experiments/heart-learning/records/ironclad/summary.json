@@ -1,10 +1,6 @@
 {
   "active_round": null,
-  "awaiting_decision": [
-    3,
-    4,
-    5
-  ],
+  "awaiting_decision": [],
   "character": "ironclad",
   "cohorts": {
     "dev": {
@@ -147,7 +143,16 @@
     {
       "candidate": 5,
       "cycle": 2,
-      "decision": null,
+      "decision": {
+        "active": null,
+        "alpha": 0.008333333333333333,
+        "final": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "promote": false,
+        "reason": "no verified gain on validation",
+        "selection": "798ea0e2b65a446322b7388f2ffde66b812a586e7d59cfd52e305435116c77bb",
+        "through": 6,
+        "validation": "316628443914b5a06603b6d93f5bca28fccc9feee6d61917b36f00a6de0eb8a5"
+      },
       "development": {
         "candidate": {
           "assist_calls": 330,
@@ -186,7 +191,163 @@
         "starts": 128
       },
       "incumbent": null,
-      "untrained_controls": {}
+      "training_forks": {
+        "candidate": {
+          "cases": 8,
+          "chose_alternative": 1,
+          "natural_prefix": 3,
+          "wins_from_entrance": 7
+        },
+        "untrained": {
+          "cases": 8,
+          "chose_alternative": 1,
+          "natural_prefix": 3,
+          "wins_from_entrance": 4
+        }
+      },
+      "untrained_controls": {
+        "development": {
+          "candidate": {
+            "assist_calls": 330,
+            "calls": 8273,
+            "failure_checks": 142,
+            "inference_seconds": 451.2726,
+            "kills": 121,
+            "nodes": 2301593,
+            "nodes_per_call": 278.2053668560377,
+            "overflow_calls": 3,
+            "per_entrance": 1.0,
+            "per_start": 0.9453125,
+            "preserved": 64,
+            "turn4": 121,
+            "turn4_per_entrance": 1.0
+          },
+          "entrance_rate": 0.9453125,
+          "gained": 2,
+          "heart_entrances": 121,
+          "incumbent": {
+            "assist_calls": 331,
+            "calls": 8153,
+            "failure_checks": 181,
+            "inference_seconds": 394.242915,
+            "kills": 119,
+            "nodes": 1784183,
+            "nodes_per_call": 218.83760578928002,
+            "overflow_calls": 1,
+            "per_entrance": 0.9834710743801653,
+            "per_start": 0.9296875,
+            "preserved": 62,
+            "turn4": 120,
+            "turn4_per_entrance": 0.9917355371900827
+          },
+          "lost": 0,
+          "net": 2,
+          "node_ratio": 1.2899982793244864,
+          "paired_p": 0.5,
+          "starts": 128,
+          "wall_seconds": 205.948958
+        },
+        "validation": {
+          "candidate": {
+            "assist_calls": 663,
+            "calls": 16275,
+            "failure_checks": 300,
+            "inference_seconds": 1034.486597,
+            "kills": 242,
+            "nodes": 4751360,
+            "nodes_per_call": 291.94224270353305,
+            "overflow_calls": 3,
+            "per_entrance": 0.979757085020243,
+            "per_start": 0.9453125,
+            "preserved": 121,
+            "turn4": 243,
+            "turn4_per_entrance": 0.9838056680161943
+          },
+          "ci95_pp": [
+            0.390625,
+            3.90625
+          ],
+          "delta_pp": 1.953125,
+          "entrance_rate": 0.96484375,
+          "gained": 5,
+          "heart_entrances": 247,
+          "incumbent": {
+            "assist_calls": 682,
+            "calls": 16440,
+            "failure_checks": 419,
+            "inference_seconds": 959.761216,
+            "kills": 237,
+            "nodes": 3848978,
+            "nodes_per_call": 234.1227493917275,
+            "overflow_calls": 3,
+            "per_entrance": 0.9595141700404858,
+            "per_start": 0.92578125,
+            "preserved": 107,
+            "turn4": 242,
+            "turn4_per_entrance": 0.979757085020243
+          },
+          "lost": 0,
+          "net": 5,
+          "node_ratio": 1.2344471701319155,
+          "paired_p": 0.0625,
+          "starts": 256,
+          "wall_seconds": 495.771266
+        }
+      },
+      "validation": {
+        "candidate": {
+          "assist_calls": 663,
+          "calls": 16275,
+          "failure_checks": 300,
+          "inference_seconds": 1034.486597,
+          "kills": 242,
+          "nodes": 4751360,
+          "nodes_per_call": 291.94224270353305,
+          "overflow_calls": 3,
+          "per_entrance": 0.979757085020243,
+          "per_start": 0.9453125,
+          "preserved": 121,
+          "turn4": 243,
+          "turn4_per_entrance": 0.9838056680161943
+        },
+        "ci95_pp": [
+          -1.953125,
+          0.0
+        ],
+        "cohort_decisions": 283162,
+        "cohort_seconds": 3870.4683066,
+        "cohort_worker_seconds": 10550.524216799997,
+        "delta_pp": -0.78125,
+        "entrance_rate": 0.96484375,
+        "gained": 0,
+        "heart_entrances": 247,
+        "incumbent": {
+          "calls": 16623,
+          "inference_seconds": 802.649799,
+          "kills": 244,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "overflow_calls": 7,
+          "per_entrance": 0.9878542510121457,
+          "per_start": 0.953125,
+          "turn4": 244,
+          "turn4_per_entrance": 0.9878542510121457
+        },
+        "lost": 2,
+        "net": -2,
+        "node_ratio": null,
+        "paired_p": 0.5,
+        "reach_rates": {
+          "17": 0.984375,
+          "34": 0.97265625,
+          "50": 0.96875,
+          "51": 0.96875,
+          "55": 0.96484375,
+          "56": 0.96484375
+        },
+        "starts": 256,
+        "wall_seconds": 640.070201
+      }
     }
   ],
   "retrospective_single_changes": [],

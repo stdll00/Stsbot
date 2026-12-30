@@ -1,7 +1,5 @@
 """Did a frozen public policy retain an effective intervention from a training fight?"""
 
-from concurrent.futures import ProcessPoolExecutor
-
 from scripts.verify_watcher_lines import replay
 from stsbot.a20.heart_value import ValueModel
 from stsbot.a20.review import describe
@@ -116,9 +114,7 @@ def evaluate(study, train, frozen, destination, workers):
             if binding["sources"] == digest(inputs) and binding["models"] == policies:
                 write(target, read(old))
     if not target.exists():
-        with ProcessPoolExecutor(
-            workers, initializer=battles.setup, initargs=(candidate["character"],)
-        ) as pool:
+        with battles.executor(workers, candidate["character"]) as pool:
             jobs = [(source, fork, policies) for source, fork in inputs]
             outcomes = trials.cached(pool, probe, jobs, destination / "cache", group=1)
         write(target, outcomes)

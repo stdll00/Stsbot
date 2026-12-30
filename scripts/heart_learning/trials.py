@@ -1,7 +1,6 @@
 """One resumable chain of diagnosis, branching, fitting and public development play."""
 
 import time
-from concurrent.futures import ProcessPoolExecutor
 from itertools import islice
 from pathlib import Path
 
@@ -565,7 +564,7 @@ def run(
     initial = train
     original_dev = dev
     train = dict(initial)
-    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+    with battles.executor(workers, character) as pool:
         for index in range(rounds):
             folder = directory(root, index)
             start = time.perf_counter()
