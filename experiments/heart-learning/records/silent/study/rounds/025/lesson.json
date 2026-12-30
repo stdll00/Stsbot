@@ -1,0 +1,23 @@
+{
+  "additional_fights": 2,
+  "additional_nodes": 1517892,
+  "against_round": null,
+  "boss_hp_change": -62.666666666666664,
+  "common_turn4": 3,
+  "extra_nodes_per_kill": null,
+  "gained": 0,
+  "loss_change": {
+    "finish": 0,
+    "middle": 0,
+    "opening": 0
+  },
+  "lost": 0,
+  "net": 0,
+  "new_state_pairs": 0,
+  "outcome": "identical policy, reused existing comparison",
+  "player_hp_change": -3.0,
+  "question": "Will more public shuffles avoid early lethal lines?",
+  "round": 25,
+  "single_changes": 0,
+  "turn4_change": 0
+}

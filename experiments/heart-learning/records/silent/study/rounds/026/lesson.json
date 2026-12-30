@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": 441472,
+  "against_round": null,
+  "boss_hp_change": -18.666666666666668,
+  "common_turn4": 3,
+  "extra_nodes_per_kill": null,
+  "gained": 0,
+  "loss_change": {
+    "finish": 1,
+    "middle": -1,
+    "opening": 0
+  },
+  "lost": 0,
+  "net": 0,
+  "new_state_pairs": 0,
+  "outcome": "no paired wins or unexplored losses in the training refill",
+  "player_hp_change": -6.666666666666667,
+  "question": "Did the next unfiltered training stream supply a usable fight?",
+  "round": 26,
+  "single_changes": 0,
+  "turn4_change": 0
+}

@@ -105,6 +105,8 @@ def check_splits(
         # Include every earlier start, not just those that reached the Heart.
         if character == "silent":
             reserve(seen, routes.draft_starts())
+            reserve(seen, routes.boss_starts())
+            reserve(seen, routes.deck_pilot())
         for split, present in (("train", training), ("dev", development)):
             group = seeds(plan(character, split))
             if split == "train":
@@ -218,7 +220,8 @@ def generate_block(job, *, cache=None):
             return independent_starts(spec, group, start, cache / f"{start:06d}.jsonl.gz")
         rows = ironclad(spec, group, start)
     else:
-        extra = {"training_guard": routes.DefectGuard} if route == "protect" else {}
+        guards = {"protect": routes.DefectGuard, "deck": routes.SilentDeckGuard}
+        extra = {"training_guard": guards[route]} if route in guards else {}
         if cache is not None:
             progress = BatchProgress(cache / f"{start:06d}.jsonl.gz", spec, device, start, group)
             extra["progress"] = progress
@@ -319,13 +322,14 @@ def inspect(folder, spec):
     for row in read_rows(destination):
         levels[row["floor"]] += 1
         calls += row["steps"]
-        if route == "protect":
+        if route in ("protect", "deck"):
             if (
                 not 0 <= row.get("changed_actions", -1) <= row.get("reviews", -1) <= row["steps"]
                 or row.get("simulated_steps", -1) < 0
                 or (row["simulated_steps"] and not row["reviews"])
-                or (row["changed_actions"] and not row["simulated_steps"])
-                or (row["reviews"] and row["floor"] < min(routes.FLOORS))
+                or (route == "deck" and row["simulated_steps"] != 0)
+                or (route == "protect" and row["changed_actions"] and not row["simulated_steps"])
+                or (route == "protect" and row["reviews"] and row["floor"] < min(routes.FLOORS))
             ):
                 raise ValueError("Incomplete training rescue costs")
             reviews += row["reviews"]
@@ -358,7 +362,7 @@ def inspect(folder, spec):
         },
         "sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
     }
-    if route == "protect":
+    if route in ("protect", "deck"):
         stats.update(
             training_route=route,
             reviews=reviews,

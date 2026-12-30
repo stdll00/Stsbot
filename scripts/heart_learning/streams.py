@@ -24,6 +24,8 @@ def groups(roots, through):
         else:
             if character == "silent":
                 yield "prior_training", routes.draft_starts()
+                yield "prior_training", routes.boss_starts()
+                yield "pilot", routes.deck_pilot()
             yield "train", [row["seed"] for row in cohorts.saved(character)]
             yield "train", panels.seeds(panels.plan(character, "train"))
             yield "dev", panels.seeds(panels.plan(character, "dev"))

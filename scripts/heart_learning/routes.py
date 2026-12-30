@@ -4,15 +4,56 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sts_env import train_seed
+from sts_env import eval_seed, train_seed
 
+from stsbot.a20.keys import KeyGuard
 from stsbot.a20.spear import DEPTH, TRIALS, WIDTH, TurnSearch
 
 from .files import digest, read
 
 DRAFT = Path("experiments/silent-forecast/draft.json")
+BOSS = Path("experiments/silent-deck/boss.json")
 FLOORS = (50, 51, 55)
 PROTECTION = {"floors": list(FLOORS), "samples": TRIALS, "width": WIDTH, "depth": DEPTH}
+
+
+def take_cost(costs, slot):
+    checks, nodes, changes = map(int, costs[slot])
+    costs[slot] = 0
+    return {"reviews": checks, "simulated_steps": nodes, "changed_actions": changes}
+
+
+class SilentDeckGuard:
+    """Review only public deck decisions after the key-preserving action is chosen."""
+
+    def __init__(self, game):
+        from stsbot.a20.silent_deck import SilentDeck
+
+        if game.character != "silent":
+            raise ValueError("Expected a Silent training stream")
+        self.deck = SilentDeck(game.schema)
+        self.keys = KeyGuard(game.schema)
+        self.costs = np.zeros((len(game.observe()["scalars"]), 3), dtype=np.int64)
+
+    def correct(self, obs, active, actions):
+        kind = obs["scalars"][:, self.deck.s["decision_kind"]]
+        eligible = active & np.isin(kind, self.deck.kinds) & (obs["mask"].sum(1) > 1)
+        for i in np.flatnonzero(eligible):
+            view = {k: v[i] for k, v in obs.items()}
+            prior = int(actions[i])
+            edit = self.deck.review(view, prior)
+            self.costs[i, 0] += 1
+            if edit is None:
+                continue
+            move = edit["proposal"]
+            mask = view["mask"]
+            if not 0 <= move < len(mask) or not mask[move] or self.keys.restrict(view, move):
+                raise ValueError("Unsafe Silent deck proposal")
+            actions[i] = move
+            self.costs[i, 2] += int(move != prior)
+
+    def cost(self, slot):
+        return take_cost(self.costs, slot)
 
 
 class DefectGuard(TurnSearch):
@@ -49,14 +90,22 @@ class DefectGuard(TurnSearch):
             self.costs[i] += (1, self.nodes - before, int(actions[i] != prior))
 
     def cost(self, slot):
-        checks, nodes, changes = map(int, self.costs[slot])
-        self.costs[slot] = 0
-        return {"reviews": checks, "simulated_steps": nodes, "changed_actions": changes}
+        return take_cost(self.costs, slot)
 
 
 def draft_starts():
     """Reserve the 512 unselected parent games used to fit the card reward model."""
     return [int(train_seed(918314, i, 0)) for i in range(512)]
+
+
+def boss_starts():
+    """Prior parent games used to build the Silent boss table, regardless of engine flag."""
+    return [int(eval_seed(932841, i)) for i in range(512)]
+
+
+def deck_pilot():
+    """The historical deck comparison is ineligible for any learner split."""
+    return [int(eval_seed(943273, i)) for i in range(4096)]
 
 
 def route_cost(folder, spec):
@@ -119,6 +168,16 @@ def attribute_rescues(rounds, history, costs):
         cost["followup_seconds"] = round(cost["followup_seconds"], 6)
 
 
+def try_deck(costs):
+    """Explore once both older routes supplied matches, but fewer than one per 32k starts."""
+    for route in ("keys", "combined"):
+        same = [c for c in costs if c["route"] == route]
+        matches = sum(c["matched"] + c["recovered"] for c in same)
+        if not 0 < matches * 32768 < sum(c["starts"] for c in same):
+            return False
+    return True
+
+
 def select(spec, folder, history):
     """Compare only past training supplies, never unseen starts or release results."""
     hero = spec["character"]
@@ -170,6 +229,21 @@ def select(spec, folder, history):
     spec = dict(spec, route_evidence=costs)
     if mature:
         spec["route_exploration"] = exploration
+    if hero == "silent" and mature:
+        tried_deck = any(c["route"] == "deck" for c in costs)
+        if (
+            yield_rate("deck") > max(yield_rate("keys"), yield_rate("combined"))
+            if tried_deck
+            else try_deck(costs)
+        ):
+            return dict(
+                spec,
+                training_route="deck",
+                n=8192,
+                draft=digest(read(DRAFT)),
+                boss=digest(read(BOSS)),
+                model=spec["model"] + " + SilentDeck",
+            )
     if tried and yield_rate(alternative) <= yield_rate("keys"):
         return spec
     if hero == "defect":
@@ -195,6 +269,16 @@ def select(spec, folder, history):
 
 
 def validate(spec):
+    if spec.get("training_route") == "deck":
+        if (
+            spec["character"] != "silent"
+            or spec["split"] != "train"
+            or spec.get("seed_stream") != "train"
+            or spec.get("draft") != digest(read(DRAFT))
+            or spec.get("boss") != digest(read(BOSS))
+        ):
+            raise ValueError("Invalid Silent deck training route")
+        return
     if spec.get("training_route") == "protect":
         if (
             spec["character"] != "defect"

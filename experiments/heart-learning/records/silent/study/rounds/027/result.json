@@ -1,0 +1,165 @@
+{
+  "actions": "1ab204185ed951f456488f669d419f156469187a2068dcc02f7d3bf3b74f0374",
+  "dev": {
+    "boss_hp_change": -18.666666666666668,
+    "candidate": {
+      "calls": 212,
+      "fallback": 0,
+      "inference_seconds": 24.926354,
+      "kills": 0,
+      "losses": {
+        "finish": 3,
+        "opening": 3
+      },
+      "nodes": 450219,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 3
+    },
+    "common_turn4": 3,
+    "entrances": 6,
+    "gained": 0,
+    "incumbent": {
+      "calls": 254,
+      "fallback": 0,
+      "inference_seconds": 1.56961,
+      "kills": 0,
+      "losses": {
+        "finish": 2,
+        "middle": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 3
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -6.666666666666667,
+    "starts": null
+  },
+  "development": "4f1aa380f236e67276507c32cc6fdff4c6156f8c3ccecdb58fc7dbae6d68ebb9",
+  "development_seconds": 26.655135,
+  "discoveries": 0,
+  "fit_seconds": 0.013789,
+  "incremental_kills": 0,
+  "labels": 1,
+  "model": "68f99eb2f822f7d75c7de01d4e3a7163da8341a8bf31d8a7b0601972f432192c",
+  "new_pairs": 9,
+  "offline_nodes": 0,
+  "proposal": {
+    "bootstrap": true,
+    "focus": null,
+    "parent": 13,
+    "penalty": 1.0,
+    "question": "Can new unfiltered training starts improve the leading public policy?",
+    "search": {
+      "advice": 32.0,
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.65,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "7368892268686892173"
+    ],
+    "supply": {
+      "ascension": 20,
+      "block": 512,
+      "character": "silent",
+      "device": "cpu",
+      "draft": "fe83e8b59177131eccae2bf937bf4feb4adb917cbc5e3d3e3fcf66bcc13a95d7",
+      "master": "3433586187398307752",
+      "model": "engines.npz + combined",
+      "model_sha256": "c9eb4a56307e283c442b40efa7ceb980f71f5dd51200f6f6452ec70ac712412f",
+      "n": 8192,
+      "route_evidence": [
+        {
+          "entrances": 3,
+          "followup_seconds": 63.490107,
+          "matched": 0,
+          "recovered": 1,
+          "route": "keys",
+          "seconds": 3841.478468,
+          "starts": 65536
+        },
+        {
+          "entrances": 5,
+          "followup_seconds": 18.075445,
+          "matched": 0,
+          "recovered": 0,
+          "route": "combined",
+          "seconds": 1602.658005,
+          "starts": 8192
+        },
+        {
+          "entrances": 5,
+          "followup_seconds": 53.254885,
+          "matched": 0,
+          "recovered": 0,
+          "route": "combined",
+          "seconds": 1183.708266,
+          "starts": 8192
+        },
+        {
+          "entrances": 2,
+          "followup_seconds": 7.904342,
+          "matched": 0,
+          "recovered": 0,
+          "route": "combined",
+          "seconds": 1007.942266,
+          "starts": 8192
+        },
+        {
+          "entrances": 3,
+          "followup_seconds": 15.014279,
+          "matched": 0,
+          "recovered": 0,
+          "route": "keys",
+          "seconds": 5554.576211,
+          "starts": 65536
+        },
+        {
+          "entrances": 0,
+          "followup_seconds": 0.0,
+          "matched": 0,
+          "recovered": 0,
+          "route": "combined",
+          "seconds": 770.958078,
+          "starts": 8192
+        }
+      ],
+      "route_exploration": 1,
+      "seed_stream": "train",
+      "split": "train",
+      "threads": 2,
+      "training_route": "combined",
+      "trials": 4,
+      "width": 192
+    }
+  },
+  "reason": "no additional Heart kills",
+  "round": 27,
+  "search_seconds": 38.814214,
+  "single_changes": 0,
+  "teacher": "3c49b54b2388b0bebc96242e00d686588890ee8877ae902fdffed636cf0cc869",
+  "training": {
+    "actions": {
+      "features": 47,
+      "fights": 4,
+      "initial_loss": 2.029728,
+      "loss": 1.788552,
+      "pairs": 6
+    },
+    "features": 77,
+    "fights": 3,
+    "initial_loss": 1.263851,
+    "loss": 1.205429,
+    "pair_accuracy": 0.952381,
+    "pairs": 27
+  }
+}

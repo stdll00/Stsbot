@@ -1,0 +1,19 @@
+{
+  "calls": 2428823,
+  "forecast_samples": 47725,
+  "forecasts": 6768,
+  "n": 8192,
+  "reached": {
+    "17": 3459,
+    "34": 399,
+    "50": 172,
+    "51": 58,
+    "55": 10,
+    "56": 0
+  },
+  "seconds": 770.9679138000029,
+  "sha256": "731f21de174fc7a4cb6751b63d3f577407325417fb716bd960c94854054c8b48",
+  "simulated_steps": 945729,
+  "training_route": "combined",
+  "worker_seconds": 770.9580782999947
+}
