@@ -16,7 +16,9 @@
     21,
     22,
     23,
-    24
+    24,
+    25,
+    26
   ],
   "character": "watcher",
   "releases": [
@@ -318,6 +320,53 @@
         "starts": 131072,
         "wall_seconds": 1202.639159
       }
+    },
+    {
+      "candidate": 26,
+      "cycle": 2,
+      "decision": null,
+      "development": {
+        "candidate": {
+          "calls": 10294,
+          "inference_seconds": 5361.968015,
+          "kills": 32,
+          "nodes": 89992276,
+          "nodes_per_call": 8742.206722362542,
+          "per_entrance": 0.08602150537634409,
+          "per_start": 0.000244140625,
+          "turn4": 198,
+          "turn4_per_entrance": 0.532258064516129,
+          "wide_calls": 1788
+        },
+        "entrance_rate": 0.002838134765625,
+        "gained": 14,
+        "heart_entrances": 372,
+        "incumbent": {
+          "calls": 9728,
+          "inference_seconds": 26136.469054,
+          "kills": 28,
+          "nodes": 71798554,
+          "nodes_per_call": 7380.607935855263,
+          "per_entrance": 0.07526881720430108,
+          "per_start": 0.000213623046875,
+          "turn4": 192,
+          "turn4_per_entrance": 0.5161290322580645
+        },
+        "lost": 10,
+        "net": 4,
+        "node_ratio": 1.2533995601081325,
+        "paired_p": 0.5412561893463135,
+        "starts": 131072
+      },
+      "incumbent": 6,
+      "public_check": {
+        "calls": 32,
+        "fallbacks": 0,
+        "nodes": 450428,
+        "positions": 8,
+        "seconds": 20.971861
+      },
+      "untrained_controls": {}
     }
   ],
   "retrospective_single_changes": [
@@ -2469,6 +2518,185 @@
         "nodes": 58578528,
         "round": 17
       }
+    },
+    {
+      "development": {
+        "candidate": {
+          "calls": 10498,
+          "inference_seconds": 4998.346772,
+          "kills": 32,
+          "nodes": 94065642,
+          "nodes_per_call": 8960.33930272433,
+          "per_entrance": 0.08602150537634409,
+          "per_start": 0.000244140625,
+          "turn4": 203,
+          "turn4_per_entrance": 0.5456989247311828,
+          "wide_calls": 1873
+        },
+        "entrance_rate": 0.002838134765625,
+        "gained": 21,
+        "heart_entrances": 372,
+        "incumbent": {
+          "calls": 9097,
+          "inference_seconds": null,
+          "kills": 15,
+          "nodes": 14833374,
+          "nodes_per_call": 1630.578652302957,
+          "per_entrance": 0.04032258064516129,
+          "per_start": 0.00011444091796875,
+          "turn4": 182,
+          "turn4_per_entrance": 0.489247311827957
+        },
+        "lost": 4,
+        "net": 17,
+        "node_ratio": 6.341486569407608,
+        "paired_p": 0.0009105205535888672,
+        "starts": 131072
+      },
+      "development_seconds": 1679.116889,
+      "discoveries": 0,
+      "ending_pairs": 1517,
+      "fit_seconds": 3.462341,
+      "lesson": {
+        "additional_fights": 0,
+        "additional_nodes": 13412336,
+        "against_round": 17,
+        "boss_hp_change": 28.094972067039105,
+        "common_turn4": 179,
+        "extra_nodes_per_kill": 6706168.0,
+        "gained": 15,
+        "loss_change": {
+          "finish": 1,
+          "middle": 7,
+          "opening": -10
+        },
+        "lost": 13,
+        "net": 2,
+        "new_state_pairs": 0,
+        "outcome": "more development kills",
+        "player_hp_change": 0.8659217877094972,
+        "question": "Can the same state features improve Heart kills when their weights vary with the public turn?",
+        "round": 25,
+        "single_changes": 0,
+        "turn4_change": 10
+      },
+      "limit_comparison": {
+        "after": {
+          "accuracy": 0.78392,
+          "endings": 0.1526,
+          "fold_losses": [
+            0.39419,
+            0.39986,
+            0.50114,
+            0.48408,
+            0.42916
+          ],
+          "loss": 0.44137,
+          "starts": 0.53974
+        },
+        "before": {
+          "accuracy": 0.781798,
+          "endings": 0.16861,
+          "fold_losses": [
+            0.39999,
+            0.40572,
+            0.51013,
+            0.49383,
+            0.43083
+          ],
+          "loss": 0.44778,
+          "starts": 0.54289
+        },
+        "fights": 282,
+        "pairs": 7055,
+        "penalty": 0.03
+      },
+      "model": "bd6fb39454a8706e9bb290b438c4a0a156c474d7a723bfd296e64d2bc2f3b817",
+      "new_pairs": 0,
+      "offline_nodes": 0,
+      "parent": 23,
+      "question": "Can the same state features improve Heart kills when their weights vary with the public turn?",
+      "round": 25,
+      "search_seconds": 18.478758,
+      "single_changes": 0,
+      "training_fights": 0,
+      "training_policy_calls": 0,
+      "training_policy_nodes": 0,
+      "training_policy_seconds": 0
+    },
+    {
+      "development": {
+        "candidate": {
+          "calls": 10294,
+          "inference_seconds": 5361.968015,
+          "kills": 32,
+          "nodes": 89992276,
+          "nodes_per_call": 8742.206722362542,
+          "per_entrance": 0.08602150537634409,
+          "per_start": 0.000244140625,
+          "turn4": 198,
+          "turn4_per_entrance": 0.532258064516129,
+          "wide_calls": 1788
+        },
+        "entrance_rate": 0.002838134765625,
+        "gained": 21,
+        "heart_entrances": 372,
+        "incumbent": {
+          "calls": 9097,
+          "inference_seconds": null,
+          "kills": 15,
+          "nodes": 14833374,
+          "nodes_per_call": 1630.578652302957,
+          "per_entrance": 0.04032258064516129,
+          "per_start": 0.00011444091796875,
+          "turn4": 182,
+          "turn4_per_entrance": 0.489247311827957
+        },
+        "lost": 4,
+        "net": 17,
+        "node_ratio": 6.066878378445794,
+        "paired_p": 0.0009105205535888672,
+        "starts": 131072
+      },
+      "development_seconds": 1800.211197,
+      "discoveries": 0,
+      "ending_pairs": 1517,
+      "fit_seconds": 0.423335,
+      "lesson": {
+        "additional_fights": 0,
+        "additional_nodes": -4073366,
+        "against_round": 25,
+        "boss_hp_change": -2.4031413612565444,
+        "common_turn4": 191,
+        "extra_nodes_per_kill": null,
+        "gained": 8,
+        "loss_change": {
+          "finish": 0,
+          "middle": -5,
+          "opening": 5
+        },
+        "lost": 8,
+        "net": 0,
+        "new_state_pairs": 0,
+        "outcome": "same kill count with less search",
+        "player_hp_change": 0.07853403141361257,
+        "question": "Can visible damage limits and survival margins improve Heart kills?",
+        "round": 26,
+        "single_changes": 0,
+        "turn4_change": -5
+      },
+      "model": "e4209449c7aad74f263e5d9a6ed1e321fc503701a81710c2f77a20c44fd396fa",
+      "new_pairs": 0,
+      "offline_nodes": 0,
+      "parent": 25,
+      "question": "Can visible damage limits and survival margins improve Heart kills?",
+      "round": 26,
+      "search_seconds": 0.85926,
+      "single_changes": 0,
+      "training_fights": 0,
+      "training_policy_calls": 0,
+      "training_policy_nodes": 0,
+      "training_policy_seconds": 0
     }
   ]
 }
