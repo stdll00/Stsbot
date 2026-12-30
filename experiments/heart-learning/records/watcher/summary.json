@@ -1,15 +1,6 @@
 {
-  "active_round": null,
+  "active_round": 6,
   "awaiting_decision": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
     9,
     10,
     11,
@@ -28,7 +19,16 @@
     {
       "candidate": 6,
       "cycle": 1,
-      "decision": null,
+      "decision": {
+        "active": 6,
+        "alpha": 0.025,
+        "final": "6c0b22160cf8f04ca09a264926d769500b75d6d81b70939136014c11ca06976f",
+        "promote": true,
+        "reason": "confirmed Heart kill gain",
+        "selection": "1ea18507aaa854ded6620e41542477de7071df122a7714aa59fd35a5d691b9ed",
+        "through": 9,
+        "validation": "89d00f45b3a1c81d24db8e515995f3b1fc12c80b7d2873c2957a081ca5d8c214"
+      },
       "development": {
         "candidate": {
           "calls": 9728,
@@ -61,7 +61,62 @@
         "paired_p": 0.010622024536132812,
         "starts": 131072
       },
+      "final": {
+        "candidate": {
+          "calls": 38473,
+          "inference_seconds": 20550.608584,
+          "kills": 117,
+          "nodes": 274302079,
+          "nodes_per_call": 7129.729394640397,
+          "per_entrance": 0.08002735978112176,
+          "per_start": 0.0002231597900390625,
+          "turn4": 782,
+          "turn4_per_entrance": 0.5348837209302325
+        },
+        "ci95_pp": [
+          0.0034332275390625,
+          0.01087188720703125
+        ],
+        "cohort_decisions": 198642259,
+        "cohort_seconds": 26347.34799680044,
+        "delta_pp": 0.00705718994140625,
+        "entrance_rate": 0.002788543701171875,
+        "gained": 67,
+        "heart_entrances": 1462,
+        "incumbent": {
+          "calls": 35481,
+          "inference_seconds": 4234.935588,
+          "kills": 80,
+          "nodes": 57275686,
+          "nodes_per_call": 1614.2635776894676,
+          "per_entrance": 0.05471956224350205,
+          "per_start": 0.000152587890625,
+          "turn4": 737,
+          "turn4_per_entrance": 0.5041039671682627
+        },
+        "lost": 30,
+        "net": 37,
+        "node_ratio": 4.789153970150615,
+        "paired_p": 0.00021890976301036625,
+        "reach_rates": {
+          "17": 0.8564910888671875,
+          "34": 0.3220653533935547,
+          "50": 0.10420608520507812,
+          "51": 0.025899887084960938,
+          "55": 0.0051441192626953125,
+          "56": 0.002788543701171875
+        },
+        "starts": 524288,
+        "wall_seconds": 8485.096466
+      },
       "incumbent": null,
+      "public_check": {
+        "calls": 32,
+        "fallbacks": 0,
+        "nodes": 375892,
+        "positions": 8,
+        "seconds": 28.447094
+      },
       "training_forks": {
         "candidate": {
           "cases": 6,

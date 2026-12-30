@@ -1,0 +1,75 @@
+{
+  "positions": [
+    {
+      "action": 9,
+      "calls": 4,
+      "fallbacks": 0,
+      "nodes": 26272,
+      "seed": "17208029029648825162",
+      "step": 2
+    },
+    {
+      "action": 85,
+      "calls": 4,
+      "fallbacks": 0,
+      "nodes": 45236,
+      "seed": "14120375998746119110",
+      "step": 9
+    },
+    {
+      "action": 1,
+      "calls": 4,
+      "fallbacks": 0,
+      "nodes": 18732,
+      "seed": "16060174823604602108",
+      "step": 4
+    },
+    {
+      "action": 71,
+      "calls": 4,
+      "fallbacks": 0,
+      "nodes": 45036,
+      "seed": "12064629424268062515",
+      "step": 1
+    },
+    {
+      "action": 1,
+      "calls": 4,
+      "fallbacks": 0,
+      "nodes": 44684,
+      "seed": "11790802594033985214",
+      "step": 1
+    },
+    {
+      "action": 36,
+      "calls": 4,
+      "fallbacks": 0,
+      "nodes": 30196,
+      "seed": "12958706397270990484",
+      "step": 1
+    },
+    {
+      "action": 57,
+      "calls": 4,
+      "fallbacks": 0,
+      "nodes": 131960,
+      "seed": "10651761013806114851",
+      "step": 1
+    },
+    {
+      "action": 36,
+      "calls": 4,
+      "fallbacks": 0,
+      "nodes": 33776,
+      "seed": "18242004390121885116",
+      "step": 1
+    }
+  ],
+  "seconds": 28.447094,
+  "selection": "1ea18507aaa854ded6620e41542477de7071df122a7714aa59fd35a5d691b9ed",
+  "shuffles": [
+    41,
+    89,
+    271
+  ]
+}
