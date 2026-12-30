@@ -648,6 +648,13 @@
         "starts": 131072
       },
       "incumbent": null,
+      "public_check": {
+        "calls": 24,
+        "fallbacks": 0,
+        "nodes": 342732,
+        "positions": 6,
+        "seconds": 27.822172
+      },
       "training_forks": {
         "candidate": {
           "cases": 2,

@@ -13,6 +13,7 @@ from scripts.heart_learning import (
     controls,
     interventions,
     public_check,
+    release,
     teacher,
     trials,
 )
@@ -1330,6 +1331,37 @@ def test_frozen_state_and_action_comparisons_follow_the_development_history():
     )
     efficient = propose({}, results, set(), 5)
     assert efficient["parent"] == 6 and efficient["search"]["samples"] == 3
+
+
+def test_audit_reuses_one_entrance_but_checks_each_distinct_public_record(monkeypatch):
+    battles.setup()
+    player = battles.battles
+    entrance = player.entrance
+    replay = release.replay
+    starts, checks = [], []
+
+    def observed(source):
+        starts.append(source["seed"])
+        return entrance(source)
+
+    def checked(*args, **kwargs):
+        checks.append(args[2])
+        return replay(*args, **kwargs)
+
+    monkeypatch.setattr(player, "entrance", observed)
+    monkeypatch.setattr(release, "replay", checked)
+    pairs = [read(FROZEN / f"study/rounds/{i:03d}/development.jsonl.gz")[0] for i in (0, 1)]
+    seed = pairs[0]["seed"]
+    source = archive.development()[seed]["source"]
+    assert audit.check_history((source, [*pairs, pairs[0]])) == seed
+    assert starts == [seed]
+    assert len(checks) == 3
+    damaged = deepcopy(pairs[0])
+    damaged["arms"][1]["stats"]["end_hp"] += 1
+    with pytest.raises(ValueError, match="outcomes differ"):
+        audit.check_history((source, [pairs[0], damaged]))
+    with pytest.raises(ValueError, match="mismatched Heart pair"):
+        audit.check_history((source, [pairs[0], dict(pairs[0], index=-1)]))
 
 
 def test_sample_prioritizes_changed_moves_without_reading_outcomes(monkeypatch):

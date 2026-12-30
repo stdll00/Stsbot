@@ -97,18 +97,34 @@ def selection(root, history, start, incumbent, attempt, plans):
     }
 
 
-def replay_pairs(player, sources, pairs):
-    """Fail closed on missing starts, invalid moves or altered terminal evidence."""
-    for source, row in zip(sources, pairs, strict=True):
+def replay_comparisons(player, source, rows):
+    """Reconstruct a single entrance for all comparisons on this start."""
+    entry = None
+    checked = set()
+    for row in rows:
         if (row["seed"], row["index"]) != (source["seed"], source["index"]) or len(
             row["arms"]
         ) != 2:
             raise ValueError("Incomplete or mismatched Heart pair")
-        entry, _ = player.entrance(source)
+        if entry is None:
+            entry, _ = player.entrance(source)
         for arm in row["arms"]:
+            # Include the stats and JSON types. Even with identical moves,
+            # different terminal evidence needs an independent check.
+            if len(rows) > 1:
+                key = digest(arm)
+                if key in checked:
+                    continue
+                checked.add(key)
             if len(arm["moves"]) != arm["stats"]["calls"]:
                 raise ValueError("Missing public decisions")
             replay(player.game, entry, arm["moves"], "release", arm["stats"], check_overflow=True)
+
+
+def replay_pairs(player, sources, pairs):
+    """Fail closed on missing starts, invalid moves or altered terminal evidence."""
+    for source, row in zip(sources, pairs, strict=True):
+        replay_comparisons(player, source, [row])
 
 
 def collect_prefix(cohort, spec, device, pool):

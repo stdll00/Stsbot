@@ -207,6 +207,21 @@ def check_comparison(job):
     return check_battle((source, pair, models))
 
 
+def check_history(job):
+    source, pairs = job
+    release.replay_comparisons(battles.battles, source, pairs)
+    return source["seed"]
+
+
+def replay_history(pool, dev, pending):
+    """Share only the common prefix within an audit. Keep native episodes local."""
+    jobs = [(dev[seed]["source"], pairs) for seed, pairs in pending.items()]
+    if list(pool.map(check_history, jobs)) != list(pending):
+        raise ValueError("Different development comparison")
+    print("verified development replays", sum(map(len, pending.values())), flush=True)
+    pending.clear()
+
+
 def audit_study(pool, root, train, dev, character, reinfer):
     manifest = read(root / "experiment.json")
     if (
@@ -220,6 +235,9 @@ def audit_study(pool, root, train, dev, character, reinfer):
     initial = train
     original_dev = dev
     train = dict(initial)
+    pending = {}
+    verified_endings = []
+    through = 0
     while (folder := trials.directory(root, len(history))).joinpath("result.json").is_file():
         result = read(folder / "result.json")
         proposal = trials.next_experiment(
@@ -298,7 +316,12 @@ def audit_study(pool, root, train, dev, character, reinfer):
         evidence.extend(rows)
         endings = []
         if trials.learns_endings(proposal):
-            endings = list(pool.map(teacher.ending_pairs, teacher.ending_jobs(train, evidence)))
+            # Evidence only grows. Recreate each contrast once from the
+            # source, and check every cumulative file against those results.
+            jobs = teacher.ending_jobs(train, evidence[through:])
+            verified_endings.extend(pool.map(teacher.ending_pairs, jobs))
+            through = len(evidence)
+            endings = verified_endings
             if (
                 endings != read(folder / "endings.jsonl.gz")
                 or result["endings"] != digest(endings)
@@ -408,14 +431,19 @@ def audit_study(pool, root, train, dev, character, reinfer):
             )
         ):
             raise ValueError("Cannot reproduce the trained model")
-        models = [None, record] if reinfer else None
-        jobs = [(dev[r["seed"]]["source"], r, models) for r in pairs]
-        if list(pool.map(check_battle, jobs)) != list(dev):
-            raise ValueError("Different development comparison")
+        if reinfer:
+            jobs = [(dev[r["seed"]]["source"], r, [None, record]) for r in pairs]
+            if list(pool.map(check_battle, jobs)) != list(dev):
+                raise ValueError("Different development comparison")
+        else:
+            for pair in pairs:
+                pending.setdefault(pair["seed"], []).append(pair)
         used.update(proposal["seeds"])
         history.append(result)
+        if pending and len(history) % 32 == 0:
+            replay_history(pool, dev, pending)
         print(
-            "verified round",
+            "checked round",
             result["round"],
             result["labels"],
             "labels",
@@ -423,6 +451,8 @@ def audit_study(pool, root, train, dev, character, reinfer):
             "pairs",
             flush=True,
         )
+    if pending:
+        replay_history(pool, dev, pending)
     initial_searches = [(case, reinfer) for case in train.values() if "search" in case]
     if initial_searches:
         successes = sum(pool.map(check_harvest, initial_searches))
