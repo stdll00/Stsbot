@@ -139,6 +139,27 @@ def test_city_reward_only_overrides_eligible_card_decisions(monkeypatch):
     assert pick() == 121
 
 
+def test_a20_boss_rewards_require_the_experimental_model_and_a_real_skip(monkeypatch):
+    policy, obs, state, s = make_screen()
+    state[s["act"]] = 2
+    state[s["floor"]] = 33
+    state[s["ascension"]] = 20
+    state[s["decision_kind"]] = policy.builder.reward
+    obs["mask"][0, 121] = 1
+    obs["cards"][0, SOURCE[121], 0] = CARDS.index("Machine Learning")
+    monkeypatch.setattr(defect_deck, "endgame_weights", lambda: {"card/Machine Learning": 1})
+    assert policy.builder.choose(obs, 0, 240) == 240
+    policy.builder.heart_draft = True
+    assert policy.builder.choose(obs, 0, 240) == 121
+    obs["mask"][0, 207] = 1
+    assert policy.builder.choose(obs, 0, 207) == 207
+    state[s["floor"]] = 34
+    assert policy.builder.choose(obs, 0, 240) == 240
+    state[s["floor"]] = 33
+    policy.use_pre_heart_policy()
+    assert policy.builder.choose(obs, 0, 240) == 240
+
+
 def test_beyond_shop_uses_legal_relic_or_removal_even_without_affordable_cards():
     policy, obs, state, s = make_screen()
     state[s["act"]] = 3

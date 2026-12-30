@@ -1,0 +1,168 @@
+i,step,floor,game_seed,offered,human_pick,bot_pick
+0,23,1,6066930092638278656,"[""Concentrate"", ""Infinite Blades"", ""Sucker Punch""]",Sucker Punch,Infinite Blades
+1,332,18,14457022028063965007,"[""Cloak And Dagger"", ""Slice"", ""Underhanded Strike+1""]",Underhanded Strike+1,Cloak And Dagger
+3,7,1,16235643332465546733,"[""Flying Knee"", ""PiercingWail"", ""Tactician""]",Flying Knee,PiercingWail
+3,17,3,16235643332465546733,"[""Calculated Gamble"", ""Grand Finale"", ""PiercingWail""]",Calculated Gamble,PiercingWail
+3,23,4,16235643332465546733,"[""Escape Plan"", ""Flechettes"", ""Prepared""]",Flechettes,Escape Plan
+3,69,5,16235643332465546733,"[""Backflip"", ""Riddle With Holes"", ""Slice""]",Riddle With Holes,Backflip
+4,25,1,1087307279708344997,"[""Bane"", ""Blade Dance"", ""Quick Slash""]",Blade Dance,Blade Dance
+4,276,18,1087307279708344997,"[""Blade Dance"", ""Dagger Throw"", ""Noxious Fumes""]",Blade Dance,Noxious Fumes
+5,26,1,16490093647693285820,"[""Flying Knee"", ""Infinite Blades"", ""Slice""]",Infinite Blades,Infinite Blades
+5,280,18,16490093647693285820,"[""All Out Attack"", ""Expertise"", ""Predator""]",All Out Attack,SKIP
+5,282,18,16490093647693285820,"[""Flying Knee"", ""Noxious Fumes"", ""Quick Slash+1""]",SKIP,Noxious Fumes
+5,356,22,16490093647693285820,"[""Cloak And Dagger"", ""PiercingWail"", ""Tools of the Trade""]",PiercingWail,SKIP
+5,358,22,16490093647693285820,"[""Eviscerate"", ""Poisoned Stab"", ""Well Laid Plans""]",Eviscerate,SKIP
+7,23,1,8520762969956217083,"[""Finisher"", ""Leg Sweep"", ""Masterful Stab""]",Masterful Stab,Leg Sweep
+7,45,2,8520762969956217083,"[""Concentrate"", ""Slice"", ""Well Laid Plans""]",Well Laid Plans,Slice
+7,61,3,8520762969956217083,"[""Bane"", ""Deflect"", ""Flying Knee""]",Flying Knee,Flying Knee
+8,6,1,31378777705179448,"[""Backstab"", ""Choke"", ""Prepared""]",Backstab,Backstab
+8,360,18,31378777705179448,"[""All Out Attack"", ""Bane"", ""Predator""]",Predator,SKIP
+9,83,7,10885716488501299317,"[""Cloak And Dagger"", ""Finisher"", ""Glass Knife""]",Glass Knife,Cloak And Dagger
+9,132,10,10885716488501299317,"[""Dagger Spray"", ""Dagger Throw"", ""Finisher""]",SKIP,Dagger Spray
+9,279,18,10885716488501299317,"[""Blade Dance"", ""PiercingWail+1"", ""Slice""]",PiercingWail+1,PiercingWail+1
+10,20,1,11372298228455007962,"[""Acrobatics"", ""Calculated Gamble"", ""Sucker Punch""]",Acrobatics,Sucker Punch
+11,18,1,9950626233236905633,"[""Dagger Spray"", ""Flechettes"", ""PiercingWail""]",Dagger Spray,Dagger Spray
+12,20,1,17714628394087705222,"[""Bane"", ""Cloak And Dagger"", ""Flying Knee""]",Flying Knee,Cloak And Dagger
+12,40,3,17714628394087705222,"[""Deadly Poison"", ""Eviscerate"", ""Terror""]",Terror,Deadly Poison
+12,62,4,17714628394087705222,"[""Choke"", ""Outmaneuver"", ""Poisoned Stab""]",Choke,Poisoned Stab
+12,94,5,17714628394087705222,"[""Poisoned Stab"", ""Prepared"", ""Slice""]",Poisoned Stab,Poisoned Stab
+12,124,7,17714628394087705222,"[""Dagger Throw"", ""Expertise"", ""PiercingWail""]",Dagger Throw,PiercingWail
+12,151,10,17714628394087705222,"[""Backflip"", ""Distraction"", ""Outmaneuver""]",Backflip,Backflip
+12,189,14,17714628394087705222,"[""A Thousand Cuts"", ""Eviscerate"", ""Slice""]",A Thousand Cuts,A Thousand Cuts
+13,18,1,11994351822721190937,"[""Distraction"", ""Infinite Blades"", ""Terror""]",Terror,Infinite Blades
+13,265,18,11994351822721190937,"[""Endless Agony"", ""Prepared+1"", ""Quick Slash""]",Prepared+1,SKIP
+14,6,1,11034797238834861047,"[""Dash"", ""Distraction"", ""Slice""]",Dash,Dash
+14,11,2,11034797238834861047,"[""Calculated Gamble"", ""Choke"", ""Slice""]",Calculated Gamble,Slice
+14,22,4,11034797238834861047,"[""Distraction"", ""Poisoned Stab"", ""Prepared""]",Poisoned Stab,Poisoned Stab
+14,40,5,11034797238834861047,"[""Deadly Poison"", ""Masterful Stab"", ""Outmaneuver""]",Masterful Stab,Deadly Poison
+14,62,7,11034797238834861047,"[""Catalyst"", ""Cloak And Dagger"", ""Flechettes""]",SKIP,Catalyst
+15,19,1,1743493354304261260,"[""Caltrops"", ""Flechettes"", ""Setup""]",Caltrops,Caltrops
+15,40,2,1743493354304261260,"[""Bane"", ""Choke"", ""Setup""]",Choke,Bane
+15,77,5,1743493354304261260,"[""Acrobatics"", ""Catalyst"", ""Heel Hook""]",Acrobatics,Catalyst
+15,121,6,1743493354304261260,"[""Blur"", ""Dagger Spray"", ""Prepared""]",Dagger Spray,Blur
+16,18,1,6508156077136182071,"[""Acrobatics"", ""Dagger Spray"", ""Riddle With Holes""]",Dagger Spray,Dagger Spray
+17,7,1,2913681029216639951,"[""Acrobatics"", ""Infinite Blades"", ""PiercingWail""]",Acrobatics,Infinite Blades
+17,17,3,2913681029216639951,"[""Catalyst"", ""Dagger Spray"", ""PiercingWail""]",Dagger Spray,Catalyst
+17,34,6,2913681029216639951,"[""Calculated Gamble"", ""Deflect"", ""Tools of the Trade""]",Tools of the Trade,Tools of the Trade
+17,69,10,2913681029216639951,"[""Escape Plan"", ""Expertise"", ""Masterful Stab""]",Masterful Stab,Escape Plan
+17,100,11,2913681029216639951,"[""Calculated Gamble"", ""Cloak And Dagger"", ""Riddle With Holes""]",Calculated Gamble,Cloak And Dagger
+17,222,18,2913681029216639951,"[""Cloak And Dagger+1"", ""Deadly Poison"", ""Endless Agony""]",SKIP,Cloak And Dagger+1
+17,265,21,2913681029216639951,"[""Dagger Throw"", ""Prepared"", ""Underhanded Strike""]",Underhanded Strike,SKIP
+17,312,22,2913681029216639951,"[""Deadly Poison"", ""Skewer"", ""Terror""]",Terror,SKIP
+17,354,24,2913681029216639951,"[""Cloak And Dagger"", ""Dash"", ""Deadly Poison""]",Dash,Dash
+17,414,25,2913681029216639951,"[""Catalyst"", ""Quick Slash"", ""Terror""]",Catalyst,Catalyst
+19,50,4,16397524996783260861,"[""PiercingWail"", ""Poisoned Stab"", ""Underhanded Strike""]",Poisoned Stab,Poisoned Stab
+19,69,5,16397524996783260861,"[""Dodge and Roll"", ""Endless Agony"", ""PiercingWail""]",SKIP,Dodge and Roll
+19,121,7,16397524996783260861,"[""Dodge and Roll"", ""Escape Plan"", ""Unload""]",Unload,Escape Plan
+19,161,11,16397524996783260861,"[""Acrobatics"", ""Backstab"", ""Poisoned Stab""]",Acrobatics,Backstab
+20,18,1,472220458536291690,"[""Blur"", ""Deadly Poison"", ""Skewer""]",Skewer,Deadly Poison
+20,54,5,472220458536291690,"[""Crippling Poison"", ""Distraction"", ""Finisher""]",Crippling Poison,Crippling Poison
+20,85,6,472220458536291690,"[""Dagger Throw"", ""Finisher"", ""Setup""]",Singing Bowl,SKIP
+20,104,7,472220458536291690,"[""Acrobatics"", ""All Out Attack"", ""Bane""]",Singing Bowl,All Out Attack
+20,202,18,472220458536291690,"[""Infinite Blades"", ""PiercingWail"", ""Skewer""]",PiercingWail,PiercingWail
+20,237,19,472220458536291690,"[""Deadly Poison"", ""Dodge and Roll"", ""PiercingWail""]",PiercingWail,Dodge and Roll
+21,64,4,5286231607195278652,"[""Cloak And Dagger"", ""Endless Agony"", ""Prepared""]",Endless Agony,Cloak And Dagger
+22,22,1,6386672919578243485,"[""Dodge and Roll"", ""Finisher"", ""Quick Slash""]",Quick Slash,Quick Slash
+24,52,5,3102825295390758786,"[""Bullet Time"", ""Poisoned Stab"", ""Terror""]",Terror,Poisoned Stab
+24,70,7,3102825295390758786,"[""Backflip"", ""Dagger Spray"", ""Dodge and Roll""]",Backflip,Backflip
+24,92,8,3102825295390758786,"[""A Thousand Cuts"", ""Dodge and Roll"", ""Sucker Punch""]",A Thousand Cuts,A Thousand Cuts
+24,114,10,3102825295390758786,"[""Acrobatics"", ""Noxious Fumes"", ""Outmaneuver""]",Acrobatics,Noxious Fumes
+24,148,14,3102825295390758786,"[""Bane"", ""Noxious Fumes"", ""Quick Slash""]",SKIP,Noxious Fumes
+24,185,16,3102825295390758786,"[""Adrenaline"", ""Doppelganger"", ""Grand Finale""]",Adrenaline,Adrenaline
+24,213,18,3102825295390758786,"[""Bane"", ""Quick Slash"", ""Sucker Punch""]",SKIP,SKIP
+25,19,1,11454206507928576048,"[""Caltrops"", ""Footwork"", ""Predator""]",Predator,Footwork
+25,44,2,11454206507928576048,"[""Calculated Gamble"", ""Poisoned Stab"", ""Terror""]",Terror,Poisoned Stab
+25,61,3,11454206507928576048,"[""Choke"", ""Escape Plan"", ""Eviscerate""]",Escape Plan,Escape Plan
+25,323,18,11454206507928576048,"[""Acrobatics+1"", ""Dodge and Roll"", ""Endless Agony""]",Acrobatics+1,Dodge and Roll
+26,27,1,9081314901933019330,"[""Cloak And Dagger"", ""Expertise"", ""Riddle With Holes""]",Cloak And Dagger,Cloak And Dagger
+27,88,5,4837340375836691821,"[""Blur"", ""Deflect"", ""Flying Knee""]",SKIP,Blur
+27,322,18,4837340375836691821,"[""Dagger Spray"", ""Deadly Poison"", ""Outmaneuver""]",SKIP,Deadly Poison
+28,7,1,464318931461882989,"[""Dagger Throw"", ""Prepared"", ""Sucker Punch""]",Dagger Throw,Dagger Throw
+28,271,18,464318931461882989,"[""Acrobatics"", ""Bane"", ""Heel Hook""]",Acrobatics,SKIP
+29,27,1,11166991551684878059,"[""Backflip"", ""Blur"", ""Underhanded Strike""]",Underhanded Strike,Backflip
+30,15,1,4441336132453344999,"[""Blur"", ""Deflect"", ""Sucker Punch""]",Sucker Punch,Blur
+30,36,2,4441336132453344999,"[""Bouncing Flask"", ""Endless Agony"", ""Quick Slash""]",Bouncing Flask,Bouncing Flask
+30,55,3,4441336132453344999,"[""Dagger Spray"", ""Escape Plan"", ""Eviscerate""]",Eviscerate,Escape Plan
+30,86,5,4441336132453344999,"[""Flechettes"", ""Glass Knife"", ""Outmaneuver""]",Glass Knife,SKIP
+31,21,1,7620353534214499106,"[""Distraction"", ""Flechettes"", ""Footwork""]",Footwork,Footwork
+33,7,1,2041716168401526289,"[""Acrobatics"", ""Backstab"", ""PiercingWail""]",Backstab,Backstab
+33,313,18,2041716168401526289,"[""Backflip"", ""Catalyst"", ""Cloak And Dagger""]",Backflip,Catalyst
+33,348,20,2041716168401526289,"[""Dodge and Roll"", ""Prepared"", ""Sucker Punch""]",Prepared,Dodge and Roll
+33,394,22,2041716168401526289,"[""Dagger Spray"", ""Flying Knee"", ""Tactician""]",Tactician,SKIP
+34,23,1,742572790676447768,"[""Accuracy"", ""Bane"", ""Dagger Spray""]",Dagger Spray,Dagger Spray
+34,293,21,742572790676447768,"[""Deflect"", ""Skewer"", ""Terror""]",SKIP,Deflect
+34,334,23,742572790676447768,"[""Choke"", ""Deadly Poison"", ""Prepared""]",Prepared,Deadly Poison
+34,371,25,742572790676447768,"[""Dodge and Roll"", ""Poisoned Stab"", ""Storm of Steel""]",SKIP,Dodge and Roll
+34,542,35,742572790676447768,"[""Bane"", ""Deadly Poison"", ""Heel Hook""]",SKIP,SKIP
+35,13,1,9020114204668500537,"[""Flying Knee"", ""Outmaneuver"", ""Prepared""]",Flying Knee,Flying Knee
+35,31,2,9020114204668500537,"[""Acrobatics"", ""All Out Attack"", ""Leg Sweep""]",Acrobatics,Leg Sweep
+35,59,4,9020114204668500537,"[""Blur"", ""Dagger Throw"", ""Well Laid Plans""]",Dagger Throw,Blur
+36,276,21,14545612323465858029,"[""After Image"", ""Bane+1"", ""PiercingWail""]",After Image,After Image
+37,24,1,15511245668787021170,"[""Calculated Gamble"", ""Cloak And Dagger"", ""Dagger Throw""]",Calculated Gamble,Cloak And Dagger
+38,20,1,15261504422300729095,"[""Dagger Throw"", ""Quick Slash"", ""Well Laid Plans""]",Well Laid Plans,Well Laid Plans
+38,314,18,15261504422300729095,"[""Blade Dance"", ""Poisoned Stab"", ""Quick Slash""]",Blade Dance,Blade Dance
+39,26,1,7286749372652060195,"[""Backflip"", ""Bane"", ""Slice""]",Slice,Backflip
+39,111,6,7286749372652060195,"[""Flying Knee"", ""Noxious Fumes"", ""Riddle With Holes""]",Noxious Fumes,Noxious Fumes
+40,21,1,15768178673162194628,"[""Dagger Spray"", ""Leg Sweep"", ""Masterful Stab""]",Masterful Stab,Leg Sweep
+41,18,3,3352768549386548268,"[""Blade Dance"", ""Flying Knee"", ""Slice""]",Blade Dance,Blade Dance
+41,26,5,3352768549386548268,"[""Bane"", ""Endless Agony"", ""Flying Knee""]",Endless Agony,Flying Knee
+41,110,11,3352768549386548268,"[""Escape Plan"", ""Footwork"", ""Prepared""]",Prepared,Footwork
+41,161,12,3352768549386548268,"[""Distraction"", ""Infinite Blades"", ""Leg Sweep""]",Leg Sweep,Leg Sweep
+42,7,1,17134922277764271857,"[""Cloak And Dagger"", ""Quick Slash"", ""Slice""]",Slice,Cloak And Dagger
+42,13,2,17134922277764271857,"[""Dash"", ""Skewer"", ""Slice""]",Dash,Dash
+45,19,1,5031480011090253580,"[""Backflip"", ""Concentrate"", ""Well Laid Plans""]",Well Laid Plans,Backflip
+45,50,3,5031480011090253580,"[""Burst"", ""Eviscerate"", ""Quick Slash""]",Eviscerate,Quick Slash
+45,71,4,5031480011090253580,"[""Acrobatics"", ""Dash"", ""Poisoned Stab""]",Dash,Dash
+45,363,18,5031480011090253580,"[""Accuracy"", ""Deflect"", ""Underhanded Strike+1""]",Underhanded Strike+1,Deflect
+46,7,1,5598860395286888193,"[""Bane"", ""Eviscerate"", ""Underhanded Strike""]",Eviscerate,Bane
+46,242,18,5598860395286888193,"[""Cloak And Dagger"", ""Endless Agony"", ""Quick Slash""]",SKIP,Cloak And Dagger
+47,22,1,11808365688783812464,"[""Blade Dance"", ""PiercingWail"", ""Sucker Punch""]",Blade Dance,Blade Dance
+47,42,2,11808365688783812464,"[""Accuracy"", ""All Out Attack"", ""Caltrops""]",Accuracy,All Out Attack
+48,13,1,9004690219677241255,"[""Backstab"", ""Finisher"", ""Outmaneuver""]",Backstab,Backstab
+48,67,5,9004690219677241255,"[""Dagger Spray"", ""Deflect"", ""Malaise""]",Malaise,Malaise
+48,123,8,9004690219677241255,"[""Deadly Poison"", ""Prepared"", ""Terror""]",Terror,Deadly Poison
+48,334,18,9004690219677241255,"[""Backflip"", ""Blade Dance"", ""Endless Agony""]",Backflip,Backflip
+48,357,22,9004690219677241255,"[""Dagger Spray"", ""Noxious Fumes"", ""Setup""]",SKIP,Noxious Fumes
+49,22,1,480250173422679730,"[""Cloak And Dagger"", ""Distraction"", ""Riddle With Holes""]",SKIP,Cloak And Dagger
+51,21,1,3971372374205762768,"[""Noxious Fumes"", ""Poisoned Stab"", ""Terror""]",Terror,Noxious Fumes
+52,20,1,3162451094258018457,"[""Slice"", ""Sucker Punch"", ""Terror""]",Terror,Slice
+52,54,4,3162451094258018457,"[""Adrenaline"", ""Dagger Throw"", ""Footwork""]",Footwork,Footwork
+52,340,18,3162451094258018457,"[""Dodge and Roll"", ""Noxious Fumes"", ""PiercingWail""]",Noxious Fumes,Noxious Fumes
+53,15,1,10623701915455735086,"[""Flechettes"", ""Noxious Fumes"", ""Sucker Punch""]",Noxious Fumes,Noxious Fumes
+53,64,5,10623701915455735086,"[""Dodge and Roll"", ""Skewer"", ""Slice""]",Skewer,Slice
+53,313,20,10623701915455735086,"[""Blade Dance"", ""Poisoned Stab+1"", ""Reflex+1""]",SKIP,Poisoned Stab+1
+53,376,24,10623701915455735086,"[""Bouncing Flask"", ""Crippling Poison"", ""Quick Slash""]",Crippling Poison,Crippling Poison
+53,423,28,10623701915455735086,"[""All Out Attack"", ""Deflect"", ""Underhanded Strike""]",Deflect,Deflect
+53,461,30,10623701915455735086,"[""Blade Dance"", ""Catalyst"", ""Night Terror""]",Night Terror,Catalyst
+53,492,31,10623701915455735086,"[""Bane"", ""Reflex"", ""Well Laid Plans+1""]",Well Laid Plans+1,Well Laid Plans+1
+53,571,33,10623701915455735086,"[""Bullet Time"", ""Envenom"", ""Wraith Form v2""]",Wraith Form v2,Wraith Form v2
+54,268,18,14001824642460613713,"[""Distraction"", ""Prepared"", ""Skewer""]",SKIP,SKIP
+55,19,1,9115247862492603422,"[""Blade Dance"", ""Slice"", ""Sucker Punch""]",Blade Dance,Slice
+55,319,18,9115247862492603422,"[""Dagger Throw"", ""Dodge and Roll"", ""Outmaneuver+1""]",Outmaneuver+1,Dodge and Roll
+56,17,1,309453162791372189,"[""Dodge and Roll"", ""Flying Knee"", ""Underhanded Strike""]",Underhanded Strike,Dodge and Roll
+57,22,1,15228025862210997733,"[""Blur"", ""Catalyst"", ""Well Laid Plans""]",Well Laid Plans,Blur
+57,45,2,15228025862210997733,"[""Bane"", ""Bouncing Flask"", ""Cloak And Dagger""]",Bouncing Flask,Bouncing Flask
+57,71,3,15228025862210997733,"[""Dodge and Roll"", ""Endless Agony"", ""Flying Knee""]",Flying Knee,Dodge and Roll
+57,101,6,15228025862210997733,"[""Backflip"", ""Concentrate"", ""Dash""]",Backflip,Dash
+57,124,8,15228025862210997733,"[""Deadly Poison"", ""Envenom"", ""Escape Plan""]",Escape Plan,Deadly Poison
+57,126,8,15228025862210997733,"[""Infinite Blades"", ""Prepared"", ""Sucker Punch""]",Infinite Blades,Infinite Blades
+57,163,10,15228025862210997733,"[""Backstab"", ""Deadly Poison"", ""Dodge and Roll""]",Backstab,Deadly Poison
+57,165,10,15228025862210997733,"[""Escape Plan"", ""Poisoned Stab"", ""Quick Slash""]",SKIP,SKIP
+57,198,12,15228025862210997733,"[""Accuracy"", ""Dash"", ""Footwork""]",Footwork,Footwork
+57,226,13,15228025862210997733,"[""Calculated Gamble"", ""Catalyst"", ""Poisoned Stab""]",Catalyst,Catalyst
+57,224,13,15228025862210997733,"[""Outmaneuver"", ""Setup"", ""Underhanded Strike""]",SKIP,SKIP
+58,18,1,12476847767978180216,"[""Endless Agony"", ""Flechettes"", ""Sucker Punch""]",Endless Agony,Endless Agony
+59,27,1,7780235350556842965,"[""Backstab"", ""Deadly Poison"", ""Well Laid Plans""]",Backstab,Deadly Poison
+59,43,2,7780235350556842965,"[""Backflip"", ""PiercingWail"", ""Storm of Steel""]",PiercingWail,Backflip
+59,236,18,7780235350556842965,"[""Accuracy"", ""Flying Knee"", ""Sucker Punch""]",SKIP,SKIP
+59,256,20,7780235350556842965,"[""Bane"", ""Flying Knee"", ""Outmaneuver""]",SKIP,SKIP
+59,284,21,7780235350556842965,"[""Dodge and Roll"", ""Setup"", ""Slice""]",Dodge and Roll,Dodge and Roll
+62,19,1,456574501344739661,"[""All Out Attack"", ""Deflect"", ""Outmaneuver""]",All Out Attack,All Out Attack
+62,100,8,456574501344739661,"[""Accuracy"", ""Bane"", ""Dodge and Roll""]",Accuracy,Dodge and Roll
+62,219,18,456574501344739661,"[""Concentrate+1"", ""Dagger Spray"", ""Infinite Blades+1"", ""Underhanded Strike""]",Concentrate+1,Infinite Blades+1
+62,280,20,456574501344739661,"[""Choke"", ""Cloak And Dagger"", ""Predator"", ""Terror""]",SKIP,Cloak And Dagger
+62,278,20,456574501344739661,"[""Dagger Spray"", ""Deadly Poison"", ""Dodge and Roll"", ""Leg Sweep""]",Leg Sweep,Leg Sweep
+63,17,1,6774069540809576271,"[""Expertise"", ""Quick Slash"", ""Slice""]",Slice,Slice
+64,6,1,18122685904822251474,"[""Blade Dance"", ""Poisoned Stab"", ""Sucker Punch""]",Blade Dance,Poisoned Stab
+64,12,2,18122685904822251474,"[""Dodge and Roll"", ""Quick Slash"", ""Well Laid Plans""]",Well Laid Plans,Dodge and Roll
+65,6,1,5176461492148321466,"[""Deflect"", ""Flying Knee"", ""Setup""]",Flying Knee,Flying Knee

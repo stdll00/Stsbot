@@ -19,11 +19,38 @@
 
 ## サイレントで A20H の先読みを試す
 
-カード報酬の学習と、エリートへ進む前の経路比較に、各候補で共通の仮想プレイを使う。戦闘は既存のモデルに任せる。`forecast` を指定すると戦闘中にも先読みする。[条件別の成績と再現手順](experiments/silent-forecast/README.md)を参照。
+[カード報酬の先読み](experiments/silent-rewards/README.md)では、今のカードを取った場合と見送った場合を、次の報酬を選んで戦うところまで比べる。`rewards` は公開情報から複数の未来を試す。検証用の `card_rng` は実シードのカード乱数だけを残す。[心臓を倒したランの比較画面](experiments/silent-rewards/index.html)を保存して開くと、47階で Deadly Poison を取り、予測どおり48階で Backflip+ を取った例を確認できる。Astra で選択前に確認するには、新しいA20セッションに `--review-rewards` を付ける。
 
 ```sh
-python -m scripts.silent_forecast combined --swap --game 2BF7QJBTIQ56Y
+python -m scripts.silent_reward_report --game 2YQN4WG9KC3WH --mode card_rng --html runs/cards.html
 ```
+
+同じ未選別の4,096シードで、心臓撃破は既存の `combined` と `rewards` が0件、`card_rng` が1件。過去の勝ちを失う例もあり、勝率の改善は確認できていない。
+
+複数の仮想プレイからカード選択を学習し、エリートへ進む前に経路を比較する。Python 版で戦闘を既存モデルに任せ、未選別の32,768ランを比較すると、第3幕到達は1,270件から1,411件、心臓撃破は0件から2件になった。ネオーのボスレリック交換時には撃破が2件から0件に減った。**別の32,768ランで再検証すると、補正なし、カードと経路の補正あり、さらに心臓戦も先読みする条件のいずれも2勝**だった。勝率の改善はまだ確認できず、既定モデルは据え置いた。
+
+次は既存戦闘モデルで勝てた例と、5階で進路を変え、心臓戦で先読みして勝てた例。[条件別の成績と再現手順](experiments/silent-forecast/README.md)に失った勝ちも記録した。
+
+```sh
+python -m scripts.silent_forecast combined --game 2TTPC1D7SUD7M
+python -m scripts.silent_forecast heart --game 4RW3ZZQK0ZKQN
+```
+
+[第3幕の連続ボスを先読みする実験](experiments/silent-double/README.md)では、2戦目に持ち込むHPとポーションも評価する。`guarded` は既存モデルで勝てる手順が見つかると元の手を維持する。独立した32,768ランで第3幕突破は61件から69件、心臓到達は23件から24件に増えた。心臓撃破は両方とも同じシードの1勝だった。
+
+```sh
+python -m scripts.silent_forecast guarded --game 51WGFLTPAWLD2
+```
+
+## サイレントの重要な判断だけを Astra に任せる
+
+[途中から再開できる実験用コマンドと判断記録](experiments/silent-copilot/README.md)を追加した。通常の手は既存モデルと先読みで進め、致死の恐れやデッキの軸を決める場面で停止する。A12・A17・A20 の計6ランでは、選択肢が複数ある2,139手のうち1,973手（92.24%）を自動化した。同じシードで比べた心臓撃破は、全自動と Astra 併用のどちらも0/6だった。
+
+[戦略モード `--strategy`](experiments/silent-strategy/README.md)では、アクロバットや恐怖を取るかをデッキと一緒に確認し、ボス戦は指定したターンの保留操作まで Astra が担当できる。A20H の既存の敗戦を再生し、心臓戦の最初の6ターンだけ介入すると HP9 で撃破した例を収録した。
+
+[戦闘の先読み `--tactics`](experiments/silent-strategy/tactics/README.md) は、第1・2幕で同じ仮想の引きを使って初手を比較し、捨て札を活かせるときはアクロバットの取得も提案する。A20H の同じ512シードで第2幕到達は195戦から211戦、突破は29戦から30戦。心臓撃破は両方とも0戦だった。
+
+[デッキ構築の補正 `--deck`](experiments/silent-deck/README.md) は、サイレント A20H の報酬、削除、強化、変化で提案を変えた理由を記録する。戦闘モデルを固定した4,096組で第2幕突破は159戦から184戦へ。心臓に到達した4戦はすべて敗れたが、うち2戦で実際の引きを使った事後探索による勝ち手順を保存した。
 
 ## サイレントで A0 を遊ぶ
 
@@ -65,7 +92,9 @@ Python の `--strategy defect-act1` では、[第1幕ボスに合わせたデッ
 
 A0 の[第3幕ボス戦](experiments/defect-summit/README.md)では、報酬を比較したときの対戦記録から次ターンの勝率を予測するモデルを学習した。新たな1,024シードで、ボス突入までの行動をそろえて比較した。第3幕突破は428件から447件（41.80% → 43.65%）。3種類のボスすべてで勝利数が増えたが、差にはまだ不確かさがある。
 
-[A20Hの比較](experiments/defect-heart/README.md)では、マージ済みのPR #3と今回の戦略を同じ3,072シードでネオーから最後まで実行した。第3幕進出は553件から641件、第4幕進出は4件から12件。今回の12件はすべて盾と矛で敗れ、心臓撃破は両戦略とも0件だった。
+[A20HでPR #3とPR #5を比較](experiments/defect-heart/README.md)すると、同じ3,072シードで第3幕進出は553件から641件、第4幕進出は4件から12件に増えた。PR #5の12件はすべて盾と矛で敗れ、心臓撃破は両戦略とも0件だった。
+
+[盾と矛と心臓戦の3ターン先読み](experiments/defect-endgame/README.md)は `scripts.defect_act1 play --endgame` で試せる。開発・設定選択用の8,192ランでは心臓到達が2件から5件に増えた。設定を固定した後の1,536ランでは第4幕に進んだ6件すべてが盾と矛で敗れた。[ボスレリックの選択を変えた別の4,096ラン](experiments/defect-relics/README.md)でも両条件とも心臓撃破は0件で、通常の `defect-act1` はPR #5の方策を維持した。
 
 ## 低アセンションの勝率と段階学習
 

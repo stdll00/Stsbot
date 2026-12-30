@@ -1,0 +1,119 @@
+{
+  "seed": 918492,
+  "start": 0,
+  "games": 32768,
+  "arms": {
+    "combined": {
+      "variant": "combined",
+      "counts": {
+        "50": 657,
+        "51": 224,
+        "52": 61,
+        "55": 61,
+        "56": 23,
+        "heart_killed": 1
+      },
+      "wins": [
+        21
+      ],
+      "entry_totals": {
+        "hp": 6168,
+        "potions": 56
+      },
+      "search": {
+        "50": {
+          "decisions": 0,
+          "changed": 0,
+          "actor_only": 0,
+          "budget": 0,
+          "samples": 0
+        },
+        "51": {
+          "decisions": 0,
+          "changed": 0,
+          "actor_only": 0,
+          "budget": 0,
+          "samples": 0
+        }
+      }
+    },
+    "guarded": {
+      "variant": "guarded",
+      "counts": {
+        "50": 657,
+        "51": 239,
+        "52": 69,
+        "55": 69,
+        "56": 24,
+        "heart_killed": 1
+      },
+      "wins": [
+        21
+      ],
+      "entry_totals": {
+        "hp": 6677,
+        "potions": 59
+      },
+      "search": {
+        "50": {
+          "decisions": 5151,
+          "changed": 604,
+          "actor_only": 895,
+          "budget": 61588,
+          "samples": 32434,
+          "changed_for": {
+            "both": 152,
+            "first": 365,
+            "resources": 87
+          }
+        },
+        "51": {
+          "decisions": 1759,
+          "changed": 61,
+          "actor_only": 903,
+          "budget": 21008,
+          "samples": 7374
+        }
+      },
+      "common_with_combined": {
+        "starts": 208,
+        "hp_change": 249,
+        "potions_change": -4
+      }
+    }
+  },
+  "paired": {
+    "combined -> guarded": {
+      "50": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      },
+      "51": {
+        "gain": 31,
+        "loss": 16,
+        "p": 0.039986057
+      },
+      "52": {
+        "gain": 13,
+        "loss": 5,
+        "p": 0.096252441
+      },
+      "55": {
+        "gain": 13,
+        "loss": 5,
+        "p": 0.096252441
+      },
+      "56": {
+        "gain": 2,
+        "loss": 1,
+        "p": 1.0
+      },
+      "heart_killed": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1.0
+      }
+    }
+  }
+}

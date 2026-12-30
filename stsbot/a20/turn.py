@@ -16,6 +16,7 @@ class TurnSearch:
         self.adaptive = False
         self.forecast = None
         self.hp_cost_scale = 1.0
+        self.through_retain = False
         self.games = games
         self.width = width
         self.depth = depth
@@ -166,7 +167,9 @@ class TurnSearch:
             opening = opening[row] if depth else actions
             scalars, events = out["scalars"], out["events"]
             won = events[:, e["combat_won"]] > 0
-            ended = (events[:, e["turns_ended"]] > 0) | won | (out["terminated"] > 0)
+            ended = won | (out["terminated"] > 0)
+            if not self.through_retain:
+                ended |= events[:, e["turns_ended"]] > 0
             if self.adaptive:
                 # Conclude can advance the turn without emitting turns_ended.
                 ended |= scalars[:, s["turn"]] > state[owners, s["turn"]]

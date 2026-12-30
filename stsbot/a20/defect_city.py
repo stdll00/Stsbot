@@ -17,6 +17,11 @@ def learned_weights():
     return json.loads((MODELS / "act2-rare.json").read_text(encoding="utf8"))["weights"]
 
 
+@cache
+def endgame_weights():
+    return json.loads((MODELS / "endgame.json").read_text(encoding="utf8"))
+
+
 def deck_counts(pool, deck_loc):
     counts = Counter()
     for c in pool[pool[:, 1] == deck_loc]:
