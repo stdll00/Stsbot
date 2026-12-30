@@ -20,7 +20,8 @@
     16,
     17,
     18,
-    19
+    19,
+    20
   ],
   "character": "watcher",
   "releases": [
@@ -303,6 +304,15 @@
       "round": 18,
       "seed": "18018857064271595602",
       "step": 2,
+      "turn": 1
+    },
+    {
+      "alternative": "CONFIRM",
+      "parent": 14,
+      "prior": "ClearTheMind",
+      "round": 20,
+      "seed": "4115103252380474918",
+      "step": 3,
       "turn": 1
     }
   ],
@@ -1783,6 +1793,84 @@
       "training_policy_nodes": 0,
       "training_policy_seconds": 0,
       "within_turn_pairs": 1383
+    },
+    {
+      "development": {
+        "candidate": {
+          "calls": 9973,
+          "inference_seconds": 4441.872943,
+          "kills": 27,
+          "nodes": 75623120,
+          "nodes_per_call": 7582.785520906447,
+          "per_entrance": 0.07258064516129033,
+          "per_start": 0.00020599365234375,
+          "turn4": 193,
+          "turn4_per_entrance": 0.5188172043010753
+        },
+        "entrance_rate": 0.002838134765625,
+        "gained": 18,
+        "heart_entrances": 372,
+        "incumbent": {
+          "calls": 9097,
+          "inference_seconds": null,
+          "kills": 15,
+          "nodes": 14833374,
+          "nodes_per_call": 1630.578652302957,
+          "per_entrance": 0.04032258064516129,
+          "per_start": 0.00011444091796875,
+          "turn4": 182,
+          "turn4_per_entrance": 0.489247311827957
+        },
+        "lost": 6,
+        "net": 12,
+        "node_ratio": 5.098173888152487,
+        "paired_p": 0.022655844688415527,
+        "starts": 131072
+      },
+      "development_seconds": 2690.086049,
+      "discoveries": 0,
+      "ending_pairs": 1395,
+      "fit_seconds": 0.11946,
+      "lesson": {
+        "additional_fights": 222,
+        "additional_nodes": -5030186,
+        "against_round": 17,
+        "boss_hp_change": 1.1711229946524064,
+        "common_turn4": 187,
+        "extra_nodes_per_kill": null,
+        "gained": 4,
+        "loss_change": {
+          "finish": 4,
+          "middle": -1,
+          "opening": 0
+        },
+        "lost": 7,
+        "net": -3,
+        "new_state_pairs": 73,
+        "outcome": "regressions offset recovered wins",
+        "player_hp_change": 0.39572192513368987,
+        "question": "Can comparing public training wins in both directions recover lost wins?",
+        "round": 20,
+        "single_changes": 1,
+        "turn4_change": 0
+      },
+      "model": "50389ca0c9f8880c564a5c8c35cb02419cba5e82d50bd9f43d259020d3a4bbb8",
+      "new_pairs": 73,
+      "offline_nodes": 0,
+      "parent": 14,
+      "public_comparison": {
+        "fights": 222,
+        "gained": 8,
+        "lost": 8
+      },
+      "question": "Can comparing public training wins in both directions recover lost wins?",
+      "round": 20,
+      "search_seconds": 860.936415,
+      "single_changes": 1,
+      "training_fights": 222,
+      "training_policy_calls": 6760,
+      "training_policy_nodes": 46595564,
+      "training_policy_seconds": 2559.738051
     }
   ]
 }

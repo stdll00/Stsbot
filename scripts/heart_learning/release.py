@@ -173,6 +173,10 @@ def measure(root, folder, frozen, split, workers, device):
 def decide(root, folder, frozen, workers, device):
     """Bind before opening either split. Do not feed outcomes back into training."""
     trials.commit(folder / "selection.json", frozen)
+    path = folder / "public-check.json"
+    check = read(path) if path.is_file() else None
+    if check is not None and check["selection"] != digest(frozen):
+        raise ValueError("Different public check binding")
     dev = frozen["dev"]
     validation = final = None
     if dev["net"] > 0:
@@ -180,6 +184,8 @@ def decide(root, folder, frozen, workers, device):
     if validation and validation["net"] > 0:
         final = measure(root, folder, frozen, "final", workers, device)
     decision = gate(dev, validation, final, frozen["attempt"])
+    if check is not None:
+        decision["public_check"] = digest(check)
     decision.update(
         selection=digest(frozen),
         through=frozen["through"],
@@ -206,6 +212,11 @@ def checked_decision(root, folder, attempt, pair, previous):
         or frozen["through"] != decision["through"]
     ):
         raise ValueError("Release history changed")
+    # Checks run retrospectively on earlier releases do not change their decisions.
+    if "public_check" in decision:
+        path = folder / "public-check.json"
+        if not path.is_file() or digest(read(path)) != decision["public_check"]:
+            raise ValueError("Missing or changed public check")
     reports = checked_reports(folder, frozen)
     if any(digest(report) != decision[split] for split, report in reports.items()):
         raise ValueError("Changed evaluation report")
@@ -358,9 +369,11 @@ def campaign(
                 print("No further distinct experiments on this training cohort", flush=True)
                 break
             with claim(frozen):
+                # A crash inside the check must resume this same selection,
+                # even when the next invocation changes its round budget.
+                trials.commit(folder / "selection.json", frozen)
                 public_check.ensure(root, folder, dev, frozen)
                 if freeze:
-                    trials.commit(folder / "selection.json", frozen)
                     print(
                         "frozen", attempt, digest(frozen), "round", frozen["candidate"], flush=True
                     )

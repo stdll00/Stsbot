@@ -214,9 +214,20 @@ def test_sealed_pair_and_rejection_paths(tmp_path, monkeypatch, gains, opened, a
         return report
 
     monkeypatch.setattr(release, "measure", measure)
+    path = folder / "public-check.json"
+    check = {"selection": digest(frozen), "seconds": 2.0}
+    write(path, check)
     decision = release.decide(tmp_path, folder, frozen, 1, "cpu")
     assert calls == opened and decision["active"] == active
+    assert decision["public_check"] == digest(check)
     assert release.approved(tmp_path, "watcher", 1) == active
+    write(path, dict(check, seconds=3.0))
+    with pytest.raises(ValueError, match="changed public check"):
+        release.approved(tmp_path, "watcher", 1)
+    path.unlink()
+    with pytest.raises(ValueError, match="Missing"):
+        release.approved(tmp_path, "watcher", 1)
+    write(path, check)
     with pytest.raises(ValueError, match="changed"):
         release.decide(tmp_path, folder, dict(frozen, candidate=100), 1, "cpu")
     assert calls == opened
@@ -377,6 +388,7 @@ def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
     checks = []
 
     def assess(sample, frozen):
+        assert read(tmp_path / "cycles/001/selection.json") == frozen
         checks.append(sample)
         return {
             "selection": digest(frozen),

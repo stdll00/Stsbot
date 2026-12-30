@@ -355,7 +355,9 @@ def no_new_examples(proposal, rows):
         if rows:
             raise ValueError("Unexpected evidence for an empty training refill")
         return True
-    follow = "follow_round" in proposal or "fresh_sweep" in proposal or "contrast" in proposal
+    follow = any(
+        key in proposal for key in ("follow_round", "fresh_sweep", "contrast", "discovery_phase")
+    )
     return follow and not any(r["labels"] for r in rows)
 
 

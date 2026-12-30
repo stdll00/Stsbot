@@ -744,6 +744,45 @@ def extend_survivors(parent, extended):
     }
 
 
+def stalled_search(history, parent, area, search):
+    """Separate collecting more labels from repeating an unsuccessful search change."""
+    trials = [
+        row
+        for row in history
+        if "priorities" in row["proposal"]
+        and row["proposal"]["focus"] == area
+        and "discovery_phase" not in row["proposal"]
+    ][-3:]
+    if len(trials) < 3 or "middle_round" in parent:
+        return None
+
+    def changes(before, after):
+        return {
+            key: [before.get(key), after.get(key)]
+            for key in sorted(before.keys() | after.keys())
+            if before.get(key) != after.get(key)
+        }
+
+    delta = changes(parent["search"], search)
+    if not delta:
+        return None
+    for row in trials:
+        p = row["proposal"]
+        previous = history[p["parent"]]["proposal"]["search"]
+        if (
+            row["incremental_kills"] >= 0
+            or not row["discoveries"]
+            or changes(previous, p["search"]) != delta
+        ):
+            return None
+    return {
+        "search_change": delta,
+        "rounds": [row["round"] for row in trials],
+        "development_deltas": [row["incremental_kills"] for row in trials],
+        "discoveries": sum(row["discoveries"] for row in trials),
+    }
+
+
 def propose(train, history, used, batch, *, character="watcher"):
     """Prioritize recoverable losses. Never read validation/final cases here."""
     if not history:
@@ -781,6 +820,14 @@ def propose(train, history, used, batch, *, character="watcher"):
         stats = case["reference"]["stats"]
         if seed not in used and not stats["win"] and case["status"] != "death":
             available[phase(stats["end_turn"])].append(seed)
+
+    def previous_trials(area):
+        return [
+            r
+            for r in history
+            if r["proposal"].get("discovery_phase", r["proposal"]["focus"]) == area
+        ]
+
     priorities = {}
     for area in PHASES:
         if not available[area]:
@@ -794,7 +841,7 @@ def propose(train, history, used, batch, *, character="watcher"):
             priority *= 2
         if area == "opening" and dev["candidate"]["turn4"] < dev["incumbent"]["turn4"]:
             priority *= 2
-        previous = [r for r in history if r["proposal"]["focus"] == area]
+        previous = previous_trials(area)
         for r in previous:
             cost = r["dev"]["candidate"]["nodes"] / max(1, r["dev"]["incumbent"]["nodes"])
             gain = max(0, r["incremental_kills"])
@@ -804,7 +851,7 @@ def propose(train, history, used, batch, *, character="watcher"):
     if not priorities:
         return None
     area = max(priorities, key=priorities.get)
-    previous = [r for r in history if r["proposal"]["focus"] == area]
+    previous = previous_trials(area)
     count = len(previous)
     # Change one source of uncertainty first. Further attempts need different
     # entrances and a larger sample, longer horizon or different regularization.
@@ -845,7 +892,7 @@ def propose(train, history, used, batch, *, character="watcher"):
     limit = max(1, round(batch * multiplier))
     # Do not rank by seed value or by the discovered winner of a dev battle.
     seeds = sorted(available[area], key=lambda s: digest(["train", s]))[:limit]
-    return {
+    proposal = {
         "question": question,
         "focus": area,
         **inherited(best["proposal"]),
@@ -857,3 +904,16 @@ def propose(train, history, used, batch, *, character="watcher"):
         "width": 48 if multiplier < 1 else 72 if multiplier == 1 else 96,
         "seeds": seeds,
     }
+    base = best["proposal"]
+    if character == "watcher" and (
+        stalled := stalled_search(history, base, area, proposal["search"])
+    ):
+        proposal.update(
+            question="Can new counterfactuals help with the leader's search and fit settings?",
+            discovery_phase=area,
+            evidence=stalled,
+            focus=base["focus"],
+            search=base["search"],
+            penalty=base["penalty"],
+        )
+    return proposal

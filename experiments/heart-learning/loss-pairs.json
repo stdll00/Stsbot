@@ -1,0 +1,61 @@
+{
+  "0.1": {
+    "extra": {
+      "accuracy": 0.779327,
+      "fold_losses": [
+        0.41419,
+        0.41302,
+        0.5216,
+        0.49427,
+        0.43277
+      ],
+      "loss": 0.45488
+    },
+    "main": {
+      "accuracy": 0.779284,
+      "fold_losses": [
+        0.41755,
+        0.41503,
+        0.51872,
+        0.49058,
+        0.43727
+      ],
+      "loss": 0.45555
+    },
+    "qualified": false
+  },
+  "1.0": {
+    "extra": {
+      "accuracy": 0.772075,
+      "fold_losses": [
+        0.45251,
+        0.43295,
+        0.54393,
+        0.50485,
+        0.4565
+      ],
+      "loss": 0.4779
+    },
+    "main": {
+      "accuracy": 0.77267,
+      "fold_losses": [
+        0.4555,
+        0.43462,
+        0.54337,
+        0.50213,
+        0.45964
+      ],
+      "loss": 0.47881
+    },
+    "qualified": false
+  },
+  "actual_fights": 282,
+  "actual_pairs": 6371,
+  "aux_fights": 29,
+  "aux_pairs": 316,
+  "extended": 29,
+  "loss_only": "85d069d6cede1837b8399b2c41ead3bd648d6ac9f1a4d2b74901e6e3183d77f3",
+  "source": "12ef28c735a7c36468dd0703a1ce4355d67df187f0fe47886549a31743a6d937",
+  "unsolved": 342,
+  "wall_seconds": 65.876784
+}

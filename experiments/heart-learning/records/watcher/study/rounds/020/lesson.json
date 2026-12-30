@@ -1,0 +1,23 @@
+{
+  "additional_fights": 222,
+  "additional_nodes": -5030186,
+  "against_round": 17,
+  "boss_hp_change": 1.1711229946524064,
+  "common_turn4": 187,
+  "extra_nodes_per_kill": null,
+  "gained": 4,
+  "loss_change": {
+    "finish": 4,
+    "middle": -1,
+    "opening": 0
+  },
+  "lost": 7,
+  "net": -3,
+  "new_state_pairs": 73,
+  "outcome": "regressions offset recovered wins",
+  "player_hp_change": 0.39572192513368987,
+  "question": "Can comparing public training wins in both directions recover lost wins?",
+  "round": 20,
+  "single_changes": 1,
+  "turn4_change": 0
+}

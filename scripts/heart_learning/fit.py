@@ -177,6 +177,12 @@ def fit(
 
 def fit_states(rows, focus, penalty, initial=None, *, turns=False):
     x, w = matrix(rows, focus, turns=turns)
+    weights, stats = solve_states(x, w, penalty, initial, turns=turns)
+    return weights, {"fights": len({r["seed"] for r in rows if r["pairs"]}), **stats}
+
+
+def solve_states(x, w, penalty, initial=None, *, turns=False):
+    """Fit a weighted matrix. The caller determines which fights supply the rows."""
     center, scales = PRIOR, SCALE
     if turns:
         # Stronger shrinkage for the 16 additional slopes. The intercepts
@@ -212,7 +218,6 @@ def fit_states(rows, focus, penalty, initial=None, *, turns=False):
     weights = initial.copy()
     weights[active] = (prior + scale * offset).detach().numpy()
     return weights, {
-        "fights": len({r["seed"] for r in rows if r["pairs"]}),
         "pairs": len(x),
         "features": len(active),
         "initial_loss": round(before, 6),
@@ -238,20 +243,32 @@ def preferred_penalty(options, penalty):
     return min(better, key=lambda row: (row["loss"], -row["accuracy"]), default=control)
 
 
-def compare_penalties(rows, *, grid=(0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0), turns=False):
+def compare_penalties(
+    rows, *, grid=(0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0), turns=False, supplement=None
+):
     """Estimate pair loss on training fights withheld together across all their paths."""
     rows = [r for r in rows if r["pairs"]]
     folds = 5
     fold = partitions((r["seed"] for r in rows), folds)
     if len(fold) < folds:
         raise ValueError("Insufficient distinct training fights")
+    if supplement is not None:
+        extra, fraction = supplement
+        if not 0 < fraction <= 1 or any(r["seed"] in fold for r in extra):
+            raise ValueError("Supplement must use independent training fights and bounded weights")
+        extra_x, extra_w = matrix(extra, None, turns=turns)
     totals = {penalty: np.zeros(3) for penalty in grid}
     losses = {penalty: [] for penalty in grid}
     for i in range(folds):
         train = [r for r in rows if fold[r["seed"]] != i]
         x, w = matrix([r for r in rows if fold[r["seed"]] == i], None, turns=turns)
+        inputs, weights = matrix(train, None, turns=turns)
+        if supplement is not None:
+            # Evaluate only on real win/loss pairs. A longer loss is never a win.
+            inputs = np.vstack((inputs, extra_x))
+            weights = np.concatenate((weights, fraction * extra_w))
         for penalty in grid:
-            fitted, _ = fit_states(train, None, penalty, turns=turns)
+            fitted, _ = solve_states(inputs, weights, penalty, turns=turns)
             odds = x @ fitted / 100
             loss = w @ np.logaddexp(0, -odds)
             totals[penalty] += [w.sum(), loss, w @ (odds > 0)]

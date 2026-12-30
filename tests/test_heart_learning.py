@@ -33,6 +33,7 @@ from scripts.heart_learning.research import (
     public_comparison,
     restrict_actions,
     sparse_recovery,
+    stalled_search,
     verdict,
     warning_target,
     widen_on_warning,
@@ -1331,6 +1332,32 @@ def test_frozen_state_and_action_comparisons_follow_the_development_history():
     )
     efficient = propose({}, results, set(), 5)
     assert efficient["parent"] == 6 and efficient["search"]["samples"] == 3
+
+
+def test_repeated_pressure_losses_keep_the_collection_but_isolate_the_fit():
+    history = [read(FROZEN / f"study/rounds/{i:03d}/result.json") for i in range(19)]
+    base = history[17]["proposal"]
+    search = dict(base["search"], pressure=0.5)
+    assert not stalled_search(history[:-1], base, "middle", search)
+    assert not stalled_search(history, base, "middle", dict(search, samples=7))
+    assert not stalled_search(history, base, "middle", base["search"])
+    for change in ({"discoveries": 0}, {"incremental_kills": 1}):
+        assert not stalled_search(
+            [*history[:-1], dict(history[-1], **change)], base, "middle", search
+        )
+    used = {s for r in history for s in r["proposal"]["seeds"]}
+    proposal = propose(archive.training(), history, used, 64)
+    assert proposal["discovery_phase"] == "middle" and proposal["parent"] == 17
+    assert proposal["seeds"] and not used.intersection(proposal["seeds"])
+    assert all(proposal[key] == base[key] for key in ("focus", "search", "penalty", "endings"))
+    assert proposal["evidence"] == {
+        "rounds": [10, 15, 18],
+        "development_deltas": [-1, -5, -4],
+        "discoveries": 18,
+        "search_change": {"pressure": [0.3, 0.5]},
+    }
+    assert trials.no_new_examples(proposal, [{"labels": []}])
+    assert not trials.no_new_examples(proposal, [{"labels": [{"turn": 4}]}])
 
 
 def test_audit_reuses_one_entrance_but_checks_each_distinct_public_record(monkeypatch):
