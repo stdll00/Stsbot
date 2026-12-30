@@ -1,0 +1,97 @@
+{
+  "dev": {
+    "starts": 4,
+    "archive": 0,
+    "base": 0,
+    "heart": 1,
+    "checks": 153,
+    "changed": 79,
+    "nodes": 305277,
+    "archive_comparison": {
+      "gained": 1,
+      "lost": 0,
+      "p": 1.0
+    },
+    "base_comparison": {
+      "gained": 1,
+      "lost": 0,
+      "p": 1.0
+    }
+  },
+  "new": {
+    "starts": 9,
+    "archive": 0,
+    "base": 0,
+    "heart": 0,
+    "checks": 201,
+    "changed": 120,
+    "nodes": 346694,
+    "archive_comparison": {
+      "gained": 0,
+      "lost": 0,
+      "p": 1.0
+    },
+    "base_comparison": {
+      "gained": 0,
+      "lost": 0,
+      "p": 1.0
+    }
+  },
+  "archive58": {
+    "starts": 58,
+    "archive": 5,
+    "base": 5,
+    "heart": 7,
+    "checks": 1819,
+    "changed": 939,
+    "nodes": 4000822,
+    "archive_comparison": {
+      "gained": 2,
+      "lost": 0,
+      "p": 0.5
+    },
+    "base_comparison": {
+      "gained": 2,
+      "lost": 0,
+      "p": 0.5
+    }
+  },
+  "final": {
+    "starts": 18,
+    "archive": 0,
+    "base": 0,
+    "heart": 1,
+    "checks": 486,
+    "changed": 273,
+    "nodes": 1228412,
+    "archive_comparison": {
+      "gained": 1,
+      "lost": 0,
+      "p": 1.0
+    },
+    "base_comparison": {
+      "gained": 1,
+      "lost": 0,
+      "p": 1.0
+    }
+  },
+  "extra": {
+    "starts": 39,
+    "archive": 1,
+    "base": 1,
+    "heart": 4,
+    "checks": 1381,
+    "changed": 761,
+    "nodes": 3782931,
+    "archive_comparison": {
+      "gained": 3,
+      "lost": 0,
+      "p": 0.25
+    },
+    "base_comparison": {
+      "gained": 3,
+      "lost": 0,
+      "p": 0.25
+    }
+  }
+}
