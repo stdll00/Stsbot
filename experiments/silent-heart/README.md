@@ -4,6 +4,8 @@
 
 ## 自動プレイと対話モード
 
+続編の[盾と矛の先読み](../silent-shield/README.md)では、以下の自動プレイに `--shield` を足して心臓に入る前のHPを改善した。ここでは初版の比較を残す。
+
 ```sh
 python -m scripts.play_silent_heart runs/heart/20522.jsonl.gz --seed 965807 --index 20522
 python -m scripts.play_silent_heart runs/heart/3938.jsonl.gz --seed 943273 --index 3938
