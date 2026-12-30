@@ -82,7 +82,9 @@ def lesson(comparison, previous, result):
     before, after = comparison["incumbent"], comparison["candidate"]
     delta = comparison["net"]
     nodes = after["nodes"] - before["nodes"]
-    if "saturation" in result["proposal"]:
+    if "resampling" in result and not result["resampling"]["comparison"]["improves"]:
+        outcome = "resampled labels failed the grouped training comparison"
+    elif "saturation" in result["proposal"]:
         outcome = "unchanged model on the expanded development cohort"
     elif result["proposal"].get("empty_supply"):
         outcome = "no paired wins or unexplored losses in the training refill"
@@ -200,8 +202,15 @@ def confirmed_preference(train, history, batch):
 
 def inherited(proposal):
     return {
-        name: True
-        for name in ("endings", "verified_actions", "split_values", "turns", "limits")
+        name: proposal[name]
+        for name in (
+            "endings",
+            "verified_actions",
+            "split_values",
+            "turns",
+            "limits",
+            "resample_from",
+        )
         if proposal.get(name)
     }
 
@@ -544,6 +553,34 @@ def limit_trial(history):
     }
 
 
+def resampling_trial(history):
+    """Test draw dependence once after the turn and public margin comparisons."""
+    if (
+        not history
+        or not any(history[-1]["proposal"].get(k) for k in ("limits", "study_limits"))
+        or any("resample_from" in r["proposal"] for r in history)
+    ):
+        return None
+    parent = learning_parent(history)
+    prior = parent["proposal"]
+    if not prior.get("turns") or prior.get("focus") or prior["search"].get("advice"):
+        return None
+    edits = sum(r.get("single_changes", 0) + r.get("rechecked", 0) for r in history)
+    if edits < 5 or not any(r.get("rechecked") for r in history):
+        return None
+    return {
+        "question": "Do single-action wins under resampled hidden draws transfer to other fights?",
+        "parent": parent["round"],
+        "focus": None,
+        **inherited(prior),
+        "resample_from": len(history),
+        "evidence": {"recorded_rescues": edits},
+        "penalty": prior["penalty"],
+        "search": prior["search"],
+        "seeds": [],
+    }
+
+
 def training_rescues(train):
     for case in train.values():
         search = case.get("search", {})
@@ -833,6 +870,7 @@ def propose(train, history, used, batch, *, character="watcher"):
         or (regularization_trial(history) if character == "watcher" else None)
         or (turn_trial(history) if character == "watcher" else None)
         or (limit_trial(history) if character == "watcher" else None)
+        or (resampling_trial(history) if character == "watcher" else None)
     )
     if comparison:
         if character == "ironclad":

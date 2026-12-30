@@ -8,7 +8,7 @@ import torch
 
 from stsbot.a20.heart_value import Search, ValueModel
 
-from . import battles, limits, stances, teacher
+from . import battles, limits, robustness, stances, teacher
 from .files import Elapsed, digest, read, write
 from .fit import compare_targets, encode, fit
 from .metrics import relative_to, summarize
@@ -359,7 +359,11 @@ def prior_probes(root, proposal):
     return {seed: tuple(source[seed] for source in sources) for seed in proposal["seeds"]}
 
 
-def no_new_examples(proposal, rows):
+def no_new_examples(proposal, rows, resampling=None):
+    if resampling is not None:
+        if rows:
+            raise ValueError("Resampling must isolate the change in training examples")
+        return not resampling["comparison"]["improves"]
     if "extend_dev" in proposal or "saturation" in proposal:
         if rows:
             raise ValueError("Development observations cannot be teacher examples")
@@ -482,6 +486,9 @@ def run_trial(
     index = len(history)
     folder = directory(root, index)
     commit(folder / "proposal.json", proposal)
+    source = proposal.get("resample_from")
+    if source == index:
+        robustness.collect(root, train, index, pool)
     parent = None
     search = Elapsed(folder / "search-time.json")
     labels = folder / "teacher.jsonl.gz"
@@ -532,6 +539,11 @@ def run_trial(
         margins = cached(pool, limits.contrasts, jobs, root / "limits", timer=search)
         commit(folder / "limits.jsonl.gz", margins)
         inputs = limits.attach(evidence, endings, margins)
+    resampling = None
+    if source == index:
+        inputs, resampling = robustness.assess(root, train, index, pool, inputs, proposal)
+    elif source is not None and not proposal.get("fixed_state_weights"):
+        inputs = robustness.inherit(root, source, inputs)
     forks = None
     tasks = []
     if learns_actions(proposal):
@@ -539,7 +551,9 @@ def run_trial(
         forks = cached(pool, teacher.action_pairs, tasks, root / "forks", timer=search)
         commit(folder / "actions.jsonl.gz", forks)
     search_seconds = search.checkpoint(done=True)
-    if no_new_examples(proposal, rows):
+    if resampling:
+        search_seconds += resampling["seconds"]
+    if no_new_examples(proposal, rows, resampling):
         record, training, fit_seconds = parent, {"unchanged": True, "pairs": 0}, 0.0
         commit(folder / "model.json", record)
     else:
@@ -585,6 +599,7 @@ def run_trial(
         **reuse,
         **({"actions": digest(forks)} if forks is not None else {}),
         **({"limits": digest(margins)} if margins is not None else {}),
+        **({"resampling": resampling} if resampling is not None else {}),
         **(
             {"endings": digest(endings), "ending_pairs": sum(len(r["pairs"]) for r in endings)}
             if learns_endings(proposal)
@@ -688,6 +703,8 @@ def run(
                 rows = read(folder / "teacher.jsonl.gz")
                 pairs = read(folder / "development.jsonl.gz")
                 check_development(pairs, dev, incumbent)
+                if proposal.get("resample_from") == index:
+                    robustness.check(folder, result["resampling"])
                 if (
                     result["round"] != index
                     or result["proposal"] != proposal
@@ -697,6 +714,12 @@ def run(
                     or result["model"] != digest(read(folder / "model.json"))
                     or result["development"] != digest(pairs)
                     or result["dev"] != summarize(pairs)
+                    or ("resampling" in result) != (proposal.get("resample_from") == index)
+                    or bool(learns_limits(proposal)) != ("limits" in result)
+                    or (
+                        learns_limits(proposal)
+                        and result["limits"] != digest(read(folder / "limits.jsonl.gz"))
+                    )
                     or (
                         checks_choices(proposal)
                         and result["choices"] != digest(read(folder / "choices.jsonl.gz"))

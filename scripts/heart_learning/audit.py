@@ -17,6 +17,7 @@ from . import (
     panels,
     public_check,
     release,
+    robustness,
     stances,
     teacher,
     trials,
@@ -341,6 +342,16 @@ def audit_study(pool, root, train, dev, character, reinfer):
             inputs = limits.attach(evidence, endings, verified_limits)
         elif "limits" in result:
             raise ValueError("Unexpected public margins")
+        resampling = None
+        source = proposal.get("resample_from")
+        if source == len(history):
+            inputs, resampling = robustness.assess(
+                root, train, source, pool, inputs, proposal, verify=True, reinfer=reinfer
+            )
+        elif source is not None and not proposal.get("fixed_state_weights"):
+            inputs = robustness.inherit(root, source, inputs)
+        if result.get("resampling") != resampling:
+            raise ValueError("Different training resampling result")
         saved = ValueModel.load(record)
         parent = None
         if history:
@@ -384,7 +395,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
                     or result["choice_stats"] != teacher.choice_stats(choices)
                 ):
                     raise ValueError("Different action transfer at the training forks")
-        if trials.no_new_examples(proposal, rows):
+        if trials.no_new_examples(proposal, rows, resampling):
             learned, stats = parent, {"unchanged": True, "pairs": 0}
             parent_pairs = read(trials.directory(root, proposal["parent"]) / "development.jsonl.gz")
             if (
