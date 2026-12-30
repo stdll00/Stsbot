@@ -1,0 +1,86 @@
+{
+  "actions": "9e584a3f674723d97b0c97c857670bc65a4ddb43ea609de1682f06d3328c9315",
+  "dev": {
+    "boss_hp_change": -8.413223140495868,
+    "candidate": {
+      "assist_calls": 334,
+      "calls": 8342,
+      "failure_checks": 144,
+      "fallback": 7,
+      "inference_seconds": 515.788156,
+      "kills": 121,
+      "losses": {},
+      "nodes": 2328737,
+      "overflow_calls": 7,
+      "per_entrance": 1.0,
+      "per_start": null,
+      "preserved": 62,
+      "turn4": 121
+    },
+    "common_turn4": 121,
+    "entrances": 121,
+    "gained": 1,
+    "incumbent": {
+      "calls": 8444,
+      "fallback": 0,
+      "inference_seconds": 278.06974,
+      "kills": 120,
+      "losses": {
+        "finish": 1
+      },
+      "nodes": 0,
+      "overflow_calls": 6,
+      "per_entrance": 0.9917355371900827,
+      "per_start": null,
+      "turn4": 121
+    },
+    "lost": 0,
+    "net": 1,
+    "p": 1.0,
+    "player_hp_change": -0.7851239669421488,
+    "starts": null
+  },
+  "development": "a585849507e95d87502878ddacab2de6dd96d10f03d1f0d56c619478757b5f9e",
+  "development_seconds": 537.324798,
+  "discoveries": 0,
+  "fit_seconds": 25.705595,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "0098efee3cf416b7636d50a804367b6e9f9218bf65d9c4b38c10af16506524b8",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "fixed_state_weights": true,
+    "focus": null,
+    "parent": 5,
+    "penalty": 1.0,
+    "question": "Can a learned action preference improve the leader at the same search budget?",
+    "search": {
+      "advice": 32.0,
+      "assist": "preserve",
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": []
+  },
+  "reason": "development gain only",
+  "round": 7,
+  "search_seconds": 17.757362,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "actions": {
+      "features": 440,
+      "fights": 117,
+      "initial_loss": 81.09822,
+      "loss": 54.295838,
+      "pairs": 139
+    },
+    "fixed_state_weights": true,
+    "pairs": 0
+  }
+}

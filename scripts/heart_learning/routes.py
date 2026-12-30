@@ -81,6 +81,44 @@ def route_cost(folder, spec):
     }
 
 
+def attribute_rescues(rounds, history, costs):
+    """Credit the original training route once per fight, including later discoveries."""
+    origins = {}
+    paired = set()
+    supplements = iter(costs)
+    for trial in history:
+        path = rounds / f"{trial['round']:03d}"
+        if "supply" in trial["proposal"]:
+            cost = next(supplements)
+            cost.update(recovered=0, followup_seconds=0.0)
+            for case in read(path / "supply/reference.jsonl.gz"):
+                seed = case["source"]["seed"]
+                if seed in origins:
+                    raise ValueError("Duplicate training route origin")
+                origins[seed] = cost
+                if case["wins"] and case["losses"]:
+                    paired.add(seed)
+        if not origins:
+            continue
+        rows = read(path / "teacher.jsonl.gz")
+        if digest(rows) != trial["teacher"]:
+            raise ValueError("Training route evidence changed")
+        for row in rows:
+            seed = row["seed"]
+            if seed not in origins:
+                continue
+            cost = origins[seed]
+            # The public play precedes the timer for the retrospective search.
+            cost["followup_seconds"] += row.get("seconds", 0)
+            if row.get("public"):
+                cost["followup_seconds"] += row["public"]["stats"]["seconds"]
+            if seed not in paired and row["wins"] and row["losses"] and row["labels"]:
+                paired.add(seed)
+                cost["recovered"] += 1
+    for cost in costs:
+        cost["followup_seconds"] = round(cost["followup_seconds"], 6)
+
+
 def select(spec, folder, history):
     """Compare only past training supplies, never unseen starts or release results."""
     hero = spec["character"]
@@ -113,17 +151,26 @@ def select(spec, folder, history):
             return spec
         alternative = "protect"
 
-    # Trial a different noncombat policy once. Thereafter compare how many
-    # matched wins and, in a tie, Heart entrances each route supplies per hour.
+    # Give an alternate route a chance to supply several training batches.
+    # With four batches, look beyond the initial collection to later rescues.
+    tried = any(c["route"] == alternative for c in costs)
+    mature = tried and len(costs) >= 4
+    if mature:
+        attribute_rescues(folder.parent, history, costs)
+    # One exploratory credit per route prevents a single discovery from
+    # monopolizing future budgets. Never count it in the reported wins.
+    exploration = int(mature and any(c["matched"] or c["recovered"] for c in costs))
+
     def yield_rate(name):
         same = [item for item in costs if item["route"] == name]
-        seconds = max(1, sum(item["seconds"] for item in same))
-        return tuple(sum(item[key] for item in same) / seconds for key in ("matched", "entrances"))
+        seconds = max(1, sum(c["seconds"] + c.get("followup_seconds", 0) for c in same))
+        matched = sum(c["matched"] + c.get("recovered", 0) for c in same)
+        return (matched + exploration) / seconds, sum(c["entrances"] for c in same) / seconds
 
     spec = dict(spec, route_evidence=costs)
-    if any(c["route"] == alternative for c in costs) and yield_rate(alternative) <= yield_rate(
-        "keys"
-    ):
+    if mature:
+        spec["route_exploration"] = exploration
+    if tried and yield_rate(alternative) <= yield_rate("keys"):
         return spec
     if hero == "defect":
         return dict(

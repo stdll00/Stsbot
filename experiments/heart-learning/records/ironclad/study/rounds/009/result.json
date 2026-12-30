@@ -1,0 +1,96 @@
+{
+  "dev": {
+    "boss_hp_change": -7.785123966942149,
+    "candidate": {
+      "assist_calls": 315,
+      "calls": 8242,
+      "failure_checks": 167,
+      "fallback": 3,
+      "inference_seconds": 628.968553,
+      "kills": 121,
+      "losses": {},
+      "nodes": 1750374,
+      "overflow_calls": 3,
+      "per_entrance": 1.0,
+      "per_start": null,
+      "preserved": 54,
+      "turn4": 121
+    },
+    "common_turn4": 121,
+    "entrances": 121,
+    "gained": 1,
+    "incumbent": {
+      "calls": 8444,
+      "fallback": 0,
+      "inference_seconds": 278.06974,
+      "kills": 120,
+      "losses": {
+        "finish": 1
+      },
+      "nodes": 0,
+      "overflow_calls": 6,
+      "per_entrance": 0.9917355371900827,
+      "per_start": null,
+      "turn4": 121
+    },
+    "lost": 0,
+    "net": 1,
+    "p": 1.0,
+    "player_hp_change": -1.2727272727272727,
+    "starts": null
+  },
+  "development": "7281669ba74d1298413ef143118d5aae517d9472fed685b677e4f723d0e578e6",
+  "development_seconds": 641.805458,
+  "discoveries": 0,
+  "fit_seconds": 4.714701,
+  "incremental_kills": 0,
+  "labels": 2,
+  "model": "7173b74194bff7ee3e6a4f690810bb3f1840eb86d6266e13ede943aa3d998df3",
+  "new_pairs": 9,
+  "offline_nodes": 139064,
+  "proposal": {
+    "back": 1,
+    "focus": "middle",
+    "parent": 8,
+    "penalty": 3.0,
+    "priorities": {
+      "finish": 0.06087,
+      "middle": 0.285714,
+      "opening": 0.105263
+    },
+    "question": "Can an earlier damage race convert survivors into kills?",
+    "search": {
+      "assist": "preserve",
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.65,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "17245963059212130539",
+      "17882706195917654478",
+      "11957858274105503812",
+      "14757576737998630213",
+      "15010479971417188359",
+      "13589129619265236480",
+      "14900708727900303071",
+      "16688600401100716516"
+    ],
+    "width": 72
+  },
+  "reason": "development gain only",
+  "round": 9,
+  "search_seconds": 40.914196,
+  "single_changes": 0,
+  "teacher": "de14db6c25576f6679bcd7bbe37a4032c6beb4a6c102ac693d3d70f61ae690ef",
+  "training": {
+    "features": 170,
+    "fights": 119,
+    "initial_loss": 84.474016,
+    "loss": 82.086316,
+    "pair_accuracy": 0.835804,
+    "pairs": 704
+  }
+}

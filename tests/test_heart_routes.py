@@ -7,7 +7,7 @@ from sts_env import EVAL_BIT
 from sts_env._native import EnvEpisode
 
 from scripts.heart_learning import panels, routes, streams
-from scripts.heart_learning.files import read, write
+from scripts.heart_learning.files import digest, read, write
 from scripts.watcher_fresh import generate
 from stsbot.a20.environment import Runs, config_for
 
@@ -22,6 +22,7 @@ def past(folder, i, spec, *, entrants, matched, seconds):
         root / "reference.jsonl.gz",
         [
             {
+                "source": {"seed": str(i * 100 + n)},
                 "reference": {"stats": {"seconds": 2}},
                 "wins": {"baseline": [1]} if n < matched else {},
                 "losses": [[0]],
@@ -64,6 +65,49 @@ def test_extra_training_route_requires_sparse_entrances_and_follows_measured_yie
     assert routes.select(next_group, folder, [*history, good])["training_route"] == "combined"
     plenty = past(folder, 8, initial, entrants=16, matched=1, seconds=4000)
     assert routes.select(raw, folder, [plenty, extended]) == raw
+
+
+def test_later_rescues_and_time_are_credited_to_the_original_training_route(tmp_path):
+    folder = tmp_path / "024"
+    normal = panels.plan("silent", "train", 2)
+    early = past(folder, 8, normal, entrants=2, matched=0, seconds=3000)
+    history = [early, {"round": 13, "proposal": {"extend_dev": {}}}]
+    other = routes.select(panels.plan("silent", "train", 3), folder, history)
+    for i in (14, 17, 20):
+        history.append(past(folder, i, other, entrants=5, matched=0, seconds=1000))
+    trial = {"round": 22, "proposal": {}}
+    history.append(trial)
+    for r in history:
+        write(tmp_path / f"{r['round']:03}/teacher.jsonl.gz", [])
+        r["teacher"] = digest([])
+    plan = panels.plan("silent", "train", 6)
+    assert routes.select(plan, folder, history)["training_route"] == "combined"
+    win = {
+        "seed": "800",
+        "wins": {"recorded": [1]},
+        "losses": [[0]],
+        "labels": [1],
+        "seconds": 12.5,
+        "public": {"stats": {"seconds": 2}},
+    }
+    observations = [win, dict(win), dict(win, seed="other")]
+    path = tmp_path / "022/teacher.jsonl.gz"
+    write(path, observations)
+    with pytest.raises(ValueError, match="evidence"):
+        routes.select(plan, folder, history)
+    trial["teacher"] = digest(observations)
+    chosen = routes.select(plan, folder, history)
+    assert "training_route" not in chosen
+    assert chosen["route_exploration"] == 1
+    costs = chosen["route_evidence"]
+    assert costs[0]["matched"] == 0
+    assert costs[0]["recovered"] == 1 and costs[0]["followup_seconds"] == 29
+    assert all(c["recovered"] == c["followup_seconds"] == 0 for c in costs[1:])
+    # Include failed probes too. Large follow-up costs can reverse the choice.
+    observations.append(dict(win, losses=[], wins={}, labels=[], seconds=5000))
+    write(path, observations)
+    trial["teacher"] = digest(observations)
+    assert routes.select(plan, folder, history)["training_route"] == "combined"
 
 
 def test_route_actual_starts_and_simulated_decisions_are_counted_separately(tmp_path):
