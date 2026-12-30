@@ -2,12 +2,13 @@ import csv
 import gzip
 import json
 from copy import deepcopy
-from itertools import combinations
+from itertools import combinations, islice
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
+from scripts import silent_pairs_boss
 from scripts.silent_forecast import Run
 from scripts.silent_horizon_fit import read
 from scripts.silent_pairs import actions_for, eligible, grid, name, retry, train_parent
@@ -460,3 +461,73 @@ def test_viewer_distinguishes_local_recommendations_from_playing_all_the_way(tmp
     assert terror["plays"]["paired"] == {"edits": 1, "floor": 57, "heart_killed": 1, "hp": 9}
     late = next(r for r in records if r["seed"] == "2B8WI9GC8RM5U" and r["retry"])
     assert late["base"]["floor"] == 56 and late["plays"]["paired"]["floor"] == 16
+
+
+@pytest.mark.parametrize("panel", ["development"])
+def test_paired_reports_can_be_recounted_from_every_start(panel):
+    directory = DATA / panel
+    report = json.loads((directory / "summary.json").read_text(encoding="utf8"))
+    sizes = {
+        "development": (918541, 32768),
+        "evaluation": (918542, 262144),
+        "online": (918542, 16384),
+    }
+    assert report["start"] == 0 and (report["seed"], report["games"]) == sizes[panel]
+    modes = list(report["arms"])
+    assert modes == ["combined", "single", "paired"] + (["rewards"] if panel == "online" else [])
+    stages = {stage: i for i, stage in enumerate(("0", *METRICS))}
+    ranks = np.empty((report["games"], len(modes)), dtype=np.uint8)
+    with gzip.open(directory / "milestones.csv.gz", "rt", encoding="utf8") as stream:
+        data = csv.reader(stream)
+        assert next(data) == ["index", *modes]
+        for i, (index, *row) in zip(range(len(ranks)), data, strict=True):
+            assert int(index) == i and len(row) == len(modes)
+            ranks[i] = [stages[v] for v in row]
+    values = {}
+    for j, (mode, arm) in enumerate(report["arms"].items()):
+        matrix = ranks[:, j, None] > np.arange(len(METRICS))
+        values[mode] = matrix
+        assert list(arm["counts"].items()) == list(
+            zip(METRICS, matrix.sum(0).tolist(), strict=True)
+        )
+        assert arm["wins"] == np.flatnonzero(matrix[:, -1]).tolist()
+        if mode in ("single", "paired"):
+            assert arm["policy"] == fingerprint(load_policy(DATA, mode))
+    for a, b in combinations(modes, 2):
+        assert report["paired"][f"{a} -> {b}"] == compare(values[a], values[b])
+    won = {(m, i) for m, arm in report["arms"].items() for i in arm["wins"]}
+    others = {(m, i) for m in modes for _, i in won} - won
+    for path, expected in (("wins.jsonl.gz", won), ("other-lines.jsonl.gz", others)):
+        for row in read(directory / path):
+            expected.remove((row["variant"], row["index"]))
+            assert bool(row["heart_killed"]) == (path == "wins.jsonl.gz")
+        assert not expected
+
+
+def test_guarded_boss_diagnostic_uses_same_entry_and_keeps_early_deaths(tmp_path, monkeypatch):
+    directory = DATA / "development"
+    records = read(directory / "bosses.jsonl.gz")
+    first = next(iter(records))
+    games = first["index"] + 1
+    monkeypatch.setattr(silent_pairs_boss, "GAMES", games)
+    rows = [first]
+    for row in records:
+        if row["index"] != first["index"]:
+            break
+        rows.append(row)
+    with (
+        gzip.open(directory / "milestones.csv.gz", "rt", encoding="utf8") as stream,
+        gzip.open(tmp_path / "milestones.csv.gz", "wt", encoding="utf8") as dest,
+    ):
+        dest.writelines(islice(stream, games + 1))
+    report = silent_pairs_boss.summarize(rows, tmp_path)
+    assert report["games"] == games > 1
+    assert report["entrances"] == len(rows)
+    for m in silent_pairs_boss.MODES:
+        reached = int(any(m in r["modes"] for r in rows))
+        assert report["counts"][m]["50"] == report["counts"][m + "_guarded"]["50"] == reached
+    with pytest.raises(ValueError, match="development panel"):
+        silent_pairs_boss.summarize([], tmp_path)
+    first["entry"]["hp"] += 1
+    with pytest.raises(ValueError, match="Mismatched boss entrance"):
+        silent_pairs_boss.summarize(rows, tmp_path)

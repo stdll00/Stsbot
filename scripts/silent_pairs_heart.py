@@ -30,7 +30,8 @@ def entrances(row):
                 yield kind, root["first"]["step"], root[kind], actions_for(row, root, kind)
 
 
-def public(directory, games, seed, data):
+def public_paths(directory, games, seed, data, minimum):
+    """Collect both policies at a fixed floor, including all arrivals that later lost."""
     digest = fingerprint(load_policy(data, "paired"))
     modes = ("combined", "paired")
     streams = [recordings([directory / m]) for m in modes]
@@ -42,13 +43,21 @@ def public(directory, games, seed, data):
                 or row["seed"] != seed
                 or row["split"] != "eval"
                 or row["variant"] != mode
+                or row["ascension"] != 20
+                or row["start_floor"] != 0
+                or row["illegal_actions"]
                 or row["swap"]
                 or row["trials"] != 4
                 or (mode == "paired" and row["policy"] != digest)
             ):
                 raise ValueError("Unexpected evaluation panel")
-            if row["floor"] >= 56:
-                yield row, (mode, None, row, row["actions"])
+            if row["floor"] >= minimum:
+                yield mode, row
+
+
+def public(directory, games, seed, data):
+    for mode, row in public_paths(directory, games, seed, data, 56):
+        yield row, (mode, None, row, row["actions"])
 
 
 def probe(pairs):

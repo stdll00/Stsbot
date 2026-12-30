@@ -156,6 +156,33 @@ python -m scripts.silent_pairs_play compare --game K5D4MWZMJM6I --explain
 
 序盤に限定しても17階到達は増えず、2点を超える補正に絞ると50階までの伸びが小さくなった。どの条件でも心臓撃破を確認できなかった。最終比較では元の1点の基準を維持した。
 
+### 最終モデルでの開発用32,768開始
+
+[`eval_seed(918541, i)` の比較](development/summary.json)。上の8,192開始を含む。ネオーから全報酬で補正を使い、全方式で戦闘を固定した。
+
+| 方式 | 変更した開始 | 17階 | 33階 | 34階 | 50階 | 51階 | 55階 | 56階 | 撃破 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 従来 | 0 | 13,585 | 4,649 | 1,439 | 626 | 174 | 46 | 17 | 0 |
+| `single` | 6,908 | 13,843 | 4,860 | 1,497 | 681 | 183 | 45 | 18 | 0 |
+| `paired` | 8,604 | 13,882 | 4,923 | 1,529 | 711 | 184 | 45 | 17 | 0 |
+
+[開始ごとに照合](development/milestones.csv.gz)すると、`paired` で初めて50階に届いた218件のうち、172件が50階、38件が51階、3件が盾と矛、5件が心臓で敗れた。逆に従来だけが50階に届いた133件のうち、心臓に届いたのは4件。両方式で50階に届いた493件では、心臓到達は従来13件、`paired` 12件。合計で50階到達が85件増えた一方、心臓到達は新規7件と喪失7件だった。
+
+開発用は従来方式を先に実行した。別々のバッチで同じナイフの位置だけが変わった2件（6788、27137）は、その開始だけ3方式で同じ状態を共有してプレイし直した。どちらも以降の手順と終局は変わらなかった。全98,304記録について同一シード・同一手順をまとめ、43,588手順、13,801,241行動をエンジンで再生した。
+
+### 50・51階で先読みすると救えるか
+
+50階以降で差が縮んだため、開発用の全到達例で[連続ボス戦の `guarded`](../silent-double/README.md)を追加で試した。50階に入るまでの全行動を固定し、両ボス戦で同じモデルの手を先に試し、仮想プレイで勝てたときは変更しない。50階より前の敗北も含む[32,768開始の比較](development/bosses.json)である。これは開発結果を見て追加した診断で、本評価の戦闘は変更していない。
+
+| カード選択 | 50階 | 戦闘の手順が変わった開始 | 51階 | 55階 | 56階 | 撃破 |
+|---|---:|---:|---:|---:|---:|---:|
+| 従来 | 626 | 232 | 174 → 182 | 46 → 42 | 17 → 18 | 0 → 0 |
+| `paired` | 711 | 227 | 184 → 190 | 45 → 45 | 17 → 18 | 0 → 0 |
+
+両方式で50階まで同じ手順だった351件を共有し、[異なる986手順](development/bosses.jsonl.gz)で調べた。`paired` の51階到達は新規30件、喪失24件。55階到達は新規7件と喪失7件で差が消えた。
+
+`paired` だけが50階に届いた218件に絞ると、戦闘開始時のHP中央値は43.5。両方式で届いた493件の `paired` 側では48だった。前者で50階に敗れた件数は、目覚めし者59/75、ドヌーとデカ56/74、タイムイーター57/69。特定のボスに偏っていない。連続ボス戦の探索を足しても、この218件からの51階到達は46件から45件、55階到達は8件から10件だった。ボス戦に入る前のデッキや残りHPの影響は分離できていない。
+
 ## 心臓戦だけを変えた場合
 
 初回の実シード探索で56階に達した全441手順について、最初の手札を引く直前まで同じ行動を再生した。56階だけ既存の `heart` を使い、各ターンの最初に4通りの仮想戦闘を試し、勝ちがなければビーム探索を使った。戦闘の重みは変更していない。
@@ -171,6 +198,7 @@ python -m scripts.silent_pairs_play compare --game K5D4MWZMJM6I --explain
 python -m scripts.silent_pairs_fit --check
 python -m scripts.verify_silent_pairs experiments/silent-pairs/example.jsonl.gz experiments/silent-pairs/search/wins.jsonl.gz experiments/silent-pairs/search/retry-parents.jsonl.gz experiments/silent-pairs/search/retries.jsonl.gz
 python -m scripts.silent_pairs_report viewer experiments/silent-pairs --output runs/pairs.html
+python -m scripts.silent_pairs_boss --check
 python -m scripts.silent_pairs_heart search --check --output experiments/silent-pairs/search --games 32768
 python -m pytest -q tests/test_silent_pairs.py
 ```
@@ -212,6 +240,7 @@ python -m scripts.silent_pairs_probe --regressions --output-dir "$d/previous" --
 ```powershell
 python -m scripts.silent_pairs_play compare --seed 918541 --games 32768 --output-dir "$d/dev"
 python -m scripts.silent_pairs_report evaluate "$d/dev" --seed 918541 --games 32768 --replay --output "$d/results/development"
+python -m scripts.silent_pairs_boss --input "$d/dev" --output "$d/results/development"
 python -m scripts.silent_pairs_play compare --seed 918542 --games 262144 --output-dir "$d/eval"
 python -m scripts.silent_pairs_report evaluate "$d/eval" --seed 918542 --games 262144 --replay --output "$d/results/evaluation"
 python -m scripts.silent_forecast rewards --seed 918542 --games 16384 --output-dir "$d/rewards"
