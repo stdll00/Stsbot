@@ -85,6 +85,22 @@ def extensions(history):
     return [r["proposal"]["extend_dev"] for r in history if "extend_dev" in r["proposal"]]
 
 
+def development_cases(root, candidate, dev):
+    """Read exactly the development encounters available to a given trial."""
+    cases = [r["source"] for r in dev.values()]
+    for i in range(candidate + 1):
+        trial = trials.directory(root / "study", i)
+        proposal = read(trial / "proposal.json")
+        if "extend_dev" in proposal:
+            path = trial / "extra-dev"
+            extra, costs = panels.inspect(path, proposal["extend_dev"])
+            if read(path / "cohort.json") != costs:
+                raise ValueError("Different development extension")
+            cases.extend(extra)
+    trial = trials.directory(root / "study", candidate)
+    return cases, read(trial / "development.jsonl.gz")
+
+
 def development_trial(character, dev, history):
     """If no policy has won, broaden a sparse comparison without opening a holdout."""
     if character not in ("silent", "defect") or len(dev) >= 8:

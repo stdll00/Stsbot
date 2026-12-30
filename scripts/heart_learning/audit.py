@@ -8,7 +8,18 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from stsbot.a20.heart_value import ValueModel
 
-from . import battles, cohorts, controls, interventions, panels, release, stances, teacher, trials
+from . import (
+    battles,
+    cohorts,
+    controls,
+    interventions,
+    panels,
+    public_check,
+    release,
+    stances,
+    teacher,
+    trials,
+)
 from .files import digest, read, serialize
 from .fit import encode, fit
 from .metrics import summarize
@@ -446,6 +457,8 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
             )
             if selection != frozen:
                 raise ValueError("Unexpected candidate selection")
+            if (folder / "public-check.json").is_file():
+                public_check.verify(root, folder, dev, frozen, reinfer=reinfer)
             if attempt <= completed:
                 decision = release.checked_decision(root, folder, attempt, specs, active)
                 active, through = decision["active"], decision["through"]

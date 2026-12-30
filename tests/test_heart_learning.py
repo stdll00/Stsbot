@@ -5,7 +5,17 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from scripts.heart_learning import audit, battles, cohorts, controls, interventions, teacher, trials
+from scripts.heart_learning import (
+    archive,
+    audit,
+    battles,
+    cohorts,
+    controls,
+    interventions,
+    public_check,
+    teacher,
+    trials,
+)
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
@@ -1320,6 +1330,48 @@ def test_frozen_state_and_action_comparisons_follow_the_development_history():
     )
     efficient = propose({}, results, set(), 5)
     assert efficient["parent"] == 6 and efficient["search"]["samples"] == 3
+
+
+def test_sample_prioritizes_changed_moves_without_reading_outcomes(monkeypatch):
+    cases = [{"seed": str(i), "index": i} for i in range(3)]
+    pairs = [dict(case, arms=[{"moves": [1, 2]}, {"moves": [1, 2]}]) for case in cases]
+    pairs[1]["arms"][1]["moves"] = [1, 3, 4]
+    monkeypatch.setattr(public_check, "LIMIT", 2)
+    sample = public_check.positions(cases, pairs)
+    assert sample[0] == (cases[1], [1, 3, 4], 1)
+    assert sample[1][2] == 0
+    assert sample == public_check.positions(cases[::-1], pairs[::-1])
+    with pytest.raises(ValueError, match="Different development source"):
+        public_check.positions(cases[::-1], pairs)
+    with pytest.raises(ValueError, match="No development positions"):
+        public_check.positions([], [])
+    pairs[0]["arms"][1]["moves"].append(3)
+    with pytest.raises(ValueError, match="Different endings"):
+        public_check.positions(cases, pairs)
+
+
+def test_live_check_rejects_a_changed_decision_in_a_resampled_world(tmp_path, monkeypatch):
+    monkeypatch.setattr(public_check, "LIMIT", 1)
+    dev = archive.development()
+    frozen = read(FROZEN / "cycles/001/selection.json")
+    result = public_check.ensure(FROZEN, tmp_path, dev, frozen)
+    assert len(result["positions"]) == 1
+    assert result["positions"][0]["calls"] == 4
+    assert public_check.ensure(FROZEN, tmp_path, dev, frozen) == result
+    with pytest.raises(ValueError, match="public check binding"):
+        public_check.verify(FROZEN, tmp_path, dev, dict(frozen, attempt=42))
+    calls = []
+    original = public_check.HeartPlayer.__call__
+
+    def different_after_resampling(self, obs, screen):
+        action = original(self, obs, screen)
+        calls.append(action)
+        return action if len(calls) == 1 else action + 1
+
+    monkeypatch.setattr(public_check.HeartPlayer, "__call__", different_after_resampling)
+    with pytest.raises(ValueError, match="Live decision changed"):
+        public_check.verify(FROZEN, tmp_path, dev, frozen, reinfer=True)
+    assert len(calls) == 2
 
 
 @pytest.mark.parametrize("action", [False, True])

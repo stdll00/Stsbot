@@ -6,7 +6,7 @@ from pathlib import Path
 
 from scripts.verify_watcher_lines import replay
 
-from . import battles, panels, trials
+from . import battles, panels, public_check, trials
 from .files import Elapsed, digest, read, write
 from .metrics import gate, relative_to, summarize
 from .research import leader
@@ -342,6 +342,7 @@ def campaign(
                 print("No further distinct experiments on this training cohort", flush=True)
                 break
             with claim(frozen):
+                public_check.ensure(root, folder, dev, frozen)
                 if freeze:
                     trials.commit(folder / "selection.json", frozen)
                     print(

@@ -299,6 +299,16 @@ def report(root):
             "development": outcomes(frozen["dev"], development_starts=starts),
             "untrained_controls": {},
         }
+        if (folder / "public-check.json").is_file():
+            check = read(folder / "public-check.json")
+            release["public_check"] = {
+                "positions": len(check["positions"]),
+                "seconds": check["seconds"],
+                **{
+                    key: sum(r[key] for r in check["positions"])
+                    for key in ("calls", "nodes", "fallbacks")
+                },
+            }
         retention = folder / "interventions" / "retention.jsonl.gz"
         if retention.exists():
             experiments = read(retention)

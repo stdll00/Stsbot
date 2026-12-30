@@ -10,6 +10,7 @@ from scripts.heart_learning import (
     files,
     ledger,
     panels,
+    public_check,
     release,
     stances,
     summary,
@@ -310,6 +311,7 @@ def test_two_release_cycles_pass_the_verified_model_forward_and_resume(tmp_path,
 
     monkeypatch.setattr(release.trials, "run", run)
     monkeypatch.setattr(release, "measure", measure)
+    monkeypatch.setattr(public_check, "ensure", lambda *args: None)
     params = {"rounds": 1, "cycles": 2, "batch": 3, "workers": 1, "device": "cpu"}
     after = []
 
@@ -358,6 +360,9 @@ def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
     source = directory(tmp_path / "study", 0)
     write(source / "model.json", model)
     dev = [pair(4, False, True)]
+    dev[0]["arms"][0]["moves"] = [1, 2]
+    dev[0]["arms"][1]["moves"] = [1, 3]
+    write(source / "proposal.json", {})
     write(source / "development.jsonl.gz", dev)
     history = [{"round": 0, "model": digest(model), "dev": summarize(dev)}]
     requested = []
@@ -368,12 +373,27 @@ def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
 
     monkeypatch.setattr(release.trials, "run", run)
     monkeypatch.setattr(release, "measure", lambda *args: pytest.fail("opened panel during freeze"))
+    inputs = {"4": {"source": {"seed": "4", "index": 4}}}
+    checks = []
+
+    def assess(sample, frozen):
+        checks.append(sample)
+        return {
+            "selection": digest(frozen),
+            "shuffles": list(public_check.SHUFFLES),
+            "positions": [
+                {"seed": "4", "step": 2, "action": 3, "calls": 4, "nodes": 32, "fallbacks": 0}
+            ],
+            "seconds": 0.25,
+        }
+
+    monkeypatch.setattr(public_check, "assess", assess)
     for budget in (1, 9):
         release.campaign(
             tmp_path,
             "watcher",
             {},
-            {},
+            inputs,
             cycles=1,
             rounds=budget,
             batch=1,
@@ -383,7 +403,16 @@ def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
             after_decision=lambda _: pytest.fail("called secondary comparison during freeze"),
         )
     assert requested == [1, 1]
+    assert checks == [[(inputs["4"]["source"], [1, 3], 1)]]
     assert read(tmp_path / "cycles/001/selection.json")["models"] == [None, model]
+    path = tmp_path / "cycles/001/public-check.json"
+    probe = read(path)
+    probe["positions"][0]["action"] = 2
+    write(path, probe)
+    with pytest.raises(ValueError, match="public check position"):
+        release.campaign(
+            tmp_path, "watcher", {}, inputs, cycles=1, rounds=1, batch=1, workers=1, device="cpu"
+        )
     assert not (tmp_path / "registry.json").exists()
     assert not (tmp_path / "validation").exists()
     assert not (tmp_path / "final").exists()

@@ -69,6 +69,8 @@ def evidence(root):
     for attempt in range(1, completed + int(pending) + 1):
         folder = root / "cycles" / f"{attempt:03d}"
         yield folder / "selection.json"
+        if (folder / "public-check.json").is_file():
+            yield folder / "public-check.json"
         decision = None
         if attempt <= completed:
             yield folder / "decision.json"

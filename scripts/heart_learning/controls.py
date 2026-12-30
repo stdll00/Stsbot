@@ -4,7 +4,7 @@ from dataclasses import replace
 
 from stsbot.a20.heart_value import PRIOR, ValueModel
 
-from . import battles, panels, release, trials
+from . import battles, cohorts, panels, release, trials
 from .files import Elapsed, digest, read, write
 from .metrics import summarize
 
@@ -81,18 +81,8 @@ def match(controls, paired):
 
 def sources(root, folder, frozen, split, dev):
     if split == "development":
-        cases = [r["source"] for r in dev.values()]
-        for i in range(frozen["candidate"] + 1):
-            trial = trials.directory(root / "study", i)
-            proposal = read(trial / "proposal.json")
-            if "extend_dev" in proposal:
-                path = trial / "extra-dev"
-                extra, costs = panels.inspect(path, proposal["extend_dev"])
-                if read(path / "cohort.json") != costs:
-                    raise ValueError("Different development extension for control")
-                cases.extend(extra)
-        path = trials.directory(root / "study", frozen["candidate"]) / "development.jsonl.gz"
-        return cases, read(path), None
+        cases, pairs = cohorts.development_cases(root, frozen["candidate"], dev)
+        return cases, pairs, None
     if split not in ("validation", "final"):
         raise ValueError("Unexpected control split")
     report = read(folder / split / "report.json")
