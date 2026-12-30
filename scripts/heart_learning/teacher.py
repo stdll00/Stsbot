@@ -423,6 +423,30 @@ def substitutions(entry, case, limit, first=None):
     return [item for group in reversed(options) for item in group][:limit]
 
 
+def sweep_options(entry, case, limit, previous):
+    """Resume a capped second intervention only after checking the entire tried prefix."""
+    if not previous:
+        return None, None, substitutions(entry, case, limit)
+    first, origin = followup(entry, case, previous[0])
+    if len(previous) == 1:
+        return first, origin, substitutions(entry, case, limit, first)
+    _, earlier = previous
+    tried = earlier["attempts"]
+    if (
+        earlier["seed"] != case["source"]["seed"]
+        or earlier["followup"] != origin
+        or earlier["double"]
+        or earlier["wins"]
+        or not tried
+        or len(tried) != earlier["substitution_limit"]
+    ):
+        raise ValueError("Expected an exhausted second substitution budget")
+    options = substitutions(entry, case, len(tried) + limit, first)
+    if options[: len(tried)] != [(a["step"] - 1, a["turn"], a["action"]) for a in tried]:
+        raise ValueError("Previously tested substitutions changed")
+    return first, dict(origin, skipped=len(tried)), options[len(tried) :]
+
+
 def sweep(job):
     """Hand control back to the baseline after each substitution, up to two in total."""
     case, limit, *previous = job
@@ -432,10 +456,10 @@ def sweep(job):
     entry, _ = player.entrance(case["source"])
     attempts = []
     started = time.perf_counter()
-    first, origin = followup(entry, case, previous[0]) if previous else (None, None)
+    first, origin, options = sweep_options(entry, case, limit, previous)
     loss = (first or case["reference"])["moves"]
     success = None
-    for step, turn, move in substitutions(entry, case, limit, first):
+    for step, turn, move in options:
         alternative = handoff(player, entry, loss, [*loss[:step], move], None)
         if not alternative:
             raise ValueError("Missing substitution on a complete screen")

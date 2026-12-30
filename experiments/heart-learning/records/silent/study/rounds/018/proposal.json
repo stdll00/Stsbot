@@ -1,0 +1,25 @@
+{
+  "evidence": {
+    "extended_losses": {
+      "5874910656116888195": 25
+    }
+  },
+  "focus": null,
+  "follow_round": 17,
+  "parent": 17,
+  "penalty": 1.0,
+  "question": "Can another change convert the longer baseline continuations into kills?",
+  "search": {
+    "advice": 32.0,
+    "blend": 0.5,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.65,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": [
+    "5874910656116888195"
+  ],
+  "substitution_limit": 96
+}

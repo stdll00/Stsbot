@@ -523,9 +523,11 @@ def test_follow_up_keeps_both_substitutions_and_checks_the_intervening_policy(mo
         n = 3 + int(bool(state.moves and state.moves[0])) - len(state.moves)
         return {"moves": [0] * n, "stats": {"calls": n, "nodes": 0, "seconds": 0}}
 
+    winning = [1, 0, 0, 1]
+
     def replay(game, entry, moves, label):
         assert len(moves) == 3 + moves[0]
-        return moves == [1, 0, 0, 1], {}
+        return moves == winning, {}
 
     player = SimpleNamespace(game=None, entrance=lambda source: (Position(), []), play=play)
     monkeypatch.setattr(battles, "battles", player, raising=False)
@@ -562,6 +564,74 @@ def test_follow_up_keeps_both_substitutions_and_checks_the_intervening_policy(mo
     first["moves"][2] = 1
     with pytest.raises(ValueError, match="continuations"):
         audit.check_sweep((case, row, 8, True, previous))
+    first["moves"][2] = 0
+    winning[:] = [1, 0, 1, 0]
+    exhausted = trials.sweep((case, 1, previous))
+    assert exhausted["double"] is None
+    assert [a["step"] for a in exhausted["attempts"]] == [4]
+    continued = trials.sweep((case, 1, previous, exhausted))
+    assert continued["double"]["moves"] == winning
+    assert continued["followup"]["skipped"] == 1
+    assert [a["step"] for a in continued["attempts"]] == [3]
+    assert audit.check_sweep((case, continued, 1, True, previous, exhausted)) == 1
+    with pytest.raises(ValueError, match="exhausted"):
+        trials.sweep((case, 1, previous, dict(exhausted, wins={"recorded": winning})))
+    exhausted["attempts"][0]["action"] = 0
+    with pytest.raises(ValueError, match="Previously tested"):
+        audit.check_sweep((case, continued, 1, True, previous, exhausted))
+
+
+def test_earlier_second_change_uses_new_failure_evidence_once(tmp_path):
+    from scripts.heart_learning.files import digest
+
+    history = []
+    for i, hp in enumerate((76, 405, 413, 567)):
+        first = {"seed": str(i), "attempts": []}
+        trial = {
+            "seed": str(i),
+            "attempts": [{"step": 3}],
+            "followup": {"step": 1, "boss_before_last": hp},
+            "double": None,
+            "substitution_limit": 1,
+        }
+        rows = [trial]
+        if i == 0:
+            rows.append(dict(trial, seed="won", double={"win": 1}))
+        for follow, examples in enumerate(([first], rows)):
+            index = len(history)
+            folder = trials.directory(tmp_path, index)
+            write(folder / "teacher.jsonl.gz", examples)
+            history.append(
+                {
+                    "round": index,
+                    "teacher": digest(examples),
+                    "proposal": {
+                        "search": {},
+                        "focus": None,
+                        "penalty": 1,
+                        **({"follow_round": index - 1} if follow else {}),
+                    },
+                    "double_changes": int(index == 1),
+                    "substitutions": 1,
+                    "dev": {
+                        "net": 0,
+                        "candidate": {"kills": 0, "nodes": 20},
+                        "incumbent": {"kills": 0},
+                    },
+                }
+            )
+    assert trials.earlier_substitutions(tmp_path, history[:-1], "silent") is None
+    assert trials.earlier_substitutions(tmp_path, history, "watcher") is None
+    proposal = trials.earlier_substitutions(tmp_path, history, "silent")
+    assert proposal["seeds"] == ["0"]
+    assert proposal["follow_round"] == 0 and proposal["continue_sweep"] == 1
+    assert proposal["evidence"]["stalled"] == [3, 5, 7]
+    old, tried = trials.prior_probes(tmp_path, proposal)["0"]
+    assert old["attempts"] == [] and tried["attempts"] == [{"step": 3}]
+    repeated = dict(history[-1], round=8, proposal=proposal)
+    assert trials.earlier_substitutions(tmp_path, [*history, repeated], "silent") is None
+    history[1]["double_changes"] = 0
+    assert trials.earlier_substitutions(tmp_path, history, "silent") is None
 
 
 def test_frozen_model_is_invariant_to_hidden_shuffles_at_the_six_interventions():

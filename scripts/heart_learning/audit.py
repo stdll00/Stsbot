@@ -113,11 +113,10 @@ def check_sweep(job):
     case, row, limit, reinfer, *previous = job
     player = battles.battles
     entry, _ = player.entrance(case["source"])
-    first, origin = teacher.followup(entry, case, previous[0]) if previous else (None, None)
+    first, origin, options = teacher.sweep_options(entry, case, limit, previous)
     original = case["reference"]["moves"]
     loss = first["moves"] if first else original
     attempts = row["attempts"]
-    options = teacher.substitutions(entry, case, limit, first)
     success = row["double"] if first else row["single"]
     if (
         row["substitution_limit"] != limit
@@ -311,12 +310,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
                     raise ValueError("Different paired training fights")
             if limit := proposal.get("substitution_limit"):
                 previous = trials.prior_probes(root, proposal)
-                checks = [
-                    (train[r["seed"]], r, limit, reinfer, previous[r["seed"]])
-                    if previous
-                    else (train[r["seed"]], r, limit, reinfer)
-                    for r in rows
-                ]
+                checks = [(train[r["seed"]], r, limit, reinfer, *previous[r["seed"]]) for r in rows]
                 if sum(pool.map(check_sweep, checks)) != result["substitutions"]:
                     raise ValueError("Different number of baseline substitutions")
                 policy = None

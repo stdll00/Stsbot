@@ -15,6 +15,7 @@ from .metrics import relative_to, summarize
 from .research import (
     diagnose,
     extend_survivors,
+    inherited,
     leader,
     lesson,
     propose,
@@ -226,6 +227,63 @@ def comparison_proposal(root, history, character):
     return public_comparison(prior, newer, report, rounds, seeds)
 
 
+def earlier_substitutions(root, history, character):
+    """Spend one more budget on untested earlier moves when fresh fights stall."""
+    if character not in ("silent", "defect") or any(
+        r["dev"][arm]["kills"] for r in history for arm in ("incumbent", "candidate")
+    ):
+        return None
+    sweeps = [r for r in history if "follow_round" in r["proposal"]]
+    success = next((r for r in reversed(sweeps) if r.get("double_changes")), None)
+    if not success:
+        return None
+    # One extension per new successful ordinary sweep. An extension cannot
+    # justify more extensions by itself.
+    if any("continue_sweep" in r["proposal"] and r["round"] >= success["round"] for r in sweeps):
+        return None
+    stalled = [r for r in sweeps if r["round"] > success["round"] and r["substitutions"]]
+    if len(stalled) < 3:
+        return None
+    options = []
+    for trial in [success, *stalled]:
+        index = trial["round"]
+        rows = read(directory(root, index) / "teacher.jsonl.gz")
+        if digest(rows) != trial["teacher"]:
+            raise ValueError("Substitution evidence changed")
+        for row in rows:
+            attempts = row["attempts"]
+            first = row["followup"]
+            if (
+                not row["double"]
+                and len(attempts) == row["substitution_limit"]
+                and attempts[-1]["step"] > first["step"] + 1
+            ):
+                options.append((first["boss_before_last"], index, row))
+    if not options:
+        return None
+    hp, index, row = min(options, key=lambda item: item[:2])
+    parent = leader(history)
+    original = parent["proposal"]
+    return {
+        "question": "Can untried earlier second changes finish the closest surviving training line?",
+        "evidence": {
+            "success": success["round"],
+            "stalled": [r["round"] for r in stalled],
+            "boss_before_last": hp,
+            "previous_step": row["attempts"][-1]["step"],
+        },
+        "follow_round": history[index]["proposal"]["follow_round"],
+        "continue_sweep": index,
+        "substitution_limit": row["substitution_limit"],
+        "seeds": [row["seed"]],
+        "parent": parent["round"],
+        "focus": original["focus"],
+        "search": original["search"],
+        "penalty": original["penalty"],
+        **inherited(original),
+    }
+
+
 def next_experiment(root, pool, train, dev, history, used, batch, character):
     """Use saved development moves for targeted diagnostics, never a release panel."""
     from .cohorts import development_trial
@@ -244,6 +302,9 @@ def next_experiment(root, pool, train, dev, history, used, batch, character):
         follow = extend_survivors(parent, extended)
         if follow:
             return follow
+    earlier = earlier_substitutions(root, history, character)
+    if earlier:
+        return earlier
     extra = stances.target(history, character)
     target = extra or warning_target(history, character)
     if target:
@@ -277,10 +338,12 @@ def next_experiment(root, pool, train, dev, history, used, batch, character):
 
 
 def prior_probes(root, proposal):
-    if "follow_round" not in proposal:
-        return {}
-    rows = read(directory(root, proposal["follow_round"]) / "teacher.jsonl.gz")
-    return {row["seed"]: row for row in rows}
+    sources = []
+    for key in ("follow_round", "continue_sweep"):
+        if key in proposal:
+            rows = read(directory(root, proposal[key]) / "teacher.jsonl.gz")
+            sources.append({row["seed"]: row for row in rows})
+    return {seed: tuple(source[seed] for source in sources) for seed in proposal["seeds"]}
 
 
 def no_new_examples(proposal, rows):
@@ -426,12 +489,7 @@ def run_trial(
         operation = contrast
     elif proposal.get("substitution_limit"):
         previous = prior_probes(root, proposal)
-        jobs = [
-            (train[s], proposal["substitution_limit"], previous[s])
-            if previous
-            else (train[s], proposal["substitution_limit"])
-            for s in proposal["seeds"]
-        ]
+        jobs = [(train[s], proposal["substitution_limit"], *previous[s]) for s in proposal["seeds"]]
         operation = sweep
     else:
         jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
