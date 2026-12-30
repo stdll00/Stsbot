@@ -1,0 +1,712 @@
+[
+  {
+    "index": 2575,
+    "start": 881,
+    "public": {
+      "line": [
+        51,
+        22,
+        2,
+        2,
+        2,
+        2,
+        8,
+        9,
+        36,
+        15,
+        8,
+        8,
+        8,
+        2,
+        15,
+        23,
+        1,
+        0,
+        1,
+        22,
+        22,
+        0
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "hp": 16,
+          "actions": [
+            "PLAY[7] Leg Sweep+ -> [0] CorruptHeart",
+            "PLAY[3] After Image+",
+            "PLAY[0] Shiv -> [0] CorruptHeart",
+            "PLAY[0] Shiv -> [0] CorruptHeart",
+            "PLAY[0] Shiv -> [0] CorruptHeart",
+            "PLAY[0] Predator+ -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 2,
+          "hp": 16,
+          "actions": [
+            "PLAY[1] Wraith Form v2+",
+            "PLAY[1] Neutralize+ -> [0] CorruptHeart",
+            "PLAY[5] Footwork+",
+            "PLAY[2] Defend_G+"
+          ]
+        },
+        {
+          "turn": 3,
+          "hp": 15,
+          "actions": [
+            "PLAY[1] Noxious Fumes+",
+            "PLAY[1] Defend_G+",
+            "PLAY[1] Blur+",
+            "PLAY[0] Dash+ -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 4,
+          "hp": 15,
+          "actions": [
+            "PLAY[2] Caltrops+",
+            "PLAY[3] Deadly Poison+ -> [0] CorruptHeart",
+            "PLAY[0] Dodge and Roll+",
+            "END_TURN"
+          ]
+        },
+        {
+          "turn": 5,
+          "hp": 15,
+          "actions": [
+            "PLAY[0] Slimed",
+            "PLAY[3] Noxious Fumes+",
+            "PLAY[3] Defend_G+",
+            "END_TURN"
+          ]
+        }
+      ],
+      "result": {
+        "ascension": 20,
+        "start_floor": 0,
+        "act": 4,
+        "floor": 56,
+        "hp": 0,
+        "decisions": 903,
+        "heart_killed": 0,
+        "illegal_actions": 0,
+        "outcome": "DEATH"
+      }
+    },
+    "recorded": null
+  },
+  {
+    "index": 3023,
+    "start": 1011,
+    "public": {
+      "line": [
+        239,
+        43,
+        23,
+        43,
+        16,
+        1,
+        0,
+        2,
+        22,
+        8,
+        8,
+        2,
+        8,
+        0,
+        15,
+        15,
+        2,
+        15,
+        16,
+        23,
+        8,
+        8,
+        23,
+        15,
+        111,
+        2,
+        2,
+        2,
+        23,
+        2,
+        9,
+        0,
+        8,
+        36,
+        8,
+        15
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "hp": 69,
+          "actions": [
+            "CONFIRM",
+            "PLAY[6] PiercingWail",
+            "PLAY[3] Leg Sweep+ -> [0] CorruptHeart",
+            "PLAY[6] Footwork+",
+            "PLAY[2] Neutralize+ -> [0] CorruptHeart",
+            "PLAY[0] After Image+",
+            "END_TURN"
+          ]
+        },
+        {
+          "turn": 2,
+          "hp": 67,
+          "actions": [
+            "PLAY[0] Leg Sweep+ -> [0] CorruptHeart",
+            "PLAY[3] Dodge and Roll+",
+            "PLAY[1] Crippling Poison+"
+          ]
+        },
+        {
+          "turn": 3,
+          "hp": 67,
+          "actions": [
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[0] Deadly Poison+ -> [0] CorruptHeart",
+            "PLAY[1] Defend_G",
+            "END_TURN"
+          ]
+        },
+        {
+          "turn": 4,
+          "hp": 38,
+          "actions": [
+            "PLAY[2] Defend_G",
+            "PLAY[2] Caltrops",
+            "PLAY[0] Flying Knee -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 5,
+          "hp": 38,
+          "actions": [
+            "PLAY[2] Backflip+",
+            "PLAY[2] Deadly Poison+ -> [0] CorruptHeart",
+            "PLAY[3] Deadly Poison+ -> [0] CorruptHeart",
+            "PLAY[1] PiercingWail+",
+            "PLAY[1] Noxious Fumes+"
+          ]
+        },
+        {
+          "turn": 6,
+          "hp": 38,
+          "actions": [
+            "PLAY[3] Corpse Explosion+ -> [0] CorruptHeart",
+            "PLAY[2] Survivor",
+            "SELECT_CARD[0] Wound",
+            "PLAY[0] Catalyst+ -> [0] CorruptHeart",
+            "PLAY[0] Dagger Throw -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 7,
+          "hp": 13,
+          "actions": [
+            "PLAY[0] Leg Sweep+ -> [0] CorruptHeart",
+            "PLAY[3] Neutralize+ -> [0] CorruptHeart",
+            "PLAY[0] Strike_G -> [0] CorruptHeart",
+            "PLAY[1] Strike_G -> [0] CorruptHeart",
+            "END_TURN"
+          ]
+        },
+        {
+          "turn": 8,
+          "hp": 13,
+          "actions": [
+            "PLAY[1] Backflip+",
+            "PLAY[5] Bouncing Flask+",
+            "PLAY[1] Defend_G",
+            "PLAY[2] Defend_G"
+          ]
+        }
+      ],
+      "result": {
+        "ascension": 20,
+        "start_floor": 0,
+        "act": 4,
+        "floor": 56,
+        "hp": 0,
+        "decisions": 1047,
+        "heart_killed": 0,
+        "illegal_actions": 0,
+        "outcome": "DEATH"
+      }
+    },
+    "recorded": {
+      "line": [
+        239,
+        16,
+        16,
+        43,
+        1,
+        0,
+        2,
+        22,
+        8,
+        8,
+        2,
+        8,
+        0,
+        15,
+        15,
+        2,
+        15,
+        22,
+        16,
+        16,
+        8,
+        23,
+        9,
+        8,
+        111,
+        2,
+        22,
+        9,
+        16,
+        1,
+        2,
+        1,
+        22,
+        22,
+        8,
+        16,
+        30,
+        1,
+        8,
+        8,
+        0
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "hp": 69,
+          "actions": [
+            "CONFIRM",
+            "PLAY[2] Neutralize+ -> [0] CorruptHeart",
+            "PLAY[2] Leg Sweep+ -> [0] CorruptHeart",
+            "PLAY[6] Footwork+",
+            "PLAY[0] After Image+",
+            "END_TURN"
+          ]
+        },
+        {
+          "turn": 2,
+          "hp": 67,
+          "actions": [
+            "PLAY[0] Leg Sweep+ -> [0] CorruptHeart",
+            "PLAY[3] Dodge and Roll+",
+            "PLAY[1] Crippling Poison+"
+          ]
+        },
+        {
+          "turn": 3,
+          "hp": 67,
+          "actions": [
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[0] Deadly Poison+ -> [0] CorruptHeart",
+            "PLAY[1] Defend_G",
+            "END_TURN"
+          ]
+        },
+        {
+          "turn": 4,
+          "hp": 38,
+          "actions": [
+            "PLAY[2] Defend_G",
+            "PLAY[2] Caltrops",
+            "PLAY[0] Flying Knee -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 5,
+          "hp": 38,
+          "actions": [
+            "PLAY[2] Backflip+",
+            "PLAY[3] Noxious Fumes+",
+            "PLAY[2] Deadly Poison+ -> [0] CorruptHeart",
+            "PLAY[2] Deadly Poison+ -> [0] CorruptHeart",
+            "PLAY[1] PiercingWail+"
+          ]
+        },
+        {
+          "turn": 6,
+          "hp": 38,
+          "actions": [
+            "PLAY[3] Corpse Explosion+ -> [0] CorruptHeart",
+            "PLAY[1] Catalyst+ -> [0] CorruptHeart",
+            "PLAY[1] Survivor",
+            "SELECT_CARD[0] Wound",
+            "PLAY[0] Dagger Throw -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 7,
+          "hp": 13,
+          "actions": [
+            "PLAY[3] Dodge and Roll+",
+            "PLAY[1] Deadly Poison+ -> [0] CorruptHeart",
+            "PLAY[2] Deadly Poison+ -> [0] CorruptHeart",
+            "PLAY[0] Dodge and Roll",
+            "PLAY[0] Strike_G -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 8,
+          "hp": 13,
+          "actions": [
+            "PLAY[0] PiercingWail",
+            "PLAY[3] Backflip+",
+            "PLAY[3] Deflect",
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[2] Deadly Poison+ -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 9,
+          "hp": 13,
+          "actions": [
+            "PLAY[4] Leg Sweep+ -> [0] CorruptHeart",
+            "PLAY[0] Defend_G",
+            "PLAY[1] Defend_G",
+            "PLAY[1] Defend_G"
+          ]
+        },
+        {
+          "turn": 10,
+          "hp": 12,
+          "actions": [
+            "END_TURN"
+          ]
+        }
+      ],
+      "result": {
+        "ascension": 20,
+        "start_floor": 0,
+        "act": 4,
+        "floor": 57,
+        "hp": 11,
+        "decisions": 1052,
+        "heart_killed": 1,
+        "illegal_actions": 0,
+        "outcome": "VICTORY"
+      },
+      "width": 200
+    }
+  },
+  {
+    "index": 3817,
+    "start": 1237,
+    "public": {
+      "line": [
+        15,
+        71,
+        57,
+        16,
+        43,
+        2,
+        36,
+        2,
+        1,
+        112,
+        114,
+        16,
+        1,
+        111,
+        112,
+        9,
+        22,
+        114,
+        36,
+        8,
+        29
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "hp": 33,
+          "actions": [
+            "PLAY[2] Dodge and Roll+",
+            "USE_POTION[0] Swift Potion",
+            "PLAY[8] Noxious Fumes+",
+            "PLAY[2] Neutralize+ -> [0] CorruptHeart",
+            "PLAY[6] Escape Plan+",
+            "PLAY[0] Backstab -> [0] CorruptHeart",
+            "PLAY[5] Deflect+",
+            "PLAY[0] Backstab -> [0] CorruptHeart",
+            "PLAY[0] Prepared+",
+            "SELECT_CARD[1] Catalyst+",
+            "SELECT_CARD[3] Deflect+",
+            "PLAY[2] Malaise+ -> [0] CorruptHeart",
+            "PLAY[0] Prepared+",
+            "SELECT_CARD[0] Slice",
+            "SELECT_CARD[1] Footwork+"
+          ]
+        },
+        {
+          "turn": 2,
+          "hp": 31,
+          "actions": [
+            "PLAY[1] Terror+ -> [0] CorruptHeart",
+            "PLAY[3] Acrobatics+",
+            "SELECT_CARD[3] Burn",
+            "PLAY[5] PiercingWail+",
+            "PLAY[1] Deflect+",
+            "PLAY[4] Backflip"
+          ]
+        }
+      ],
+      "result": {
+        "ascension": 20,
+        "start_floor": 0,
+        "act": 4,
+        "floor": 56,
+        "hp": 0,
+        "decisions": 1258,
+        "heart_killed": 0,
+        "illegal_actions": 0,
+        "outcome": "DEATH"
+      }
+    },
+    "recorded": null
+  },
+  {
+    "index": 3938,
+    "start": 1341,
+    "public": {
+      "line": [
+        36,
+        29,
+        1,
+        8,
+        16,
+        16,
+        0,
+        15,
+        1,
+        8,
+        15,
+        15,
+        8,
+        8,
+        9,
+        0
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "hp": 38,
+          "actions": [
+            "PLAY[5] Cloak And Dagger+",
+            "PLAY[4] PiercingWail+",
+            "PLAY[0] Footwork",
+            "PLAY[1] Defend_G+",
+            "PLAY[2] Shiv -> [0] CorruptHeart",
+            "PLAY[2] Shiv -> [0] CorruptHeart",
+            "END_TURN"
+          ]
+        },
+        {
+          "turn": 2,
+          "hp": 38,
+          "actions": [
+            "PLAY[2] Footwork+",
+            "PLAY[0] Deflect+",
+            "PLAY[1] Accuracy+",
+            "PLAY[2] Adrenaline+",
+            "PLAY[2] Adrenaline+",
+            "PLAY[1] Defend_G+",
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[1] Strike_G+ -> [0] CorruptHeart",
+            "END_TURN"
+          ]
+        }
+      ],
+      "result": {
+        "ascension": 20,
+        "start_floor": 0,
+        "act": 4,
+        "floor": 56,
+        "hp": 0,
+        "decisions": 1357,
+        "heart_killed": 0,
+        "illegal_actions": 0,
+        "outcome": "DEATH"
+      }
+    },
+    "recorded": {
+      "line": [
+        22,
+        36,
+        29,
+        1,
+        23,
+        23,
+        1,
+        16,
+        16,
+        16,
+        22,
+        16,
+        8,
+        1,
+        1,
+        8,
+        30,
+        22,
+        8,
+        9,
+        16,
+        16,
+        2,
+        1,
+        23,
+        23,
+        0,
+        22,
+        22,
+        36,
+        8,
+        36,
+        43,
+        23,
+        30,
+        1,
+        1,
+        23,
+        23,
+        23,
+        23,
+        1,
+        29,
+        36,
+        1,
+        37,
+        37,
+        37,
+        37,
+        8,
+        9,
+        9,
+        0
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "hp": 38,
+          "actions": [
+            "PLAY[3] Escape Plan+",
+            "PLAY[5] Deflect+",
+            "PLAY[4] Cloak And Dagger+",
+            "PLAY[0] Footwork",
+            "PLAY[3] Shiv -> [0] CorruptHeart",
+            "PLAY[3] Shiv -> [0] CorruptHeart",
+            "PLAY[0] Blade Dance+",
+            "PLAY[2] Shiv -> [0] CorruptHeart",
+            "PLAY[2] Shiv -> [0] CorruptHeart",
+            "PLAY[2] Shiv -> [0] CorruptHeart",
+            "PLAY[3] Footwork+",
+            "PLAY[2] Shiv -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 2,
+          "hp": 35,
+          "actions": [
+            "PLAY[1] Defend_G+",
+            "PLAY[0] Accuracy+",
+            "PLAY[0] Adrenaline+",
+            "PLAY[1] Adrenaline+",
+            "PLAY[4] Dash+ -> [0] CorruptHeart",
+            "PLAY[3] Defend_G+",
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[1] Strike_G+ -> [0] CorruptHeart",
+            "PLAY[2] Neutralize+ -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 3,
+          "hp": 9,
+          "actions": [
+            "PLAY[2] Catalyst+ -> [0] CorruptHeart",
+            "PLAY[0] Leg Sweep+ -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 4,
+          "hp": 5,
+          "actions": [
+            "PLAY[0] Dodge and Roll+",
+            "PLAY[3] Endless Agony -> [0] CorruptHeart",
+            "PLAY[3] Strike_G+ -> [0] CorruptHeart",
+            "END_TURN"
+          ]
+        },
+        {
+          "turn": 5,
+          "hp": 5,
+          "actions": [
+            "PLAY[3] Footwork+",
+            "PLAY[3] Backflip+",
+            "PLAY[5] Adrenaline+",
+            "PLAY[1] Defend_G+",
+            "PLAY[5] Escape Plan+",
+            "PLAY[6] Bouncing Flask+",
+            "PLAY[3] Catalyst+ -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 6,
+          "hp": 4,
+          "actions": [
+            "PLAY[4] Leg Sweep+ -> [0] CorruptHeart",
+            "PLAY[0] Cloak And Dagger+",
+            "PLAY[0] Cloak And Dagger+",
+            "PLAY[3] Shiv -> [0] CorruptHeart",
+            "PLAY[3] Shiv -> [0] CorruptHeart",
+            "PLAY[3] Shiv -> [0] CorruptHeart",
+            "PLAY[3] Shiv -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 7,
+          "hp": 4,
+          "actions": [
+            "PLAY[0] Backflip+",
+            "PLAY[4] PiercingWail+",
+            "PLAY[5] Noxious Fumes+",
+            "PLAY[0] Blade Dance+",
+            "PLAY[5] Shiv -> [0] CorruptHeart",
+            "PLAY[5] Shiv -> [0] CorruptHeart",
+            "PLAY[5] Shiv -> [0] CorruptHeart",
+            "PLAY[5] Shiv -> [0] CorruptHeart",
+            "PLAY[1] Deflect+",
+            "PLAY[1] Endless Agony -> [0] CorruptHeart",
+            "PLAY[1] Endless Agony -> [0] CorruptHeart"
+          ]
+        },
+        {
+          "turn": 8,
+          "hp": 4,
+          "actions": [
+            "END_TURN"
+          ]
+        }
+      ],
+      "result": {
+        "ascension": 20,
+        "start_floor": 0,
+        "act": 4,
+        "floor": 57,
+        "hp": 4,
+        "decisions": 1394,
+        "heart_killed": 1,
+        "illegal_actions": 0,
+        "outcome": "VICTORY"
+      },
+      "width": 200
+    }
+  }
+]

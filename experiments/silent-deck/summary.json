@@ -1,0 +1,114 @@
+{
+  "seed": 943273,
+  "start": 0,
+  "pairs": 4096,
+  "deck_edits": 4256,
+  "edited_runs": 2858,
+  "unmatched_first_differences": 0,
+  "control": {
+    "mean_floor": 16.9990234375,
+    "steps": 1121856,
+    "act2_reached": 1430,
+    "act2_clear": 159,
+    "act3_clear": 7,
+    "act4": 7,
+    "heart_reached": 0,
+    "heart_killed": 0
+  },
+  "draft": {
+    "mean_floor": 17.684814453125,
+    "steps": 1128381,
+    "act2_reached": 1545,
+    "act2_clear": 161,
+    "act3_clear": 6,
+    "act4": 6,
+    "heart_reached": 2,
+    "heart_killed": 0
+  },
+  "deck": {
+    "mean_floor": 17.82958984375,
+    "steps": 1141035,
+    "act2_reached": 1548,
+    "act2_clear": 184,
+    "act3_clear": 9,
+    "act4": 9,
+    "heart_reached": 4,
+    "heart_killed": 0
+  },
+  "control_vs_deck": {
+    "same_actions": 1238,
+    "floor": {
+      "improved": 963,
+      "regressed": 610,
+      "p": 4.9919235e-19
+    },
+    "act2_reached": {
+      "improved": 326,
+      "regressed": 208,
+      "p": 3.7172396e-07
+    },
+    "act2_clear": {
+      "improved": 87,
+      "regressed": 62,
+      "p": 0.048915157
+    },
+    "act3_clear": {
+      "improved": 6,
+      "regressed": 4,
+      "p": 0.75390625
+    },
+    "act4": {
+      "improved": 6,
+      "regressed": 4,
+      "p": 0.75390625
+    },
+    "heart_reached": {
+      "improved": 4,
+      "regressed": 0,
+      "p": 0.125
+    },
+    "heart_killed": {
+      "improved": 0,
+      "regressed": 0,
+      "p": 1.0
+    }
+  },
+  "draft_vs_deck": {
+    "same_actions": 3376,
+    "floor": {
+      "improved": 226,
+      "regressed": 160,
+      "p": 0.00091450001
+    },
+    "act2_reached": {
+      "improved": 25,
+      "regressed": 22,
+      "p": 0.77086699
+    },
+    "act2_clear": {
+      "improved": 50,
+      "regressed": 27,
+      "p": 0.011672721
+    },
+    "act3_clear": {
+      "improved": 5,
+      "regressed": 2,
+      "p": 0.453125
+    },
+    "act4": {
+      "improved": 5,
+      "regressed": 2,
+      "p": 0.453125
+    },
+    "heart_reached": {
+      "improved": 2,
+      "regressed": 0,
+      "p": 0.5
+    },
+    "heart_killed": {
+      "improved": 0,
+      "regressed": 0,
+      "p": 1.0
+    }
+  }
+}
