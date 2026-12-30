@@ -34,6 +34,7 @@ class Policy:
         self.rescue = SilentRescue(game, self._follow, ascension=game.ascension) if rescue else None
         self.tactics = FightTactics(game, self._batch_follow, self.rule) if tactics else None
         self.last_plan = None
+        self.reward_prior = None
         digest = sha256(MODEL.read_bytes()).hexdigest()
         self.model_id = f"engines:{digest}/{PROFILE}/keys" + ("/rescue" if rescue else "")
         if tactics:

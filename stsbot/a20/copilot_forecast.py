@@ -3,10 +3,21 @@
 import numpy as np
 from sts_env.preview import TALLY
 
+from .rescue import FAIRY, LIZARD
 from .silent_lethal import RANDOM
 from .tactics import VERB
 
 _SAVES = [TALLY["saved_fairy"], TALLY["saved_lizard"]]
+
+
+def resources(view):
+    relics = view["relics"][0]
+    pots = view["potions"][0, :, 1]
+    return (
+        int(np.count_nonzero(pots)),
+        int(np.count_nonzero(pots == FAIRY)),
+        int(np.count_nonzero((relics[:, 0] == LIZARD) & (relics[:, 2] == 0))),
+    )
 
 
 def _legal(mask, move):

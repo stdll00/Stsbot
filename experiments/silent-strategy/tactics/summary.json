@@ -1,0 +1,60 @@
+{
+  "seed": 932841,
+  "pairs": 512,
+  "same_actions": 101,
+  "higher": 101,
+  "lower": 61,
+  "mean_delta_floor": 0.6484375,
+  "base": {
+    "act2_reached": 195,
+    "act2_clear": 29,
+    "act3_clear": 1,
+    "heart_killed": 0,
+    "steps": 151223,
+    "forced": 16918,
+    "meaningful": 134305,
+    "reviews": 6123,
+    "finish_checks": 482,
+    "block_checks": 0,
+    "blocks_completed": 0,
+    "acrobatics_picks": 9,
+    "discard_alerts": 7,
+    "mean_floor": 18.25,
+    "review_pct": 4.559026097315811
+  },
+  "tactics": {
+    "act2_reached": 211,
+    "act2_clear": 30,
+    "act3_clear": 3,
+    "heart_killed": 0,
+    "steps": 158332,
+    "forced": 17502,
+    "meaningful": 140830,
+    "reviews": 6320,
+    "finish_checks": 516,
+    "block_checks": 64,
+    "blocks_completed": 64,
+    "acrobatics_picks": 41,
+    "discard_alerts": 3,
+    "mean_floor": 18.8984375,
+    "review_pct": 4.48768018177945
+  },
+  "milestones": {
+    "act2_reached": {
+      "improved": 35,
+      "regressed": 19
+    },
+    "act2_clear": {
+      "improved": 15,
+      "regressed": 14
+    },
+    "act3_clear": {
+      "improved": 2,
+      "regressed": 0
+    },
+    "heart_killed": {
+      "improved": 0,
+      "regressed": 0
+    }
+  }
+}

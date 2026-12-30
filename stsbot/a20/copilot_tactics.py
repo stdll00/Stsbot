@@ -134,7 +134,17 @@ class FightTactics:
             many = counts > 1
             if many.any():
                 idx = live[many]
-                moves[many] = self.follow({k: out[k][idx] for k in self.game.schema.obs_tables})
+                selected = np.asarray(
+                    self.follow({k: out[k][idx] for k in self.game.schema.obs_tables})
+                )
+                if (
+                    selected.shape != idx.shape
+                    or selected.dtype.kind not in "iu"
+                    or (selected < 0).any()
+                    or (selected >= masks.shape[1]).any()
+                ):
+                    return None
+                moves[many] = selected
                 if not masks[np.arange(len(moves)), moves].all():
                     return None
         # A capped branch is not a loss. Discard the entire comparison.

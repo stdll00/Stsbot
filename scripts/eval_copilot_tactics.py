@@ -1,7 +1,7 @@
 """Compare A20H Silent --strategy --focus with and without --tactics.
 
 Accept every proposal, including boss prompts. Replay both new and cached games
-before publishing paired.csv and compact archives for scripts.ascension_replay.
+before publishing paired.csv and complete, replayable sessions for later analysis.
 Use a separate --cache directory when changing the policy implementation.
 """
 
@@ -43,6 +43,7 @@ def play(seed, index, arm, cache):
         if (
             any(k not in log or log[k] != v for k, v in expected.items())
             or log.get("tactics", False) is not tactics
+            or log.get("review_rewards")
             or "finishes" not in log
             or "outcome" not in log
         ):
@@ -62,10 +63,22 @@ def play(seed, index, arm, cache):
     if path and not cached:
         save(path, log, None)
 
-    # The compact file contains action IDs for replay, not a resumable session.
-    checkpoints = {"forced", "reviews", "finishes", "blocks", "pending"}
-    record = {k: v for k, v in log.items() if k not in checkpoints}
-    record.update(arm=arm, focus=True)
+    # Preserve the full checkpoints. A review accepts the actual proposal, even
+    # when the old wave7 recommendation in the pivot differs from that choice.
+    reviews = log["reviews"]
+    acrobatics = [
+        (r["choice"], card["id"])
+        for r in reviews
+        for card in r.get("pivot", {}).get("candidates", [])
+        if card["card"] == "Acrobatics"
+    ]
+    reviewed = {r["step"] for r in reviews}
+    completed = sum(
+        not any(i in reviewed for i in range(b["step"], b["step"] + len(b["forecast"]["line"])))
+        and log["actions"][b["step"] : b["step"] + len(b["forecast"]["line"])]
+        == b["forecast"]["line"]
+        for b in log.get("blocks", [])
+    )
     metrics = {
         "floor": result["floor"],
         "act2_reached": int(result["act"] >= 2),
@@ -78,8 +91,11 @@ def play(seed, index, arm, cache):
         "reviews": stats["reviewed"],
         "finish_checks": stats["finish_checks"],
         "block_checks": stats.get("block_checks", 0),
+        "blocks_completed": completed,
+        "acrobatics_picks": sum(choice == card for choice, card in acrobatics),
+        "discard_alerts": sum(r["reason"] == "discard_refund" for r in reviews),
     }
-    return record, metrics
+    return log, metrics
 
 
 def pair(job):

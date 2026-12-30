@@ -14,6 +14,7 @@ from sts_env import eval_seed
 
 from scripts.silent_copilot_policy import Policy
 from stsbot.a20 import copilot_strategy
+from stsbot.a20.copilot_forecast import resources
 from stsbot.a20.copilot_gate import Gate
 from stsbot.a20.copilot_view import action_name, describe
 from stsbot.a20.environment import Runs
@@ -83,11 +84,41 @@ def token(log):
 
 
 def apply(game, action):
-    obs = current(game)
+    return bool(_step(game, action, current(game))["terminated"][0])
+
+
+def _step(game, action, obs):
     legal = np.flatnonzero(obs["mask"])
     if type(action) is not int or action not in legal:
         raise ValueError(f"Illegal action {action}")
-    return bool(game.step([action])["terminated"][0])
+    return game.step([action])
+
+
+def _replay_block(game, obs, action, item, s):
+    """Check the actual turn including resource changes, independent of the model."""
+    state = obs["scalars"]
+    end = VERB[action] == "END_TURN"
+    if (
+        state[s["floor"]] != item["floor"]
+        or state[s["turn"]] != item["turn"]
+        or (end and state[s["block"]] < state[s["incoming_max"]])
+    ):
+        raise ValueError(f"Uncovered attack in block at {item['step']}")
+    before = resources(game.observe())
+    out = _step(game, action, obs)
+    after = out["scalars"][0]
+    if (
+        out["terminated"][0]
+        or after[s["floor"]] != item["floor"]
+        or after[s["turn"]] != item["turn"] + int(end)
+        or any(
+            out["events"][0, game.schema.col("events", name)]
+            for name in ("hp_lost", "death", "potions_used")
+        )
+        or any(a < b for a, b in zip(resources(out), before, strict=True))
+    ):
+        raise ValueError(f"Unsafe block at {item['step']}")
+    return out
 
 
 def _check_checkpoint(guard, obs, item, step, choice=None):
@@ -250,6 +281,13 @@ def restore(log):
     finishes = _by_step(log.get("finishes", []), n)
     if ("finishes" in log and log["automatic_only"]) or reviewed.keys() & finishes.keys():
         raise ValueError("Invalid finish checks")
+    if "tactics" in log and log["tactics"] is not True:
+        raise ValueError("Invalid tactics mode")
+    if "model_id" in log and (
+        not isinstance(log["model_id"], str)
+        or log["model_id"].endswith("/tactics-v1") != log.get("tactics", False)
+    ):
+        raise ValueError("Checkpoint tactics mode changed")
     blocks = _by_step(log.get("blocks", []), n)
     if "blocks" in log and (
         not log.get("tactics")
@@ -257,10 +295,6 @@ def restore(log):
         or blocks.keys() & (reviewed.keys() | finishes.keys())
     ):
         raise ValueError("Invalid block checks")
-    if "tactics" in log and log["tactics"] is not True:
-        raise ValueError("Invalid tactics mode")
-    if "model_id" in log and log["model_id"].endswith("/tactics-v1") != log.get("tactics", False):
-        raise ValueError("Checkpoint tactics mode changed")
     strategy = log.get("strategy", False)
     if "strategy" in log and (strategy is not True or log["automatic_only"]):
         raise ValueError("Invalid strategy mode")
@@ -307,9 +341,14 @@ def restore(log):
                 or (i in blocks and obs["scalars"][gate.s["act"]] > 2)
                 or not check(item.get("forecast"), a, obs["scalars"][gate.s["hp"]])
             ):
-                raise ValueError(f"Invalid finish at {i}")
+                kind = "block" if i in blocks else "finish"
+                raise ValueError(f"Invalid {kind} at {i}")
             expected = item
-        done = apply(game, a)
+        if expected is not None and expected["step"] in blocks:
+            out = _replay_block(game, obs, a, expected, gate.s)
+        else:
+            out = _step(game, a, obs)
+        done = bool(out["terminated"][0])
         if done and i != n - 1:
             raise ValueError("Extra moves after terminal action")
     if forced != log["forced"] or done != ("outcome" in log):
