@@ -6,12 +6,11 @@ import hashlib
 import json
 from pathlib import Path
 
-import numpy as np
 import torch
 
 from scripts.silent_copilot import THREATS, advance, initial, restore, token
 from scripts.silent_copilot_policy import Policy
-from stsbot.a20.rescue import FAIRY, LIZARD
+from stsbot.a20.copilot_forecast import resources
 from stsbot.a20.tactics import VERB
 
 SEED = 742963
@@ -26,16 +25,6 @@ def play(index, focus):
     while "outcome" not in log:
         advance(game, log, policy, (token(log), "ok", "Matched evaluation"))
     return log
-
-
-def resources(view):
-    relics = view["relics"][0]
-    pots = view["potions"][0, :, 1]
-    return (
-        int(np.count_nonzero(pots)),
-        int(np.count_nonzero(pots == FAIRY)),
-        int(np.count_nonzero((relics[:, 0] == LIZARD) & (relics[:, 2] == 0))),
-    )
 
 
 def verify_finishes(log):

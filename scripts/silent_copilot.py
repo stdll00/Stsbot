@@ -14,6 +14,7 @@ from sts_env import eval_seed
 
 from scripts.silent_copilot_policy import Policy
 from stsbot.a20 import copilot_strategy
+from stsbot.a20.copilot_forecast import resources
 from stsbot.a20.copilot_gate import Gate
 from stsbot.a20.copilot_view import action_name, describe
 from stsbot.a20.environment import Runs
@@ -37,6 +38,7 @@ def counts(log):
         "automatic": model,
         "reviewed": len(reviews),
         **({"finish_checks": len(log["finishes"])} if "finishes" in log else {}),
+        **({"block_checks": len(log["blocks"])} if "blocks" in log else {}),
         "overrides": sum(r["choice"] != r["proposal"] for r in reviews),
         "automatic_pct": round(100 * model / (total - forced), 2) if total > forced else None,
     }
@@ -75,16 +77,48 @@ def token(log):
         data.append(log["finishes"])
     if log.get("strategy"):
         data.append("strategy")
+    if log.get("tactics"):
+        data.extend(("tactics", log.get("blocks", [])))
     digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
     return f"{len(log['actions'])}-{digest[:10]}"
 
 
 def apply(game, action):
-    obs = current(game)
+    return bool(_step(game, action, current(game))["terminated"][0])
+
+
+def _step(game, action, obs):
     legal = np.flatnonzero(obs["mask"])
     if type(action) is not int or action not in legal:
         raise ValueError(f"Illegal action {action}")
-    return bool(game.step([action])["terminated"][0])
+    return game.step([action])
+
+
+def _replay_block(game, obs, action, item, s):
+    """Check the actual turn including resource changes, independent of the model."""
+    state = obs["scalars"]
+    end = VERB[action] == "END_TURN"
+    if (
+        state[s["floor"]] != item["floor"]
+        or state[s["turn"]] != item["turn"]
+        or (end and state[s["block"]] < state[s["incoming_max"]])
+    ):
+        raise ValueError(f"Uncovered attack in block at {item['step']}")
+    before = resources(game.observe())
+    out = _step(game, action, obs)
+    after = out["scalars"][0]
+    if (
+        out["terminated"][0]
+        or after[s["floor"]] != item["floor"]
+        or after[s["turn"]] != item["turn"] + int(end)
+        or any(
+            out["events"][0, game.schema.col("events", name)]
+            for name in ("hp_lost", "death", "potions_used")
+        )
+        or any(a < b for a, b in zip(resources(out), before, strict=True))
+    ):
+        raise ValueError(f"Unsafe block at {item['step']}")
+    return out
 
 
 def _check_checkpoint(guard, obs, item, step, choice=None):
@@ -125,15 +159,13 @@ def eligible_turn(gate, obs):
     )
 
 
-def clean_finish(preview, proposal, hp):
-    """Require a matching, lossless win with no hidden rolls or consumables."""
+def _safe_line(preview, proposal, hp):
     if not isinstance(preview, dict):
         return False
     line = preview.get("line")
     return (
-        preview.get("samples") == preview.get("wins") == 3
+        preview.get("samples") == 3
         and preview.get("deaths") == 0
-        and preview.get("stable") is True
         and preview.get("agreement") is True
         and preview.get("resource_used") is False
         and preview.get("hp_lost") is False
@@ -143,6 +175,26 @@ def clean_finish(preview, proposal, hp):
         and 1 <= len(line) <= 28
         and line[0] == proposal
         and all(type(a) is int and 0 <= a < len(VERB) for a in line)
+    )
+
+
+def clean_finish(preview, proposal, hp):
+    """Require a matching, lossless win with no hidden rolls or consumables."""
+    return (
+        _safe_line(preview, proposal, hp)
+        and preview.get("wins") == 3
+        and preview.get("stable") is True
+    )
+
+
+def clean_block(preview, proposal, hp):
+    """Only visible, deterministic plays followed by a fully blocked END_TURN."""
+    return (
+        _safe_line(preview, proposal, hp)
+        and preview.get("wins") == 0
+        and preview.get("blocked") is True
+        and VERB[preview["line"][-1]] == "END_TURN"
+        and all(VERB[a] == "PLAY" for a in preview["line"][:-1])
     )
 
 
@@ -164,7 +216,7 @@ def valid_control(value):
     return type(value) is int and 0 <= value <= 6
 
 
-def _check_strategy(guard, obs, item, previous, step, pending=False):
+def _check_strategy(guard, obs, item, previous, step, pending=False, *, tactics=False):
     window = copilot_strategy.boss_window(obs, guard.schema, previous)
     if item is not None:
         if "control" in item and (pending or not window or not valid_control(item["control"])):
@@ -176,7 +228,7 @@ def _check_strategy(guard, obs, item, previous, step, pending=False):
                 type(old) is not int
                 or old not in np.flatnonzero(obs["mask"])
                 or plan != copilot_strategy.pivot(obs, guard.schema, old)
-                or item["proposal"] != old
+                or item["proposal"] != (copilot_strategy.tactical_pick(plan) if tactics else old)
                 or item["reason"] != "deck_pivot"
             ):
                 raise ValueError(f"Invalid deck pivot at {step}")
@@ -229,6 +281,20 @@ def restore(log):
     finishes = _by_step(log.get("finishes", []), n)
     if ("finishes" in log and log["automatic_only"]) or reviewed.keys() & finishes.keys():
         raise ValueError("Invalid finish checks")
+    if "tactics" in log and log["tactics"] is not True:
+        raise ValueError("Invalid tactics mode")
+    if "model_id" in log and (
+        not isinstance(log["model_id"], str)
+        or log["model_id"].endswith("/tactics-v1") != log.get("tactics", False)
+    ):
+        raise ValueError("Checkpoint tactics mode changed")
+    blocks = _by_step(log.get("blocks", []), n)
+    if "blocks" in log and (
+        not log.get("tactics")
+        or "finishes" not in log
+        or blocks.keys() & (reviewed.keys() | finishes.keys())
+    ):
+        raise ValueError("Invalid block checks")
     strategy = log.get("strategy", False)
     if "strategy" in log and (strategy is not True or log["automatic_only"]):
         raise ValueError("Invalid strategy mode")
@@ -250,7 +316,9 @@ def restore(log):
             _check_checkpoint(guard, obs, reviewed[i], i, a)
             expected = None
         if strategy:
-            _check_strategy(guard, obs, reviewed.get(i), previous, i)
+            _check_strategy(
+                guard, obs, reviewed.get(i), previous, i, tactics=log.get("tactics", False)
+            )
             previous = reviewed.get(i, previous)
         if expected is not None:
             step = i - expected["step"]
@@ -261,19 +329,26 @@ def restore(log):
                 if obs["mask"].sum() != 1:
                     raise ValueError(f"Unreviewed change to forecast at {i}")
                 expected = None
-        if i in finishes:
-            item = finishes[i]
+        if i in finishes or i in blocks:
+            item = blocks[i] if i in blocks else finishes[i]
+            check = clean_block if i in blocks else clean_finish
             _check_checkpoint(guard, obs, item, i)
             if (
                 expected is not None
                 or item["proposal"] != a
                 or item.get("reason") not in THREATS
                 or not eligible_turn(gate, obs)
-                or not clean_finish(item.get("forecast"), a, obs["scalars"][gate.s["hp"]])
+                or (i in blocks and obs["scalars"][gate.s["act"]] > 2)
+                or not check(item.get("forecast"), a, obs["scalars"][gate.s["hp"]])
             ):
-                raise ValueError(f"Invalid finish at {i}")
+                kind = "block" if i in blocks else "finish"
+                raise ValueError(f"Invalid {kind} at {i}")
             expected = item
-        done = apply(game, a)
+        if expected is not None and expected["step"] in blocks:
+            out = _replay_block(game, obs, a, expected, gate.s)
+        else:
+            out = _step(game, a, obs)
+        done = bool(out["terminated"][0])
         if done and i != n - 1:
             raise ValueError("Extra moves after terminal action")
     if forced != log["forced"] or done != ("outcome" in log):
@@ -284,7 +359,15 @@ def restore(log):
     elif n or log["pending"] is not None:
         _check_checkpoint(guard, current(game), log["pending"], n)
         if strategy:
-            _check_strategy(guard, current(game), log["pending"], previous, n, pending=True)
+            _check_strategy(
+                guard,
+                current(game),
+                log["pending"],
+                previous,
+                n,
+                pending=True,
+                tactics=log.get("tactics", False),
+            )
     return game
 
 
@@ -381,7 +464,10 @@ def advance(game, log, policy, reply=None, *, follow=False):
                 extra = {}
                 if log.get("strategy"):
                     last = log["reviews"][-1] if log["reviews"] else None
-                    reason, extra = copilot_strategy.review(obs, game.schema, last, action, reason)
+                    prior = policy.reward_prior if log.get("tactics") else None
+                    reason, extra = copilot_strategy.review(
+                        obs, game.schema, last, action if prior is None else prior, reason
+                    )
                 # An explicit reward review still applies after strategy filters close offers.
                 if (
                     not reason
@@ -400,6 +486,8 @@ def advance(game, log, policy, reply=None, *, follow=False):
                     elif reason in THREATS:
                         reason = None
                 if reason and len(legal) - len(blocked_by_key(obs, game.schema)) > 1:
+                    if log.get("tactics") and policy.last_plan:
+                        extra["fight_plan"] = policy.last_plan
                     top = sorted(scores, key=scores.get, reverse=True)[:3]
                     checkpoint = {
                         "step": len(log["actions"]),
@@ -420,8 +508,16 @@ def advance(game, log, policy, reply=None, *, follow=False):
                     ):
                         preview = policy.preview(action)
                         checkpoint["forecast"] = preview
-                        if clean_finish(preview, action, int(st[gate.s["hp"]])):
-                            log["finishes"].append(checkpoint)
+                        hp = int(st[gate.s["hp"]])
+                        blocked = (
+                            log.get("tactics")
+                            and st[gate.s["act"]] <= 2
+                            and clean_block(preview, action, hp)
+                        )
+                        if blocked or clean_finish(preview, action, hp):
+                            log.setdefault("blocks" if blocked else "finishes", []).append(
+                                checkpoint
+                            )
                             expected = (floor, turn, preview["line"].copy())
                             reason = None
                     if reason:
@@ -482,6 +578,11 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--new", type=int, choices=range(21), metavar="ASCENSION")
     group.add_argument("--reply", nargs=3, metavar=("TOKEN", "ACTION_OR_OK", "WHY"))
+    parser.add_argument(
+        "--tactics",
+        action="store_true",
+        help="Consider supported Acrobatics offers and compare fights in Acts I and II",
+    )
     group.add_argument("--verify", action="store_true")
     parser.add_argument("--seed", type=seed_value)
     parser.add_argument("--index", type=seed_value)
@@ -507,6 +608,8 @@ def main():
     args = parser.parse_args()
     if args.new is None and (args.seed is not None or args.index is not None or args.auto):
         parser.error("--seed, --index and --auto require --new")
+    if args.tactics and args.new is None:
+        parser.error("--tactics requires --new and is preserved on resume")
     if args.strategy and (args.new is None or args.auto):
         parser.error("--strategy requires interactive --new and is preserved on resume")
     if args.control is not None and not args.reply:
@@ -538,6 +641,8 @@ def main():
         parser.error("Session does not exist. Start it with --new and --seed.")
     else:
         log = json.loads(original)
+    if args.tactics:
+        log["tactics"] = True
     if args.strategy:
         log["strategy"] = True
     game = restore(log)
@@ -546,7 +651,7 @@ def main():
     def run(reply=None, follow=False):
         nonlocal original, policy
         if policy is None:
-            policy = Policy(game)
+            policy = Policy(game, tactics=True) if log.get("tactics") else Policy(game)
         advance(game, log, policy, reply, follow=follow)
         original = save(path, log, original)
 

@@ -55,7 +55,8 @@ class SilentRescue(SilentSearch):
             if (
                 out["terminated"][0]
                 or events[self.e["combat_won"]]
-                or events[self.e["turns_ended"]]
+                # With Well-Laid Plans the enemy has yet to attack during retain.
+                or (not self.through_retain and events[self.e["turns_ended"]])
                 or out["scalars"][0, self.s["turn"]] > turn
             ):
                 return False
@@ -71,7 +72,7 @@ class SilentRescue(SilentSearch):
         return False
 
     def choose(self, obs, prior):
-        if not self.eligible(obs):
+        if not self.eligible(obs) or self.games.env.pool_live:
             return prior
         env = self.games.env
         env.pool_clear()

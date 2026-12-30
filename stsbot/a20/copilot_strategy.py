@@ -77,6 +77,18 @@ def pivot(obs, schema, proposal):
     return evaluate(offer, proposal) if offer else None
 
 
+def tactical_pick(plan):
+    """Replace only a pass, only with a supported first Acrobatics."""
+    prior = plan["wave7"]
+    if VERB[prior] != "SKIP" or plan["proposal"] == prior:
+        return prior
+    card = plan["candidates"][0]
+    ready = plan["discard_payoffs"] or (plan["base_energy"] >= 4 and plan["damage_sources"] >= 2)
+    if ready and card["card"] == "Acrobatics" and not card["held"]:
+        return plan["proposal"]
+    return prior
+
+
 def boss_window(obs, schema, previous):
     """Return (first decision, inclusive last turn). A window never crosses floors."""
     state = obs["scalars"]
@@ -105,7 +117,7 @@ def review(obs, schema, previous, proposal, reason):
 
     plan = pivot(obs, schema, proposal)
     if plan:
-        # Keep "ok" tied to wave7. Only an explicit choice takes the alternative.
+        # Keep the original wave7 comparison, even when tactics recommends a draw.
         return "deck_pivot", {"pivot": plan}
 
     # A first pick that gets erased at the next removal or transform isn't useful.
