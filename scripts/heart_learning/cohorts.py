@@ -101,8 +101,60 @@ def development_cases(root, candidate, dev):
     return cases, read(trial / "development.jsonl.gz")
 
 
+def saturated_trial(dev, history):
+    """Break a ceiling tie on one more fixed block, without consulting releases."""
+    if not history:
+        return None
+    check = history[-1]["proposal"].get("saturation")
+    if check:
+        position = check["position"] + 1
+        if position == len(check["rounds"]):
+            return None
+        check = dict(check, position=position)
+    else:
+        if extensions(history):
+            return None
+        # A previously promoted model must also have had a positive development
+        # gain. Cover every such model so a future comparison has the same starts
+        # on both sides, without looking up which candidate passed a holdout.
+        contenders = {}
+        for row in history:
+            if row["dev"]["net"] > 0:
+                contenders.setdefault(row["model"], row)
+        if len(contenders) != 5:
+            return None
+        tied = sorted(contenders.values(), key=lambda r: r["dev"]["candidate"]["nodes"])
+        if any(
+            r["dev"]["entrances"] != len(dev) or r["dev"]["candidate"]["kills"] != len(dev)
+            for r in tied
+        ):
+            return None
+        check = {
+            "rounds": [r["round"] for r in tied],
+            "position": 0,
+            "entrances": len(dev),
+            "reference_kills": tied[0]["dev"]["incumbent"]["kills"],
+        }
+    parent = check["rounds"][check["position"]]
+    original = history[parent]["proposal"]
+    return {
+        "question": "Can new development starts distinguish perfect Heart records?",
+        "saturation": check,
+        **({"extend_dev": panels.plan("ironclad", "dev", 2)} if check["position"] == 0 else {}),
+        "parent": parent,
+        **inherited(original),
+        "focus": original["focus"],
+        "search": original["search"],
+        "penalty": original["penalty"],
+        "fixed_state_weights": True,
+        "seeds": [],
+    }
+
+
 def development_trial(character, dev, history):
-    """If no policy has won, broaden a sparse comparison without opening a holdout."""
+    """Broaden a comparison with little information, without opening a holdout."""
+    if character == "ironclad":
+        return saturated_trial(dev, history)
     if character not in ("silent", "defect") or len(dev) >= 8:
         return None
     if any(r["dev"][arm]["kills"] for r in history for arm in ("incumbent", "candidate")):

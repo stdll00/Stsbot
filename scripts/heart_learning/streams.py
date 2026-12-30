@@ -35,7 +35,9 @@ def groups(roots, through):
         for i in range(2, max(last, 1 + extra) + 1):
             yield "train", panels.seeds(panels.plan(character, "train", i))
         extensions = sum(1 for _ in root.glob("study/rounds/*/extra-dev/plan.json"))
-        if last >= 3 and character in ("silent", "defect"):
+        if (last >= 3 and character in ("silent", "defect")) or (
+            character == "ironclad" and not extensions
+        ):
             extensions += 1  # Also check the next prospective development stream.
         for i in range(2, 2 + extensions):
             yield "dev", panels.seeds(panels.plan(character, "dev", i))

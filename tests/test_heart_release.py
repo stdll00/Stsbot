@@ -653,6 +653,106 @@ def test_no_new_policy_advances_to_fresh_data_with_a_finite_budget(tmp_path, mon
         release.advance(*args, rounds=1, empty_windows=2)
 
 
+def test_small_budget_does_not_choose_from_part_of_a_recheck(tmp_path, monkeypatch):
+    calls = []
+
+    def develop(root, *args, rounds, plans):
+        calls.append(rounds)
+        return [
+            {
+                "round": i,
+                "model": str(i % 5),
+                "dev": {"net": 1},
+                "proposal": (
+                    {"saturation": {"rounds": list(range(5)), "position": i - 5}} if i >= 5 else {}
+                ),
+            }
+            for i in range(rounds)
+        ]
+
+    monkeypatch.setattr(trials, "run", develop)
+    args = (tmp_path, {}, {}, 5, None, [{"validation": {"character": "ironclad"}}])
+    assert release.advance(*args, rounds=1, empty_windows=1) is None
+    assert calls == [6, 10]
+
+
+def test_perfect_ironclad_models_are_rechecked_together_only_on_new_starts(tmp_path):
+    root = tmp_path / "study"
+    history = []
+    older = [pair(19, False, True), pair(20, True, True)]
+    dev = {r["seed"]: {"source": {"seed": r["seed"], "index": r["index"]}} for r in older}
+    for i in range(5):
+        policy = ValueModel("ironclad", PRIOR, Search(width=4 + i, advice=5), {}).export()
+        folder = directory(root, i)
+        write(folder / "model.json", policy)
+        write(folder / "development.jsonl.gz", older)
+        result = {
+            "round": i,
+            "dev": summarize(older),
+            "model": digest(policy),
+            "development": digest(older),
+            "proposal": {"search": policy["search"], "penalty": 1, "focus": None},
+        }
+        write(folder / "result.json", result)
+        history.append(result)
+    assert cohorts.development_trial("ironclad", dev, history[:-1]) is None
+    assert cohorts.development_trial("ironclad", dev, history[:-1] + [history[0]]) is None
+    different = dict(history[0], dev=summarize([pair(19, False, True), pair(20, False, False)]))
+    assert cohorts.development_trial("ironclad", dev, [different, *history[1:]]) is None
+    assert cohorts.development_trial("ironclad", {**dev, "99": {}}, history) is None
+
+    new = pair(23, False, True)
+    incumbent = {r["seed"]: r["arms"][0] for r in (*older, new)}
+    played = []
+
+    class Inline:
+        def map(self, function, jobs):
+            for source, models in jobs:
+                assert function is trials.battles.compare
+                assert source == dev["23"]["source"] and len(models) == 1
+                width = models[0]["search"]["width"]
+                played.append(width)
+                yield dict(new, arms=[new["arms"][int(width == 6)]])
+
+    for i in range(5):
+        proposal = cohorts.development_trial("ironclad", dev, history)
+        assert proposal["parent"] == i and proposal["saturation"]["position"] == i
+        assert not trials.learns_actions(proposal) and not proposal["seeds"]
+        if i == 0:
+            assert proposal["extend_dev"] == panels.plan("ironclad", "dev", 2)
+            dev["23"] = {"source": {"seed": "23", "index": 23}}
+        else:
+            assert "extend_dev" not in proposal
+        with pytest.raises(ValueError, match="teacher"):
+            trials.no_new_examples(proposal, [{}])
+        result = trials.run_trial(
+            root, Inline(), {}, dev, "ironclad", history, [], proposal, incumbent
+        )
+        assert result["model"] == history[i]["model"]
+        assert result["extended_from"] == i and result["fit_seconds"] == 0
+        assert result["dev"]["entrances"] == 3
+        assert trials.review(root, history, result)["net"] == result["incremental_kills"]
+        history.append(result)
+        if i < 4:
+            assert release.selection(tmp_path, history, 0, None, 1, {}) is None
+
+    assert played == [4, 5, 6, 7, 8]
+    assert cohorts.development_trial("ironclad", dev, history) is None
+    assert release.next_target(root, 5, 1) == 11
+    assert release.selection(tmp_path, history, 5, None, 2, {}) is None
+    chosen = release.selection(tmp_path, history, 0, None, 1, {})
+    assert chosen["candidate"] == 7 and chosen["dev"]["net"] == 2
+    # One earlier policy is already the default. Its original study covered
+    # only two entrances, so this comparison must use its expanded record.
+    assert release.selection(tmp_path, history, 1, 0, 2, {})["dev"]["net"] == 1
+    with pytest.raises(ValueError, match="Missing expanded"):
+        release.development(tmp_path, 7, 4, through=8)
+    path = directory(root, 5) / "development.jsonl.gz"
+    write(path, [pair(19, False, False), *read(path)[1:]])
+    with pytest.raises(ValueError, match="prefix"):
+        release.selection(tmp_path, history, 1, 0, 2, {})
+
+
 def test_sparse_development_extension_preserves_previous_scores_and_training(tmp_path):
     root = tmp_path / "study"
     record = ValueModel("silent", PRIOR, Search(advice=7.0), {}).export()

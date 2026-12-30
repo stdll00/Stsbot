@@ -46,7 +46,10 @@ def feedback(root, character, cycle):
     for i in range(start, stop):
         folder = root / f"study/rounds/{i:03d}"
         result = read(folder / "result.json")
-        gains += max(0, result["incremental_kills"])
+        # Rechecking an existing model on more starts costs inference time
+        # but is not a gain from a new model.
+        if "saturation" not in result.get("proposal", {}):
+            gains += max(0, result["incremental_kills"])
         effort += result["search_seconds"] + result["fit_seconds"] + result.get("choice_seconds", 0)
         effort += result.get("diagnosis_seconds", 0)
         if "supply" in result.get("proposal", {}):

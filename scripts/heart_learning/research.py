@@ -14,8 +14,8 @@ PHASES = ("opening", "middle", "finish")
 
 def leader(history):
     """More Heart kills first. Break ties by the cheaper public policy."""
-    # Before a development extension all policies had zero wins. Those shorter
-    # comparisons cannot compete on cost or qualify for later promotion.
+    # Shorter comparisons preceding a development extension cannot compete
+    # with policies assessed on the full set of starts.
     for i in reversed(range(len(history))):
         if "extend_dev" in history[i].get("proposal", {}):
             history = history[i:]
@@ -82,7 +82,9 @@ def lesson(comparison, previous, result):
     before, after = comparison["incumbent"], comparison["candidate"]
     delta = comparison["net"]
     nodes = after["nodes"] - before["nodes"]
-    if result["proposal"].get("empty_supply"):
+    if "saturation" in result["proposal"]:
+        outcome = "unchanged model on the expanded development cohort"
+    elif result["proposal"].get("empty_supply"):
         outcome = "no paired wins or unexplored losses in the training refill"
     elif result.get("reused_from") is not None:
         outcome = "identical policy, reused existing comparison"

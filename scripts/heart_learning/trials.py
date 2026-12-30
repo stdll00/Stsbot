@@ -105,6 +105,7 @@ def learns_actions(proposal):
         proposal["search"].get("advice")
         and "middle_round" not in proposal
         and "extend_dev" not in proposal
+        and "saturation" not in proposal
         and not proposal.get("empty_supply")
     )
 
@@ -169,13 +170,21 @@ def teacher_counts(rows):
 
 
 def review(root, history, result):
-    previous = leader(history)
+    previous = comparison_leader(history, result["proposal"])
     control = prior = None
     if previous and previous["dev"]["net"] > 0:
         prior = previous["round"]
         control = read(directory(root, prior) / "development.jsonl.gz")
     pairs = read(directory(root, result["round"]) / "development.jsonl.gz")
     return lesson(relative_to(pairs, control), prior, result)
+
+
+def comparison_leader(history, proposal):
+    # On the first expanded cohort only the reference and this model have
+    # played all starts. A shorter, perfect record cannot serve as the control.
+    if "extend_dev" in proposal:
+        return None
+    return leader(history)
 
 
 def public_plays(root, rounds, parent):
@@ -347,7 +356,7 @@ def prior_probes(root, proposal):
 
 
 def no_new_examples(proposal, rows):
-    if "extend_dev" in proposal:
+    if "extend_dev" in proposal or "saturation" in proposal:
         if rows:
             raise ValueError("Development observations cannot be teacher examples")
         return True
@@ -553,7 +562,7 @@ def run_trial(
     )
     write(folder / "development.jsonl.gz", pairs)
     report = summarize(pairs)
-    previous = leader(history)
+    previous = comparison_leader(history, proposal)
     result = {
         "round": index,
         "proposal": proposal,

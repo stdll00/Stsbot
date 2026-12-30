@@ -53,12 +53,28 @@ def claim(frozen):
         yield
 
 
-def development(root, challenger, incumbent):
+def development(root, challenger, incumbent, *, through=None):
     """Rebase the development comparison after a promotion, without new sampling."""
-    candidates = read(trials.directory(root / "study", challenger) / "development.jsonl.gz")
+    study = root / "study"
+    candidates = read(trials.directory(study, challenger) / "development.jsonl.gz")
     control = None
     if incumbent is not None:
-        control = read(trials.directory(root / "study", incumbent) / "development.jsonl.gz")
+        control = read(trials.directory(study, incumbent) / "development.jsonl.gz")
+        if len(control) < len(candidates):
+            identity = model(root, incumbent)
+            for i in reversed(range(incumbent + 1, through or challenger + 1)):
+                folder = trials.directory(study, i)
+                if model(root, i) != identity:
+                    continue
+                expanded = read(folder / "development.jsonl.gz")
+                if len(expanded) != len(candidates):
+                    continue
+                if expanded[: len(control)] != control:
+                    raise ValueError("Different incumbent development prefix")
+                control = expanded
+                break
+            else:
+                raise ValueError("Missing expanded incumbent comparison")
     return relative_to(candidates, control)
 
 
@@ -68,13 +84,25 @@ def model(root, index):
     return read(trials.directory(root / "study", index) / "model.json")
 
 
+def rechecking(result):
+    group = result.get("proposal", {}).get("saturation")
+    return bool(group and group["position"] + 1 < len(group["rounds"]))
+
+
 def selection(root, history, start, incumbent, attempt, plans):
+    if not history or rechecking(history[-1]):
+        return None
     # A model that has reached a holdout can never try another. A new
     # development cohort can break a zero-kill tie before any holdout opened.
     earlier = {r["model"] for r in history[:start]}
+    # Apply the cohort boundary before filtering out ineligible models. The
+    # first expanded comparison can itself be an earlier release candidate.
+    latest = max(
+        (i for i, r in enumerate(history) if "extend_dev" in r.get("proposal", {})), default=0
+    )
     eligible = [
         r
-        for r in history[start:]
+        for r in history[max(start, latest) :]
         if r["model"] not in earlier
         or (
             "extended_from" in r
@@ -92,7 +120,7 @@ def selection(root, history, start, incumbent, attempt, plans):
         "incumbent": incumbent,
         "candidate": candidate,
         "models": [model(root, i) for i in (incumbent, candidate)],
-        "dev": development(root, candidate, incumbent),
+        "dev": development(root, candidate, incumbent, through=len(history)),
         "plans": plans,
     }
 
@@ -208,7 +236,8 @@ def checked_decision(root, folder, attempt, pair, previous):
         or frozen["plans"] != pair
         or frozen["incumbent"] != previous
         or frozen["models"] != [model(root, i) for i in (previous, frozen["candidate"])]
-        or development(root, frozen["candidate"], previous) != frozen["dev"]
+        or development(root, frozen["candidate"], previous, through=frozen["through"])
+        != frozen["dev"]
         or frozen["through"] != decision["through"]
     ):
         raise ValueError("Release history changed")
@@ -274,12 +303,15 @@ def approved(root, character, cycles):
 
 
 def next_target(study, completed, rounds):
-    """Skip completed windows containing only identical policies, never a partial window."""
+    """Skip completed budgets of recorded policies or incomplete ceiling comparisons."""
     target = completed + rounds
     while (trials.directory(study, target - 1) / "result.json").is_file():
-        if any(
-            read(trials.directory(study, i) / "result.json").get("reused_from") is None
-            for i in range(completed, target)
+        window = [
+            read(trials.directory(study, i) / "result.json") for i in range(completed, target)
+        ]
+        if not rechecking(window[-1]) and any(
+            row.get("reused_from") is None and "saturation" not in row.get("proposal", {})
+            for row in window
         ):
             break
         completed = target
@@ -295,15 +327,22 @@ def advance(root, train, dev, completed, active, plans, *, rounds, empty_windows
     pending = read(selection_path) if selection_path.exists() else None
     target = pending["through"] if pending is not None else next_target(study, completed, rounds)
     for window in range(empty_windows):
-        history = trials.run(
-            study,
-            train,
-            dev,
-            pair["validation"]["character"],
-            rounds=target,
-            plans=plans,
-            **options,
-        )
+        while True:
+            history = trials.run(
+                study,
+                train,
+                dev,
+                pair["validation"]["character"],
+                rounds=target,
+                plans=plans,
+                **options,
+            )
+            if pending or not history or not rechecking(history[-1]) or len(history) != target:
+                break
+            # Finish the fixed list together, even for a one-round budget.
+            # It would be premature to select among a subset of the ties.
+            group = history[-1]["proposal"]["saturation"]
+            target += len(group["rounds"]) - group["position"] - 1
         frozen = selection(root, history, completed, active, attempt, pair)
         if pending is not None and frozen != pending:
             raise ValueError("Changed pending selection")
