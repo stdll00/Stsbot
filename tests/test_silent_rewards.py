@@ -237,6 +237,31 @@ def test_all_two_reward_combinations_from_the_winning_prefix():
                     assert all(result[key] == r[key] for key in ("floor", "hp", "heart_killed"))
 
 
+def test_explicit_reward_review_survives_strategy_filter_on_close_offer():
+    row = next(read(EXAMPLE))
+    run, _, _, d = root(row, "rewards")
+    log = silent_copilot.initial(20, row["seed"], row["index"], review_rewards=True)
+    log["strategy"] = True
+    game = silent_copilot.restore(log)
+    for i, action in enumerate(run.actions):
+        if silent_copilot.current(game)["mask"].sum() == 1:
+            log["forced"].append(i)
+        silent_copilot.apply(game, action)
+        log["actions"].append(action)
+
+    class CloseOffer:
+        model_id = "test"
+
+        def suggest(self):
+            assert log["actions"] == run.actions
+            return d.actions[d.prior], dict.fromkeys(d.actions, 0.25)
+
+    silent_copilot.advance(game, log, CloseOffer())
+    assert log["pending"]["reason"] == "card_reward"
+    assert log["actions"] == run.actions
+    silent_copilot.restore(log)
+
+
 def test_copilot_preview_does_not_act_and_uses_only_the_committed_prefix():
     row = next(read(EXAMPLE))
     run, _, _, d = root(row, "card_rng")

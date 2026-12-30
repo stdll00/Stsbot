@@ -378,6 +378,11 @@ def advance(game, log, policy, reply=None, *, follow=False):
             action, scores = policy.suggest()
             if not log["automatic_only"]:
                 reason = gate.reason(obs, action, scores, log["reviews"])
+                extra = {}
+                if log.get("strategy"):
+                    last = log["reviews"][-1] if log["reviews"] else None
+                    reason, extra = copilot_strategy.review(obs, game.schema, last, action, reason)
+                # An explicit reward review still applies after strategy filters close offers.
                 if (
                     not reason
                     and reward_view
@@ -386,10 +391,6 @@ def advance(game, log, policy, reply=None, *, follow=False):
                 ):
                     reason = "card_reward"
                 requested = previous and (floor, turn) == (previous["floor"], previous["turn"])
-                extra = {}
-                if log.get("strategy"):
-                    last = log["reviews"][-1] if log["reviews"] else None
-                    reason, extra = copilot_strategy.review(obs, game.schema, last, action, reason)
                 if requested:
                     reason = reason or "follow_up"
                 if expected is not None:
