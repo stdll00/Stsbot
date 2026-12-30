@@ -24,14 +24,17 @@ MINIMUM = 32
 
 def terminal(result):
     floor, killed = result["floor"], result["heart_killed"]
+    # VictoryRoom after the two Act III bosses is also a VICTORY if a key
+    # is missing. This is a real terminal result with no Heart entrance.
+    act_three_clear = floor == 52 and result.get("act") == 3 and 0 <= result.get("keys", -1) < 3
     if (
         not 1 <= floor <= 57
         or killed not in (0, 1)
         or result["outcome"] not in ("VICTORY", "DEATH", "TURN_CAP", "STALLED", "DECISION_CAP")
-        or (result["outcome"] == "VICTORY") != bool(killed)
+        or (result["outcome"] == "VICTORY") != (bool(killed) or act_three_clear)
         or (floor == 57) != bool(killed)
     ):
-        raise ValueError("Invalid terminal result")
+        raise ValueError(f"Invalid terminal result at floor {floor}: {result['outcome']}")
     return (floor, *(int(floor >= f) for f in STAGES), killed)
 
 

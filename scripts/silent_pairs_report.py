@@ -3,7 +3,7 @@
 import argparse
 import json
 from collections import Counter
-from itertools import combinations
+from itertools import combinations, islice
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +15,8 @@ from scripts.silent_horizon_fit import read
 from scripts.silent_pairs import TRAIN, PairRunner, retry, save_viewer
 from scripts.silent_pairs_fit import DATA, terminal, training
 from scripts.silent_pairs_play import fingerprint, load_policy
-from scripts.verify_silent_forecast import METRICS, recordings, save_report
+from scripts.silent_pairs_probe import outcomes, winning_edit
+from scripts.verify_silent_forecast import METRICS, recordings, save_report, verify
 from scripts.verify_silent_pairs import Replay
 from stsbot.a20.silent_pairs import recommend
 from stsbot.cli import positive, seed_value
@@ -27,6 +28,16 @@ def best_lines(row):
     single = max([row, *(r["single"] for r in roots)], key=terminal)
     pair = max([single, *(r["double"] for r in roots if "double" in r)], key=terminal)
     return row, single, pair
+
+
+def reversal(row, j):
+    """A strict change of preference for the first action, using both follow-ups."""
+    roots = row["branches"]
+    root = roots[j]
+    base, changed = row["floor"], root["single"]["floor"]
+    with_prior = max(base, roots[j + 1]["single"]["floor"])
+    with_change = max(changed, root["double"]["floor"])
+    return (changed - base) * (with_change - with_prior) < 0
 
 
 def search_summary(rows, winners, retries=None):
@@ -53,8 +64,12 @@ def search_summary(rows, winners, retries=None):
                 counts["double_wins"] += root["double"]["heart_killed"]
             if before and after:
                 counts["full_grids"] += 1
+                flipped = reversal(row, j)
+                counts["reversed_first"] += int(flipped)
                 if any(before[k] != after[k] for k in ("names", "up")):
                     counts["changed_offer"] += 1
+                elif flipped:
+                    counts["reversed_same_offer"] += 1
             elif before or after:
                 counts["only_one_followup"] += 1
     return {"train_seed": TRAIN, "search": dict(counts), "best_per_seed": totals}
@@ -103,19 +118,63 @@ def retry_report(retries, output, viewer):
     return dict(counts)
 
 
+def sampled_viewer(data, output):
+    """Rebuild the standalone comparison from the small archived examples and draws."""
+    search = data / "search"
+    rows = list(read(data / "example.jsonl.gz"))
+    parents = {r["index"]: r for r in read(search / "retry-parents.jsonl.gz")}
+    samples = {}
+    for late, source, draws in (
+        (False, "wins.jsonl.gz", search),
+        (True, "retries.jsonl.gz", data / "retry"),
+    ):
+        records = {r["index"]: r for r in read(draws / "draws.jsonl.gz")}
+        for row in read(search / source):
+            edit = winning_edit(row)
+            if late:
+                if not edit:
+                    continue
+                rows.append(parents.pop(row["index"]))
+            rows.append(row)
+            if edit:
+                record = records.pop(row["index"])
+                if record["step"] != edit[0]["step"] or record["kind"] != edit[1]:
+                    raise ValueError("Different winning intervention")
+                result = {"step": record["step"], "draws": len(record["draws"])}
+                for stats in outcomes(record):
+                    if stats["target"] in (56, "heart_killed"):
+                        key = f"{stats['continuation']}_{stats['target']}"
+                        result[key] = [stats["original"], stats["changed"]]
+                samples[row["game_seed"], late] = result
+        if records:
+            raise ValueError("Unmatched resampled intervention")
+    if parents:
+        raise ValueError("Unmatched retry prefix")
+    save_viewer(output, rows, samples)
+
+
 def check_changes(row, base, policy, replay):
     """The first action difference must be a recorded card edit of the shared prefix."""
     changes = row["changes"]
+    previous = -1
+    for t, old, new in changes:
+        if (
+            type(t) is not int
+            or not previous < t < len(row["actions"])
+            or new == old
+            or row["actions"][t] != new
+        ):
+            raise ValueError("Invalid or repeated correction")
+        previous = t
     if not changes:
         if row["actions"] != base["actions"]:
             raise ValueError(f"Unexplained divergence at index {row['index']}")
     else:
-        t, old, new = changes[0]
+        t, old, _ = changes[0]
         if (
-            row["actions"][:t] != base["actions"][:t]
+            t >= len(base["actions"])
+            or row["actions"][:t] != base["actions"][:t]
             or base["actions"][t] != old
-            or row["actions"][t] != new
-            or new == old
         ):
             raise ValueError(f"Different prefix at index {row['index']}")
     if replay is None:
@@ -135,7 +194,7 @@ def check_changes(row, base, policy, replay):
         raise ValueError("Unexpected or missing corrections")
 
 
-def evaluate(directory, data, seed, games, output, replay):
+def evaluate(directory, data, seed, games, output, replay, rewards=None):
     modes = ("combined", "single", "paired")
     policies = {m: load_policy(data, m) for m in modes[1:]}
     hashes = {m: fingerprint(p) for m, p in policies.items()}
@@ -143,6 +202,13 @@ def evaluate(directory, data, seed, games, output, replay):
     changes = {m: Counter() for m in modes}
     winners, controls = [], []
     streams = [recordings([directory / m]) for m in modes]
+    if rewards:
+        # The online search is expensive. Match its entire panel to a fixed prefix
+        # of the three larger panels. Never choose games by the outcome.
+        arm, reward_values = verify([rewards], seed, 0, games, winners)
+        if arm["variant"] != "rewards" or arm["trials"] != 4 or arm["swap"]:
+            raise ValueError("Expected the four-draw public card planner")
+        streams = [islice(stream, games) for stream in streams]
     for i, *panel in zip(range(games), *streams, strict=True):
         game = str(eval_seed(seed, i))
         for mode, row in zip(modes, panel, strict=True):
@@ -169,7 +235,7 @@ def evaluate(directory, data, seed, games, output, replay):
             elif replay:
                 replay.play(game, row["actions"], row, offers=False)
             values[mode][i] = terminal(row)[1:]
-        if any(r["heart_killed"] for r in panel):
+        if any(r["heart_killed"] for r in panel) or (rewards and reward_values[i, -1]):
             for row in panel:
                 (winners if row["heart_killed"] else controls).append(row)
         if (i + 1) % 4096 == 0:
@@ -183,6 +249,13 @@ def evaluate(directory, data, seed, games, output, replay):
         }
         if mode in hashes:
             arms[mode]["policy"] = hashes[mode]
+    if rewards:
+        arms["rewards"], values["rewards"] = arm, reward_values
+        won = {r["index"] for r in winners}
+        if won:
+            controls.extend(
+                r for r in recordings([rewards]) if r["index"] in won and not r["heart_killed"]
+            )
     write_rows(output / "other-lines.jsonl.gz", controls)
     save_report(output, seed, 0, games, arms, values, winners)
     return arms
@@ -203,19 +276,31 @@ def check_splits(games, seed):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command", choices=("search", "evaluate"))
+    p.add_argument("command", choices=("search", "evaluate", "viewer"))
     p.add_argument("directory", type=Path)
     p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--games", type=positive, required=True)
+    p.add_argument("--games", type=positive)
     p.add_argument("--seed", type=seed_value, default=918542)
     p.add_argument("--replay", action="store_true", help="Replay all real trajectories")
+    p.add_argument(
+        "--rewards",
+        type=Path,
+        help="Also verify the public rewards planner and compare its full panel to this prefix",
+    )
     p.add_argument(
         "--retry", action="store_true", help="Search only new Heart losses a second time"
     )
     args = p.parse_args()
     torch.set_num_threads(1)
+    if args.command == "viewer":
+        sampled_viewer(args.directory, args.output)
+        return
+    if not args.games:
+        p.error("Specify the unselected panel size with --games")
     if args.command == "search":
+        if args.rewards:
+            p.error("The online rewards planner is evaluated on fresh games only")
         winners = []
         retries = [] if args.retry else None
         report = search_summary(training(args.directory, args.games), winners, retries)
@@ -242,6 +327,7 @@ def main():
             args.games,
             args.output,
             Replay() if args.replay else None,
+            args.rewards,
         )
     print(json.dumps(report, indent=2))
 

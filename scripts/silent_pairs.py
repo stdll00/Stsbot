@@ -197,6 +197,7 @@ def retry(row):
 def train_parent(row, index):
     if (
         row["index"] != index
+        or "after" in row
         or row["split"] != "train"
         or row["seed"] != TRAIN
         or row["game_seed"] != str(train_seed(TRAIN, index, 0))
@@ -251,7 +252,7 @@ def name(offer, key):
     return (offer["names"][i] or "SKIP") + ("+" if offer["up"][i] else "")
 
 
-def save_viewer(path, rows):
+def save_viewer(path, rows, samples=None):
     """A portable report. Keep visible offers and actual endings, omit the long action logs."""
 
     def screen(offer):
@@ -271,13 +272,19 @@ def save_viewer(path, rows):
         return {k: result[k] for k in ("floor", "last_encounter", "heart_killed", "hp")}
 
     cases = []
-    focus = {row["game_seed"]: row["initial"] for row in rows if "after" in row}
+    retries = {row["game_seed"]: row for row in rows if "after" in row}
     for row in rows:
         roots = []
+        follow = retries.get(row["game_seed"])
+        sample = (samples or {}).get((row["game_seed"], "after" in row))
         for root in row["branches"]:
             item = {"first": screen(root["first"]), "single": ending(root["single"])}
             if "second" in root:
                 item.update(second=screen(root["second"]), double=ending(root["double"]))
+            if sample and root["first"]["step"] == sample["step"]:
+                item["sample"] = sample
+            if follow and root["first"]["step"] == follow["initial"]:
+                item["resume"] = int(follow["original"] == "double")
             roots.append(item)
         cases.append(
             {
@@ -285,7 +292,7 @@ def save_viewer(path, rows):
                 "base": ending(row),
                 "roots": roots,
                 "retry": "after" in row,
-                "initial": focus.get(row["game_seed"]),
+                "initial": follow["initial"] if follow else None,
             }
         )
     template = Path(__file__).with_name("silent_pairs_view.html").read_text(encoding="utf8")

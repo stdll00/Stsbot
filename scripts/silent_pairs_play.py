@@ -13,9 +13,10 @@ from sts_env import eval_seed
 from scripts.play_browser import parse_seed
 from scripts.silent_forecast import DEFAULT_BATCH, Pilot, Runner, write_rows
 from scripts.silent_horizon_fit import read
-from scripts.silent_pairs import fork
+from scripts.silent_pairs import decision, fork, name
 from scripts.silent_pairs_fit import DATA
-from stsbot.a20.silent_pairs import recommend
+from scripts.verify_silent_pairs import Replay
+from stsbot.a20.silent_pairs import context, gain, group, recommend
 from stsbot.cli import positive, seed_value
 
 
@@ -87,6 +88,31 @@ def load_policy(data, mode, margin=None):
     return policy
 
 
+def explain(row, policy):
+    """Describe the corrections after play, using the public offer at each logged step."""
+    result = {k: row[k] for k in ("floor", "last_encounter", "heart_killed", "hp")}
+    result["changes"] = []
+    if row.get("changes"):
+        offers = Replay().play(row["game_seed"], row["actions"], row)
+        by_step = {offer["step"]: offer for offer in offers}
+        for t, old, new in row["changes"]:
+            offer = decision(by_step[t], t, old)
+            if offer is None or recommend(offer, old, policy) != new or row["actions"][t] != new:
+                raise ValueError("Correction does not match the public offer")
+            key = context(offer, old, new)
+            result["changes"].append(
+                {
+                    "step": t,
+                    "floor": offer["floor"],
+                    "prior": name(offer, "prior"),
+                    "chosen": name(offer, "other"),
+                    "predicted_points": round(gain(key, policy), 3),
+                    "comparisons": policy["support"][group(key)],
+                }
+            )
+    return result
+
+
 def panel(policies, seed, start, games, output):
     """Run from Neow. Never load a baseline trajectory to decide the student's moves."""
     pilot = Pilot(DEFAULT_BATCH, "combined")
@@ -128,6 +154,8 @@ def main():
     p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("--margin", type=float)
     p.add_argument("--game", type=parse_seed)
+    p.add_argument("--explain", action="store_true", help="Show only the ending and corrections")
+    p.add_argument("--heart", action="store_true", help="Also search combat at the Heart only")
     p.add_argument("--seed", type=seed_value, default=918542)
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--games", type=positive, default=1)
@@ -141,9 +169,12 @@ def main():
     if args.game is not None:
         if args.start or args.games != 1 or args.output_dir:
             p.error("Use --game separately from panel options")
-        runner = PublicRunner(Pilot(12, "combined"), policies)
+        runner = PublicRunner(Pilot(12, "heart" if args.heart else "combined"), policies)
         for mode, rows in runner.games([(0, args.game)]).items():
-            print(json.dumps(dict(rows[0], variant=mode)))
+            row = explain(rows[0], policies[mode]) if args.explain else rows[0]
+            print(json.dumps(dict(row, variant=mode, search_heart=args.heart)))
+    elif args.explain or args.heart:
+        p.error("Use --explain and --heart only with --game")
     elif args.start < 0 or not args.output_dir:
         p.error("Specify --game or --output-dir and a nonnegative --start")
     else:

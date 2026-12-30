@@ -12,7 +12,7 @@ small,label,.muted{font-size:14px;color:#475e5c}
 header>small{display:block;color:#006454;font-weight:750;letter-spacing:.1em}
 header>p{max-width:50em;margin:12px 0 22px}
 nav,#paths,.results{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
-#linked{margin-top:14px;color:#064c40}
+#linked{margin-top:14px;color:#064c40;max-width:100%}
 select,button{font:inherit;color:inherit;background:white;border:1px solid #9aadaa;border-radius:7px;padding:10px;min-width:0}
 button:enabled,select{cursor:pointer}button:enabled:hover{background:#dbede6}
 button:disabled{opacity:.45}
@@ -29,10 +29,17 @@ section{display:grid;grid-template-rows:auto auto 1fr auto;background:white;padd
 article{border-radius:8px;background:#f0f2f3;padding:13px;overflow-wrap:anywhere}
 article b{display:block;margin-top:10px;line-height:1.4}
 article.win{background:#d6f5df;box-shadow:inset 0 0 0 2px #14744c;color:#075238}
+article.resume{background:#fff3d4;box-shadow:inset 0 0 0 2px #946321;color:#65420a}
+article.resume button{margin-top:10px;padding:6px 9px;font-size:14px}
 article:only-child{grid-column:1/-1}
+#sample{margin-top:18px;padding:18px;border:1px solid #cedbd6;background:#fff;border-radius:12px}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px;overflow-wrap:anywhere;border-bottom:1px solid #dee5df}
+th:first-child{width:40%;text-align:left}tbody th{font-weight:500}
 footer{margin-top:20px;font-size:14px;color:#435855}
 [hidden]{display:none!important}
 @media(max-width:730px){nav,#paths{grid-template-columns:1fr}.next{min-height:0}
+ #sample{padding:12px}table{font-size:14px}th,td{padding:6px 2px}
  section{padding:14px}.results{gap:7px}article{padding:10px}#first{padding:14px}h2{font-size:18px}}
 </style>
 <main>
@@ -52,6 +59,7 @@ footer{margin-top:20px;font-size:14px;color:#435855}
 <button type="button" id="linked" hidden></button>
 <div id="first" aria-live="polite"></div>
 <div id="paths"></div>
+<div id="sample" hidden></div>
 <footer>各場面で従来の選択と対案を比較します。通常は見送りが対案です。従来が見送りなら、既存の評価で最も高いカードを対案にします。ほかの行動は従来方式に任せました。勝てる組み合わせは終局を見た後に判明したもので、未知のシードでの勝率とは別に扱います。</footer>
 </main>
 <script type="application/json" id="cases">__CASES__</script>
@@ -80,12 +88,32 @@ function offer(parent,tag,screen){
 function wins(row,j){
   return paths(row,j).some(([,a,b])=>a.heart_killed||b?.heart_killed);
 }
+function sensitivity(root){
+  const box=el("sample"), sample=root?.sample;
+  box.replaceChildren();
+  box.hidden=!sample;
+  if(!sample)return;
+  add(box,"h2","同じ局面から別の未来を "+sample.draws+" 通り試すと");
+  add(box,"p","今見えている情報はそのままに、隠れた情報を毎回引き直します。両方の手を同じ乱数状態から始め、到達・撃破できた回数を比べました。");
+  const table=add(box,"table"), head=add(add(table,"thead"),"tr");
+  for(const title of ["次の報酬の選び方",...root.first.moves.map(label)])add(head,"th",title);
+  const body=add(table,"tbody");
+  for(const [key,title] of [["actor","従来の手"],["best_second","良い方を事後に選択"]]){
+    for(const [target,text] of [["56","心臓到達"],["heart_killed","撃破"]]){
+      const tr=add(body,"tr");
+      add(tr,"th",title+" ・ "+text);
+      for(const n of sample[key+"_"+target]) add(tr,"td",n);
+    }
+  }
+  add(box,"small","下の2行は次の報酬で両方の手を試し、結果が良かった方を数えています。この局面まで到達した場合に限った比較です。");
+}
 function display(){
   const row=cases[game.selectedIndex], j=point.selectedIndex, root=row.roots[j];
   el("back").disabled=j<=0;
   el("forward").disabled=j<0||j===row.roots.length-1;
   const head=el("first"), body=el("paths");
   head.replaceChildren(); body.replaceChildren();
+  sensitivity(root);
   if(!root){add(head,"p","このランには比較できるカード報酬がありません。");return}
   const first=root.first;
   history.replaceState(null,"","#"+row.seed+"/"+first.step+(row.retry?"/retry":""));
@@ -113,6 +141,13 @@ function display(){
       }
       add(card,"b",end.heart_killed?"心臓撃破":end.floor+"階で終了");
       add(card,"span",end.heart_killed?"残りHP "+end.hp:end.last_encounter);
+      if(i===1&&k===root.resume){
+        card.className="resume";
+        add(card,"button","この手順で第3幕へ →").onclick=()=>{
+          el("linked").click();
+          el("first").scrollIntoView();
+        };
+      }
     }
   }
 }
@@ -121,7 +156,12 @@ function openCase(step){
   const linked=el("linked");
   const other=cases.findIndex(r=>r.seed===row.seed&&r.retry!==row.retry);
   linked.hidden=other<0;
-  linked.textContent=row.retry?"← 心臓までの手順を見つけた分岐に戻る":"このシードの第3幕を再探索した結果を見る →";
+  if(other>=0){
+    const start=(row.retry?cases[other]:row).roots.find(r=>r.resume!==undefined);
+    const sequence=[start.first.floor+"階 "+label(start.first.moves[1])];
+    if(start.second)sequence.push(start.second.floor+"階 "+label(start.second.moves[start.resume]));
+    linked.textContent=(row.retry?"← 初回に戻る　":"第3幕を再探索　")+sequence.join(" → ");
+  }
   linked.onclick=()=>{game.selectedIndex=other;openCase()};
   point.replaceChildren();
   for(const [j,r] of row.roots.entries()){
@@ -129,7 +169,7 @@ function openCase(step){
     point.add(new Option(text,j));
   }
   const focus=Number.isInteger(step)?step:(row.retry?null:row.initial);
-  const position=row.roots.findIndex(r=>r.first.step===focus);
+  const position=row.roots.findIndex(r=>Number.isInteger(focus)?r.first.step===focus:r.sample);
   const win=row.roots.findIndex((r,j)=>wins(row,j));
   point.selectedIndex=position<0?Math.max(win,0):position;
   point.disabled=!row.roots.length;

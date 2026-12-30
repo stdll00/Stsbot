@@ -42,6 +42,15 @@ python -m scripts.silent_forecast heart --game 4RW3ZZQK0ZKQN
 python -m scripts.silent_forecast guarded --game 51WGFLTPAWLD2
 ```
 
+## サイレントで次のカード報酬まで選び直す
+
+[連続するカード報酬の実験](experiments/silent-pairs/README.md)では、取得と見送りの両方から次の報酬まで進み、そこで再び選んで終局を比べる。[比較画面](experiments/silent-pairs/search/index.html#2B8WI9GC8RM5U/23)を保存して開くと、4階と6階の見送りから、41階と47階の選択で残りHP3の心臓撃破に至る例をたどれる。戦闘は既存モデルで固定した。実シードを使う探索と、そこで学んだ判断を公開情報だけで使うプレイを分けている。
+
+```sh
+python -m scripts.silent_pairs --game 2B8WI9GC8RM5U --retry --output-dir runs/pairs
+python -m scripts.silent_pairs_play compare --game 2B8WI9GC8RM5U --explain
+```
+
 ## サイレントの重要な判断だけを Astra に任せる
 
 [途中から再開できる実験用コマンドと判断記録](experiments/silent-copilot/README.md)を追加した。通常の手は既存モデルと先読みで進め、致死の恐れやデッキの軸を決める場面で停止する。A12・A17・A20 の計6ランでは、選択肢が複数ある2,139手のうち1,973手（92.24%）を自動化した。同じシードで比べた心臓撃破は、全自動と Astra 併用のどちらも0/6だった。

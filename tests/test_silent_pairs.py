@@ -1,3 +1,5 @@
+import csv
+import json
 from copy import deepcopy
 from types import SimpleNamespace
 
@@ -8,9 +10,10 @@ from scripts.silent_forecast import Run
 from scripts.silent_horizon_fit import read
 from scripts.silent_pairs import actions_for, eligible, grid, name, retry, train_parent
 from scripts.silent_pairs_fit import DATA, aggregate, contrasts, fit, terminal
-from scripts.silent_pairs_play import PublicRunner
-from scripts.silent_pairs_probe import outcomes, winning_edit
-from scripts.silent_pairs_report import check_changes, search_summary
+from scripts.silent_pairs_heart import summary as heart_summary
+from scripts.silent_pairs_play import PublicRunner, explain, fingerprint, load_policy
+from scripts.silent_pairs_probe import interventions, outcomes, winning_edit
+from scripts.silent_pairs_report import check_changes, reversal, search_summary
 from scripts.verify_silent_pairs import Replay
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView
@@ -144,6 +147,8 @@ def test_labels_compare_the_best_followup_on_each_side_and_keep_losing_games():
         ("single", 33, 51),
         ("paired", 33, 51),
     ]
+    assert reversal(row, 0)
+    assert not reversal(dict(row, floor=25), 0)  # ties are not preference reversals
     del row["branches"][0]["double"]
     with pytest.raises(ValueError, match="Incomplete second"):
         aggregate([row])
@@ -233,3 +238,124 @@ def test_resampling_cannot_choose_a_more_favorable_world_for_one_side():
     assert (actor["gained"], actor["lost"]) == (0, 1)
     assert (best["gained"], best["lost"]) == (1, 1)
     assert best["changed"] == best["original"] == 1
+
+
+def test_explanation_reconstructs_the_edited_offer_from_the_public_prefix():
+    (row,) = read(DATA / "example.jsonl.gz")
+    root = next(r for r in row["branches"] if r["first"]["step"] == 318)
+    offer = root["first"]
+    prior, other = offer["prior"], offer["other"]
+    key = context(offer, prior, other)
+    policy = {"weights": {"Backflip": -2}, "support": {group(key): 42}, "minimum": 32, "margin": 1}
+    changed = dict(
+        root["single"],
+        index=row["index"],
+        game_seed=row["game_seed"],
+        actions=actions_for(row, root, "single"),
+        changes=[[318, prior, other]],
+    )
+    assert explain(changed, policy)["changes"] == [
+        {
+            "step": 318,
+            "floor": 27,
+            "prior": "Backflip",
+            "chosen": "SKIP",
+            "predicted_points": 2,
+            "comparisons": 42,
+        }
+    ]
+    check_changes(changed, row, policy, None)
+    with pytest.raises(ValueError, match="repeated correction"):
+        check_changes(dict(changed, changes=changed["changes"] * 2), row, policy, None)
+    with pytest.raises(ValueError, match="Different prefix"):
+        check_changes(changed, dict(row, actions=row["actions"][:318]), policy, None)
+
+
+def test_heart_probe_counts_shared_seeds_once_and_keeps_lost_wins():
+    records = [
+        {"index": 1, "win": 1, "after": 0},
+        {"index": 1, "win": 0, "after": 1},
+        {"index": 3, "win": 0, "after": 1},
+        {"index": 7, "win": 1, "after": 0},
+    ]
+    report = heart_summary(records, True, 8, 1)
+    assert report["starts"] == 8
+    assert report["search"] == {
+        "paths": 4,
+        "seeds_at_heart": 3,
+        "actor_wins": [1, 7],
+        "search_wins": [1, 3],
+        "gained": [3],
+        "lost": [7],
+    }
+
+
+def test_only_unselected_first_pass_comparisons_feed_the_public_policies():
+    report = json.loads((DATA / "search" / "summary.json").read_text(encoding="utf8"))
+    counts = report["search"]
+    assert counts["trajectories"] == counts["starts"] + counts["offers"] + counts["second_offers"]
+    assert counts["trajectories"] < counts["grid_leaves"]
+    assert 0 < counts["changed_offer"] < counts["full_grids"]
+    assert 0 < counts["reversed_same_offer"] <= counts["reversed_first"] < counts["full_grids"]
+    assert report["retry"]["extra_trajectories"] > 0
+    with pytest.raises(ValueError, match="training parent"):
+        train_parent({"index": 0, "after": 23}, 0)
+    totals = {"single": counts["offers"], "paired": counts["offers"] + counts["second_offers"]}
+    stats = list(read(DATA / "contrasts.jsonl.gz"))
+    for mode, n in totals.items():
+        policy = load_policy(DATA, mode)
+        assert policy["seed"] == report["train_seed"]
+        assert policy["comparisons"] == n == sum(policy["support"].values())
+        assert sum(v[0] for m, _, v in stats if m == mode) == n
+
+
+def test_the_five_prior_wins_and_one_loss_replay_from_neow():
+    path = DATA / "previous.jsonl.gz"
+    rows = list(read(path))
+    base = {r["game_seed"]: r for r in rows if r["variant"] == "combined"}
+    assert len(base) == 6 and len(rows) == 18
+    assert sum(r["heart_killed"] for r in base.values()) == 5
+    replay = Replay()
+    for row in rows:
+        if row["variant"] == "combined":
+            replay.play(row["game_seed"], row["actions"], row)
+        else:
+            policy = load_policy(DATA, row["variant"])
+            assert row["policy"] == fingerprint(policy)
+            check_changes(row, base[row["game_seed"]], policy, replay)
+    losses = [(row["index"], offer["floor"]) for row, (offer, _) in interventions(path, True)]
+    assert losses == [(5811, 24), (1665, 8), (14922, 5), (21, 45)]
+
+
+def test_victory_room_with_two_keys_is_a_valid_loss_for_a20h():
+    # Forgo Recall at the last campfire of a winning game. The same boss
+    # actions now end at VictoryRoom, without ever going to Act IV.
+    base = next(r for r in read(DATA / "previous.jsonl.gz") if r["index"] == 5811)
+    actions = base["actions"][:761] + [207] + base["actions"][762:892]
+    ending = {
+        "act": 3,
+        "floor": 52,
+        "outcome": "VICTORY",
+        "keys": 2,
+        "heart_killed": 0,
+        "last_encounter": "Awakened One",
+    }
+    replay = Replay()
+    replay.play(base["game_seed"], actions, ending)
+    assert terminal(ending) == (52, 1, 1, 1, 1, 1, 0, 0, 0)
+    assert replay.counts["kills"] == 0
+    with pytest.raises(ValueError, match="terminal"):
+        terminal(dict(ending, keys=3))
+    with pytest.raises(ValueError, match="mismatch"):
+        replay.play(base["game_seed"], actions, dict(ending, heart_killed=1))
+
+
+@pytest.mark.parametrize("directory", ["search", "retry"])
+def test_sensitivity_counts_match_the_archived_paired_worlds(directory):
+    folder = DATA / directory
+    with (folder / "sensitivity.csv").open(encoding="utf8") as f:
+        saved = list(csv.DictReader(f))
+    records = list(read(folder / "draws.jsonl.gz"))
+    assert len(records) == len({r["index"] for r in records}) > 0
+    assert all(len(r["draws"]) == 512 for r in records)
+    assert saved == [{k: str(v) for k, v in row.items()} for r in records for row in outcomes(r)]

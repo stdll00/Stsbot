@@ -1,4 +1,4 @@
-"""Do first changes on winning lines survive a new draw of all hidden information?"""
+"""Test a winning edit or a lost win under new draws of the hidden information."""
 
 import argparse
 import csv
@@ -12,6 +12,7 @@ from scripts.silent_forecast import CONFIG, DEFAULT_BATCH, Pilot, write_rows
 from scripts.silent_horizon_fit import read
 from scripts.silent_pairs import PairRunner, fork, name, previous_map
 from scripts.silent_pairs_fit import DATA, terminal
+from scripts.verify_silent_pairs import Replay
 from stsbot.a20.compare import mcnemar
 
 SAMPLES = 918545
@@ -24,6 +25,43 @@ def winning_edit(row):
             for root in row["branches"]:
                 if root.get(kind, {}).get("heart_killed"):
                     return root["first"], kind
+
+
+def interventions(source, regressions=False):
+    """Apply the same test to successes and to corrections that broke earlier wins."""
+    if not regressions:
+        for row in read(source):
+            if edit := winning_edit(row):
+                yield row, edit
+        return
+    rows = list(read(source))
+    replay = Replay()
+    seen = set()
+    for base in rows:
+        if base["variant"] != "combined" or not base["heart_killed"]:
+            continue
+        losses = [
+            r
+            for r in rows
+            if r["game_seed"] == base["game_seed"]
+            and r["variant"] in ("single", "paired")
+            and not r["heart_killed"]
+        ]
+        if not losses:
+            continue
+        # Both students can make the same edit. Only count this public prefix once.
+        (first,) = {tuple(r["changes"][0]) for r in losses}
+        t, prior, other = first
+        if base["index"] in seen or any(
+            r["actions"][: t + 1] != base["actions"][:t] + [other] for r in losses
+        ):
+            raise ValueError("Unmatched previous win")
+        seen.add(base["index"])
+        public = replay.play(base["game_seed"], base["actions"], base)
+        offer = next(o for o in public if o["step"] == t)
+        if (offer["prior"], offer["other"]) != (prior, other):
+            raise ValueError("Changed the original take/skip pair")
+        yield base, (offer, "regression")
 
 
 class Probe(PairRunner):
@@ -56,8 +94,8 @@ class Probe(PairRunner):
                 )
 
 
-def probe(pilot, row, draws):
-    offer, kind = winning_edit(row)
+def probe(pilot, row, draws, edit):
+    offer, kind = edit
     runner = Probe(pilot, row, offer, draws)
     samples = [
         [[terminal(r[k]) for k in ("single", "double") if k in r] for r in trial["branches"]]
@@ -98,13 +136,9 @@ def outcomes(record):
             }
 
 
-def report(source, samples, output, draws):
+def report(source, samples, output, draws, regressions=False):
     records, lines = [], []
-    for row in read(source):
-        selected = winning_edit(row)
-        if not selected:
-            continue
-        offer, kind = selected
+    for row, (offer, kind) in interventions(source, regressions):
         (record,) = read(samples / f"{row['index']:05d}.jsonl.gz")
         if (
             row["index"] != record["index"]
@@ -119,7 +153,7 @@ def report(source, samples, output, draws):
         records.append(record)
         lines.extend(outcomes(record))
     if not lines:
-        raise ValueError("No winning interventions")
+        raise ValueError("No interventions")
     write_rows(output / "draws.jsonl.gz", records)
     with (output / "sensitivity.csv").open("w", encoding="utf8", newline="") as sink:
         writer = csv.DictWriter(sink, fieldnames=lines[0], lineterminator="\n")
@@ -129,7 +163,10 @@ def report(source, samples, output, draws):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--source", type=Path, default=DATA / "search" / "wins.jsonl.gz")
+    p.add_argument("--source", type=Path)
+    p.add_argument(
+        "--regressions", action="store_true", help="Probe the first corrections on lost prior wins"
+    )
     p.add_argument("--index", type=int, action="append")
     p.add_argument("--draws", type=int, default=512)
     p.add_argument("--output-dir", type=Path, required=True)
@@ -137,26 +174,29 @@ def main():
         "--report", type=Path, help="Summarize all completed samples into this directory"
     )
     args = p.parse_args()
+    source = args.source or DATA / (
+        "previous.jsonl.gz" if args.regressions else "search/wins.jsonl.gz"
+    )
     if not 1 <= args.draws <= 4096:
         p.error("Expected 1 to 4096 draws")
     if args.report:
         if args.index:
-            p.error("A sensitivity report includes every winning intervention")
-        report(args.source, args.output_dir, args.report, args.draws)
+            p.error("A sensitivity report includes every intervention")
+        report(source, args.output_dir, args.report, args.draws, args.regressions)
         return
     torch.set_num_threads(1)
     pilot = Pilot(DEFAULT_BATCH, "combined")
     found = set()
-    for row in read(args.source):
+    for row, edit in interventions(source, args.regressions):
         index = row["index"]
-        if (args.index and index not in args.index) or not winning_edit(row):
+        if args.index and index not in args.index:
             continue
-        result = probe(pilot, row, args.draws)
+        result = probe(pilot, row, args.draws, edit)
         write_rows(args.output_dir / f"{index:05d}.jsonl.gz", [result])
         found.add(index)
         print(index, result["prior"], result["other"], args.draws, "draws", flush=True)
     if not found or (args.index and found != set(args.index)):
-        raise ValueError("Missing winning intervention")
+        raise ValueError("Missing intervention")
 
 
 if __name__ == "__main__":

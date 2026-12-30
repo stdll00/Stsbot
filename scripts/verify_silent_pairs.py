@@ -48,17 +48,20 @@ class Replay:
         ):
             raise ValueError(f"Illegal or incomplete trajectory at step {result['t'][0]}")
         outcome = self.schema.enums["outcome"][result["outcome"][0]]
-        won = int(outcome == "VICTORY")
         state = obs["scalars"][-1]
         s = self.view.s
-        floor = int(state[s["floor"]]) + won
+        victory = outcome == "VICTORY"
+        floor = int(state[s["floor"]]) + int(victory)
+        act = int(state[s["act"]])
+        won = int(victory and act == 4)
         keys = sum(int(state[s[c + "_key"]]) for c in ("ruby", "emerald", "sapphire"))
         if (
             expected["outcome"] != outcome
             or expected["floor"] != floor
-            or expected["act"] != state[s["act"]]
+            or expected["act"] != act
             or expected["keys"] != keys
             or expected["heart_killed"] != won
+            or (victory and not won and (act != 3 or floor != 52 or keys == 3))
             or (won and (keys != 3 or floor != 57 or expected["last_encounter"] != "The Heart"))
         ):
             raise ValueError(f"Terminal mismatch for {seed} at floor {floor}")
