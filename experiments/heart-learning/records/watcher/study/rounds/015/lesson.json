@@ -1,0 +1,23 @@
+{
+  "additional_fights": 32,
+  "additional_nodes": -4315307,
+  "against_round": 14,
+  "boss_hp_change": -2.797752808988764,
+  "common_turn4": 178,
+  "extra_nodes_per_kill": null,
+  "gained": 7,
+  "loss_change": {
+    "finish": 5,
+    "middle": -1,
+    "opening": 1
+  },
+  "lost": 12,
+  "net": -5,
+  "new_state_pairs": 34,
+  "outcome": "fewer fights survived the first attack cycle",
+  "player_hp_change": -0.6741573033707865,
+  "question": "Can an earlier damage race convert survivors into kills?",
+  "round": 15,
+  "single_changes": 1,
+  "turn4_change": -1
+}

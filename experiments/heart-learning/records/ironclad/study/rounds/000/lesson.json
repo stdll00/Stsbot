@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": 29868763,
+  "against_round": null,
+  "boss_hp_change": -69.49586776859505,
+  "common_turn4": 121,
+  "extra_nodes_per_kill": null,
+  "gained": 1,
+  "loss_change": {
+    "finish": 30,
+    "middle": 12,
+    "opening": 0
+  },
+  "lost": 43,
+  "net": -42,
+  "new_state_pairs": 676,
+  "outcome": "regressions offset recovered wins",
+  "player_hp_change": -0.8429752066115702,
+  "question": "Can recorded wins improve the ranking of public combat states?",
+  "round": 0,
+  "single_changes": 0,
+  "turn4_change": 0
+}

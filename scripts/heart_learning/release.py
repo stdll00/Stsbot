@@ -8,7 +8,7 @@ from pathlib import Path
 from scripts.verify_watcher_lines import replay
 
 from . import battles, panels, trials
-from .files import digest, read, write
+from .files import Elapsed, digest, read, write
 from .metrics import gate, relative_to, summarize
 from .research import leader
 
@@ -70,10 +70,20 @@ def model(root, index):
 
 
 def selection(root, history, start, incumbent, attempt, plans):
-    # A rejected model is ineligible for another holdout. Only new experiments
-    # since the previous release decision may compete for this pair of panels.
+    # A model that has reached a holdout can never try another. A new
+    # development cohort can break a zero-kill tie before any holdout opened.
     earlier = {r["model"] for r in history[:start]}
-    best = leader([r for r in history[start:] if r["model"] not in earlier])
+    eligible = [
+        r
+        for r in history[start:]
+        if r["model"] not in earlier
+        or (
+            "extended_from" in r
+            and incumbent is None
+            and all(old["dev"]["net"] <= 0 for old in history[:start])
+        )
+    ]
+    best = leader(eligible)
     if best is None:
         return None
     candidate = best["round"]
@@ -99,7 +109,22 @@ def replay_pairs(player, sources, pairs):
         for arm in row["arms"]:
             if len(arm["moves"]) != arm["stats"]["calls"]:
                 raise ValueError("Missing public decisions")
-            replay(player.game, entry, arm["moves"], "release", arm["stats"])
+            replay(player.game, entry, arm["moves"], "release", arm["stats"], check_overflow=True)
+
+
+def collect_prefix(cohort, spec, device, pool):
+    # A separate producer can stage the common prefix in parallel with development.
+    # Wait on its OS lock. If it exits early, collect resumes from complete blocks.
+    waiting = False
+    while True:
+        try:
+            with single_writer(cohort):
+                return panels.collect(cohort, spec, device, pool=pool)
+        except Busy:
+            if not waiting:
+                print("waiting for common prefix", spec["split"], flush=True)
+                waiting = True
+            time.sleep(20)
 
 
 def measure(root, folder, frozen, split, workers, device):
@@ -107,36 +132,24 @@ def measure(root, folder, frozen, split, workers, device):
     character = spec["character"]
     # The first campaign can collect the fixed common prefixes before selection.
     cohort = (root if frozen["attempt"] == 1 else folder) / split
-    # A separate producer can stage the common prefix in parallel with development.
-    # Wait on its OS lock. If it exits early, collect resumes from complete blocks.
-    waiting = False
-    while True:
-        try:
-            with single_writer(cohort):
-                cases, costs = panels.collect(cohort, spec, device)
-            break
-        except Busy:
-            if not waiting:
-                print("waiting for common prefix", split, flush=True)
-                waiting = True
-            time.sleep(20)
     destination = folder / split
-    trials.commit(destination / "binding.json", {"selection": digest(frozen), "cohort": costs})
-    started = time.perf_counter()
     path = destination / "pairs.jsonl.gz"
-    if not path.exists():
-        jobs = [(source, frozen["models"]) for source in cases]
-        with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
-            pairs = trials.cached(pool, battles.compare, jobs, destination / "public")
-        write(path, pairs)
+    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+        cases, costs = collect_prefix(cohort, spec, device, pool)
+        trials.commit(destination / "binding.json", {"selection": digest(frozen), "cohort": costs})
+        timer = Elapsed(destination / "comparison-time.json")
+        if not path.exists():
+            jobs = [(source, frozen["models"]) for source in cases]
+            pairs = trials.cached(pool, battles.compare, jobs, destination / "public", timer=timer)
+            write(path, pairs)
     pairs = read(path)
     replay_pairs(battles.Battles(character), cases, pairs)
     report = summarize(pairs, starts=spec["n"])
     if report["entrances"] != costs["reached"]["56"]:
         raise ValueError("The Heart denominator changed")
     outcome = destination / "report.json"
-    seconds = read(outcome)["wall_seconds"] if outcome.exists() else time.perf_counter() - started
-    report.update(cohort=costs, pairs=digest(pairs), wall_seconds=round(seconds, 6))
+    seconds = read(outcome)["wall_seconds"] if outcome.exists() else timer.checkpoint(done=True)
+    report.update(cohort=costs, pairs=digest(pairs), wall_seconds=seconds)
     trials.commit(outcome, report)
     print(split, report, flush=True)
     return report
@@ -178,14 +191,34 @@ def checked_decision(root, folder, attempt, pair, previous):
         or frozen["through"] != decision["through"]
     ):
         raise ValueError("Release history changed")
+    reports = checked_reports(folder, frozen)
+    if any(digest(report) != decision[split] for split, report in reports.items()):
+        raise ValueError("Changed evaluation report")
+    if (frozen["dev"]["net"] > 0) != (reports["validation"] is not None) or (
+        bool(reports["validation"] and reports["validation"]["net"] > 0)
+        != (reports["final"] is not None)
+    ):
+        raise ValueError("Incomplete release panels")
+    expected = gate(frozen["dev"], reports["validation"], reports["final"], attempt)
+    expected["active"] = frozen["candidate"] if expected["promote"] else previous
+    if any(decision[key] != value for key, value in expected.items()):
+        raise ValueError("Inconsistent model promotion")
+    return decision
+
+
+def checked_reports(folder, frozen):
+    """Check completed comparisons only. Never open a staged, unmeasured panel."""
     reports = {}
+    allowed = frozen["dev"]["net"] > 0
     for split in ("validation", "final"):
         destination = folder / split
         path = destination / "report.json"
+        if path.exists() and not allowed:
+            raise ValueError("An evaluation panel was opened without a prior gain")
         report = read(path) if path.exists() else None
-        if report:
+        if report is not None:
             pairs = read(destination / "pairs.jsonl.gz")
-            stats = summarize(pairs, starts=pair[split]["n"])
+            stats = summarize(pairs, starts=frozen["plans"][split]["n"])
             if (
                 report["pairs"] != digest(pairs)
                 or any(report[key] != value for key, value in stats.items())
@@ -194,14 +227,9 @@ def checked_decision(root, folder, attempt, pair, previous):
                 != {"selection": digest(frozen), "cohort": report["cohort"]}
             ):
                 raise ValueError("Changed release evidence")
-        if digest(report) != decision[split]:
-            raise ValueError("Changed evaluation report")
         reports[split] = report
-    expected = gate(frozen["dev"], reports["validation"], reports["final"], attempt)
-    expected["active"] = frozen["candidate"] if expected["promote"] else previous
-    if any(decision[key] != value for key, value in expected.items()):
-        raise ValueError("Inconsistent model promotion")
-    return decision
+        allowed = report is not None and report["net"] > 0
+    return reports
 
 
 def approved(root, character, cycles):
@@ -219,12 +247,69 @@ def approved(root, character, cycles):
     return active
 
 
-def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, device, freeze=False):
+def next_target(study, completed, rounds):
+    """Skip completed windows containing only identical policies, never a partial window."""
+    target = completed + rounds
+    while (trials.directory(study, target - 1) / "result.json").is_file():
+        if any(
+            read(trials.directory(study, i) / "result.json").get("reused_from") is None
+            for i in range(completed, target)
+        ):
+            break
+        completed = target
+        target += rounds
+    return target
+
+
+def advance(root, train, dev, completed, active, plans, *, rounds, empty_windows, **options):
+    """Continue after an entirely reused budget, without opening or spending a holdout."""
+    study = root / "study"
+    attempt, pair = len(plans), plans[-1]
+    selection_path = root / f"cycles/{attempt:03d}/selection.json"
+    pending = read(selection_path) if selection_path.exists() else None
+    target = pending["through"] if pending is not None else next_target(study, completed, rounds)
+    for window in range(empty_windows):
+        history = trials.run(
+            study,
+            train,
+            dev,
+            pair["validation"]["character"],
+            rounds=target,
+            plans=plans,
+            **options,
+        )
+        frozen = selection(root, history, completed, active, attempt, pair)
+        if pending is not None and frozen != pending:
+            raise ValueError("Changed pending selection")
+        if frozen is not None or len(history) != target or window + 1 == empty_windows:
+            return frozen
+        following = next_target(study, completed, rounds)
+        if following <= target:
+            return None
+        print("no new policy through", target, "continuing to", following, flush=True)
+        target = following
+
+
+def campaign(
+    root,
+    character,
+    train,
+    dev,
+    *,
+    cycles,
+    rounds,
+    batch,
+    workers,
+    device,
+    freeze=False,
+    empty_windows=2,
+    after_decision=None,
+):
     """Targets are cumulative. Repeating the command resumes the current cycle."""
     plans = []
     active = None
     completed = 0
-    if min(rounds, batch, workers, cycles) < 1:
+    if min(rounds, batch, workers, cycles, empty_windows) < 1:
         raise ValueError("Positive experiment budgets required")
     if (root / "cycles" / f"{cycles + 1:03d}" / "decision.json").exists():
         raise ValueError("Cannot roll back a completed campaign")
@@ -241,21 +326,19 @@ def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, dev
         plans.append(pair)
         if not (folder / "decision.json").exists():
             panels.check_splits(character, train, dev, plans)
-            target = completed + rounds
-            if (folder / "selection.json").exists():
-                target = read(folder / "selection.json")["through"]
-            history = trials.run(
-                root / "study",
+            frozen = advance(
+                root,
                 train,
                 dev,
-                character,
-                rounds=target,
+                completed,
+                active,
+                plans,
+                rounds=rounds,
+                empty_windows=empty_windows,
                 batch=batch,
                 workers=workers,
                 device=device,
-                plans=plans,
             )
-            frozen = selection(root, history, completed, active, attempt, pair)
             if frozen is None:
                 print("No further distinct experiments on this training cohort", flush=True)
                 break
@@ -271,16 +354,18 @@ def campaign(root, character, train, dev, *, cycles, rounds, batch, workers, dev
         active = decision["active"]
         completed = decision["through"]
         print("release", attempt, decision, flush=True)
-        if attempt < registered:
-            continue
-        write(
-            root / "registry.json",
-            {
-                "character": character,
-                "round": active,
-                "model": model(root, active),
-                "cycle": attempt,
-                "completed_rounds": completed,
-            },
-        )
+        if attempt >= registered:
+            write(
+                root / "registry.json",
+                {
+                    "character": character,
+                    "round": active,
+                    "model": model(root, active),
+                    "cycle": attempt,
+                    "completed_rounds": completed,
+                },
+            )
+        # The decision is durable even if the secondary comparison is interrupted.
+        if after_decision is not None:
+            after_decision(attempt)
     return active

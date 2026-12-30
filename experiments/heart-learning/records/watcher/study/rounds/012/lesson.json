@@ -1,0 +1,23 @@
+{
+  "additional_fights": 64,
+  "additional_nodes": -5723366,
+  "against_round": 6,
+  "boss_hp_change": 17.022346368715084,
+  "common_turn4": 179,
+  "extra_nodes_per_kill": null,
+  "gained": 7,
+  "loss_change": {
+    "finish": 7,
+    "middle": -1,
+    "opening": 2
+  },
+  "lost": 15,
+  "net": -8,
+  "new_state_pairs": 367,
+  "outcome": "fewer fights survived the first attack cycle",
+  "player_hp_change": -1.335195530726257,
+  "question": "Do preferences supported by a single successful substitution improve play?",
+  "round": 12,
+  "single_changes": 2,
+  "turn4_change": -2
+}

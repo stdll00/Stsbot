@@ -1,0 +1,13 @@
+{
+  "ascension": 20,
+  "block": 16,
+  "character": "ironclad",
+  "device": "cpu",
+  "master": "3114910996633266094",
+  "model": "grouped.npz + survival",
+  "model_sha256": "eabde4e920ac4462cb60d47e71ac46a0bdc0ad894339435e4593a48d540ffdd5",
+  "n": 128,
+  "split": "dev",
+  "threads": 1,
+  "width": 1
+}

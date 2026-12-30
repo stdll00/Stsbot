@@ -19,7 +19,9 @@ from stsbot.a20.tactics import VERB
 DATA = Path("experiments/watcher-lines")
 
 
-def replay(game, entry, moves, label, stats=None, *, show=False, expected_turn=None):
+def replay(
+    game, entry, moves, label, stats=None, *, show=False, expected_turn=None, check_overflow=False
+):
     """Reconstruct every move with the real engine, without loading a model."""
     if not isinstance(moves, list) or not moves:
         raise ValueError(f"{label}: expected a nonempty action list")
@@ -30,11 +32,15 @@ def replay(game, entry, moves, label, stats=None, *, show=False, expected_turn=N
     enemy = game.schema.col("monsters", "hp")
     hp4 = boss4 = None
     first4 = len(moves)
+    overflow = game.schema.col("scalars", "obs_overflow") if check_overflow else None
+    overflows = 0
     for i, action in enumerate(moves):
         mask = obs["mask"][0]
         if type(action) is not int or not 0 <= action < len(mask) or not mask[action]:
             raise ValueError(f"{label}: illegal action at Heart step {i + 1}")
         state = obs["scalars"][0]
+        if overflow is not None and state[overflow]:
+            overflows += 1
         t = int(state[turn])
         if hp4 is None and t >= 4:
             first4 = i
@@ -66,6 +72,8 @@ def replay(game, entry, moves, label, stats=None, *, show=False, expected_turn=N
     }
     if stats is not None and any(stats[k] != v for k, v in check.items()):
         raise ValueError(f"{label}: outcomes differ from replay")
+    if check_overflow and stats is not None and stats.get("overflow_calls", 0) != overflows:
+        raise ValueError(f"{label}: observation overflow count changed")
     return win, moves[:first4]
 
 

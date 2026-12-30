@@ -11,7 +11,7 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_archive import trace
 from stsbot.a20 import heart
 from stsbot.a20.environment import Runs, config_for
-from stsbot.a20.heart_value import HeartPlayer, ValueModel
+from stsbot.a20.heart_value import HeartPlayer, ValueModel, threatened_stance
 from stsbot.a20.review import restore, snapshot
 
 TEACHER = Path("runs/a20/teacher")
@@ -55,13 +55,16 @@ class Battles:
         restore(game, entry)
         player = HeartPlayer(game, self.base, model)
         moves = []
+        overflows = 0
         hp4 = boss4 = None
         started = time.perf_counter()
         while True:
             obs = snapshot(game)
             state = obs["scalars"]
-            if state[s["floor"]] != 56 or state[s["obs_overflow"]]:
-                raise ValueError("Incomplete Heart decision")
+            if state[s["floor"]] != 56:
+                raise ValueError("Expected a Heart decision")
+            if state[s["obs_overflow"]]:
+                overflows += 1
             turn = int(state[s["turn"]])
             if turn >= 4 and hp4 is None:
                 hp4 = int(state[s["hp"]])
@@ -82,6 +85,15 @@ class Battles:
             "nodes": player.nodes,
             "calls": len(moves),
             "fallback": player.fallback,
+            **({"wide_calls": player.beam.wide_calls} if model and player.beam.wide_calls else {}),
+            **({"reserved": player.beam.reserved} if model and player.beam.reserved else {}),
+            **({"preserved": player.preserved} if player.preserved else {}),
+            **({"overflow_calls": overflows} if overflows else {}),
+            **(
+                {"assist_calls": player.assist_calls, "failure_checks": player.failure_checks}
+                if player.assist_calls or player.failure_checks
+                else {}
+            ),
             "seconds": round(time.perf_counter() - started, 6),
         }
         replay(game, entry, moves, "public", stats)
@@ -92,6 +104,28 @@ def setup(character="watcher"):
     global battles
     torch.set_num_threads(1)
     battles = Battles(character)
+
+
+def stance_history(job):
+    """Count only warnings visible to the player, including at the final decision."""
+    source, arm = job
+    state, _ = battles.entrance(source)
+    moves = arm["moves"]
+    if not moves:
+        raise ValueError("Missing decisions during loss diagnosis")
+    warnings = [0, 0, 0, 0]
+    for i, move in enumerate(moves, 1):
+        warning = threatened_stance(state.observation()["scalars"][0])
+        if warning is not None:
+            warnings[warning] += 1
+        if bool(state.step(move)) != (i == len(moves)):
+            raise ValueError("Different terminal action during loss diagnosis")
+    return bool(arm["stats"]["win"]), len(moves), warnings, warning
+
+
+def warning_history(job):
+    won, calls, warnings, last = stance_history(job)
+    return won, calls, warnings[2], last == 2
 
 
 def compare(job):

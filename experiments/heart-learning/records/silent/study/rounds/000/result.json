@@ -1,0 +1,78 @@
+{
+  "dev": {
+    "boss_hp_change": -34.0,
+    "candidate": {
+      "calls": 160,
+      "fallback": 0,
+      "inference_seconds": 14.829583,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 1,
+        "opening": 2
+      },
+      "nodes": 257604,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 2
+    },
+    "common_turn4": 1,
+    "entrances": 4,
+    "gained": 0,
+    "incumbent": {
+      "calls": 137,
+      "fallback": 0,
+      "inference_seconds": 1.034979,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -4.0,
+    "starts": null
+  },
+  "development": "54c0d16b9146da2766e86a3a4e49e2058d87835e215ece8a5b03112c701407b6",
+  "development_seconds": 15.321781,
+  "discoveries": 0,
+  "fit_seconds": 2.736611,
+  "incremental_kills": 0,
+  "labels": 1,
+  "model": "2ec2b8d530e02949c5d9adc124ad70d31e8e8395f1717bf75b8e9b13086ebcb3",
+  "new_pairs": 13,
+  "offline_nodes": 0,
+  "proposal": {
+    "focus": null,
+    "penalty": 1.0,
+    "question": "Can recorded wins improve the ranking of public combat states?",
+    "search": {
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": []
+  },
+  "reason": "no additional Heart kills",
+  "round": 0,
+  "search_seconds": 3.888033,
+  "single_changes": 0,
+  "teacher": "06f5c28f6bc73f56125d3d46899a58b2eedcf73349596ad3ddc78d692f8c8078",
+  "training": {
+    "features": 43,
+    "fights": 1,
+    "initial_loss": 0.410022,
+    "loss": 0.394302,
+    "pair_accuracy": 0.769231,
+    "pairs": 13
+  }
+}

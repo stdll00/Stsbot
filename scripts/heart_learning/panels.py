@@ -3,10 +3,11 @@
 import hashlib
 import time
 from collections import Counter
+from concurrent.futures import as_completed
 from pathlib import Path
 
 import torch
-from sts_env import EVAL_BIT, eval_seed
+from sts_env import EVAL_BIT, eval_seed, train_seed
 
 from scripts.model_versions import MODELS
 from scripts.seed_audit import RESERVED, read_rows
@@ -14,7 +15,7 @@ from scripts.watcher_fresh import PLAN, block_tag, check_terminal, generate, sav
 from scripts.watcher_fresh_battles import entrances
 from stsbot.a20 import heart
 
-from . import battles
+from . import battles, routes
 from .files import digest, read, write
 from .trials import commit
 
@@ -37,6 +38,7 @@ def plan(character, split, attempt=1):
         "character": character,
         "ascension": 20,
         "split": split,
+        **({"seed_stream": "train"} if split == "train" else {}),
         "master": str(master),
         "n": sizes[SPLITS.index(split)],
         "block": 16 if character == "ironclad" else 8192,
@@ -50,12 +52,18 @@ def plan(character, split, attempt=1):
 
 
 def seeds(spec):
+    routes.validate(spec)
     if spec["ascension"] != 20 or min(spec[k] for k in ("n", "width", "threads", "block")) < 1:
         raise ValueError("Expected complete A20H starts")
     model = MODELS[spec["character"]]
     if hashlib.sha256(model.read_bytes()).hexdigest() != spec["model_sha256"]:
         raise ValueError("Different pre-Heart model")
-    return [int(eval_seed(int(spec["master"]), i)) for i in range(spec["n"])]
+    master = int(spec["master"])
+    if spec.get("split") == "train":
+        if spec.get("seed_stream") != "train":
+            raise ValueError("Unmarked training stream")
+        return [int(train_seed(master, 0, i)) for i in range(spec["n"])]
+    return [int(eval_seed(master, i)) for i in range(spec["n"])]
 
 
 def reserve(seen, group):
@@ -67,8 +75,20 @@ def reserve(seen, group):
         seen.add(value)
 
 
-def check_splits(character, training, development, plans, *, historical=True, additions=()):
+def check_reserved(fresh):
+    """Exclude earlier evaluation games even if a new training stream clears its flag."""
+    if not fresh:
+        return
+    for master, size in RESERVED.items():
+        if any(int(eval_seed(master, i)) & (EVAL_BIT - 1) in fresh for i in range(size)):
+            raise ValueError("Overlap with reserved evaluation")
+
+
+def check_splits(
+    character, training, development, plans, *, historical=True, additions=(), extensions=()
+):
     seen = set()
+    held = set()
     if historical and character == "watcher":
         reserve(seen, training)
         old = read(PLAN)
@@ -80,6 +100,8 @@ def check_splits(character, training, development, plans, *, historical=True, ad
         reserve(seen, (eval_seed(int(pilot["master"]), i) for i in range(pilot["n"])))
     elif historical:
         # Include every earlier start, not just those that reached the Heart.
+        if character == "silent":
+            reserve(seen, routes.draft_starts())
         for split, present in (("train", training), ("dev", development)):
             group = seeds(plan(character, split))
             if split == "train":
@@ -88,13 +110,19 @@ def check_splits(character, training, development, plans, *, historical=True, ad
             elif not set(map(int, present)) <= set(group):
                 raise ValueError("Unregistered development seed")
             reserve(seen, group)
+            held.update(s & (EVAL_BIT - 1) for s in group)
     else:
         reserve(seen, training)
         reserve(seen, development)
-    held = set()
     for spec in additions:
         if spec["split"] != "train" or spec["character"] != character:
             raise ValueError("Incorrect additional training stream")
+        group = seeds(spec)
+        reserve(seen, group)
+        held.update(s & (EVAL_BIT - 1) for s in group)
+    for spec in extensions:
+        if spec["split"] != "dev" or spec["character"] != character:
+            raise ValueError("Incorrect additional development stream")
         group = seeds(spec)
         reserve(seen, group)
         held.update(s & (EVAL_BIT - 1) for s in group)
@@ -107,9 +135,7 @@ def check_splits(character, training, development, plans, *, historical=True, ad
             reserve(seen, group)
             held.update(s & (EVAL_BIT - 1) for s in group)
     if historical:
-        for master, size in RESERVED.items():
-            if any(int(eval_seed(master, i)) & (EVAL_BIT - 1) in held for i in range(size)):
-                raise ValueError("Overlap with reserved evaluation")
+        check_reserved(held)
 
 
 @torch.inference_mode()
@@ -118,7 +144,11 @@ def ironclad(spec, group, start):
     heart._init(battles.TEACHER, MODELS["ironclad"], "ironclad")
     for i, seed in enumerate(group, start):
         run = heart._run(
-            int(spec["master"]), i, "ironclad", lambda game: heart.for_game(game, "survival")
+            int(spec["master"]),
+            i,
+            "ironclad",
+            lambda game: heart.for_game(game, "survival"),
+            training=spec["split"] == "train",
         )
         if seed != run["game_seed"]:
             raise ValueError("Ironclad stream changed")
@@ -136,10 +166,46 @@ def ironclad(spec, group, start):
         yield row
 
 
-def stage(folder, spec, device):
+def generate_block(job):
+    spec, device, start, group = job
+    begin = time.perf_counter()
+    character = spec["character"]
+    if "training_route" in spec:
+        rows = routes.collect(spec, group, start)
+    elif character == "ironclad":
+        rows = ironclad(spec, group, start)
+    else:
+        rows = generate(
+            spec, device, group, start, character=character, model_path=MODELS[character]
+        )
+    rows = sorted(rows, key=lambda r: r["index"])
+    if [r["index"] for r in rows] != list(range(start, start + len(group))):
+        raise ValueError("Incomplete Neow block")
+    return start, rows, time.perf_counter() - begin
+
+
+def produce(jobs, pool):
+    if pool is None:
+        yield from map(generate_block, jobs)
+        return
+    # Each CPU worker retains the planned block shape and thread count.
+    # Save finished blocks immediately even when an earlier game takes longer.
+    pending = [pool.submit(generate_block, job) for job in jobs]
+    try:
+        for future in as_completed(pending):
+            yield future.result()
+    finally:
+        for future in pending:
+            future.cancel()
+
+
+def stage(folder, spec, device, *, pool=None):
     """Save complete unselected batches without opening them for comparison."""
-    if spec["character"] == "ironclad":
+    if spec["character"] == "ironclad" or "training_route" in spec:
         device = "cpu"
+    else:
+        # GPU batches have a fixed shape and must not share a device across workers.
+        pool = None
     if (folder / "runs.jsonl.gz").exists() and not (folder / "plan.json").is_file():
         raise ValueError("Unbound panel data")
     commit(folder / "plan.json", {**spec, "device": device})
@@ -150,37 +216,33 @@ def stage(folder, spec, device):
     cache.mkdir(parents=True, exist_ok=True)
     if not destination.exists():
         torch.set_num_threads(1)
-        paths = []
-        elapsed = read(timing)["seconds"] if timing.exists() else 0
+        paths = {}
+        jobs = []
+        previous = read(timing) if timing.exists() else {"seconds": 0}
         for start in range(0, spec["n"], spec["block"]):
             path = cache / f"{start:06d}.jsonl.gz"
-            group = game_seeds[start : start + spec["block"]]
+            paths[start] = path
             if not path.exists():
-                begin = time.perf_counter()
-                character = spec["character"]
-                rows = (
-                    ironclad(spec, group, start)
-                    if character == "ironclad"
-                    else generate(
-                        spec,
-                        device,
-                        group,
-                        start,
-                        character=character,
-                        model_path=MODELS[character],
-                    )
-                )
-                save(sorted(rows, key=lambda r: r["index"]), path)
-                elapsed += time.perf_counter() - begin
-                write(timing, {"seconds": elapsed})
-                print(spec["split"], start + len(group), "/", spec["n"], flush=True)
-            paths.append(path)
-        save((r for path in paths for r in read_rows(path)), destination)
+                jobs.append((spec, device, start, game_seeds[start : start + spec["block"]]))
+        completed = spec["n"] - sum(len(job[-1]) for job in jobs)
+        worker_seconds = previous.get("worker_seconds", previous["seconds"])
+        begin = time.perf_counter()
+        for start, rows, cost in produce(jobs, pool):
+            save(rows, paths[start])
+            worker_seconds += cost
+            elapsed = previous["seconds"] + (time.perf_counter() - begin)
+            totals = {"seconds": elapsed}
+            if spec["character"] == "ironclad" or "training_route" in spec:
+                totals["worker_seconds"] = worker_seconds
+            write(timing, totals)
+            completed += len(rows)
+            print(spec["split"], completed, "/", spec["n"], flush=True)
+        save((r for path in paths.values() for r in read_rows(path)), destination)
 
 
-def collect(folder, spec, device):
+def collect(folder, spec, device, *, pool=None):
     """Resume by complete batches with the same seeds, model, batch shape and device."""
-    stage(folder, spec, device)
+    stage(folder, spec, device, pool=pool)
     cases, stats = inspect(folder, spec)
     commit(folder / "cohort.json", stats)
     return cases, stats
@@ -189,25 +251,50 @@ def collect(folder, spec, device):
 def inspect(folder, spec):
     """Audit a saved panel without generating any missing starts."""
     bound = read(folder / "plan.json")
+    routes.validate(bound)
     if bound != {**spec, "device": bound["device"]}:
         raise ValueError("Different generation settings")
     destination = folder / "runs.jsonl.gz"
     cases = list(entrances(destination, seeds(spec), 0))
     levels = Counter()
     calls = 0
+    route = "training_route" in spec
+    forecasts = samples = simulated = 0
     for row in read_rows(destination):
         levels[row["floor"]] += 1
         calls += row["steps"]
+        if route:
+            boundary = row["index"] % spec["block"] == 0
+            if (
+                boundary != ("block_simulated_steps" in row)
+                or row.get("block_simulated_steps", 0) < 0
+                or not 0 <= row["forecasts"] <= row["samples"]
+            ):
+                raise ValueError("Incomplete training route costs")
+            forecasts += row["forecasts"]
+            samples += row["samples"]
+            simulated += row.get("block_simulated_steps", 0)
+    if simulated < samples:
+        raise ValueError("Missing training route decisions")
     if sum(levels.values()) != spec["n"]:
         raise ValueError("Incomplete panel")
+    timing = read(folder / "elapsed.json")
     stats = {
         "n": spec["n"],
         "calls": calls,
-        "seconds": read(folder / "elapsed.json")["seconds"],
+        "seconds": timing["seconds"],
+        **({"worker_seconds": timing["worker_seconds"]} if "worker_seconds" in timing else {}),
         "reached": {
             str(k): sum(v for floor, v in levels.items() if floor >= k)
             for k in (17, 34, 50, 51, 55, 56)
         },
         "sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
     }
+    if route:
+        stats.update(
+            training_route=spec["training_route"],
+            forecasts=forecasts,
+            forecast_samples=samples,
+            simulated_steps=simulated,
+        )
     return cases, stats

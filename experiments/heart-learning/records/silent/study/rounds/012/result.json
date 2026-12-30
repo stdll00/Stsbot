@@ -1,0 +1,95 @@
+{
+  "actions": "610a8c8797524f586f27b7a039187f5b3437821b3727715744bcfa88272bb514",
+  "dev": {
+    "boss_hp_change": -14.0,
+    "candidate": {
+      "calls": 140,
+      "fallback": 0,
+      "inference_seconds": 9.142548,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 1,
+        "opening": 2
+      },
+      "nodes": 217917,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 2
+    },
+    "common_turn4": 1,
+    "entrances": 4,
+    "gained": 0,
+    "incumbent": {
+      "calls": 137,
+      "fallback": 0,
+      "inference_seconds": 1.034979,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -20.0,
+    "starts": null
+  },
+  "development": "fb7b9221503b4ddaf82b00e39c2146eebec94e2e0bb9bd40dd18cc6004547527",
+  "development_seconds": 9.509091,
+  "discoveries": 0,
+  "ending_pairs": 4,
+  "endings": "1450f0049d9459d14e822685249e55ea1e5713c42628cbf3dc5f1338484b8bcc",
+  "fit_seconds": 0.009772,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "85a2881b4a0a24e41949b260afd8ff5ea4abeb8fb427782a11585b755c93448e",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "endings": true,
+    "evidence": {
+      "deaths_through_turn_6": 3,
+      "total_losses": 4
+    },
+    "focus": null,
+    "parent": 7,
+    "penalty": 1.0,
+    "question": "Do last decisions on losing turns complement the turn-start labels?",
+    "search": {
+      "advice": 32.0,
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.65,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": []
+  },
+  "reason": "no additional Heart kills",
+  "round": 12,
+  "search_seconds": 0.487145,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "actions": {
+      "features": 38,
+      "fights": 3,
+      "initial_loss": 1.462809,
+      "loss": 1.35321,
+      "pairs": 5
+    },
+    "features": 53,
+    "fights": 3,
+    "initial_loss": 1.556631,
+    "loss": 1.497911,
+    "pair_accuracy": 0.916667,
+    "pairs": 22
+  }
+}

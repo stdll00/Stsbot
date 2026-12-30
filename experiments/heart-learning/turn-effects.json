@@ -1,0 +1,310 @@
+{
+  "character": "watcher",
+  "elapsed_seconds": 27.057484,
+  "fights": 282,
+  "folds": 5,
+  "measures": [
+    {
+      "accuracy": 0.779584,
+      "basis": "pooled",
+      "folds": [
+        {
+          "accuracy": 0.793873,
+          "fights": 57,
+          "loss": 0.416538
+        },
+        {
+          "accuracy": 0.806637,
+          "fights": 57,
+          "loss": 0.414531
+        },
+        {
+          "accuracy": 0.742844,
+          "fights": 56,
+          "loss": 0.517877
+        },
+        {
+          "accuracy": 0.761995,
+          "fights": 56,
+          "loss": 0.489152
+        },
+        {
+          "accuracy": 0.79183,
+          "fights": 56,
+          "loss": 0.43819
+        }
+      ],
+      "loss": 0.454976,
+      "slope_scale": 0.0
+    },
+    {
+      "accuracy": 0.783737,
+      "basis": "beat",
+      "folds": [
+        {
+          "accuracy": 0.801998,
+          "fights": 57,
+          "loss": 0.412844
+        },
+        {
+          "accuracy": 0.807155,
+          "fights": 57,
+          "loss": 0.414239
+        },
+        {
+          "accuracy": 0.752509,
+          "fights": 56,
+          "loss": 0.515227
+        },
+        {
+          "accuracy": 0.76264,
+          "fights": 56,
+          "loss": 0.4843
+        },
+        {
+          "accuracy": 0.793637,
+          "fights": 56,
+          "loss": 0.435784
+        }
+      ],
+      "loss": 0.452203,
+      "slope_scale": 0.3
+    },
+    {
+      "accuracy": 0.785818,
+      "basis": "early",
+      "folds": [
+        {
+          "accuracy": 0.817531,
+          "fights": 57,
+          "loss": 0.400015
+        },
+        {
+          "accuracy": 0.809295,
+          "fights": 57,
+          "loss": 0.41498
+        },
+        {
+          "accuracy": 0.754331,
+          "fights": 56,
+          "loss": 0.49832
+        },
+        {
+          "accuracy": 0.745555,
+          "fights": 56,
+          "loss": 0.484754
+        },
+        {
+          "accuracy": 0.80139,
+          "fights": 56,
+          "loss": 0.434001
+        }
+      ],
+      "loss": 0.446138,
+      "slope_scale": 0.3
+    },
+    {
+      "accuracy": 0.786134,
+      "basis": "linear",
+      "folds": [
+        {
+          "accuracy": 0.807673,
+          "fights": 57,
+          "loss": 0.405839
+        },
+        {
+          "accuracy": 0.815677,
+          "fights": 57,
+          "loss": 0.408754
+        },
+        {
+          "accuracy": 0.75255,
+          "fights": 56,
+          "loss": 0.508073
+        },
+        {
+          "accuracy": 0.755935,
+          "fights": 56,
+          "loss": 0.48692
+        },
+        {
+          "accuracy": 0.797922,
+          "fights": 56,
+          "loss": 0.43363
+        }
+      ],
+      "loss": 0.44835,
+      "slope_scale": 0.3
+    },
+    {
+      "accuracy": 0.784467,
+      "basis": "three",
+      "folds": [
+        {
+          "accuracy": 0.809311,
+          "fights": 57,
+          "loss": 0.403522
+        },
+        {
+          "accuracy": 0.813063,
+          "fights": 57,
+          "loss": 0.412525
+        },
+        {
+          "accuracy": 0.750104,
+          "fights": 56,
+          "loss": 0.503139
+        },
+        {
+          "accuracy": 0.752476,
+          "fights": 56,
+          "loss": 0.484792
+        },
+        {
+          "accuracy": 0.796426,
+          "fights": 56,
+          "loss": 0.434491
+        }
+      ],
+      "loss": 0.447412,
+      "slope_scale": 0.3
+    },
+    {
+      "accuracy": 0.783552,
+      "basis": "beat",
+      "folds": [
+        {
+          "accuracy": 0.802197,
+          "fights": 57,
+          "loss": 0.411284
+        },
+        {
+          "accuracy": 0.803192,
+          "fights": 57,
+          "loss": 0.418286
+        },
+        {
+          "accuracy": 0.753825,
+          "fights": 56,
+          "loss": 0.517413
+        },
+        {
+          "accuracy": 0.766277,
+          "fights": 56,
+          "loss": 0.482495
+        },
+        {
+          "accuracy": 0.791585,
+          "fights": 56,
+          "loss": 0.43872
+        }
+      ],
+      "loss": 0.453364,
+      "slope_scale": 1.0
+    },
+    {
+      "accuracy": 0.783996,
+      "basis": "early",
+      "folds": [
+        {
+          "accuracy": 0.813862,
+          "fights": 57,
+          "loss": 0.397001
+        },
+        {
+          "accuracy": 0.799001,
+          "fights": 57,
+          "loss": 0.42407
+        },
+        {
+          "accuracy": 0.760876,
+          "fights": 56,
+          "loss": 0.494386
+        },
+        {
+          "accuracy": 0.742222,
+          "fights": 56,
+          "loss": 0.486289
+        },
+        {
+          "accuracy": 0.803217,
+          "fights": 56,
+          "loss": 0.437594
+        }
+      ],
+      "loss": 0.447603,
+      "slope_scale": 1.0
+    },
+    {
+      "accuracy": 0.783903,
+      "basis": "linear",
+      "folds": [
+        {
+          "accuracy": 0.817006,
+          "fights": 57,
+          "loss": 0.395377
+        },
+        {
+          "accuracy": 0.812919,
+          "fights": 57,
+          "loss": 0.41011
+        },
+        {
+          "accuracy": 0.754266,
+          "fights": 56,
+          "loss": 0.49745
+        },
+        {
+          "accuracy": 0.739185,
+          "fights": 56,
+          "loss": 0.490304
+        },
+        {
+          "accuracy": 0.79503,
+          "fights": 56,
+          "loss": 0.433398
+        }
+      ],
+      "loss": 0.445026,
+      "slope_scale": 1.0
+    },
+    {
+      "accuracy": 0.785135,
+      "basis": "three",
+      "folds": [
+        {
+          "accuracy": 0.816697,
+          "fights": 57,
+          "loss": 0.395494
+        },
+        {
+          "accuracy": 0.802413,
+          "fights": 57,
+          "loss": 0.420886
+        },
+        {
+          "accuracy": 0.762861,
+          "fights": 56,
+          "loss": 0.495343
+        },
+        {
+          "accuracy": 0.742345,
+          "fights": 56,
+          "loss": 0.487457
+        },
+        {
+          "accuracy": 0.800485,
+          "fights": 56,
+          "loss": 0.437885
+        }
+      ],
+      "loss": 0.447135,
+      "slope_scale": 1.0
+    }
+  ],
+  "ordered_nonempty_rows": "96aa23c2608cf0c8091f8fd81f67974f97c3949b1ed743242ad72a02fdd19d3c",
+  "pairs": 6286,
+  "penalty": 0.1,
+  "split": "train",
+  "through_round": 18
+}

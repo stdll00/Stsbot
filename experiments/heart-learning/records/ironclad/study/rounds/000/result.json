@@ -1,0 +1,78 @@
+{
+  "dev": {
+    "boss_hp_change": -69.49586776859505,
+    "candidate": {
+      "calls": 8488,
+      "fallback": 22,
+      "inference_seconds": 1357.052763,
+      "kills": 78,
+      "losses": {
+        "finish": 31,
+        "middle": 12
+      },
+      "nodes": 29868763,
+      "overflow_calls": 22,
+      "per_entrance": 0.6446280991735537,
+      "per_start": null,
+      "turn4": 121
+    },
+    "common_turn4": 121,
+    "entrances": 121,
+    "gained": 1,
+    "incumbent": {
+      "calls": 8444,
+      "fallback": 0,
+      "inference_seconds": 278.06974,
+      "kills": 120,
+      "losses": {
+        "finish": 1
+      },
+      "nodes": 0,
+      "overflow_calls": 6,
+      "per_entrance": 0.9917355371900827,
+      "per_start": null,
+      "turn4": 121
+    },
+    "lost": 43,
+    "net": -42,
+    "p": 5.115907697472721e-12,
+    "player_hp_change": -0.8429752066115702,
+    "starts": null
+  },
+  "development": "742d6281e028212de6333bb7106cf5e7dfbb6e04fb0b48eb347fba8f2f1a8e45",
+  "development_seconds": 1365.310446,
+  "discoveries": 0,
+  "fit_seconds": 7.325159,
+  "incremental_kills": -42,
+  "labels": 139,
+  "model": "3c04a23912753a5980cb05ec9073b1f333873d27666f36c617e16202211cf399",
+  "new_pairs": 676,
+  "offline_nodes": 0,
+  "proposal": {
+    "focus": null,
+    "penalty": 1.0,
+    "question": "Can recorded wins improve the ranking of public combat states?",
+    "search": {
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": []
+  },
+  "reason": "regressions offset recovered wins",
+  "round": 0,
+  "search_seconds": 22.042768,
+  "single_changes": 0,
+  "teacher": "03a4b6f64e80fd97a0ce01bb20ca560418a90170a38352e5f27cc6e0e4446e65",
+  "training": {
+    "features": 166,
+    "fights": 116,
+    "initial_loss": 80.588784,
+    "loss": 48.491189,
+    "pair_accuracy": 0.856257,
+    "pairs": 676
+  }
+}

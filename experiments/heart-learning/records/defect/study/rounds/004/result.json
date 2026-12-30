@@ -1,0 +1,93 @@
+{
+  "actions": "0f17c0f062e142410c90343440f3f1f095acaa00603a43a536e79efd8135a914",
+  "dev": {
+    "boss_hp_change": -9.25,
+    "candidate": {
+      "calls": 269,
+      "fallback": 0,
+      "inference_seconds": 30.696217,
+      "kills": 1,
+      "losses": {
+        "finish": 2,
+        "middle": 1,
+        "opening": 8
+      },
+      "nodes": 595857,
+      "per_entrance": 0.08333333333333333,
+      "per_start": null,
+      "turn4": 4
+    },
+    "common_turn4": 4,
+    "entrances": 12,
+    "gained": 1,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 1,
+    "p": 1.0,
+    "player_hp_change": -2.75,
+    "starts": null
+  },
+  "development": "5a3a178678baae12ac3c47412b1574fc396c7bc2ec8fbb635e264689a6e7f54a",
+  "development_seconds": 0.005456,
+  "discoveries": 0,
+  "double_changes": 0,
+  "fit_seconds": 0.0,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "8191b954d78a112eccd6b9f59e04547c52c8f7d789d61f1e9578c034559aeade",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "extended_losses": {
+        "15955821350016873072": 5,
+        "2042145434196162062": 10
+      }
+    },
+    "focus": null,
+    "follow_round": 3,
+    "parent": 3,
+    "penalty": 1.0,
+    "question": "Can another change convert the longer baseline continuations into kills?",
+    "search": {
+      "advice": 24.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "spread": true,
+      "width": 18
+    },
+    "seeds": [
+      "2042145434196162062",
+      "15955821350016873072"
+    ],
+    "substitution_limit": 96
+  },
+  "reason": "development gain only",
+  "reused_from": 3,
+  "round": 4,
+  "search_seconds": 13.115763,
+  "single_changes": 0,
+  "substitutions": 192,
+  "teacher": "47b9467f1b36b8d7d12286b0f1342a006f32f02337dfc868851842965372ee4d",
+  "training": {
+    "pairs": 0,
+    "unchanged": true
+  }
+}

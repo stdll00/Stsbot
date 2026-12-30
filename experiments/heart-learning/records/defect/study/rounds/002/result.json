@@ -1,0 +1,94 @@
+{
+  "dev": {
+    "boss_hp_change": -17.0,
+    "candidate": {
+      "calls": 269,
+      "fallback": 0,
+      "inference_seconds": 36.996268,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 4,
+        "opening": 7
+      },
+      "nodes": 659511,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 5
+    },
+    "common_turn4": 4,
+    "entrances": 12,
+    "gained": 0,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -7.5,
+    "starts": null
+  },
+  "development": "265473bc761c6a53e98dc3f8c1a41a302f11c0632897913146adbf5f9df0bddc",
+  "development_seconds": 37.873777,
+  "discoveries": 0,
+  "fit_seconds": 2.614228,
+  "incremental_kills": -1,
+  "labels": 0,
+  "model": "205b87fcc0ac04068f41949d3c1e6f6403e02eddfced2a1930cd1f75a41af554",
+  "new_pairs": 0,
+  "offline_nodes": 88531,
+  "proposal": {
+    "back": 2,
+    "focus": "opening",
+    "parent": 0,
+    "penalty": 3.0,
+    "priorities": {
+      "opening": 1.384615
+    },
+    "question": "Will more public shuffles avoid early lethal lines?",
+    "search": {
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.25,
+      "samples": 5,
+      "width": 12
+    },
+    "seeds": [
+      "5331517107913413382",
+      "6661653004433862669",
+      "5049883975010128484",
+      "16777942930864700391",
+      "7796351200141048518",
+      "2119505613968114203",
+      "2602093136901361418",
+      "8257787913530938865"
+    ],
+    "width": 72
+  },
+  "reason": "no additional Heart kills",
+  "round": 2,
+  "search_seconds": 22.800494,
+  "single_changes": 0,
+  "teacher": "3d87d2d089d33dc261e763009808ada2bdc3b8787676525a9b86e868ea59e61c",
+  "training": {
+    "features": 19,
+    "fights": 2,
+    "initial_loss": 1.673044,
+    "loss": 1.669702,
+    "pair_accuracy": 0.677419,
+    "pairs": 6
+  }
+}

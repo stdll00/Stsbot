@@ -10,16 +10,38 @@ RECORDS = Path("experiments/heart-learning/records")
 PANEL_FILES = ("plan.json", "runs.jsonl.gz", "cohort.json", "elapsed.json")
 
 
+def progress(root):
+    """Count completed trials independently of whether a release was decided."""
+    registry = root / "registry.json"
+    state = (
+        read(registry)
+        if registry.is_file()
+        else {
+            "character": read(root / "study/experiment.json")["character"],
+            "cycle": 0,
+            "round": None,
+            "completed_rounds": 0,
+        }
+    )
+    through = 0
+    while (root / f"study/rounds/{through:03d}/result.json").is_file():
+        through += 1
+    if through < max(1, state["completed_rounds"]):
+        raise ValueError("Missing development experiments")
+    return state, through
+
+
 def evidence(root):
     """Allow list. Leave worker caches, partial runs and unrelated files behind."""
-    registry = read(root / "registry.json")
-    yield root / "campaign.json"
+    registry, through = progress(root)
+    if registry["cycle"] or (root / "campaign.json").is_file():
+        yield root / "campaign.json"
     yield root / "study" / "experiment.json"
     if registry["character"] != "watcher":
         for split in ("train", "dev"):
             for name in (*PANEL_FILES, "reference.jsonl.gz"):
                 yield root / split / name
-    for index in range(registry["completed_rounds"]):
+    for index in range(through):
         folder = root / "study" / "rounds" / f"{index:03d}"
         for name in (
             "proposal.json",
@@ -30,19 +52,36 @@ def evidence(root):
             "result.json",
         ):
             yield folder / name
-        if "actions" in read(folder / "result.json"):
+        result = read(folder / "result.json")
+        if "actions" in result:
             yield folder / "actions.jsonl.gz"
-        if "supply" in read(folder / "proposal.json"):
-            for name in (*PANEL_FILES, "reference.jsonl.gz"):
-                yield folder / "supply" / name
-    for attempt in range(1, registry["cycle"] + 1):
+        if "endings" in result:
+            yield folder / "endings.jsonl.gz"
+        if "choices" in result:
+            yield folder / "choices.jsonl.gz"
+        proposal = read(folder / "proposal.json")
+        for key, subfolder in (("supply", "supply"), ("extend_dev", "extra-dev")):
+            if key in proposal:
+                for name in (*PANEL_FILES, "reference.jsonl.gz"):
+                    yield folder / subfolder / name
+    completed = registry["cycle"]
+    pending = (root / f"cycles/{completed + 1:03d}/selection.json").is_file()
+    for attempt in range(1, completed + int(pending) + 1):
         folder = root / "cycles" / f"{attempt:03d}"
         yield folder / "selection.json"
-        yield folder / "decision.json"
-        decision = read(folder / "decision.json")
+        decision = None
+        if attempt <= completed:
+            yield folder / "decision.json"
+            decision = read(folder / "decision.json")
+        if (folder / "interventions/retention.jsonl.gz").exists():
+            yield folder / "interventions/binding.json"
+            yield folder / "interventions/retention.jsonl.gz"
         for split in ("development", "validation", "final"):
             if split != "development":
-                if decision[split] == digest(None):
+                # Staging a prefix never counts as measuring a panel.
+                if decision is None and not (folder / split / "report.json").is_file():
+                    continue
+                if decision is not None and decision[split] == digest(None):
                     continue
                 cohort = (root if attempt == 1 else folder) / split
                 for name in PANEL_FILES:
@@ -53,7 +92,8 @@ def evidence(root):
             if (control / "report.json").is_file():
                 for name in ("control.json", "predictions.jsonl.gz", "report.json", "time.json"):
                     yield control / name
-    yield root / "registry.json"
+    if completed:
+        yield root / "registry.json"
 
 
 def fingerprint(path):
@@ -94,10 +134,12 @@ def transfer(source, destination, files):
 
 
 def export(root, character):
-    if read(root / "registry.json")["character"] != character:
+    if progress(root)[0]["character"] != character:
         raise ValueError("Wrong character for this record")
     files = manifest(root)
     destination = RECORDS / character
+    if (destination / "manifest.json").exists() and not check(destination).keys() <= files.keys():
+        raise ValueError("Cannot drop published evidence")
     transfer(root, destination, files)
     if manifest(destination) != files:
         raise ValueError("Incomplete published record")
@@ -120,9 +162,8 @@ def restore(root, character):
     files = check(published)
     if (root / "registry.json").exists():
         local = read(root / "registry.json")
-        shared = read(published / "registry.json")
         if local["character"] != character:
             raise ValueError("Wrong local registry")
-        if local["cycle"] > shared["cycle"]:
+        if "registry.json" in files and local["cycle"] > read(published / "registry.json")["cycle"]:
             files.pop("registry.json")
     transfer(published, root, files)

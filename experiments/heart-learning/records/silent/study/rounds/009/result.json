@@ -1,0 +1,102 @@
+{
+  "actions": "8b40895af6342e4ffd8c6da97e4c6682bfcc287a48674aaa978625805b24175b",
+  "choice_seconds": 0.278018,
+  "choice_stats": {
+    "candidate": {
+      "nodes": 557,
+      "preferred_alternative": 2,
+      "took_alternative": 1
+    },
+    "examples": 2,
+    "parent": {
+      "nodes": 557,
+      "preferred_alternative": 2,
+      "took_alternative": 1
+    }
+  },
+  "choices": "fa89588df98bfbf81b7555bbb23f7d8d273ba6df16ef60e6c3f67d180d663ec4",
+  "dev": {
+    "boss_hp_change": -14.0,
+    "candidate": {
+      "calls": 110,
+      "fallback": 0,
+      "inference_seconds": 9.569782,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 193313,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "common_turn4": 1,
+    "entrances": 4,
+    "gained": 0,
+    "incumbent": {
+      "calls": 137,
+      "fallback": 0,
+      "inference_seconds": 1.034979,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -20.0,
+    "starts": null
+  },
+  "development": "760e1f446a963e86e75c0adb36ca1cd2557e6e68708e195af81e04eccba5a22c",
+  "development_seconds": 0.004393,
+  "discoveries": 0,
+  "fit_seconds": 0.0,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "379abc02d3f5156cb7dc33c11b32069c0c91971778bc45044fe5a62e48d0fc21",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "earlier_sweeps": 4,
+      "paired_fights": 1
+    },
+    "focus": null,
+    "fresh_sweep": true,
+    "parent": 7,
+    "penalty": 1.0,
+    "question": "Do untested late substitutions add wins after a training refill?",
+    "search": {
+      "advice": 32.0,
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.65,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "4269025551792080405",
+      "332020238992209731"
+    ],
+    "substitution_limit": 96
+  },
+  "reason": "no additional Heart kills",
+  "reused_from": 7,
+  "round": 9,
+  "search_seconds": 16.273539,
+  "single_changes": 0,
+  "substitutions": 189,
+  "teacher": "c69c4d66d4aacde56ceca6de881a8ff4eded1b695c3942c718bbf6752c519816",
+  "training": {
+    "pairs": 0,
+    "unchanged": true
+  }
+}

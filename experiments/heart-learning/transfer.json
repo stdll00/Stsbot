@@ -1,0 +1,260 @@
+{
+  "defect": {
+    "starts": {
+      "average": {
+        "accuracy": 0.75,
+        "fights": [
+          {
+            "accuracy": 0.5,
+            "loss": 0.696862,
+            "pairs": 2,
+            "seed": "11492640950145892016"
+          },
+          {
+            "accuracy": 1.0,
+            "loss": 0.020108,
+            "pairs": 4,
+            "seed": "15955821350016873072"
+          }
+        ],
+        "loss": 0.358485
+      },
+      "ironclad": {
+        "accuracy": 0.75,
+        "fights": [
+          {
+            "accuracy": 0.5,
+            "loss": 0.69716,
+            "pairs": 2,
+            "seed": "11492640950145892016"
+          },
+          {
+            "accuracy": 1.0,
+            "loss": 0.028244,
+            "pairs": 4,
+            "seed": "15955821350016873072"
+          }
+        ],
+        "loss": 0.362702
+      },
+      "prior": {
+        "accuracy": 0.75,
+        "fights": [
+          {
+            "accuracy": 0.5,
+            "loss": 0.693444,
+            "pairs": 2,
+            "seed": "11492640950145892016"
+          },
+          {
+            "accuracy": 1.0,
+            "loss": 0.022108,
+            "pairs": 4,
+            "seed": "15955821350016873072"
+          }
+        ],
+        "loss": 0.357776
+      },
+      "watcher": {
+        "accuracy": 0.75,
+        "fights": [
+          {
+            "accuracy": 0.5,
+            "loss": 0.696659,
+            "pairs": 2,
+            "seed": "11492640950145892016"
+          },
+          {
+            "accuracy": 1.0,
+            "loss": 0.014858,
+            "pairs": 4,
+            "seed": "15955821350016873072"
+          }
+        ],
+        "loss": 0.355759
+      }
+    },
+    "teachers": "ce4b6ce97ca52b5fc1a2a940e75dd2abcb2b12bace139f2d5649ee410efab41a",
+    "through": 5
+  },
+  "silent": {
+    "combined": {
+      "average": {
+        "accuracy": 0.433333,
+        "fights": [
+          {
+            "accuracy": 0.5,
+            "loss": 0.620242,
+            "pairs": 16,
+            "seed": "15079199602894467684"
+          },
+          {
+            "accuracy": 0.8,
+            "loss": 0.473109,
+            "pairs": 5,
+            "seed": "332020238992209731"
+          },
+          {
+            "accuracy": 0.0,
+            "loss": 0.807993,
+            "pairs": 1,
+            "seed": "6752378924713799109"
+          }
+        ],
+        "loss": 0.633781
+      },
+      "ironclad": {
+        "accuracy": 0.4125,
+        "fights": [
+          {
+            "accuracy": 0.4375,
+            "loss": 0.600805,
+            "pairs": 16,
+            "seed": "15079199602894467684"
+          },
+          {
+            "accuracy": 0.8,
+            "loss": 0.481576,
+            "pairs": 5,
+            "seed": "332020238992209731"
+          },
+          {
+            "accuracy": 0.0,
+            "loss": 0.806987,
+            "pairs": 1,
+            "seed": "6752378924713799109"
+          }
+        ],
+        "loss": 0.629789
+      },
+      "prior": {
+        "accuracy": 0.85,
+        "fights": [
+          {
+            "accuracy": 0.75,
+            "loss": 0.467062,
+            "pairs": 16,
+            "seed": "15079199602894467684"
+          },
+          {
+            "accuracy": 0.8,
+            "loss": 0.417918,
+            "pairs": 5,
+            "seed": "332020238992209731"
+          },
+          {
+            "accuracy": 1.0,
+            "loss": 0.67826,
+            "pairs": 1,
+            "seed": "6752378924713799109"
+          }
+        ],
+        "loss": 0.52108
+      },
+      "watcher": {
+        "accuracy": 0.454167,
+        "fights": [
+          {
+            "accuracy": 0.5625,
+            "loss": 0.649514,
+            "pairs": 16,
+            "seed": "15079199602894467684"
+          },
+          {
+            "accuracy": 0.8,
+            "loss": 0.466127,
+            "pairs": 5,
+            "seed": "332020238992209731"
+          },
+          {
+            "accuracy": 0.0,
+            "loss": 0.808999,
+            "pairs": 1,
+            "seed": "6752378924713799109"
+          }
+        ],
+        "loss": 0.641547
+      }
+    },
+    "starts": {
+      "average": {
+        "accuracy": 0.660714,
+        "fights": [
+          {
+            "accuracy": 0.571429,
+            "loss": 0.556607,
+            "pairs": 14,
+            "seed": "15079199602894467684"
+          },
+          {
+            "accuracy": 0.75,
+            "loss": 0.521702,
+            "pairs": 4,
+            "seed": "332020238992209731"
+          }
+        ],
+        "loss": 0.539154
+      },
+      "ironclad": {
+        "accuracy": 0.625,
+        "fights": [
+          {
+            "accuracy": 0.5,
+            "loss": 0.559083,
+            "pairs": 14,
+            "seed": "15079199602894467684"
+          },
+          {
+            "accuracy": 0.75,
+            "loss": 0.527258,
+            "pairs": 4,
+            "seed": "332020238992209731"
+          }
+        ],
+        "loss": 0.543171
+      },
+      "prior": {
+        "accuracy": 0.767857,
+        "fights": [
+          {
+            "accuracy": 0.785714,
+            "loss": 0.429889,
+            "pairs": 14,
+            "seed": "15079199602894467684"
+          },
+          {
+            "accuracy": 0.75,
+            "loss": 0.469765,
+            "pairs": 4,
+            "seed": "332020238992209731"
+          }
+        ],
+        "loss": 0.449827
+      },
+      "watcher": {
+        "accuracy": 0.696429,
+        "fights": [
+          {
+            "accuracy": 0.642857,
+            "loss": 0.562959,
+            "pairs": 14,
+            "seed": "15079199602894467684"
+          },
+          {
+            "accuracy": 0.75,
+            "loss": 0.517706,
+            "pairs": 4,
+            "seed": "332020238992209731"
+          }
+        ],
+        "loss": 0.540332
+      }
+    },
+    "teachers": "153efd952fe463928fc9b96d4c4d9caa5aa034fd60ce90468700f50070e53b36",
+    "through": 13
+  },
+  "source_models": {
+    "ironclad": "3c04a23912753a5980cb05ec9073b1f333873d27666f36c617e16202211cf399",
+    "watcher": "fd03dc5d3ff742c92a2fd519df0ca3ed0bd3c103fc43f1bc16cda46980b73929"
+  }
+}

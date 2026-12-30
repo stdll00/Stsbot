@@ -1,0 +1,23 @@
+{
+  "additional_fights": 1,
+  "additional_nodes": 288982,
+  "against_round": null,
+  "boss_hp_change": -20.0,
+  "common_turn4": 1,
+  "extra_nodes_per_kill": null,
+  "gained": 0,
+  "loss_change": {
+    "finish": 0,
+    "middle": 1,
+    "opening": -1
+  },
+  "lost": 0,
+  "net": 0,
+  "new_state_pairs": 0,
+  "outcome": "no additional Heart kills",
+  "player_hp_change": -21.0,
+  "question": "Does planning through the next attack cycle close late fights?",
+  "round": 8,
+  "single_changes": 0,
+  "turn4_change": 1
+}

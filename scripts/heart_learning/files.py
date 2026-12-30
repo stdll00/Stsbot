@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+from time import perf_counter
 
 
 def serialize(value):
@@ -36,3 +37,24 @@ def read(path: Path):
         with gzip.open(path, "rt", encoding="utf8") as f:
             return [json.loads(line) for line in f]
     return json.loads(path.read_text(encoding="utf8"))
+
+
+class Elapsed:
+    """Wall time through the last durable block. Exclude downtime between runs."""
+
+    def __init__(self, path):
+        self.path = path
+        prior = read(path) if path.exists() else {}
+        self.previous = prior.get("seconds", 0)
+        self.done = prior.get("done", False)
+        self.started = perf_counter()
+
+    def checkpoint(self, *, done=False):
+        if self.done:
+            return self.previous
+        seconds = round(self.previous + (perf_counter() - self.started), 6)
+        write(self.path, {"seconds": seconds, "done": done})
+        if done:
+            self.previous = seconds
+            self.done = True
+        return seconds

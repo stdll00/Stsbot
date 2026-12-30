@@ -1,0 +1,91 @@
+{
+  "actions": "98aafafa79506eff83dbde77bdda70789cf129c71bcbcb6d7374fd7bf966759e",
+  "dev": {
+    "boss_hp_change": -5.0,
+    "candidate": {
+      "calls": 117,
+      "fallback": 0,
+      "inference_seconds": 10.447145,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 262072,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "common_turn4": 1,
+    "entrances": 4,
+    "gained": 0,
+    "incumbent": {
+      "calls": 137,
+      "fallback": 0,
+      "inference_seconds": 1.034979,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 1
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -6.0,
+    "starts": null
+  },
+  "development": "702eee92039a73f6d8eac2ee7b13b3e2892f92bfd27ce23910d034ed7dd3640d",
+  "development_seconds": 0.003708,
+  "discoveries": 0,
+  "double_changes": 0,
+  "fit_seconds": 0.0,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "d319792ea9a74013fa16927d28977df82b1950a63978d65e8ab4cda9689abf99",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "extended_losses": {
+        "2159101769208316607": 31,
+        "68288381289656453": 4
+      }
+    },
+    "focus": null,
+    "follow_round": 3,
+    "parent": 3,
+    "penalty": 1.0,
+    "question": "Can another change convert the longer baseline continuations into kills?",
+    "search": {
+      "advice": 24.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "spread": true,
+      "width": 18
+    },
+    "seeds": [
+      "2159101769208316607",
+      "68288381289656453"
+    ],
+    "substitution_limit": 96
+  },
+  "reason": "no additional Heart kills",
+  "reused_from": 3,
+  "round": 4,
+  "search_seconds": 4.485698,
+  "single_changes": 0,
+  "substitutions": 134,
+  "teacher": "0eb11e97c5ce992425920e1e306ca595329bed669b136506a15852224ecfdf0a",
+  "training": {
+    "pairs": 0,
+    "unchanged": true
+  }
+}

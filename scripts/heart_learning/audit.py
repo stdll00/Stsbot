@@ -9,11 +9,11 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from stsbot.a20.heart_value import ValueModel
 
-from . import battles, cohorts, controls, panels, release, teacher, trials
+from . import battles, cohorts, controls, interventions, panels, release, stances, teacher, trials
 from .files import digest, read, serialize
 from .fit import encode, fit
 from .metrics import summarize
-from .research import propose, verdict
+from .research import verdict
 
 
 def check_teacher(job):
@@ -37,6 +37,139 @@ def check_teacher(job):
     return len(labels)
 
 
+def check_intervention(job):
+    """A replayed win alone does not establish a one-action intervention.
+
+    Recompute the losing public trajectory as well as every decision after the
+    substitution. Only the first disagreement may come from the witness.
+    """
+    source, row, record = job
+    player = battles.battles
+    entry, _ = player.entrance(source)
+    parent = ValueModel.load(record) if record else None
+    original = player.play(entry, parent)
+    if original["stats"]["win"] or original["moves"] != row["losses"][0]:
+        raise ValueError("Cannot reproduce the losing control")
+    if row.get("public") and row["public"]["moves"] != original["moves"]:
+        raise ValueError("Different recorded policy")
+    if row.get("single"):
+        fresh = teacher.handoff(player, entry, original["moves"], row["wins"]["recorded"], parent)
+        if not fresh or any(row["single"][key] != fresh[key] for key in ("step", "win", "moves")):
+            raise ValueError("Cannot reproduce the public continuation")
+    return row["seed"]
+
+
+def check_harvest(job):
+    """Check the baseline and branches acquired before the first fit or a refill."""
+    case, reinfer = job
+    row = case["search"]
+    source, reference = case["source"], case["reference"]
+    if (
+        row["seed"] != source["seed"]
+        or row["method"] != "counterfactual"
+        or row["public"] is not None
+        or row["wins"] != case["wins"]
+        or row["losses"] != case["losses"]
+        or reference["stats"]["win"]
+        or row["losses"][0] != reference["moves"]
+    ):
+        raise ValueError("Incorrect baseline counterfactual")
+    player = battles.battles
+    entry, _ = player.entrance(source)
+    replay(
+        player.game, entry, reference["moves"], "baseline", reference["stats"], check_overflow=True
+    )
+    labels, _ = teacher.labels(entry, row["wins"], row["losses"])
+    if Counter(map(serialize, labels)) != Counter(map(serialize, row["labels"])):
+        raise ValueError("Different initial intervention labels")
+    succeeded = bool(row.get("single") and row["single"]["win"])
+    if succeeded or reinfer:
+        check_intervention((source, row, None))
+    return int(succeeded)
+
+
+def check_certified(job):
+    """Re-infer the control once per fight and every winning continuation."""
+    case, row = job
+    fresh = trials.certify(case)
+    if any(row[k] != fresh[k] for k in ("seed", "method", "wins", "losses", "labels", "pairs")):
+        raise ValueError("Changed archived substitutions")
+    if (
+        row["public"]["moves"] != fresh["public"]["moves"]
+        or row["continuations"].keys() != fresh["continuations"].keys()
+    ):
+        raise ValueError("Missing archived controls")
+    results = [(row["public"]["stats"], fresh["public"]["stats"])]
+    results.extend((row["continuations"][k], stats) for k, stats in fresh["continuations"].items())
+    for saved, reference in results:
+        if saved.keys() != reference.keys() or any(
+            saved[k] != v for k, v in reference.items() if k != "seconds"
+        ):
+            raise ValueError("Different continuation statistics")
+    return len(fresh["wins"])
+
+
+def check_sweep(job):
+    """Account for every baseline substitution, including the losses before a win."""
+    case, row, limit, reinfer, *previous = job
+    player = battles.battles
+    entry, _ = player.entrance(case["source"])
+    first, origin = teacher.followup(entry, case, previous[0]) if previous else (None, None)
+    original = case["reference"]["moves"]
+    loss = first["moves"] if first else original
+    attempts = row["attempts"]
+    options = teacher.substitutions(entry, case, limit, first)
+    success = row["double"] if first else row["single"]
+    if (
+        row["substitution_limit"] != limit
+        or row["public"] is not None
+        or row.get("followup") != origin
+        or bool(first) != ("double" in row)
+        or (first and row["single"] is not None)
+        or row["losses"] != ([original, loss] if first else [loss])
+        or case["reference"]["stats"]["win"]
+        or len(attempts) > len(options)
+        or (not success and len(attempts) != len(options))
+        or (success and (not attempts or not success["win"]))
+        or row["wins"] != ({"recorded": success["moves"]} if success else {})
+    ):
+        raise ValueError("Incomplete substitution record")
+    if first and success:
+        if player.play(entry, None)["moves"] != original:
+            raise ValueError("Different starting baseline for two changes")
+        one = teacher.handoff(player, entry, original, loss, None)
+        two = teacher.handoff(player, entry, loss, success["moves"], None)
+        if (
+            not one
+            or one["win"]
+            or one["moves"] != loss
+            or not two
+            or not two["win"]
+            or two["moves"] != success["moves"]
+            or one["step"] >= two["step"]
+        ):
+            raise ValueError("Cannot reproduce both public continuations")
+    for i, attempt in enumerate(attempts):
+        step, turn, action = options[i]
+        moves = attempt["moves"]
+        won, _ = replay(player.game, entry, moves, "substitution")
+        last_win = bool(success and i == len(attempts) - 1)
+        if (
+            (attempt["step"], attempt["turn"], attempt["action"]) != (step + 1, turn, action)
+            or moves[: step + 1] != [*loss[:step], action]
+            or won != attempt["win"]
+            or won != last_win
+            or (last_win and any(attempt[k] != v for k, v in success.items()))
+            or attempt["cost"]["calls"] != len(moves) - step - 1
+        ):
+            raise ValueError("Different one-move result")
+        if reinfer and not won:
+            check = teacher.handoff(player, entry, loss, moves, None)
+            if not check or check["moves"] != moves:
+                raise ValueError("Changed baseline continuation")
+    return len(attempts)
+
+
 def check_battle(job):
     source, row, models = job
     player = battles.battles
@@ -49,19 +182,55 @@ def check_battle(job):
     return row["seed"]
 
 
+def check_comparison(job):
+    """Prove the preference is between actual plays, including unchanged outcomes."""
+    source, earlier, row, models = job
+    wins, losses = teacher.public_lines(earlier, row["public"])
+    if (
+        row["method"] != "public comparison"
+        or row["earlier_win"] != bool(earlier["stats"]["win"])
+        or row["wins"] != wins
+        or row["losses"] != losses
+        or bool(row["single"]) != ("recorded" in wins and bool(row["labels"]))
+    ):
+        raise ValueError("Invalid public training comparison")
+    pair = {"seed": row["seed"], "index": source["index"], "arms": [earlier, row["public"]]}
+    return check_battle((source, pair, models))
+
+
 def audit_study(pool, root, train, dev, character, reinfer):
     manifest = read(root / "experiment.json")
-    if manifest["train"] != digest(train) or manifest["dev"] != digest(dev):
+    if (
+        manifest["train"] != digest(train)
+        or manifest["dev"] != digest(dev)
+        or manifest["character"] != character
+        or manifest["incumbent"] != digest({s: r["reference"] for s, r in dev.items()})
+    ):
         raise ValueError("Unexpected archive")
     history, evidence, used = [], [], set()
     initial = train
+    original_dev = dev
     train = dict(initial)
     while (folder := trials.directory(root, len(history))).joinpath("result.json").is_file():
         result = read(folder / "result.json")
-        proposal = propose(train, history, used, manifest["batch"])
+        proposal = trials.next_experiment(
+            root, pool, train, dev, history, used, manifest["batch"], character
+        )
         if not proposal:
             proposal = cohorts.replenish(
-                folder, pool, initial, train, dev, character, history, used, manifest["batch"]
+                folder,
+                pool,
+                initial,
+                train,
+                original_dev,
+                character,
+                history,
+                used,
+                manifest["batch"],
+            )
+        if "extend_dev" in proposal:
+            dev = cohorts.broaden(
+                folder, pool, initial, original_dev, history, proposal["extend_dev"]
             )
         record = read(folder / "model.json")
         rows = read(folder / "teacher.jsonl.gz")
@@ -77,43 +246,152 @@ def audit_study(pool, root, train, dev, character, reinfer):
             or read(folder / "proposal.json") != proposal
             or result["model"] != digest(record)
             or result["teacher"] != digest(rows)
+            or any(result[k] != v for k, v in trials.teacher_counts(rows).items())
             or result["development"] != digest(pairs)
             or [r["seed"] for r in rows] != expected
             or [r["seed"] for r in pairs] != list(dev)
+            or any(r["arms"][0] != dev[r["seed"]]["reference"] for r in pairs)
             or result["dev"] != summarize(pairs)
             or result["reason"] != verdict(result["dev"])
-            or (folder / "lesson.json").exists()
-            and read(folder / "lesson.json") != trials.review(root, history, result)
         ):
             raise ValueError("Development artifact mismatch")
+        lesson = trials.review(root, history, result)
+        if result["incremental_kills"] != lesson["net"] or read(folder / "lesson.json") != lesson:
+            raise ValueError("Inconsistent development lesson")
+        ref = trials.reuse_source(history, result["model"])
+        reuse = {k: result[k] for k in ("reused_from", "extended_from") if k in result}
+        if ref is None and reuse:
+            raise ValueError("No earlier version of this model")
+        if ref:
+            earlier = read(trials.directory(root, ref["round"]) / "development.jsonl.gz")
+            key = "reused_from" if len(earlier) == len(pairs) else "extended_from"
+            if reuse != {key: ref["round"]} or pairs[: len(earlier)] != earlier:
+                raise ValueError("Development prefix changed")
+        if "stance_coverage" in proposal:
+            retained, costs = stances.reusable(root, proposal, record, history)
+            if costs != result.get("unchanged_games") or any(
+                row != retained.get(row["seed"], row) for row in pairs
+            ):
+                raise ValueError("Different unchanged development games")
+        elif "unchanged_games" in result:
+            raise ValueError("Unexpected partial development reuse")
         tasks = [(train[r["seed"]]["source"], r) for r in rows]
         if sum(pool.map(check_teacher, tasks)) != result["labels"]:
             raise ValueError("Different number of comparisons")
+        if proposal.get("certify"):
+            jobs = [(train[r["seed"]], r) for r in rows]
+            count = sum(pool.map(check_certified, jobs))
+            if (
+                count != proposal["evidence"]["archived_substitutions"]
+                or count != result["rechecked"]
+            ):
+                raise ValueError("Incorrect number of archived interventions")
         evidence.extend(rows)
+        endings = []
+        if trials.learns_endings(proposal):
+            endings = list(pool.map(teacher.ending_pairs, teacher.ending_jobs(train, evidence)))
+            if (
+                endings != read(folder / "endings.jsonl.gz")
+                or result["endings"] != digest(endings)
+                or result["ending_pairs"] != sum(len(r["pairs"]) for r in endings)
+            ):
+                raise ValueError("Different last-decision observations")
         saved = ValueModel.load(record)
         parent = None
         if history:
             data = read(trials.directory(root, proposal["parent"]) / "model.json")
             parent = ValueModel.load(data)
+            policy = data
+            if "contrast" in proposal:
+                ref = proposal["contrast"]
+                earlier = trials.public_plays(root, ref["rounds"], ref["earlier"])
+                first = read(trials.directory(root, ref["earlier"]) / "model.json")
+                models = [first, data] if reinfer else None
+                jobs = [(train[r["seed"]]["source"], earlier[r["seed"]], r, models) for r in rows]
+                if list(pool.map(check_comparison, jobs)) != expected:
+                    raise ValueError("Different paired training fights")
+            if limit := proposal.get("substitution_limit"):
+                previous = trials.prior_probes(root, proposal)
+                checks = [
+                    (train[r["seed"]], r, limit, reinfer, previous[r["seed"]])
+                    if previous
+                    else (train[r["seed"]], r, limit, reinfer)
+                    for r in rows
+                ]
+                if sum(pool.map(check_sweep, checks)) != result["substitutions"]:
+                    raise ValueError("Different number of baseline substitutions")
+                policy = None
+            intervention_jobs = [
+                (train[r["seed"]]["source"], r, policy)
+                for r in rows
+                if r.get("single") and (reinfer or r["single"]["win"])
+            ]
+            if intervention_jobs:
+                verified = list(pool.map(check_intervention, intervention_jobs))
+                print("verified public continuations", len(verified), flush=True)
         forks = None
-        if saved.search.advice:
-            jobs = [(train[r["seed"]]["source"], r) for r in evidence]
+        if trials.learns_actions(proposal):
+            jobs = teacher.action_jobs(train, evidence, proposal)
             forks = list(pool.map(teacher.action_pairs, jobs))
             if forks != read(folder / "actions.jsonl.gz") or result["actions"] != digest(forks):
                 raise ValueError("Different public action features")
-        learned, stats = fit(
-            evidence,
-            character,
-            saved.search,
-            focus=proposal["focus"],
-            penalty=proposal["penalty"],
-            parent=parent,
-            forks=forks,
-            fixed=proposal.get("fixed_state_weights", False),
-        )
+            if trials.checks_choices(proposal):
+                checks = trials.choice_jobs(train, evidence, data, record)
+                choices = list(pool.map(teacher.compare_choices, checks))
+                if (
+                    choices != read(folder / "choices.jsonl.gz")
+                    or result["choices"] != digest(choices)
+                    or result["choice_stats"] != teacher.choice_stats(choices)
+                ):
+                    raise ValueError("Different action transfer at the training forks")
+        if trials.no_new_examples(proposal, rows):
+            learned, stats = parent, {"unchanged": True, "pairs": 0}
+            parent_pairs = read(trials.directory(root, proposal["parent"]) / "development.jsonl.gz")
+            if (
+                record != data
+                or result["training"] != stats
+                or result["fit_seconds"] != 0
+                or ("reused_from" not in result and "extended_from" not in result)
+                or pairs[: len(parent_pairs)] != parent_pairs
+            ):
+                raise ValueError("Changed a model without new training evidence")
+        else:
+            split = proposal.get("split_values") and trials.learns_endings(proposal)
+            learned, stats = fit(
+                evidence if split else evidence + endings,
+                character,
+                saved.search,
+                focus=proposal["focus"],
+                penalty=proposal["penalty"],
+                parent=parent,
+                forks=forks,
+                fixed=proposal.get("fixed_state_weights", False),
+                middle=trials.specialist(root, proposal),
+                partial_rows=endings if split else None,
+                study_penalty=proposal.get("study_penalty", False),
+                turns=proposal.get("turns", False),
+            )
         if (
             not np.allclose(learned.weights, saved.weights, atol=1e-5)
+            or (learned.partial is None) != (saved.partial is None)
+            or (
+                learned.partial is not None
+                and not np.allclose(learned.partial, saved.partial, atol=1e-5)
+            )
+            or stats.get("partial", {}).get("pairs")
+            != result["training"].get("partial", {}).get("pairs")
             or stats["pairs"] != result["training"]["pairs"]
+            or stats.get("regularization") != result["training"].get("regularization")
+            or stats.get("turn_comparison") != result["training"].get("turn_comparison")
+            or (learned.turn_weights is None) != (saved.turn_weights is None)
+            or (
+                learned.turn_weights is not None
+                and not np.allclose(learned.turn_weights, saved.turn_weights, atol=1e-5)
+            )
+            or stats.get("actions", {}).get("pairs")
+            != result["training"].get("actions", {}).get("pairs")
+            or saved.character != character
+            or learned.export().get("middle") != record.get("middle")
             or record["search"] != proposal["search"]
             or learned.actions is not None
             and (
@@ -141,6 +419,10 @@ def audit_study(pool, root, train, dev, character, reinfer):
             "pairs",
             flush=True,
         )
+    initial_searches = [(case, reinfer) for case in train.values() if "search" in case]
+    if initial_searches:
+        successes = sum(pool.map(check_harvest, initial_searches))
+        print("verified baseline interventions", successes, "/", len(initial_searches), flush=True)
     if not history:
         raise ValueError("No completed development experiments")
     return history
@@ -149,13 +431,19 @@ def audit_study(pool, root, train, dev, character, reinfer):
 def verify(root, character, train, dev, workers, *, reinfer=False):
     with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
         history = audit_study(pool, root / "study", train, dev, character, reinfer)
-        if not (root / "registry.json").is_file():
-            return
-        registry = read(root / "registry.json")
+        registry = read(root / "registry.json") if (root / "registry.json").is_file() else None
+        completed = registry["cycle"] if registry else 0
+        pending = (root / "cycles" / f"{completed + 1:03d}" / "selection.json").is_file()
+        if completed or pending:
+            study = read(root / "study/experiment.json")
+            if read(root / "campaign.json") != {
+                k: study[k] for k in ("character", "batch", "train", "dev")
+            }:
+                raise ValueError("Different campaign and study inputs")
         plans = []
         through = 0
         active = None
-        for attempt in range(1, registry["cycle"] + 1):
+        for attempt in range(1, completed + int(pending) + 1):
             folder = root / "cycles" / f"{attempt:03d}"
             frozen = read(folder / "selection.json")
             specs = {s: panels.plan(character, s, attempt) for s in ("validation", "final")}
@@ -165,12 +453,26 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
             )
             if selection != frozen:
                 raise ValueError("Unexpected candidate selection")
-            decision = release.checked_decision(root, folder, attempt, specs, active)
-            active, through = decision["active"], decision["through"]
+            if attempt <= completed:
+                decision = release.checked_decision(root, folder, attempt, specs, active)
+                active, through = decision["active"], decision["through"]
+                measured = {s for s in specs if decision[s] != digest(None)}
+            else:
+                reports = release.checked_reports(folder, frozen)
+                measured = {s for s in specs if reports[s] is not None}
+                print("verified pending selection", attempt, flush=True)
+            forks = folder / "interventions"
+            if (forks / "retention.jsonl.gz").is_file():
+                rows = interventions.verify(
+                    root / "study", train, frozen, forks, inference_pool=pool if reinfer else None
+                )
+                print("verified training forks", len(rows), flush=True)
             for split in ("development", "validation", "final"):
                 dest = folder / "controls" / split
                 if not (dest / "report.json").exists():
                     continue
+                if split != "development" and split not in measured:
+                    raise ValueError("Control present for an unopened panel")
                 cases, paired, starts = controls.sources(root, folder, frozen, split, dev)
                 pairs, report = controls.check(dest, frozen, cases, paired, starts)
                 if read(dest / "report.json") != report:
@@ -181,7 +483,7 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
                 checked = list(pool.map(check_battle, jobs))
                 print("verified control", attempt, split, len(checked), flush=True)
             for split, spec in specs.items():
-                if decision[split] == digest(None):
+                if split not in measured:
                     continue
                 cohort = (root if attempt == 1 else folder) / split
                 cases, costs = panels.inspect(cohort, spec)
@@ -193,12 +495,19 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
                 jobs = [(s, r, models) for s, r in zip(cases, pairs, strict=True)]
                 checked = list(pool.map(check_battle, jobs))
                 print("verified", attempt, split, len(checked), "/", spec["n"], flush=True)
-        panels.check_splits(character, train, dev, plans, additions=cohorts.additions(history))
-        if registry != {
+        panels.check_splits(
+            character,
+            train,
+            dev,
+            plans,
+            additions=cohorts.additions(history),
+            extensions=cohorts.extensions(history),
+        )
+        if registry is not None and registry != {
             "character": character,
             "round": active,
             "model": release.model(root, active),
-            "cycle": len(plans),
+            "cycle": completed,
             "completed_rounds": through,
         }:
             raise ValueError("Different registered model")

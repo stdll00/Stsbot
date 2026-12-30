@@ -1,0 +1,113 @@
+{
+  "actions": "89128297d59ec1aba849aff5e90781f3a259d16d6839fca519566167a784e668",
+  "choice_seconds": 12.523741,
+  "choice_stats": {
+    "candidate": {
+      "nodes": 217725,
+      "preferred_alternative": 15,
+      "took_alternative": 7
+    },
+    "examples": 15,
+    "parent": {
+      "nodes": 217725,
+      "preferred_alternative": 0,
+      "took_alternative": 1
+    }
+  },
+  "choices": "738f0dfc45912fcf2b769dc8c2b9c382862b5b4a75f8e03e2fe8b07accfefac7",
+  "dev": {
+    "boss_hp_change": -16.023809523809526,
+    "candidate": {
+      "calls": 9718,
+      "fallback": 0,
+      "inference_seconds": 3666.342519,
+      "kills": 28,
+      "losses": {
+        "finish": 21,
+        "middle": 142,
+        "opening": 181
+      },
+      "nodes": 72098021,
+      "per_entrance": 0.07526881720430108,
+      "per_start": null,
+      "turn4": 191
+    },
+    "common_turn4": 168,
+    "entrances": 372,
+    "gained": 18,
+    "incumbent": {
+      "calls": 9097,
+      "fallback": 0,
+      "inference_seconds": null,
+      "kills": 15,
+      "losses": {
+        "finish": 32,
+        "middle": 135,
+        "opening": 190
+      },
+      "nodes": 14833374,
+      "per_entrance": 0.04032258064516129,
+      "per_start": null,
+      "turn4": 182
+    },
+    "lost": 5,
+    "net": 13,
+    "p": 0.010622024536132812,
+    "player_hp_change": 0.31547619047619047,
+    "starts": null
+  },
+  "development": "8f5d5b8797ef468d773c1fc2f63bd0212a7f31de060401a8a1b7379b140386fe",
+  "development_seconds": 1852.635763,
+  "discoveries": 0,
+  "fit_seconds": 2.949296,
+  "incremental_kills": -1,
+  "labels": 0,
+  "model": "33e00138db423c0779981b95945af61c365ac2bbc5ca42c2e37a4d67f0344daa",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "development_change": -8,
+      "round": 12,
+      "took_alternative": [
+        1,
+        6
+      ]
+    },
+    "fixed_state_weights": true,
+    "focus": null,
+    "parent": 6,
+    "penalty": 0.5,
+    "question": "Does restricting learned choices to verified action pairs retain more wins?",
+    "search": {
+      "advice": 48.0,
+      "blend": 0.5,
+      "depth": 14,
+      "horizon": 3,
+      "matched": true,
+      "pressure": 0.3,
+      "samples": 5,
+      "spread": true,
+      "width": 24
+    },
+    "seeds": [],
+    "verified_actions": true
+  },
+  "reason": "development gain only",
+  "round": 16,
+  "search_seconds": 0.115829,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "actions": {
+      "features": 105,
+      "fights": 15,
+      "initial_loss": 10.397208,
+      "loss": 5.897172,
+      "pairs": 15,
+      "supported_pairs": 15
+    },
+    "fixed_state_weights": true,
+    "pairs": 0
+  }
+}

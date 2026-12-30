@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": 2301593,
+  "against_round": null,
+  "boss_hp_change": -8.272727272727273,
+  "common_turn4": 121,
+  "extra_nodes_per_kill": 2301593.0,
+  "gained": 1,
+  "loss_change": {
+    "finish": -1,
+    "middle": 0,
+    "opening": 0
+  },
+  "lost": 0,
+  "net": 1,
+  "new_state_pairs": 0,
+  "outcome": "more development kills",
+  "player_hp_change": 0.19834710743801653,
+  "question": "Can keeping the original opening when any public line survives prevent losses?",
+  "round": 5,
+  "single_changes": 0,
+  "turn4_change": 0
+}

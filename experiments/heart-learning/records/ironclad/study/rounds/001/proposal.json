@@ -1,0 +1,22 @@
+{
+  "evidence": {
+    "gained": 1,
+    "lost": 43,
+    "nodes": 29868763
+  },
+  "fixed_state_weights": true,
+  "focus": null,
+  "parent": 0,
+  "penalty": 1.0,
+  "question": "Can searching only at Survival warnings keep more Ironclad wins?",
+  "search": {
+    "assist": "risk",
+    "blend": 1.0,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.0,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": []
+}

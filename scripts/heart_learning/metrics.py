@@ -19,6 +19,7 @@ def exact(gained, lost):
 
 def arm_summary(rows, starts):
     wins = sum(s["win"] for s in rows)
+    overflows = sum(s.get("overflow_calls", 0) for s in rows)
     losses = Counter(phase(s["end_turn"]) for s in rows if not s["win"])
     return {
         "kills": wins,
@@ -29,6 +30,12 @@ def arm_summary(rows, starts):
         "nodes": sum(s["nodes"] for s in rows),
         "calls": sum(s["calls"] for s in rows),
         "fallback": sum(s["fallback"] for s in rows),
+        **({"overflow_calls": overflows} if overflows else {}),
+        **{
+            key: sum(s.get(key, 0) for s in rows)
+            for key in ("assist_calls", "failure_checks", "wide_calls", "reserved", "preserved")
+            if any(key in s for s in rows)
+        },
         "inference_seconds": (
             round(sum(s["seconds"] for s in rows), 6) if all("seconds" in s for s in rows) else None
         ),
