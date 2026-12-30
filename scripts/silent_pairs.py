@@ -15,7 +15,7 @@ from scripts.play_browser import parse_seed
 from scripts.silent_double import seed_text
 from scripts.silent_forecast import CONFIG, DEFAULT_BATCH, Pilot, Run, Runner, play, write_rows
 from scripts.silent_horizon_fit import read
-from stsbot.a20.silent_pairs import alternative
+from stsbot.a20.silent_pairs import alternative, recommend
 
 TRAIN = 918540
 BLOCK = 256
@@ -252,14 +252,14 @@ def name(offer, key):
     return (offer["names"][i] or "SKIP") + ("+" if offer["up"][i] else "")
 
 
-def save_viewer(path, rows, samples=None):
+def save_viewer(path, rows, samples=None, *, policies=None, plays=None):
     """A portable report. Keep visible offers and actual endings, omit the long action logs."""
 
     def screen(offer):
         cards = [
             n + ("+" if up else "") for n, up in zip(offer["names"], offer["up"], strict=True) if n
         ]
-        return {
+        result = {
             "floor": offer["floor"],
             "step": offer["step"],
             "hp": offer["hp"],
@@ -267,6 +267,12 @@ def save_viewer(path, rows, samples=None):
             "cards": cards,
             "moves": [name(offer, k) for k in ("prior", "other")],
         }
+        if policies is not None:
+            result["picks"] = {
+                mode: int(p is not None and recommend(offer, offer["prior"], p) == offer["other"])
+                for mode, p in policies.items()
+            }
+        return result
 
     def ending(result):
         return {k: result[k] for k in ("floor", "last_encounter", "heart_killed", "hp")}
@@ -293,6 +299,7 @@ def save_viewer(path, rows, samples=None):
                 "roots": roots,
                 "retry": "after" in row,
                 "initial": follow["initial"] if follow else None,
+                "plays": plays[seed_text(row["game_seed"])] if plays else None,
             }
         )
     template = Path(__file__).with_name("silent_pairs_view.html").read_text(encoding="utf8")

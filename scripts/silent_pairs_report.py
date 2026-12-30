@@ -1,6 +1,7 @@
 """Keep hindsight discovery and unselected public-policy evaluation in separate reports."""
 
 import argparse
+import csv
 import json
 from collections import Counter
 from itertools import combinations, islice
@@ -12,9 +13,9 @@ from sts_env import eval_seed
 
 from scripts.silent_forecast import DEFAULT_BATCH, Pilot, write_rows
 from scripts.silent_horizon_fit import read
-from scripts.silent_pairs import TRAIN, PairRunner, retry, save_viewer
+from scripts.silent_pairs import TRAIN, PairRunner, retry, save_viewer, seed_text
 from scripts.silent_pairs_fit import DATA, terminal, training
-from scripts.silent_pairs_play import fingerprint, load_policy
+from scripts.silent_pairs_play import PublicRunner, fingerprint, load_policy
 from scripts.silent_pairs_probe import outcomes, winning_edit
 from scripts.verify_silent_forecast import METRICS, recordings, save_report, verify
 from scripts.verify_silent_pairs import Replay
@@ -118,7 +119,37 @@ def retry_report(retries, output, viewer):
     return dict(counts)
 
 
-def sampled_viewer(data, output):
+def public_examples(rows, policies, path, *, play=False):
+    """Compare a local two-choice intervention with actual play from Neow on the same seed."""
+    starts = {seed_text(r["game_seed"]): int(r["game_seed"]) for r in rows}
+    if play:
+        pilot = Pilot(12, "combined")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf8", newline="") as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            writer.writerow(["game", "mode", "floor", "heart_killed", "hp", "edits"])
+            for game, seed in starts.items():
+                results = PublicRunner(pilot, policies).games([(0, seed)])
+                for m, (r,) in results.items():
+                    writer.writerow(
+                        [game, m, r["floor"], r["heart_killed"], r["hp"], len(r.get("changes", []))]
+                    )
+    records = {game: {} for game in starts}
+    with path.open(encoding="utf8") as stream:
+        for item in csv.DictReader(stream):
+            game, mode = item.pop("game"), item.pop("mode")
+            if game not in records or mode not in policies or mode in records[game]:
+                raise ValueError("Unexpected or duplicate public example")
+            values = {k: int(v) for k, v in item.items()}
+            if values["heart_killed"] != int(values["floor"] == 57):
+                raise ValueError("Invalid public example ending")
+            records[game][mode] = values
+    if any(r.keys() != policies.keys() for r in records.values()):
+        raise ValueError("Incomplete public examples")
+    return records
+
+
+def sampled_viewer(data, output, play=False):
     """Rebuild the standalone comparison from the small archived examples and draws."""
     search = data / "search"
     rows = list(read(data / "example.jsonl.gz"))
@@ -150,7 +181,10 @@ def sampled_viewer(data, output):
             raise ValueError("Unmatched resampled intervention")
     if parents:
         raise ValueError("Unmatched retry prefix")
-    save_viewer(output, rows, samples)
+    policies = {"combined": None, **{m: load_policy(data, m) for m in ("single", "paired")}}
+    path = output.with_suffix(".csv") if play else search / "public.csv"
+    plays = public_examples(rows, policies, path, play=play)
+    save_viewer(output, rows, samples, policies=policies, plays=plays)
 
 
 def check_changes(row, base, policy, replay):
@@ -284,6 +318,11 @@ def main():
     p.add_argument("--seed", type=seed_value, default=918542)
     p.add_argument("--replay", action="store_true", help="Replay all real trajectories")
     p.add_argument(
+        "--play-examples",
+        action="store_true",
+        help="Play the viewer seeds from Neow and save a CSV next to the HTML",
+    )
+    p.add_argument(
         "--rewards",
         type=Path,
         help="Also verify the public rewards planner and compare its full panel to this prefix",
@@ -294,8 +333,10 @@ def main():
     args = p.parse_args()
     torch.set_num_threads(1)
     if args.command == "viewer":
-        sampled_viewer(args.directory, args.output)
+        sampled_viewer(args.directory, args.output, args.play_examples)
         return
+    if args.play_examples:
+        p.error("--play-examples is only available for the viewer")
     if not args.games:
         p.error("Specify the unselected panel size with --games")
     if args.command == "search":

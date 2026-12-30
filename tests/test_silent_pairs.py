@@ -16,7 +16,7 @@ from scripts.silent_pairs_fit import DATA, STAGES, aggregate, contrasts, fit, te
 from scripts.silent_pairs_heart import summary as heart_summary
 from scripts.silent_pairs_play import PublicRunner, explain, fingerprint, load_policy
 from scripts.silent_pairs_probe import interventions, outcomes, winning_edit
-from scripts.silent_pairs_report import check_changes, reversal, search_summary
+from scripts.silent_pairs_report import check_changes, reversal, sampled_viewer, search_summary
 from scripts.verify_silent_forecast import METRICS, compare
 from scripts.verify_silent_pairs import Replay
 from stsbot.a20.environment import Runs
@@ -444,3 +444,19 @@ def test_held_out_policy_selects_terror_and_keeps_the_winning_followups():
     assert (parent["floor"], len(moves), ending["heart_killed"], ending["hp"]) == (24, 1057, 1, 9)
     check_changes(ending, parent, policy, Replay())
     check_changes(ending, parent, load_policy(DATA, "paired"), Replay())
+
+
+def test_viewer_distinguishes_local_recommendations_from_playing_all_the_way(tmp_path):
+    path = tmp_path / "comparison.html"
+    sampled_viewer(DATA, path)
+    html = path.read_text(encoding="utf8")
+    records = json.loads(html.split('id="cases">', 1)[1].split("</script>", 1)[0])
+    assert len({r["seed"] for r in records}) == 16  # 15 training wins plus the previous example
+    assert sum(r["plays"]["paired"]["heart_killed"] for r in records if not r["retry"]) == 1
+    terror = next(r for r in records if r["seed"] == "K5D4MWZMJM6I")
+    first = next(r["first"] for r in terror["roots"] if r["first"]["step"] == 194)
+    assert first["moves"] == ["SKIP", "Terror+"]
+    assert first["picks"] == {"combined": 0, "single": 0, "paired": 1}
+    assert terror["plays"]["paired"] == {"edits": 1, "floor": 57, "heart_killed": 1, "hp": 9}
+    late = next(r for r in records if r["seed"] == "2B8WI9GC8RM5U" and r["retry"])
+    assert late["base"]["floor"] == 56 and late["plays"]["paired"]["floor"] == 16

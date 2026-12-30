@@ -21,10 +21,16 @@ label{font-weight:650}
 #controls{display:grid;grid-template-columns:auto 1fr auto;gap:6px}
 #first{margin:20px 0 12px;padding:15px 22px;background:#103c35;color:#fafffb;border-radius:12px}
 #first small{color:#ceebe2}
+#judgment{display:grid;grid-template-columns:minmax(190px,1fr) 1.5fr 1fr;align-items:center;gap:16px;margin:12px 0;background:#e4edf7;color:#123860;border:1px solid #b5cce6;border-radius:12px;padding:12px 18px}
+#judgment label,#judgment small{display:block;color:#274e78}
+#judgment strong{display:block;overflow-wrap:anywhere}
+#judgment select{color:#123860;padding:6px}
+article[data-pick]{position:relative;outline:2px solid #2867a3;outline-offset:2px}
+article .pick{position:absolute;top:-14px;left:8px;white-space:nowrap;color:white;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;background:#21598d}
 h2{font-size:21px} h3{font-size:18px}
 h2 span,.next span{display:inline-block}
 section{display:grid;grid-template-rows:auto auto 1fr auto;background:white;padding:20px;border-radius:12px;border:1px solid #d0dcd7;min-width:0}
-.next{margin:14px 0 18px;padding-top:12px;border-top:1px solid #d5dfdb}
+.next{margin:14px 0 24px;padding-top:12px;border-top:1px solid #d5dfdb}
 .results{gap:10px}
 article{border-radius:8px;background:#f0f2f3;padding:13px;overflow-wrap:anywhere}
 article b{display:block;margin-top:10px;line-height:1.4}
@@ -36,10 +42,13 @@ article:only-child{grid-column:1/-1}
 table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:7px;overflow-wrap:anywhere;border-bottom:1px solid #dee5df}
 th:first-child{width:40%;text-align:left}tbody th{font-weight:500}
+th span+span::before{content:" ・ "}
 footer{margin-top:20px;font-size:14px;color:#435855}
 [hidden]{display:none!important}
 @media(max-width:730px){nav,#paths{grid-template-columns:1fr}.next{min-height:0}
+ #judgment{grid-template-columns:1fr;gap:8px;padding:12px}
  #sample{padding:12px}table{font-size:14px}th,td{padding:6px 2px}
+ th span{display:block}th span+span::before{content:none}
  section{padding:14px}.results{gap:7px}article{padding:10px}#first{padding:14px}h2{font-size:18px}}
 </style>
 <main>
@@ -58,6 +67,16 @@ footer{margin-top:20px;font-size:14px;color:#435855}
 </nav>
 <button type="button" id="linked" hidden></button>
 <div id="first" aria-live="polite"></div>
+<div id="judgment" hidden>
+  <div><label for="policy">公開情報での判断</label>
+  <select id="policy">
+    <option value="combined">従来の判断</option>
+    <option value="single">1回の変更で学習</option>
+    <option value="paired" selected>2回まで変更して学習</option>
+  </select></div>
+  <div aria-live="polite"><small>この2回だけ判断した場合</small><strong id="local"></strong><small id="localEnd"></small></div>
+  <div aria-live="polite"><small>ネオーから通してプレイ</small><strong id="liveEnd"></strong><small id="edits"></small></div>
+</div>
 <div id="paths"></div>
 <div id="sample" hidden></div>
 <footer>各場面で従来の選択と対案を比較します。通常は見送りが対案です。従来が見送りなら、既存の評価で最も高いカードを対案にします。ほかの行動は従来方式に任せました。勝てる組み合わせは終局を見た後に判明したもので、未知のシードでの勝率とは別に扱います。</footer>
@@ -88,6 +107,24 @@ function offer(parent,tag,screen){
 function wins(row,j){
   return paths(row,j).some(([,a,b])=>a.heart_killed||b?.heart_killed);
 }
+function resultText(result){
+  return result.heart_killed?"心臓撃破　残りHP "+result.hp:result.floor+"階で終了";
+}
+function judgment(row,j){
+  const root=row.roots[j], mode=el("policy").value;
+  el("judgment").hidden=!root||!row.plays;
+  if(!root||!row.plays)return;
+  const first=root.first, i=first.picks[mode];
+  const [second,a,b]=paths(row,j)[i], k=second?.picks[mode]??0;
+  const choices=[label(first.moves[i])];
+  if(second)choices.push(label(second.moves[k]));
+  el("local").textContent=choices.join(" → ");
+  el("localEnd").textContent=resultText(k?b:a);
+  const run=row.plays[mode];
+  el("liveEnd").textContent=resultText(run);
+  el("edits").textContent="全報酬での変更 "+run.edits+"回";
+  return [i,k];
+}
 function sensitivity(root){
   const box=el("sample"), sample=root?.sample;
   box.replaceChildren();
@@ -98,10 +135,12 @@ function sensitivity(root){
   const table=add(box,"table"), head=add(add(table,"thead"),"tr");
   for(const title of ["次の報酬の選び方",...root.first.moves.map(label)])add(head,"th",title);
   const body=add(table,"tbody");
-  for(const [key,title] of [["actor","従来の手"],["best_second","良い方を事後に選択"]]){
+  for(const [key,title] of [["actor","従来の手"],["best_second","事後に選択"]]){
     for(const [target,text] of [["56","心臓到達"],["heart_killed","撃破"]]){
       const tr=add(body,"tr");
-      add(tr,"th",title+" ・ "+text);
+      const th=add(tr,"th");
+      add(th,"span",title);
+      add(th,"span",text);
       for(const n of sample[key+"_"+target]) add(tr,"td",n);
     }
   }
@@ -114,6 +153,7 @@ function display(){
   const head=el("first"), body=el("paths");
   head.replaceChildren(); body.replaceChildren();
   sensitivity(root);
+  const chosen=judgment(row,j);
   if(!root){add(head,"p","このランには比較できるカード報酬がありません。");return}
   const first=root.first;
   history.replaceState(null,"","#"+row.seed+"/"+first.step+(row.retry?"/retry":""));
@@ -135,6 +175,10 @@ function display(){
     const results=add(branch,"div","","results");
     for(const [k,end] of (second?[a,b]:[a]).entries()){
       const card=add(results,"article","",end.heart_killed?"win":"");
+      if(chosen&&chosen[0]===i&&chosen[1]===k){
+        card.dataset.pick="yes";
+        add(card,"div","この局面で選ぶ手","pick");
+      }
       if(second){
         add(card,"small",k?"2回目の対案":"2回目の従来の手");
         add(card,"h3",label(second.moves[k]));
@@ -184,6 +228,7 @@ game.selectedIndex=Math.max(cases.findIndex(row=>row.seed===seed&&row.retry===(p
 openCase(Number(t));
 game.onchange=()=>openCase();
 point.onchange=display;
+el("policy").onchange=display;
 el("back").onclick=()=>{point.selectedIndex--;display()};
 el("forward").onclick=()=>{point.selectedIndex++;display()};
 </script>
