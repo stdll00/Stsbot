@@ -162,6 +162,9 @@ def test_elite_search_is_scoped_and_preserves_live_world(monkeypatch):
             called = []
             with monkeypatch.context() as m:
                 m.setattr(policy.rollout, "endgame", lambda *args, calls=called: calls.append(True))
+                policy.apply(obs, active, ~active, chosen)
+                assert not called
+                policy.use_endgame_policy()
                 obs["scalars"][0, s["incoming_max"]] = 0
                 if act == 3:
                     state[s["incoming_max"]] = state[s["hp"]] + state[s["block"]]
@@ -214,6 +217,9 @@ def test_training_win_is_legal_from_neow_and_heart_search_respects_lethals(monke
             and not called
         ):
             chosen = np.array([action])
+            policy.apply(obs, active, ~active, chosen)
+            assert not called
+            policy.use_endgame_policy()
             policy.apply(obs, active, active, chosen)
             assert not called
             policy.apply(obs, active, ~active, chosen)

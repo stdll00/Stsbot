@@ -149,9 +149,13 @@ class BossRollout:
                 env.pool_release(np.unique(roots))
             else:
                 env.pool_step(children[ids], moves, out)
-            if out["error_code"].any() or out["truncated"].any():
+            if out["error_code"].any():
                 raise RuntimeError("Invalid combat rollout")
-            done = (out["events"][:, self.events[3]] > 0) | (out["terminated"] > 0)
+            done = (
+                (out["events"][:, self.events[3]] > 0)
+                | (out["terminated"] > 0)
+                | (out["truncated"] > 0)
+            )
             stop = (out["scalars"][:, s["turn"]] >= state[ids, s["turn"]] + turns) | (
                 depth == limit - 1
             )

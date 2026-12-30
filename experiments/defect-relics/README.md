@@ -6,9 +6,9 @@
 
 Python版 `defect-act1`、Apotheosis 1.6.0、A20、最終幕あり。方針を固定し、`eval_seed(8201491, i)` の `i = 0…4095` を両設定でネオーから独立にプレイした。学習用4,608ランと開発用9,728ランのゲームシードとの重複はない。最初のボスレリックまで進めなかったランも分母に含めた。
 
-「増」は変更後だけ到達した件数、「減」は既定設定だけ到達した件数。
+両方で第4幕の先読みを使った。`--heart-relics` は `--endgame` と同じ探索にレリックの変更を加える。「増」は変更後だけ到達した件数、「減」は変更前だけ到達した件数。
 
-| 到達点 | 既定 | `--heart-relics` | 増 | 減 |
+| 到達点 | `--endgame` | `--heart-relics` | 増 | 減 |
 | --- | ---: | ---: | ---: | ---: |
 | 第1幕突破 | 3,659 | 3,659 | 0 | 0 |
 | 第2幕ボス | 2,003 | 2,006 | 16 | 13 |
@@ -21,12 +21,12 @@ Python版 `defect-act1`、Apotheosis 1.6.0、A20、最終幕あり。方針を�
 
 全行動が一致したのは3,976件。最初に選択が変わった120件の内訳は、第1幕後のパンドラの箱が113件、第2幕後のパンドラの箱が3件、インサーターが4件だった。表の増減はすべて第1幕後にパンドラの箱を選んだランで生じた。変更後は後続のデッキや戦闘、次のレリック選択も変わりうる。
 
-- `i = 1986` は第1幕後にルーニックドームからパンドラの箱に変わった。既定では46階で敗退した。変更後はタイムイーターに続いてドヌーとデカを倒し、HP78で盾と矛に挑んで5ターン目に敗れた。
+- `i = 1986` は第1幕後にルーニックドームからパンドラの箱に変わった。変更前は46階で敗退した。変更後はタイムイーターに続いてドヌーとデカを倒し、HP78で盾と矛に挑んで5ターン目に敗れた。
 - `i = 1862` はどちらも第1幕後にパンドラの箱を選んだ。HP38で心臓戦に入り、5ターン目に敗れた。
 
 ## 検証と再現
 
-[既定の全記録](before20.jsonl.gz)と[変更のあった120件の全記録](changes20.jsonl.gz)を保存した。検証時は全開始の順番、シード、モデルを確認し、各レリック画面を再構成して、最初に変わるべき手とその直前までの行動を照合する。保存した行動と終局はエンジンで再検証する。
+[変更前の全記録](before20.jsonl.gz)と[変更のあった120件の全記録](changes20.jsonl.gz)を保存した。検証時は全開始の順番、シード、モデルを確認し、各レリック画面を再構成して、最初に変わるべき手とその直前までの行動を照合する。保存した行動と終局はエンジンで再検証する。
 
 ```sh
 uv run --locked python -m scripts.eval_defect_relics
@@ -35,7 +35,7 @@ uv run --locked python -m scripts.eval_defect_relics
 両設定を再推論する場合は、以下の順で実行する。120件だけを別のバッチにまとめた試行では、14件でレリック取得前の16階から行動が変わった。その試行は集計から除き、全4,096件を同じ順序で128件ずつ処理した。
 
 ```sh
-uv run --locked python -m scripts.defect_act1 play --level 20 --target 4 --seed 8201491 --episodes 4096 --batch 128 --workers 3 --output runs/relics/before20.jsonl.gz
+uv run --locked python -m scripts.defect_act1 play --level 20 --target 4 --seed 8201491 --episodes 4096 --batch 128 --workers 3 --endgame --output runs/relics/before20.jsonl.gz
 uv run --locked python -m scripts.defect_act1 play --level 20 --target 4 --seed 8201491 --episodes 4096 --batch 128 --workers 3 --heart-relics --output runs/relics/after20.jsonl.gz
 uv run --locked python -m scripts.eval_defect_relics --directory runs/relics --played runs/relics/after20.jsonl.gz
 ```

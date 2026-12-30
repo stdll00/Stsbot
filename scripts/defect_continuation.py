@@ -28,6 +28,7 @@ def resume(
     beyond=False,
     pre_heart=False,
     spire_only=False,
+    endgame=False,
 ):
     torch.set_num_threads(1)
     games = Runs(len(batch), 0, character="defect", ascension=level)
@@ -59,6 +60,8 @@ def resume(
         policy.defect.use_pre_heart_policy()
     elif spire_only:
         policy.defect.use_spire_policy()
+    elif endgame:
+        policy.defect.use_endgame_policy()
     return finish(games, policy, rows, target=target)
 
 

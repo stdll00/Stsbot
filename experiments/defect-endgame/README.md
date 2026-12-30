@@ -6,7 +6,7 @@
 
 ## PR #5との比較
 
-Python版の `defect-act1`、Apotheosis 1.6.0、A20、最終幕あり。同じ `eval_seed(seed, i)` の全開始を対応させ、ターン上限や停滞を敗北に含めた。数字は件数で、矢印の左が[PR #5](https://github.com/stdll00/Stsbot/pull/5)、右が今回の既定設定。
+Python版の `defect-act1`、Apotheosis 1.6.0、A20、最終幕あり。同じ `eval_seed(seed, i)` の全開始を対応させ、ターン上限や停滞を敗北に含めた。数字は件数で、矢印の左が既定の[PR #5](https://github.com/stdll00/Stsbot/pull/5)、右が `--endgame`。
 
 | 用途とシード | 開始 | 第1幕突破 | 第3幕ボス1戦目 | 2戦目 | 盾と矛 | 心臓戦 | 心臓撃破 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -21,7 +21,8 @@ Python版の `defect-act1`、Apotheosis 1.6.0、A20、最終幕あり。同じ `
 
 - A20の盾と矛、心臓で確定勝利を見つけた手は維持する。他の局面では合法な候補ごとに同じ4通りの仮想の山札を使い、3ターン先まで比較する。山札のサンプルはターン数と固定の定数から作る。実際のランのシードや未来のドローは戦闘判断に入力しない。
 - 盾と矛では次の攻撃を生き延び、囲まれている状態を解消し、心臓戦にHPを持ち込める手を高く評価する。心臓戦では次の攻撃周期までに削れるHPを重視し、ポーション消費のペナルティも下げる。
-- `--pre-heart` はPR #5を再現し、`--spire-only` は盾と矛だけに先読みを追加する。A0と第1〜3幕の既定設定は維持した。
+- `scripts.defect_act1 play` で追加指定を省いた場合と `--pre-heart` はPR #5を再現する。`--spire-only` は盾と矛だけ、`--endgame` は盾と矛と心臓に先読みを追加する。
+- 以下の実験用オプションは当時の比較条件を再現するため、それぞれ単独で第4幕の先読みも有効にする。`--heart-draft`、`--heart-bloom`、`--heart-elites`、`--fight-cost`、`--heart-relics` の効果は `--endgame` と比べる。
 
 ## 何が勝敗を変えたか
 
@@ -70,7 +71,7 @@ uv run --locked python -m scripts.defect_endgame example
 
 ```sh
 uv run --locked python -m scripts.defect_act1 play --level 20 --target 4 --seed 8201303 --episodes 1536 --batch 128 --workers 12 --pre-heart --output runs/before.jsonl.gz
-uv run --locked python -m scripts.defect_act1 play --level 20 --target 4 --seed 8201303 --episodes 1536 --batch 128 --workers 12 --output runs/after.jsonl.gz
+uv run --locked python -m scripts.defect_act1 play --level 20 --target 4 --seed 8201303 --episodes 1536 --batch 128 --workers 12 --endgame --output runs/after.jsonl.gz
 uv run --locked python -m scripts.ascension_replay experiments/defect-endgame/heldout-before20.jsonl.gz experiments/defect-endgame/heldout-after20.jsonl.gz
 ```
 

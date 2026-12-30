@@ -168,6 +168,16 @@ def batch(task):
             policy.defect.use_beyond_policy()
         if args.routes_only or args.no_support:
             policy.defect.builder.beyond_support = False
+        # These archived comparisons all used the same experimental Act 4 policy.
+        if (
+            args.endgame
+            or args.heart_relics
+            or args.fight_cost
+            or args.heart_draft
+            or args.heart_bloom
+            or args.heart_elites
+        ):
+            policy.defect.use_endgame_policy()
         if args.heart_relics:
             policy.defect.builder.heart_relics = True
         if args.fight_cost:
@@ -253,18 +263,21 @@ def main():
         "--no-support", action="store_true", help="omit the additional Act 3 support cards at A0"
     )
     versions.add_argument(
+        "--endgame", action="store_true", help="try A20 Shield and Spear and Heart search"
+    )
+    versions.add_argument(
         "--heart-relics",
         action="store_true",
-        help="adapt A20 boss relic picks to the deck and energy",
+        help="use --endgame plus deck-aware A20 boss relic picks",
     )
     versions.add_argument(
-        "--fight-cost", action="store_true", help="look ahead in A20 Act 2 and 3 non-boss fights"
+        "--fight-cost", action="store_true", help="use --endgame plus Act 2 and 3 non-boss search"
     )
     versions.add_argument(
-        "--heart-draft", action="store_true", help="try the experimental A20 City reward scores"
+        "--heart-draft", action="store_true", help="use --endgame plus A20 City reward scores"
     )
     versions.add_argument(
-        "--heart-bloom", action="store_true", help="try the Mind Bloom fight on A20"
+        "--heart-bloom", action="store_true", help="use --endgame plus the Mind Bloom fight"
     )
     versions.add_argument(
         "--heart-elites", action="store_true", help="add A20 Act 3 elite rescue to --heart-bloom"
@@ -300,6 +313,7 @@ def main():
         or args.routes_only
         or args.no_support
         or args.beyond_only
+        or args.endgame
         or args.heart_relics
         or args.fight_cost
         or args.heart_draft

@@ -87,7 +87,7 @@ def branch(batch, act):
         for g, r in zip(groups, batch, strict=True)
         for b in g["branches"]
     ]
-    result = resume(children, 20, 4, "defect-act1", start_act=act)
+    result = resume(children, 20, 4, "defect-act1", start_act=act, endgame=True)
     for b, r in zip((b for g in groups for b in g["branches"]), result, strict=True):
         b.update({k: r[k] for k in ("actions", "floor", "hp", "outcome", "heart_killed")})
     return groups

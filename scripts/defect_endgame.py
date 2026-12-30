@@ -165,7 +165,14 @@ def play_spire(groups, checkpoint="fourth"):
     for i in range(0, len(trials), 24):
         batch = trials[i : i + 24]
         prefixes = [{"game_seed": g["game_seed"], "actions": a} for g, _, a in batch]
-        tails = resume(prefixes, 20, 4, "defect-act1", spire_only=checkpoint == "fourth")
+        tails = resume(
+            prefixes,
+            20,
+            4,
+            "defect-act1",
+            spire_only=checkpoint == "fourth",
+            endgame=checkpoint == "heart",
+        )
         for (g, b, a), t in zip(batch, tails, strict=True):
             yield dict(t, index=g["index"], step=len(a), action=b["action"])
 
@@ -258,6 +265,7 @@ def example(path, *, relics=False):
     torch.set_num_threads(1)
     game = Runs(len(saved), seed, seeds, "defect")
     policy = SmallPolicy(game, Student.load(MODEL, "defect"), "defect-act1")
+    policy.defect.use_endgame_policy()
     policy.defect.builder.heart_relics = relics
     results = finish(game, policy, [{"actions": []} for _ in saved], target=4)
     for result, r in zip(results, saved, strict=True):

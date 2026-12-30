@@ -247,8 +247,9 @@ class DefectAct1:
         self.expedition = True
         self.split = None
         self.rules = Tactics(games.schema, games.character)
-        self.endgame = True
-        self.heart_search = True
+        # No held-out kill gain yet. Keep Act 4 search opt-in.
+        self.endgame = False
+        self.heart_search = False
         self.fight_search = False
         # More Act 3 boss entries did not yield more Heart attempts.
         self.elite_search = False
@@ -267,6 +268,8 @@ class DefectAct1:
     def use_pre_heart_policy(self):
         """Freeze the policy at 66023fb for paired A20H data collection and evaluation."""
         self.endgame = False
+        self.heart_search = False
+        self.elite_search = False
         self.fight_search = False
         if self.builder:
             self.builder.heart_draft = False
@@ -274,12 +277,16 @@ class DefectAct1:
         if self.key_route:
             self.key_route.keep_healing = False
 
-    def use_spire_policy(self):
-        """Measure the change at Shield and Spear in isolation."""
+    def use_endgame_policy(self):
+        """Enable the experimental A20 Shield and Spear and Heart searches."""
         self.use_pre_heart_policy()
         self.endgame = True
+        self.heart_search = True
+
+    def use_spire_policy(self):
+        """Measure the change at Shield and Spear in isolation."""
+        self.use_endgame_policy()
         self.heart_search = False
-        self.elite_search = False
 
     def use_city_policy(self):
         """Keep the City reward and shop improvements with the previous boss policy."""
