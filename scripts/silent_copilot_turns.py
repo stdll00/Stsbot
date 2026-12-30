@@ -29,6 +29,9 @@ def finish_turn(policy, log, step, initial):
     original = int(current(game)["scalars"][turn])
     if not original:
         raise ValueError("Expected a combat choice")
+    if log.get("heart"):
+        past = [p for p in log["heart_plans"] if p["step"] <= step]
+        policy.heart.screen = past[-1]["actor_wins"] if past else None
     actions = [initial]
     while True:
         if apply(game, actions[-1]):
@@ -42,7 +45,8 @@ def finish_turn(policy, log, step, initial):
 
 def compare(log):
     game = Runs(1, 2026, [int(log["game_seed"])], "silent", ascension=log["ascension"])
-    policy = Policy(game, tactics=log.get("tactics", False), deck=log.get("deck", False))
+    options = {mode: True for mode in ("tactics", "deck", "heart", "shield") if log.get(mode)}
+    policy = Policy(game, **options)
     if policy.model_id != log["model_id"]:
         raise ValueError("Expected the same policy as in the recorded games")
     for r in log["reviews"]:

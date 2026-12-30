@@ -13,23 +13,31 @@ from stsbot.a20.copilot_strategy import pivot, tactical_pick
 from stsbot.a20.copilot_tactics import FightTactics
 from stsbot.a20.refinement import RichEncoder
 from stsbot.a20.silent_assist import SilentAssist
+from stsbot.a20.silent_heart import SilentHeart
 from stsbot.a20.silent_rescue import SilentRescue
+from stsbot.a20.silent_shield import SilentShield
 from stsbot.a20.student import Student
 
 MODEL = Path(__file__).resolve().parents[1] / "models/a20/silent/engines.npz"
 PROFILE = "wave7"
 TACTICS_ID = "/tactics-v1"
 DECK_ID = "/deck-v1"
+HEART_ID = "/heart-v1"
+SHIELD_ID = "/shield-v1"
 
 
 class Policy:
     """Apply the existing wave7 strategy at the actual ascension of the live run."""
 
-    def __init__(self, game, *, rescue=True, tactics=False, deck=False):
+    def __init__(self, game, *, rescue=True, tactics=False, deck=False, heart=False, shield=False):
         if game.character != "silent" or len(game.observe()["mask"]) != 1:
             raise ValueError("The copilot requires exactly one Silent run")
         if deck and game.ascension != 20:
             raise ValueError("Deck mode requires an A20 run")
+        if heart and game.ascension != 20:
+            raise ValueError("Heart mode requires an A20 run")
+        if shield and game.ascension != 20:
+            raise ValueError("Shield mode requires an A20 run")
         self.game = game
         self.actor = Student.load(MODEL, "silent").eval()
         self.encode = self.actor.encoder(game.schema)
@@ -39,6 +47,10 @@ class Policy:
         self.rescue = SilentRescue(game, self._follow, ascension=game.ascension) if rescue else None
         self.tactics = FightTactics(game, self._batch_follow, self.rule) if tactics else None
         self.deck = silent_deck.SilentDeck(game.schema) if deck else None
+        self.shield = SilentShield(game) if shield else None
+        self.heart = SilentHeart(game, self._batch_follow) if heart else None
+        self.last_shield_plan = None
+        self.last_heart_plan = None
         self.last_deck_edit = None
         self.last_plan = None
         self.reward_prior = None
@@ -48,6 +60,10 @@ class Policy:
             self.model_id += TACTICS_ID
         if deck:
             self.model_id += DECK_ID
+        if heart:
+            self.model_id += HEART_ID
+        if shield:
+            self.model_id += SHIELD_ID
 
     def _batch_follow(self, obs):
         x = self.encode(obs)
@@ -81,6 +97,8 @@ class Policy:
     def suggest(self) -> tuple[int, dict[int, float]]:
         """Do not advance the run. Probabilities are raw, before policy overrides."""
         self.last_deck_edit = None
+        self.last_shield_plan = None
+        self.last_heart_plan = None
         self.last_plan = None
         self.reward_prior = None
         batch = self.game.observe()
@@ -137,6 +155,14 @@ class Policy:
                 ] == self.game.schema.code("decision_kind", "CARD_REWARD"):
                     self.reward_prior = int(move)
                 move = self.last_deck_edit["proposal"]
+        if self.shield is not None:
+            self.last_shield_plan = self.shield.plan(obs, int(move))
+            if self.last_shield_plan is not None:
+                move = self.last_shield_plan["pick"]
+        if self.heart is not None:
+            self.last_heart_plan = self.heart.plan(obs, int(move))
+            if self.last_heart_plan is not None:
+                move = self.last_heart_plan["pick"]
         if move not in probabilities or guard.restrict(obs, move):
             raise ValueError("Unsafe Silent copilot suggestion")
         return int(move), probabilities
