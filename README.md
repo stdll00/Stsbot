@@ -44,10 +44,12 @@ python -m scripts.silent_forecast guarded --game 51WGFLTPAWLD2
 
 ## サイレントで次のカード報酬まで選び直す
 
-[連続するカード報酬の実験](experiments/silent-pairs/README.md)では、取得と見送りの両方から次の報酬まで進み、そこで再び選んで終局を比べる。戦闘は既存モデルで固定した。[比較画面](experiments/silent-pairs/search/index.html#2B8WI9GC8RM5U/23)では実シードを探索した例をたどれる。公開情報だけでプレイする例では、学習から外した `K5D4MWZMJM6I` で18階の Terror+ を取り、残りHP9で心臓を倒す。これは選んだ1例で、未選別の成績は実験記録に分けて示す。
+[連続するカード報酬の実験](experiments/silent-pairs/README.md)では、取得と見送りの両方から次の報酬まで進み、そこで再び選んで終局を比べる。戦闘を既存モデルに固定し、学んだ判断を公開情報だけで使うと、未選別の262,144ランで50階到達は5,554件から5,901件に増えた。**心臓撃破は新規1勝・喪失1勝で両方とも6勝**だった。[比較画面](experiments/silent-pairs/search/index.html#4GIBUS1MTJAW8/128)で、13階に Flying Knee を取って勝った例と、10階に Poisoned Stab を取って勝ちを失った例をたどれる。既定の方策は維持した。
 
 ```sh
+python -m scripts.silent_pairs --game 2YQN4WG9KC3WH --sample-floor 24 --draws 64 --output-dir runs/pairs
 python -m scripts.silent_pairs --game 2B8WI9GC8RM5U --retry --output-dir runs/pairs
+python -m scripts.silent_pairs_play compare --game 4GIBUS1MTJAW8 --explain
 python -m scripts.silent_pairs_play paired --data experiments/silent-pairs/development/fold-3 --game K5D4MWZMJM6I --explain
 ```
 

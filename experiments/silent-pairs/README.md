@@ -1,8 +1,10 @@
 # サイレント A20H で次のカード報酬まで選び直す
 
-戦闘を従来のモデルに固定し、32,768開始で報酬の選択を変えた。元の手順で心臓を倒せたシードは0件。実シードで最後まで試すと、連続する2回までの変更で7件、第3幕での追加探索でさらに8件の勝ち筋を発見した。いずれも終局を知った後の結果。公開情報で使う学習済みの補正は実験用で、標準の方策は変更していない。
+**次の報酬まで考えて学ぶと、50階に着くランは増えた。心臓撃破率の改善は確認できなかった。** 戦闘を既存モデルに固定し、未選別の262,144開始で、従来方式と2回の報酬から学んだ方式がそれぞれ6勝。勝ちが1件ずつ入れ替わった。標準の方策と重みは維持した。
 
-[手順の比較画面](search/index.html#2B8WI9GC8RM5U/23)を保存し、ブラウザで開く。シードと1回目の報酬を切り替えると、各経路の次の提示カード、デッキ枚数、HP、選び方ごとの終局が見える。緑は心臓撃破、黄色は第3幕を再探索した手順。追加の通信は不要。
+学習用の別の32,768開始では、実シードを最後まで試し、連続する2回までの変更で7件、第3幕の追加探索でさらに8件の勝ち筋を発見した。こちらは終局を知ってから選んだ結果である。
+
+[手順の比較画面](search/index.html#4GIBUS1MTJAW8/128)を保存し、ブラウザで開く。シードと1回目の報酬を切り替えると、各経路の次の提示カード、デッキ枚数、HP、選び方ごとの終局が見える。緑は心臓撃破、黄色は第3幕を再探索した手順。追加の通信は不要。
 
 「公開情報での判断」を切り替えると、その局面から連続する2回の報酬だけを指定の方式で判断した手順に青枠が付く。ネオーから全報酬で同じ方式を使った結果も併記した。たとえば第3幕の再探索の例では、ネオーからプレイすると16階で敗れるので、画面で見ている41階にはそもそも到達しない。
 
@@ -13,9 +15,90 @@ python -m scripts.silent_pairs --game 2B8WI9GC8RM5U --retry --output-dir runs/pa
 # 公開情報だけでネオーからプレイ。このシードを学習から外したモデルで撃破
 python -m scripts.silent_pairs_play paired --data experiments/silent-pairs/development/fold-3 --game K5D4MWZMJM6I --explain
 
-# 学習用の全シードを使った最終モデルと従来方式を比較
-python -m scripts.silent_pairs_play compare --game K5D4MWZMJM6I --explain
+# 本評価で新しく勝った例と、勝ちを失った例。いずれもネオーから3方式で比較
+python -m scripts.silent_pairs_play compare --game 4GIBUS1MTJAW8 --explain
+python -m scripts.silent_pairs_play compare --game 55XD2WSVBRFNZ --explain
 ```
+
+## 自分のシードで別の未来を試す
+
+[24階の Catalyst を取るか見送るか](search/index.html#2YQN4WG9KC3WH/283)を選び、画面の「未来ごとの次の報酬」で試行を切り替える。上段には実際のシードで出る次の報酬、下段には同じ局面から引き直した64通りの報酬と、その後の選択ごとの終局を表示する。[試行ごとの記録](preview.jsonl.gz)も保存した。
+
+```sh
+python -m scripts.silent_pairs --game 2YQN4WG9KC3WH --sample-floor 24 --draws 64 --output-dir runs/pairs
+```
+
+出力先の `2YQN4WG9KC3WH-step283.html` を開く。シードと階は変更できる。従来の手順で同じ階に報酬が複数ある場合は、表示された手数で `--sample-step 283` のように指定する。`--draws` は既定32、範囲1〜4,096。見送りか取得かを比較できる1局面だけを引き直し、各試行で調べる終局は最大4通り。抽選結果を見てからその試行の1手目を選ぶことはしない。
+
+実シードでは Catalyst 取得後の次の報酬は27階、見送り後は29階だった。引き直した「未来 16」では逆に取得側が29階、見送り側が27階で、見送り側に再び Catalyst が出た。64通りのうち次の報酬に届いたのは取得側63件、見送り側64件。以降の選択を従来方式に任せた場合、34階到達は38対41、心臓到達は3対1、撃破は両方0件だった。この1局面の成績を、ネオーからの勝率には使わない。
+
+## 未選別の262,144開始での本評価
+
+学習・開発と重ならない `eval_seed(918542, i)` の先頭262,144件を固定した。`combined` が従来方式。`single` は報酬1回の変更、`paired` はその次の報酬まで含む変更から学んだ。どちらも本番の補正には現在の公開情報だけを使い、ネオーから全報酬で変更を許した。戦闘、経路選択、補正に必要な比較数と得点差は共通にした。
+
+| 方式 | 変更した開始 | 17階 | 33階 | 34階 | 50階 | 51階 | 55階 | 56階 | 心臓撃破 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 従来 | 0 | 109,217 | 38,480 | 11,725 | 5,554 | 1,633 | 378 | 134 | 6 |
+| `single` | 55,648 | 111,507 | 40,385 | 12,303 | 5,837 | 1,708 | 379 | 133 | 7 |
+| `paired` | 69,062 | 112,055 | 40,768 | 12,387 | 5,901 | 1,715 | 371 | 126 | 6 |
+
+[同一シードでの比較](evaluation/summary.json)。下表は従来から `paired` に変えて初めて到達した件数と、従来だけが到達した件数。p値はこの2件数から計算した両側正確 McNemar 検定で、多重比較の補正はしていない。
+
+| 到達点 | 新規 | 喪失 | 差 | p値 |
+|---|---:|---:|---:|---:|
+| 50階・第3幕ボス1戦目 | 1,681 | 1,334 | +347 | 2.82 × 10⁻¹⁰ |
+| 51階・第3幕ボス2戦目 | 551 | 469 | +82 | 0.011 |
+| 55階・盾と矛 | 121 | 128 | −7 | 0.704 |
+| 56階・心臓 | 40 | 48 | −8 | 0.456 |
+| 心臓撃破 | 1 | 1 | 0 | 1.000 |
+
+[開始ごとの到達記録](evaluation/milestones.csv.gz)をたどると、`paired` だけが50階に届いた1,681件のうち、次のボスまで進んだのは397件、盾と矛まで66件、心臓まで21件、撃破は0件。従来だけが50階に届いた1,334件では順に318件、67件、21件、1勝だった。両方式で50階に届いた4,220件の心臓到達が113件から105件になり、全体の8件減はこの組で起きた。
+
+`single` は従来の勝ちを1件失い、新たに2件で勝った（p=1）。`single` から `paired` への変更では新規1勝、喪失2勝（p=1）。撃破率は順に従来0.00229%、`single` 0.00267%、`paired` 0.00229%。1勝差で優劣を決められるほどの撃破数は得られなかった。
+
+### 51階で何が起きたか
+
+3方式の[50階以降の全17,292件](evaluation/late.jsonl.gz)に、連続ボスの各戦闘に入った時のHP・ポーション数・ボス名と、最終的な終了理由を保存した。従来と `paired` の差が51階の82件増から55階の7件減に変わった内訳は、51階での終了が1,254件から1,343件に増えたためだった。鍵が2個で52階終了となったのは3方式とも開始221009の1件だけだった。
+
+| 51階の相手 | 従来の突破 / 遭遇 | `paired` の突破 / 遭遇 | 従来の入場HP中央値 | `paired` の入場HP中央値 |
+|---|---:|---:|---:|---:|
+| タイムイーター | 112 / 647 | 110 / 686 | 25 | 23 |
+| 目覚めし者 | 117 / 589 | 111 / 596 | 25 | 21.5 |
+| ドヌーとデカ | 150 / 397 | 151 / 433 | 21 | 22 |
+
+突破は52階以降へ進んだ場合。従来の51階終了には目覚めし者でのターン上限2件が含まれる。`paired` だけが51階に届いた551件はHP中央値20、ポーションなし448件、突破92件。両方式で届いた1,164件の `paired` 側はHP中央値24、ポーションなし891件、突破280件だった。入場条件が異なるため、これだけではデッキや戦闘判断の影響を分離できない。
+
+次に調べたいのは、2戦目にHPやポーションを残せるカード選択かどうか。学習用の分岐で50階到達に加えて連続ボス突破や盾と矛への到達を評価し、同じ戦闘開始状態で戦闘の探索だけを変えた効果と分けて測る。今回の本評価を見て選んだ仮説なので、判定には別の未選別シードが必要になる。
+
+### 勝ちが入れ替わった2シード
+
+- [新たな勝ち `4GIBUS1MTJAW8`](search/index.html#4GIBUS1MTJAW8/128) では、`paired` が13階に Flying Knee を取った。変更はこの1回。14階にはどちらもHP13で同じ3枚が出て、Piercing Wail を取った。従来と `single` は55階で敗れ、`paired` は**残りHP23で撃破**。14階で見送ると両方とも55階で敗れた。
+- [失った勝ち `55XD2WSVBRFNZ`](search/index.html#55XD2WSVBRFNZ/76) では、従来は10階で見送り、12階で Crippling Poison を取り、残りHP11で撃破。両学習方式は10階で Poisoned Stab を取り、12階のHPは46から47に増えたが、同じ Crippling Poison を取った後に35階のダークリング3体で敗れた。12階で見送ると両方とも24階で敗れた。
+
+この2件の[全分岐](evaluation/examples.jsonl.gz)は本評価が終わってから作り、学習と成績の集計から除外した。`single` だけが勝った `4AE1NMCN0DF3A` と `2YFIZWIRCMG6M` では両学習方式とも3階で Underhanded Strike を見送った。最初の判断が同じでも、前者は23階の Prepared+、後者は12階の Quick Slash で判断が分かれた。
+
+4シードの勝者と敗者を全て組にし、共通手順から初めて判断が分かれた[延べ6局面](evaluation/sensitivity.csv)で隠れた未来を各512通り引き直した。同じ局面は1回にまとめ、比較する2案に同じ乱数状態を与えた。その後を従来方式に任せると、Flying Knee の取得で心臓到達は3件から1件、Poisoned Stab の取得で2件から0件。全6局面で両案とも撃破は0件だった。次の報酬でも2案を試し、終局の良い方を選べたと仮定しても、撃破は Quick Slash を見送った側の1試行だけだった。特定の局面を選んだ再抽選なので、本評価の分母に加えていない。
+
+### プレイ中に未来を引き直す方式との比較
+
+本評価の先頭16,384開始に限り、報酬画面で4通りの未来を試す [`rewards`](../silent-rewards/README.md) も動かした。[同じ開始での結果](online/summary.json)には本評価の3方式を再利用した。
+
+| 方式 | 17階 | 34階 | 50階 | 51階 | 55階 | 56階 | 撃破 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 従来 | 6,696 | 751 | 352 | 94 | 28 | 11 | 1 |
+| `single` | 6,780 | 793 | 373 | 93 | 23 | 9 | 1 |
+| `paired` | 6,842 | 759 | 360 | 99 | 22 | 7 | 1 |
+| `rewards` | 6,740 | 654 | 249 | 58 | 12 | 7 | 0 |
+
+`paired` と `rewards` は心臓到達が各7件で、共通したのは1件だった。最初の3方式で勝ったのは同じ `3H7C91C41YGM5`。このシードで `rewards` は10階に Dodge and Roll+ から Acrobatics+ に変え、後にも判断を変えて33階で敗れた。
+
+[実行ログのステップ数](online/cost.csv)は、手順を共有した3方式の合計が8,068,849回、`rewards` 単独が112,704,495回で約14倍だった。仮想プレイを含む環境のステップ数で、実時間や教師データ作成・学習の費用は含まない。
+
+### 再生確認
+
+本評価の全786,432記録、232,042,742行動について、同一開始で同じ行動列をまとめた349,205手順、111,044,298行動をエンジンで再生した。いずれかの方式が勝った9シードは[勝った手順](evaluation/wins.jsonl.gz)と[負けた手順](evaluation/other-lines.jsonl.gz)を保存した。
+
+この9シードをネオーから1件ずつプレイし直すと、27件全てで終局、26件で全行動IDが一致した。`55XD2WSVBRFNZ` の従来方式だけが同じ防御カード `Defend_G` の別の位置を選択・使用した（0始まりで272、277手目）。どちらの記録も合法で、使用直後から観測と状態ハッシュが一致し、その後の全行動も同じだった。
 
 ## 先の報酬を見せずに勝ち筋を再現できた例
 
@@ -25,7 +108,7 @@ python -m scripts.silent_pairs_play compare --game K5D4MWZMJM6I --explain
 
 このシードは成功例を見てから選んだ。18階の同じ提示から隠れた未来を512通り引き直すと、見送りの心臓到達が5件、取得が7件、撃破は両方0件だった。特定の勝ち筋を再現できても、未選別ランの撃破率の改善は別途確かめる必要がある。
 
-探索で勝てた15シードの全てを、最終モデルで[ネオーからプレイ](search/public.csv)した。従来と `single` は0勝、`paired` はこの1勝だけだった。CSVの先頭にある過去の検討用シード `2YQN4WG9KC3WH` はこの15件に含めない。
+探索で勝てた15シードの全てを、最終モデルで[ネオーからプレイ](search/public.csv)した。従来と `single` は0勝、`paired` はこの1勝だけだった。CSVの先頭にある過去の検討用シード `2YQN4WG9KC3WH` と末尾の本評価の2シードはこの15件に含めない。
 
 ## 2回とも変える必要があった例
 
@@ -185,7 +268,28 @@ python -m scripts.silent_pairs_play compare --game K5D4MWZMJM6I --explain
 
 ## 心臓戦だけを変えた場合
 
-初回の実シード探索で56階に達した全441手順について、最初の手札を引く直前まで同じ行動を再生した。56階だけ既存の `heart` を使い、各ターンの最初に4通りの仮想戦闘を試し、勝ちがなければビーム探索を使った。戦闘の重みは変更していない。
+56階の最初の手札を引く直前まで同じ行動を再生した。56階だけ既存の `heart` を使い、各ターンの最初に4通りの仮想戦闘を試し、勝ちがなければビーム探索を使った。戦闘の重みは変更していない。
+
+### 本評価の全到達例
+
+従来と `paired` で心臓に届いた延べ260件、共通の行動列をまとめて181手順を調べた。[集計](evaluation/hearts.json)と[戦闘前後の全行動](evaluation/hearts.jsonl.gz)を保存している。早い階での敗北も含む各262,144開始での比較である。
+
+| カードの判断 | 56階到達 | 戦闘固定で撃破 | 心臓戦を探索して撃破 | 新規 | 喪失 | p値 |
+|---|---:|---:|---:|---:|---:|---:|
+| 従来 | 134 | 6 | 8 | 4 | 2 | 0.688 |
+| `paired` | 126 | 6 | 5 | 1 | 2 | 1.000 |
+
+心臓戦を両方式とも探索すると、従来から `paired` への変更は新規1勝・喪失4勝（p=0.375）。両方式が共通して落とした勝ちは開始50663と165476。戦闘だけを変えて救える例はあるが、常時探索を有効にする根拠は得られなかった。
+
+```sh
+# カード補正は両方とも0回。心臓戦の探索で残りHP19の勝ちを得た例と、勝ちを失った例
+python -m scripts.silent_pairs_play paired --game 3UM6QXIRS9V33 --heart --explain
+python -m scripts.silent_pairs_play paired --game 3HQF3SLMHLTLF --heart --explain
+```
+
+### 学習用の全到達例
+
+初回の実シード探索で56階に達した全441手順にも同じ変更を試した。
 
 - [学習用探索の戦闘診断](search/hearts.json)では、撃破手順は16本から24本になった。10本で新たに勝ち、2本を落とした。同じ開始から複数の手順があるので、シード単位で数え直すと157シード中7勝から15勝で、新規9勝、喪失1勝。先の第3幕再探索とは重複があり、勝ち数は足し合わせない。
 - 開始17755では残りHP4で戦闘に入り、探索で初めて勝てた。一方で32628は残りHP43で入って勝てていた戦闘を落とした。[戦闘ごとの両手順](search/hearts.jsonl.gz)には、戦闘開始までの共通行動と探索後の行動を保存した。
@@ -197,13 +301,15 @@ python -m scripts.silent_pairs_play compare --game K5D4MWZMJM6I --explain
 ```powershell
 python -m scripts.silent_pairs_fit --check
 python -m scripts.verify_silent_pairs experiments/silent-pairs/example.jsonl.gz experiments/silent-pairs/search/wins.jsonl.gz experiments/silent-pairs/search/retry-parents.jsonl.gz experiments/silent-pairs/search/retries.jsonl.gz
+python -m scripts.verify_silent_pairs experiments/silent-pairs/evaluation/examples.jsonl.gz
 python -m scripts.silent_pairs_report viewer experiments/silent-pairs --output runs/pairs.html
 python -m scripts.silent_pairs_boss --check
 python -m scripts.silent_pairs_heart search --check --output experiments/silent-pairs/search --games 32768
+python -m scripts.silent_pairs_heart evaluate --check --output experiments/silent-pairs/evaluation --games 262144
 python -m pytest -q tests/test_silent_pairs.py
 ```
 
-比較画面の作成時は保存されたネオーからの結果を読む。`--play-examples` を付けると16シードをプレイし直し、HTMLと同じ場所に結果のCSVも出力する。
+比較画面の作成時は保存されたネオーからの結果を読む。`--play-examples` を付けると18シードをプレイし直し、HTMLと同じ場所に結果のCSVも出力する。
 
 ### 学習用の結果を作り直す
 
@@ -247,5 +353,15 @@ python -m scripts.silent_forecast rewards --seed 918542 --games 16384 --output-d
 python -m scripts.silent_pairs_report evaluate "$d/eval" --seed 918542 --games 16384 --rewards "$d/rewards" --output "$d/results/online"
 python -m scripts.silent_pairs_heart evaluate --input "$d/eval" --games 262144 --output "$d/results/evaluation"
 ```
+
+本評価の集計が済んでから、勝ち負けが分かれたシードの最初の不一致を調べる。3方式の全組で再抽選し、比較画面用には従来と `paired` で撃破の有無が異なるシードを選ぶ。
+
+```powershell
+python -m scripts.silent_pairs_probe --source "$d/results/evaluation" --output-dir "$d/swings"
+python -m scripts.silent_pairs_probe --source "$d/results/evaluation" --output-dir "$d/swings" --report "$d/results/evaluation"
+python -m scripts.silent_pairs_report examples "$d/results/evaluation" --output "$d/results/evaluation/examples.jsonl.gz"
+```
+
+ステップ数は本評価の先頭16,384開始のログから集計した。`compare` の `simulated steps` は2,048開始ずつ、`rewards` の `steps` は256開始ずつ足す。実際のランの行動数は対応する各記録の `decisions` を足す。
 
 プレイ用ファイルは2,048開始ごとに保存する。途中で停止したら同じ引数で再開できる。残した学習用の記録は全開始の比較をまとめた整数の統計量、勝ちに関わった開始、再探索した全開始と心臓戦。未選別の比較では全開始について最後に到達した節目を保存し、いずれかの方式が勝ったシードでは全方式の行動も保存する。これによりモデルの再学習と勝敗の再集計を別々に検証できる。

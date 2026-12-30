@@ -39,13 +39,19 @@ article.resume{background:#fff3d4;box-shadow:inset 0 0 0 2px #946321;color:#6542
 article.resume button{margin-top:10px;padding:6px 9px;font-size:14px}
 article:only-child{grid-column:1/-1}
 #sample{margin-top:18px;padding:18px;border:1px solid #cedbd6;background:#fff;border-radius:12px}
+#worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#worlds article{display:flex;flex-direction:column;gap:6px}
+#worlds article strong{color:#103c35}
+#worlds article ul{margin:0;padding-left:1.3em}
+#worldPick{width:auto;max-width:100%;margin-top:14px}
+#preview{padding:5px 0;margin:0 0 10px;color:#035944;font-size:14px;background:none;border:none;text-decoration:underline}
 table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:7px;overflow-wrap:anywhere;border-bottom:1px solid #dee5df}
 th:first-child{width:40%;text-align:left}tbody th{font-weight:500}
 th span+span::before{content:" ・ "}
 footer{margin-top:20px;font-size:14px;color:#435855}
 [hidden]{display:none!important}
-@media(max-width:730px){nav,#paths{grid-template-columns:1fr}.next{min-height:0}
+@media(max-width:730px){nav,#paths,#worlds{grid-template-columns:1fr}.next{min-height:0}
  #judgment{grid-template-columns:1fr;gap:8px;padding:12px}
  #sample{padding:12px}table{font-size:14px}th,td{padding:6px 2px}
  th span{display:block}th span+span::before{content:none}
@@ -56,6 +62,7 @@ footer{margin-top:20px;font-size:14px;color:#435855}
 <small>サイレント　/　A20H　/　戦闘モデル固定</small>
 <h1>2回のカード報酬で変わる勝敗</h1>
 <p>同じシードで選択を変え、終局まで再生しました。2回目は各手順で実際に出た報酬です。心臓を倒せた手順を緑で示します。</p>
+<button type="button" id="preview" hidden></button>
 </header>
 <nav>
 <div><label for="game">シード</label><select id="game"></select></div>
@@ -125,6 +132,58 @@ function judgment(row,j){
   el("edits").textContent="全報酬での変更 "+run.edits+"回";
   return [i,k];
 }
+function showWorlds(box,root){
+  const worlds=root.sample.worlds;
+  const names=root.first.moves.map(label);
+  const frequencies=names.map((_,side)=>{
+    const counts=new Map();
+    let reached=0;
+    for(const trial of worlds){
+      const offer=trial[side].offer;
+      if(!offer)continue;
+      reached++;
+      for(const card of new Set(offer.cards))counts.set(card,(counts.get(card)||0)+1);
+    }
+    const top=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5);
+    return {reached,top};
+  });
+  add(box,"h3","未来ごとの次の報酬");
+  const picker=add(box,"select");
+  picker.id="worldPick";
+  picker.setAttribute("aria-label","引き直した未来を選択");
+  for(const [i,world] of worlds.entries()){
+    const floors=world.map(x=>x.offer?x.offer.floor+"階":"なし");
+    picker.add(new Option("未来 "+(i+1)+"　"+floors.join(" / "),i));
+  }
+  const different=worlds.findIndex(([a,b])=>a.offer&&b.offer&&
+    (a.offer.floor!==b.offer.floor||a.offer.cards.join("|")!==b.offer.cards.join("|")));
+  if(different>=0)picker.selectedIndex=different;
+  const pair=add(box,"div");
+  pair.id="worlds";
+  pair.setAttribute("aria-live","polite");
+  const end=floor=>floor===57?"心臓撃破":floor+"階で終了";
+  picker.onchange=()=>{
+    pair.replaceChildren();
+    for(const [i,side] of worlds[picker.selectedIndex].entries()){
+      const panel=add(pair,"article");
+      add(panel,"strong","1回目　"+names[i]);
+      const next=side.offer;
+      if(next){
+        add(panel,"small",next.floor+"階の報酬");
+        add(panel,"p",next.cards.join(" ・ ")+" ・ 見送り");
+        const list=add(panel,"ul");
+        for(const [j,pick] of [next.prior,next.other].entries())
+          add(list,"li",label(pick)+" → "+end(side.floors[j]));
+      }else{
+        add(panel,"p","次の報酬なし　"+end(side.floors[0]));
+      }
+      const {reached,top}=frequencies[i];
+      add(panel,"b","全"+worlds.length+"通り中、次の報酬あり "+reached+"回");
+      if(top.length)add(panel,"small","よく出たカード　"+top.map(([card,n])=>card+" "+n+"回").join("、"));
+    }
+  };
+  picker.onchange();
+}
 function sensitivity(root){
   const box=el("sample"), sample=root?.sample;
   box.replaceChildren();
@@ -132,11 +191,14 @@ function sensitivity(root){
   if(!sample)return;
   add(box,"h2","同じ局面から別の未来を "+sample.draws+" 通り試すと");
   add(box,"p","今見えている情報はそのままに、隠れた情報を毎回引き直します。両方の手を同じ乱数状態から始め、到達・撃破できた回数を比べました。");
+  if(sample.worlds)showWorlds(box,root);
   const table=add(box,"table"), head=add(add(table,"thead"),"tr");
   for(const title of ["次の報酬の選び方",...root.first.moves.map(label)])add(head,"th",title);
   const body=add(table,"tbody");
+  const targets=[["56","心臓到達"],["heart_killed","撃破"]];
+  if(sample.stage)targets.unshift([sample.stage,sample.stage+"階到達"]);
   for(const [key,title] of [["actor","従来の手"],["best_second","事後に選択"]]){
-    for(const [target,text] of [["56","心臓到達"],["heart_killed","撃破"]]){
+    for(const [target,text] of targets){
       const tr=add(body,"tr");
       const th=add(tr,"th");
       add(th,"span",title);
@@ -144,7 +206,7 @@ function sensitivity(root){
       for(const n of sample[key+"_"+target]) add(tr,"td",n);
     }
   }
-  add(box,"small","下の2行は次の報酬で両方の手を試し、結果が良かった方を数えています。この局面まで到達した場合に限った比較です。");
+  add(box,"small","「事後に選択」では次の報酬で両方の手を試し、結果が良かった方を数えています。この局面まで到達した場合に限った比較です。");
 }
 function display(){
   const row=cases[game.selectedIndex], j=point.selectedIndex, root=row.roots[j];
@@ -220,11 +282,21 @@ function openCase(step){
   display();
 }
 for(const [i,row] of cases.entries()){
-  const suffix=row.retry?"　再探索":Number.isInteger(row.initial)?"　初回":"";
+  const suffix=row.public_case==="gained"?"　本評価・新たな勝ち":row.public_case==="lost"?"　本評価・失った勝ち":row.retry?"　再探索":Number.isInteger(row.initial)?"　初回":"";
   game.add(new Option(row.seed+suffix,i));
+  const preview=row.roots.find(r=>r.sample?.worlds);
+  if(preview){
+    const button=el("preview");
+    button.textContent=preview.first.floor+"階から引き直した"+preview.sample.draws+"通りの未来で、次の報酬を比べる ↓";
+    button.hidden=false;
+    button.onclick=()=>{
+      game.selectedIndex=i;openCase(preview.first.step);
+      el("sample").scrollIntoView({block:"start"});
+    };
+  }
 }
 const [seed,t,pass]=location.hash.slice(1).split("/");
-game.selectedIndex=Math.max(cases.findIndex(row=>row.seed===seed&&row.retry===(pass==="retry")),0);
+game.selectedIndex=Math.max(cases.findIndex(row=>seed?row.seed===seed&&row.retry===(pass==="retry"):row.public_case==="gained"),0);
 openCase(Number(t));
 game.onchange=()=>openCase();
 point.onchange=display;

@@ -11,12 +11,22 @@ import numpy as np
 import torch
 from sts_env import eval_seed
 
+from scripts.silent_double import observe_boss
 from scripts.silent_forecast import DEFAULT_BATCH, Pilot, write_rows
 from scripts.silent_horizon_fit import read
-from scripts.silent_pairs import TRAIN, PairRunner, retry, save_viewer, seed_text
+from scripts.silent_pairs import (
+    RESULT,
+    TRAIN,
+    PairRunner,
+    name,
+    retry,
+    save_viewer,
+    seed_text,
+    select_offer,
+)
 from scripts.silent_pairs_fit import DATA, terminal, training
 from scripts.silent_pairs_play import PublicRunner, fingerprint, load_policy
-from scripts.silent_pairs_probe import outcomes, winning_edit
+from scripts.silent_pairs_probe import outcomes, probe, public_groups, winning_edit
 from scripts.verify_silent_forecast import METRICS, recordings, save_report, verify
 from scripts.verify_silent_pairs import Replay
 from stsbot.a20.silent_pairs import recommend
@@ -149,12 +159,85 @@ def public_examples(rows, policies, path, *, play=False):
     return records
 
 
+def public_swings(directory):
+    """The complete set of gained and lost wins of the primary public comparison."""
+    for group in public_groups(directory):
+        base, paired = group["combined"], group["paired"]
+        if base["heart_killed"] != paired["heart_killed"]:
+            yield base, paired
+
+
+def explore_swings(directory, path):
+    """Post-hoc search only. Preserve the eval split and the original unselected outcome."""
+    pairs = list(public_swings(directory))
+    if pairs:
+        PairRunner(Pilot(DEFAULT_BATCH, "combined"), [r for r, _ in pairs]).search()
+    replay = Replay()
+    for base, paired in pairs:
+        replay.search(base)
+        t, old, new = paired["changes"][0]
+        root = next(b for b in base["branches"] if b["first"]["step"] == t)
+        if (old, new) != (root["first"]["prior"], root["first"]["other"]):
+            raise ValueError("Different first correction")
+        if len(paired["changes"]) == 1 and any(root["single"][k] != paired[k] for k in RESULT):
+            raise ValueError("Single correction did not reproduce the public ending")
+    write_rows(path, (r for r, _ in pairs))
+
+
+def sensitivity(record):
+    result = {"step": record["step"], "draws": len(record["draws"])}
+    if "offers" in record:
+        result["stage"] = next(f for f in (17, 34, 50) if f > record["floor"])
+        worlds = []
+        for offers, outcomes_by_side in zip(record["offers"], record["draws"], strict=True):
+            if len(offers) != 2:
+                raise ValueError("Expected a shared draw with two first choices")
+            world = []
+            for offer, endings in zip(offers, outcomes_by_side, strict=True):
+                if len(endings) != 1 + int(offer is not None):
+                    raise ValueError("Missing or unexpected second decision")
+                world.append({"offer": offer, "floors": [end[0] for end in endings]})
+            worlds.append(world)
+        result["worlds"] = worlds
+    for stats in outcomes(record):
+        if stats["target"] in (result.get("stage"), 56, "heart_killed"):
+            key = f"{stats['continuation']}_{stats['target']}"
+            result[key] = [stats["original"], stats["changed"]]
+    return result
+
+
+def sample_game(row, offer, draws, output):
+    """A user-chosen decision, independent of whether either choice won on this seed."""
+    record = probe(Pilot(DEFAULT_BATCH, "combined"), row, draws, (offer, "manual"))
+    path = output / f"{seed_text(row['game_seed'])}-step{offer['step']}.html"
+    write_rows(path.with_suffix(".jsonl.gz"), [record])
+    policies = {"combined": None, **{m: load_policy(DATA, m) for m in ("single", "paired")}}
+    plays = public_examples([row], policies, path.with_suffix(".csv"), play=True)
+    samples = {(row["game_seed"], False): sensitivity(record)}
+    save_viewer(path, [row], samples, policies=policies, plays=plays)
+    print(draws, "paired draws at step", offer["step"], "saved to", path)
+
+
 def sampled_viewer(data, output, play=False):
     """Rebuild the standalone comparison from the small archived examples and draws."""
     search = data / "search"
     rows = list(read(data / "example.jsonl.gz"))
     parents = {r["index"]: r for r in read(search / "retry-parents.jsonl.gz")}
     samples = {}
+    preview = data / "preview.jsonl.gz"
+    if preview.exists():
+        (record,) = read(preview)
+        (example,) = rows
+        offer = select_offer(example, step=record["step"])
+        if (
+            record["kind"] != "manual"
+            or record["game_seed"] != example["game_seed"]
+            or record["index"] != example["index"]
+            or record["floor"] != offer["floor"]
+            or any(record[k] != name(offer, k) for k in ("prior", "other"))
+        ):
+            raise ValueError("Mismatched sampled card offers")
+        samples[example["game_seed"], False] = sensitivity(record)
     for late, source, draws in (
         (False, "wins.jsonl.gz", search),
         (True, "retries.jsonl.gz", data / "retry"),
@@ -171,16 +254,23 @@ def sampled_viewer(data, output, play=False):
                 record = records.pop(row["index"])
                 if record["step"] != edit[0]["step"] or record["kind"] != edit[1]:
                     raise ValueError("Different winning intervention")
-                result = {"step": record["step"], "draws": len(record["draws"])}
-                for stats in outcomes(record):
-                    if stats["target"] in (56, "heart_killed"):
-                        key = f"{stats['continuation']}_{stats['target']}"
-                        result[key] = [stats["original"], stats["changed"]]
-                samples[row["game_seed"], late] = result
+                samples[row["game_seed"], late] = sensitivity(record)
         if records:
             raise ValueError("Unmatched resampled intervention")
     if parents:
         raise ValueError("Unmatched retry prefix")
+    evaluation = data / "evaluation"
+    examples = evaluation / "examples.jsonl.gz"
+    if examples.exists():
+        draws = {(r["index"], r["step"]): r for r in read(evaluation / "draws.jsonl.gz")}
+        for row, (base, paired) in zip(read(examples), public_swings(evaluation), strict=True):
+            if {k: v for k, v in row.items() if k != "branches"} != base:
+                raise ValueError("Unexpected public example")
+            t = paired["changes"][0][0]
+            record = draws[row["index"], t]
+            row["public_case"] = record["kind"]
+            samples[row["game_seed"], False] = sensitivity(record)
+            rows.append(row)
     policies = {"combined": None, **{m: load_policy(data, m) for m in ("single", "paired")}}
     path = output.with_suffix(".csv") if play else search / "public.csv"
     plays = public_examples(rows, policies, path, play=play)
@@ -228,13 +318,33 @@ def check_changes(row, base, policy, replay):
         raise ValueError("Unexpected or missing corrections")
 
 
+def late_ending(row, schema):
+    """Keep both boss entrances and the exact ending, including caps and missing keys."""
+    trace = observe_boss(schema, row)
+    ending = {
+        k: row[k]
+        for k in (
+            "index",
+            "variant",
+            "floor",
+            "act",
+            "outcome",
+            "keys",
+            "last_encounter",
+            "heart_killed",
+        )
+    }
+    return dict(ending, first=trace[50], second=trace.get(51))
+
+
 def evaluate(directory, data, seed, games, output, replay, rewards=None):
     modes = ("combined", "single", "paired")
     policies = {m: load_policy(data, m) for m in modes[1:]}
     hashes = {m: fingerprint(p) for m, p in policies.items()}
     values = {m: np.empty((games, len(METRICS)), bool) for m in modes}
     changes = {m: Counter() for m in modes}
-    winners, controls = [], []
+    winners, controls, late = [], [], []
+    schema = (replay or Replay()).schema
     streams = [recordings([directory / m]) for m in modes]
     if rewards:
         # The online search is expensive. Match its entire panel to a fixed prefix
@@ -269,6 +379,8 @@ def evaluate(directory, data, seed, games, output, replay, rewards=None):
             elif replay:
                 replay.play(game, row["actions"], row, offers=False)
             values[mode][i] = terminal(row)[1:]
+            if row["floor"] >= 50:
+                late.append(late_ending(row, schema))
         if any(r["heart_killed"] for r in panel) or (rewards and reward_values[i, -1]):
             for row in panel:
                 (winners if row["heart_killed"] else controls).append(row)
@@ -286,10 +398,12 @@ def evaluate(directory, data, seed, games, output, replay, rewards=None):
     if rewards:
         arms["rewards"], values["rewards"] = arm, reward_values
         won = {r["index"] for r in winners}
-        if won:
-            controls.extend(
-                r for r in recordings([rewards]) if r["index"] in won and not r["heart_killed"]
-            )
+        for r in recordings([rewards]):
+            if r["index"] in won and not r["heart_killed"]:
+                controls.append(r)
+            if r["floor"] >= 50:
+                late.append(late_ending(r, schema))
+    write_rows(output / "late.jsonl.gz", late)
     write_rows(output / "other-lines.jsonl.gz", controls)
     save_report(output, seed, 0, games, arms, values, winners)
     return arms
@@ -310,7 +424,7 @@ def check_splits(games, seed):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command", choices=("search", "evaluate", "viewer"))
+    p.add_argument("command", choices=("search", "evaluate", "viewer", "examples"))
     p.add_argument("directory", type=Path)
     p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("--output", type=Path, required=True)
@@ -337,6 +451,9 @@ def main():
         return
     if args.play_examples:
         p.error("--play-examples is only available for the viewer")
+    if args.command == "examples":
+        explore_swings(args.directory, args.output)
+        return
     if not args.games:
         p.error("Specify the unselected panel size with --games")
     if args.command == "search":

@@ -252,19 +252,36 @@ def name(offer, key):
     return (offer["names"][i] or "SKIP") + ("+" if offer["up"][i] else "")
 
 
+def card_names(offer):
+    return [n + ("+" if up else "") for n, up in zip(offer["names"], offer["up"], strict=True) if n]
+
+
+def select_offer(row, *, floor=None, step=None):
+    """Address one decision on the actual route, including same-floor rewards."""
+    offers = [root["first"] for root in row["branches"]]
+    if (floor is None) == (step is None):
+        raise ValueError("Specify one reward floor or step")
+    field, value = ("floor", floor) if floor is not None else ("step", step)
+    matches = [o for o in offers if o[field] == value]
+    if len(matches) != 1:
+        available = ", ".join(f"F{o['floor']} at step {o['step']}" for o in matches or offers)
+        raise ValueError(
+            f"Found {len(matches)} offers at {field} {value}. "
+            f"Use --sample-step to select one of: {available or 'no eligible rewards'}"
+        )
+    return matches[0]
+
+
 def save_viewer(path, rows, samples=None, *, policies=None, plays=None):
     """A portable report. Keep visible offers and actual endings, omit the long action logs."""
 
     def screen(offer):
-        cards = [
-            n + ("+" if up else "") for n, up in zip(offer["names"], offer["up"], strict=True) if n
-        ]
         result = {
             "floor": offer["floor"],
             "step": offer["step"],
             "hp": offer["hp"],
             "size": offer["deck_size"],
-            "cards": cards,
+            "cards": card_names(offer),
             "moves": [name(offer, k) for k in ("prior", "other")],
         }
         if policies is not None:
@@ -298,6 +315,7 @@ def save_viewer(path, rows, samples=None, *, policies=None, plays=None):
                 "base": ending(row),
                 "roots": roots,
                 "retry": "after" in row,
+                "public_case": row.get("public_case"),
                 "initial": follow["initial"] if follow else None,
                 "plays": plays[seed_text(row["game_seed"])] if plays else None,
             }
@@ -337,7 +355,20 @@ def main():
         "--retry", action="store_true", help="Try one later pair on a newly found Heart loss"
     )
     p.add_argument("--output-dir", type=Path)
+    sample = p.add_mutually_exclusive_group()
+    sample.add_argument(
+        "--sample-floor", type=int, help="Resample both choices on this floor of the original route"
+    )
+    sample.add_argument(
+        "--sample-step", type=int, help="Select an offer by number of actions already taken"
+    )
+    p.add_argument("--draws", type=int, help="Paired worlds for the selected offer (default 32)")
     args = p.parse_args()
+    sampling = args.sample_floor is not None or args.sample_step is not None
+    if sampling and (args.game is None or args.output_dir is None):
+        p.error("Sampling requires --game and --output-dir")
+    if args.draws is not None and (not sampling or not 1 <= args.draws <= 4096):
+        p.error("Use --draws 1..4096 with --sample-floor or --sample-step")
     torch.set_num_threads(1)
     if args.game is not None:
         row = play([(0, args.game)], "combined")[0]
@@ -354,6 +385,14 @@ def main():
         if args.output_dir:
             write_rows(args.output_dir / f"game-{args.game}.jsonl.gz", rows)
             save_viewer(args.output_dir / f"{seed_text(args.game)}.html", rows)
+        if sampling:
+            from scripts.silent_pairs_report import sample_game
+
+            try:
+                offer = select_offer(row, floor=args.sample_floor, step=args.sample_step)
+            except ValueError as error:
+                p.error(str(error))
+            sample_game(row, offer, args.draws or 32, args.output_dir)
     elif args.retry:
         p.error("For training, run --retry in silent_pairs_report after collecting all shards")
     elif args.output_dir:

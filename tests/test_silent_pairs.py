@@ -7,17 +7,33 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from sts_env import eval_seed
 
 from scripts import silent_pairs_boss
 from scripts.silent_forecast import Run
 from scripts.silent_horizon_fit import read
-from scripts.silent_pairs import actions_for, eligible, grid, name, retry, train_parent
+from scripts.silent_pairs import (
+    actions_for,
+    eligible,
+    grid,
+    name,
+    retry,
+    select_offer,
+    train_parent,
+)
 from scripts.silent_pairs_ablation import SOURCES, choose, fold, policies_for
 from scripts.silent_pairs_fit import DATA, STAGES, aggregate, contrasts, fit, terminal
 from scripts.silent_pairs_heart import summary as heart_summary
 from scripts.silent_pairs_play import PublicRunner, explain, fingerprint, load_policy
-from scripts.silent_pairs_probe import interventions, outcomes, winning_edit
-from scripts.silent_pairs_report import check_changes, reversal, sampled_viewer, search_summary
+from scripts.silent_pairs_probe import interventions, next_offer, outcomes, winning_edit
+from scripts.silent_pairs_report import (
+    check_changes,
+    late_ending,
+    reversal,
+    sampled_viewer,
+    search_summary,
+    sensitivity,
+)
 from scripts.verify_silent_forecast import METRICS, compare
 from scripts.verify_silent_pairs import Replay
 from stsbot.a20.environment import Runs
@@ -265,6 +281,52 @@ def test_resampling_cannot_choose_a_more_favorable_world_for_one_side():
     assert best["changed"] == best["original"] == 1
 
 
+def test_select_a_manual_reward_without_using_wins_or_merging_same_floor_offers():
+    row = {"branches": [{"first": {"floor": 20, "step": i}} for i in (42, 44)]}
+    assert select_offer(row, step=44) == row["branches"][1]["first"]
+    with pytest.raises(ValueError, match="2 offers.*--sample-step"):
+        select_offer(row, floor=20)
+    with pytest.raises(ValueError, match="0 offers"):
+        select_offer(row, floor=21)
+    with pytest.raises(ValueError, match="one reward"):
+        select_offer(row, floor=20, step=44)
+    assert next_offer({}) is None
+    second = dict(offer(), prior=77, other=102)
+    assert next_offer({"second": second}) == {
+        "floor": 22,
+        "cards": ["Bane", "Footwork+"],
+        "prior": "SKIP",
+        "other": "Footwork+",
+    }
+
+
+def test_manual_preview_keeps_both_actual_next_offers_in_each_draw():
+    (example,) = read(DATA / "example.jsonl.gz")
+    (record,) = read(DATA / "preview.jsonl.gz")
+    first = select_offer(example, floor=24)
+    assert record["step"] == first["step"] == 283
+    assert record["prior"] == "Catalyst" and record["other"] == "SKIP"
+    sample = sensitivity(record)
+    assert sample["stage"] == 34 and sample["draws"] == 64
+    assert sample["actor_34"] == [38, 41] and sample["actor_56"] == [3, 1]
+    assert sample["actor_heart_killed"] == [0, 0]
+    assert sample["worlds"][3][0]["offer"] is None
+    assert [side["offer"]["floor"] for side in sample["worlds"][15]] == [29, 27]
+    for offers, paths, world in zip(
+        record["offers"], record["draws"], sample["worlds"], strict=True
+    ):
+        for offer_, endings, branch in zip(offers, paths, world, strict=True):
+            assert branch["offer"] == offer_
+            assert branch["floors"] == [r[0] for r in endings]
+            if offer_:
+                assert "SKIP" in (offer_["prior"], offer_["other"])
+                assert {offer_["prior"], offer_["other"]} - {"SKIP"} <= set(offer_["cards"])
+    broken = deepcopy(record)
+    broken["offers"][0][0] = None
+    with pytest.raises(ValueError, match="second decision"):
+        sensitivity(broken)
+
+
 def test_explanation_reconstructs_the_edited_offer_from_the_public_prefix():
     (row,) = read(DATA / "example.jsonl.gz")
     root = next(r for r in row["branches"] if r["first"]["step"] == 318)
@@ -382,15 +444,19 @@ def test_victory_room_with_two_keys_is_a_valid_loss_for_a20h():
         replay.play(base["game_seed"], actions, dict(ending, heart_killed=1))
 
 
-@pytest.mark.parametrize("directory", ["search", "retry", "lost"])
+@pytest.mark.parametrize("directory", ["search", "retry", "lost", "evaluation"])
 def test_sensitivity_counts_match_the_archived_paired_worlds(directory):
     folder = DATA / directory
     with (folder / "sensitivity.csv").open(encoding="utf8") as f:
         saved = list(csv.DictReader(f))
     records = list(read(folder / "draws.jsonl.gz"))
-    assert len(records) == len({r["index"] for r in records}) > 0
+    assert len(records) == len({(r["index"], r["step"]) for r in records}) > 0
     assert all(len(r["draws"]) == 512 for r in records)
     assert saved == [{k: str(v) for k, v in row.items()} for r in records for row in outcomes(r)]
+    if directory == "evaluation":
+        expected = [(row["index"], offer["step"], k) for row, (offer, k) in interventions(folder)]
+        assert [(r["index"], r["step"], r["kind"]) for r in records] == expected
+        assert len(expected) == 6
 
 
 def test_held_out_ablation_only_counts_starts_once_and_controls_for_extra_examples():
@@ -452,8 +518,12 @@ def test_viewer_distinguishes_local_recommendations_from_playing_all_the_way(tmp
     sampled_viewer(DATA, path)
     html = path.read_text(encoding="utf8")
     records = json.loads(html.split('id="cases">', 1)[1].split("</script>", 1)[0])
-    assert len({r["seed"] for r in records}) == 16  # 15 training wins plus the previous example
-    assert sum(r["plays"]["paired"]["heart_killed"] for r in records if not r["retry"]) == 1
+    assert len({r["seed"] for r in records}) == 18
+    (preview,) = [r["sample"] for r in records[0]["roots"] if "sample" in r]
+    assert preview == sensitivity(next(read(DATA / "preview.jsonl.gz")))
+    initial = [r for r in records if not r["retry"] and not r["public_case"]]
+    assert len(initial) == 16  # 15 training wins plus the previous example
+    assert sum(r["plays"]["paired"]["heart_killed"] for r in initial) == 1
     terror = next(r for r in records if r["seed"] == "K5D4MWZMJM6I")
     first = next(r["first"] for r in terror["roots"] if r["first"]["step"] == 194)
     assert first["moves"] == ["SKIP", "Terror+"]
@@ -461,9 +531,26 @@ def test_viewer_distinguishes_local_recommendations_from_playing_all_the_way(tmp
     assert terror["plays"]["paired"] == {"edits": 1, "floor": 57, "heart_killed": 1, "hp": 9}
     late = next(r for r in records if r["seed"] == "2B8WI9GC8RM5U" and r["retry"])
     assert late["base"]["floor"] == 56 and late["plays"]["paired"]["floor"] == 16
+    public = {r["public_case"]: r for r in records if r["public_case"]}
+    assert set(public) == {"lost", "gained"}
+    for label, row in public.items():
+        (root,) = (v for v in row["roots"] if "sample" in v)
+        assert root["first"]["picks"]["paired"] == 1
+        assert row["base"]["heart_killed"] == (label == "lost")
+        assert (
+            root["single"]["heart_killed"]
+            == row["plays"]["paired"]["heart_killed"]
+            == (label == "gained")
+        )
+    # The entire fresh exposure remains excluded from every training statistic.
+    for row in read(DATA / "evaluation" / "examples.jsonl.gz"):
+        assert row["split"] == "eval"
+        Replay().search(row)
+        with pytest.raises(ValueError, match="training parent"):
+            train_parent(row, row["index"])
 
 
-@pytest.mark.parametrize("panel", ["development"])
+@pytest.mark.parametrize("panel", ["development", "evaluation", "online"])
 def test_paired_reports_can_be_recounted_from_every_start(panel):
     directory = DATA / panel
     report = json.loads((directory / "summary.json").read_text(encoding="utf8"))
@@ -495,12 +582,33 @@ def test_paired_reports_can_be_recounted_from_every_start(panel):
             assert arm["policy"] == fingerprint(load_policy(DATA, mode))
     for a, b in combinations(modes, 2):
         assert report["paired"][f"{a} -> {b}"] == compare(values[a], values[b])
+    late = {}
+    for ending in read(directory / "late.jsonl.gz"):
+        mode, i = ending["variant"], ending["index"]
+        assert 0 <= i < len(ranks) and (mode, i) not in late and ending["floor"] >= 50
+        assert (ending["second"] is not None) == (ending["floor"] >= 51)
+        if ending["second"]:
+            assert ending["first"]["step"] < ending["second"]["step"]
+            assert ending["first"]["boss"] != ending["second"]["boss"]
+        for entry in (ending["first"], ending["second"]):
+            if entry:
+                assert entry["hp"] > 0 and entry["potions"] >= 0
+        assert tuple(terminal(ending)[1:]) == tuple(values[mode][i])
+        late[mode, i] = ending
+    assert len(late) == sum(arm["counts"]["50"] for arm in report["arms"].values())
     won = {(m, i) for m, arm in report["arms"].items() for i in arm["wins"]}
     others = {(m, i) for m in modes for _, i in won} - won
+    replay = Replay()
     for path, expected in (("wins.jsonl.gz", won), ("other-lines.jsonl.gz", others)):
         for row in read(directory / path):
             expected.remove((row["variant"], row["index"]))
             assert bool(row["heart_killed"]) == (path == "wins.jsonl.gz")
+            seed = eval_seed(report["seed"], row["index"])
+            assert row["game_seed"] == str(seed) and row["split"] == "eval"
+            replay.play(seed, row["actions"], row, offers=False)
+            assert tuple(terminal(row)[1:]) == tuple(values[row["variant"]][row["index"]])
+            if row["floor"] >= 50:
+                assert late[row["variant"], row["index"]] == late_ending(row, replay.schema)
         assert not expected
 
 
@@ -531,3 +639,44 @@ def test_guarded_boss_diagnostic_uses_same_entry_and_keeps_early_deaths(tmp_path
     first["entry"]["hp"] += 1
     with pytest.raises(ValueError, match="Mismatched boss entrance"):
         silent_pairs_boss.summarize(rows, tmp_path)
+
+
+def test_heart_report_uses_every_arrival_and_counts_losses_in_both_directions():
+    directory = DATA / "evaluation"
+    source = json.loads((directory / "summary.json").read_text(encoding="utf8"))
+    report = json.loads((directory / "hearts.json").read_text(encoding="utf8"))
+    rows = list(read(directory / "hearts.jsonl.gz"))
+    assert report == heart_summary(rows, False, source["games"], source["seed"])
+    expected = set()
+    with gzip.open(directory / "milestones.csv.gz", "rt", encoding="utf8") as stream:
+        for record in csv.DictReader(stream):
+            for m in ("combined", "paired"):
+                if record[m] in ("56", "heart_killed"):
+                    expected.add((int(record["index"]), m, int(record[m] == "heart_killed")))
+    for r in rows:
+        expected.remove((r["index"], r["kind"], r["win"]))
+    assert not expected
+    for m in ("combined", "paired"):
+        assert report[m]["actor_wins"] == source["arms"][m]["wins"]
+        assert report[m]["paths"] == source["arms"][m]["counts"]["56"]
+
+
+def test_online_comparison_matches_the_same_unselected_prefix():
+    def milestones(name):
+        with gzip.open(DATA / name / "milestones.csv.gz", "rt", encoding="utf8") as stream:
+            yield from csv.DictReader(stream)
+
+    main = islice(milestones("evaluation"), 16384)
+    for row, extra in zip(main, milestones("online"), strict=True):
+        extra.pop("rewards")
+        assert row == extra
+    main_late = (r for r in read(DATA / "evaluation" / "late.jsonl.gz") if r["index"] < 16384)
+    online_late = (r for r in read(DATA / "online" / "late.jsonl.gz") if r["variant"] != "rewards")
+    assert list(main_late) == list(online_late)
+    with (DATA / "online" / "cost.csv").open(encoding="utf8") as stream:
+        for start, item in zip(range(0, 16384, 2048), csv.DictReader(stream), strict=True):
+            assert int(item["start"]) == start and int(item["games"]) == 2048
+            assert int(item["compare_steps"]) >= max(
+                int(item[m + "_actions"]) for m in ("combined", "single", "paired")
+            )
+            assert int(item["rewards_steps"]) >= int(item["rewards_actions"])

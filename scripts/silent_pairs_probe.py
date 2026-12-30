@@ -1,7 +1,8 @@
-"""Test a winning edit or a lost win under new draws of the hidden information."""
+"""Test a take/skip decision under new draws of the hidden information."""
 
 import argparse
 import csv
+from itertools import combinations
 from pathlib import Path
 
 import torch
@@ -10,7 +11,7 @@ from sts_env._native import EnvEpisode
 
 from scripts.silent_forecast import CONFIG, DEFAULT_BATCH, Pilot, write_rows
 from scripts.silent_horizon_fit import read
-from scripts.silent_pairs import PairRunner, fork, name, previous_map
+from scripts.silent_pairs import PairRunner, card_names, fork, name, previous_map
 from scripts.silent_pairs_fit import DATA, terminal
 from scripts.verify_silent_pairs import Replay
 from stsbot.a20.compare import mcnemar
@@ -27,8 +28,51 @@ def winning_edit(row):
                     return root["first"], kind
 
 
+def public_groups(source):
+    """Each seed where any public arm won, with all of its matched controls."""
+    groups = {}
+    for filename in ("wins.jsonl.gz", "other-lines.jsonl.gz"):
+        for row in read(source / filename):
+            group = groups.setdefault(row["index"], {})
+            if row["variant"] in group:
+                raise ValueError("Duplicate public trajectory")
+            group[row["variant"]] = row
+    for _, group in sorted(groups.items()):
+        if (
+            set(group) != {"combined", "single", "paired"}
+            or len({r["game_seed"] for r in group.values()}) != 1
+        ):
+            raise ValueError("Incomplete public comparison")
+        yield group
+
+
+def public_interventions(source):
+    """First disagreement of each winner/loser pairing, including between students."""
+    replay = Replay()
+    for group in public_groups(source):
+        seen = set()
+        for a, b in combinations(group.values(), 2):
+            if a["heart_killed"] == b["heart_killed"]:
+                continue
+            t = next(i for i, (x, y) in enumerate(zip(a["actions"], b["actions"])) if x != y)
+            if t in seen:
+                continue
+            seen.add(t)
+            # They share the same public prefix. Only one changed the prior.
+            (prior,) = [r for r in (a, b) if not any(c[0] == t for c in r.get("changes", []))]
+            other = b if prior is a else a
+            offers = replay.play(prior["game_seed"], prior["actions"], prior)
+            offer = next(v for v in offers if v["step"] == t)
+            if [t, offer["prior"], offer["other"]] not in other["changes"]:
+                raise ValueError("Unmatched public intervention")
+            yield prior, (offer, "lost" if prior["heart_killed"] else "gained")
+
+
 def interventions(source, regressions=False):
     """Apply the same test to successes and to corrections that broke earlier wins."""
+    if source.is_dir() and not regressions:
+        yield from public_interventions(source)
+        return
     if not regressions:
         for row in read(source):
             if edit := winning_edit(row):
@@ -94,6 +138,18 @@ class Probe(PairRunner):
                 )
 
 
+def next_offer(root):
+    offer = root.get("second")
+    if offer is None:
+        return None
+    return {
+        "floor": offer["floor"],
+        "cards": card_names(offer),
+        "prior": name(offer, "prior"),
+        "other": name(offer, "other"),
+    }
+
+
 def probe(pilot, row, draws, edit):
     offer, kind = edit
     runner = Probe(pilot, row, offer, draws)
@@ -103,7 +159,7 @@ def probe(pilot, row, draws, edit):
     ]
     # Each side uses its own next offer. Compare the actor continuation and the
     # best available continuation separately. Never pick among different worlds.
-    return {
+    result = {
         "index": row["index"],
         "step": offer["step"],
         "floor": offer["floor"],
@@ -112,6 +168,12 @@ def probe(pilot, row, draws, edit):
         "other": name(offer, "other"),
         "draws": samples,
     }
+    if kind == "manual":
+        result["game_seed"] = row["game_seed"]
+        result["offers"] = [
+            [next_offer(root) for root in trial["branches"]] for trial in runner.rows
+        ]
+    return result
 
 
 def outcomes(record):
@@ -124,7 +186,7 @@ def outcomes(record):
             both = sum(min(a[0], b[0]) >= floor for a, b in pairs)
             gain, loss = after - both, before - both
             yield {
-                **{k: v for k, v in record.items() if k != "draws"},
+                **{k: v for k, v in record.items() if k not in ("draws", "offers")},
                 "continuation": label,
                 "draws": len(pairs),
                 "target": floor if floor < 57 else "heart_killed",
@@ -136,10 +198,15 @@ def outcomes(record):
             }
 
 
+def sample_file(directory, index, step, kind):
+    suffix = f"-{step}" if kind in ("lost", "gained") else ""
+    return directory / f"{index:05d}{suffix}.jsonl.gz"
+
+
 def report(source, samples, output, draws, regressions=False):
     records, lines = [], []
     for row, (offer, kind) in interventions(source, regressions):
-        (record,) = read(samples / f"{row['index']:05d}.jsonl.gz")
+        (record,) = read(sample_file(samples, row["index"], offer["step"], kind))
         if (
             row["index"] != record["index"]
             or offer["step"] != record["step"]
@@ -163,7 +230,7 @@ def report(source, samples, output, draws, regressions=False):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--source", type=Path)
+    p.add_argument("--source", type=Path, help="Search file or a public evaluation directory")
     p.add_argument(
         "--regressions", action="store_true", help="Probe the first corrections on lost prior wins"
     )
@@ -192,7 +259,7 @@ def main():
         if args.index and index not in args.index:
             continue
         result = probe(pilot, row, args.draws, edit)
-        write_rows(args.output_dir / f"{index:05d}.jsonl.gz", [result])
+        write_rows(sample_file(args.output_dir, index, result["step"], result["kind"]), [result])
         found.add(index)
         print(index, result["prior"], result["other"], args.draws, "draws", flush=True)
     if not found or (args.index and found != set(args.index)):
