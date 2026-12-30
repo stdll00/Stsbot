@@ -4,6 +4,8 @@ import hashlib
 import time
 from collections import Counter
 from concurrent.futures import as_completed
+from functools import partial
+from math import isfinite
 from pathlib import Path
 
 import torch
@@ -12,7 +14,7 @@ from sts_env import EVAL_BIT, eval_seed, train_seed
 from scripts.model_versions import MODELS
 from scripts.seed_audit import RESERVED, read_rows
 from scripts.watcher_fresh import PLAN, block_tag, check_terminal, generate, save
-from scripts.watcher_fresh_battles import entrances
+from scripts.watcher_fresh_battles import check_start, entrances
 from stsbot.a20 import heart
 
 from . import battles, routes
@@ -166,7 +168,43 @@ def ironclad(spec, group, start):
         yield row
 
 
-def generate_block(job):
+def independent_starts(spec, group, start, path):
+    """Ironclad starts are independent. Checkpoint each completed game in the worker."""
+    binding = digest([spec, start, group])
+    rows, spent = [], 0.0
+    if path.is_file():
+        header, *rows = read(path)
+        spent = header["seconds"]
+        if (
+            header["binding"] != binding
+            or header["rows"] != digest(rows)
+            or not isfinite(spent)
+            or spent < 0
+            or len(rows) > len(group)
+        ):
+            raise ValueError("Different independent start checkpoint")
+        for i, row in enumerate(rows):
+            check_start(group[i], row, start + i)
+    if len(rows) < len(group):
+        began = time.perf_counter()
+        for row in ironclad(spec, group[len(rows) :], start + len(rows)):
+            if len(rows) == len(group):
+                raise ValueError("Unexpected independent Neow start")
+            check_start(group[len(rows)], row, start + len(rows))
+            rows.append(row)
+            header = {
+                "binding": binding,
+                "rows": digest(rows),
+                "seconds": spent + (time.perf_counter() - began),
+            }
+            write(path, [header, *rows])
+        spent += time.perf_counter() - began
+    if len(rows) != len(group):
+        raise ValueError("Incomplete Neow block")
+    return start, rows, spent
+
+
+def generate_block(job, *, cache=None):
     spec, device, start, group = job
     begin = time.perf_counter()
     character = spec["character"]
@@ -174,6 +212,8 @@ def generate_block(job):
     if route == "combined":
         rows = routes.collect(spec, group, start)
     elif character == "ironclad":
+        if cache is not None:
+            return independent_starts(spec, group, start, cache / f"{start:06d}.jsonl.gz")
         rows = ironclad(spec, group, start)
     else:
         extra = {"training_guard": routes.DefectGuard} if route == "protect" else {}
@@ -186,13 +226,14 @@ def generate_block(job):
     return start, rows, time.perf_counter() - begin
 
 
-def produce(jobs, pool):
+def produce(jobs, pool, *, cache=None):
+    run_block = partial(generate_block, cache=cache)
     if pool is None:
-        yield from map(generate_block, jobs)
+        yield from map(run_block, jobs)
         return
     # Each CPU worker retains the planned block shape and thread count.
     # Save finished blocks immediately even when an earlier game takes longer.
-    pending = [pool.submit(generate_block, job) for job in jobs]
+    pending = [pool.submit(run_block, job) for job in jobs]
     try:
         for future in as_completed(pending):
             yield future.result()
@@ -229,7 +270,8 @@ def stage(folder, spec, device, *, pool=None):
         completed = spec["n"] - sum(len(job[-1]) for job in jobs)
         worker_seconds = previous.get("worker_seconds", previous["seconds"])
         begin = time.perf_counter()
-        for start, rows, cost in produce(jobs, pool):
+        checkpoints = cache / "independent" if spec["character"] == "ironclad" else None
+        for start, rows, cost in produce(jobs, pool, cache=checkpoints):
             save(rows, paths[start])
             worker_seconds += cost
             elapsed = previous["seconds"] + (time.perf_counter() - begin)
@@ -237,6 +279,8 @@ def stage(folder, spec, device, *, pool=None):
             if spec["character"] == "ironclad" or spec.get("training_route") == "combined":
                 totals["worker_seconds"] = worker_seconds
             write(timing, totals)
+            if checkpoints is not None:
+                (checkpoints / f"{start:06d}.jsonl.gz").unlink(missing_ok=True)
             completed += len(rows)
             print(spec["split"], completed, "/", spec["n"], flush=True)
         save((r for path in paths.values() for r in read_rows(path)), destination)

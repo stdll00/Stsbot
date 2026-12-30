@@ -41,6 +41,29 @@ def pair(seed, control, candidate):
     return {"seed": str(seed), "index": seed, "arms": [arm(control), arm(candidate)]}
 
 
+def test_three_policy_summary_separates_no_entrance_and_no_kill():
+    # The final control and both main arms have to play from the same entrance.
+    pairs = [pair(i, bool(i & 1), bool(i & 4)) for i in range(8)]
+    controls = [
+        dict(row, arms=[pair(i, bool(i & 2), False)["arms"][0]]) for i, row in enumerate(pairs)
+    ]
+    report = summary.final_overlap(pairs, controls, 13)
+    counts = report["winners_at_heart"]
+    assert report["not_reached"] == 5 and sum(counts.values()) == 8
+    assert len(counts) == 8 and set(counts.values()) == {1}
+    assert counts["none"] == counts["incumbent+untrained+candidate"] == 1
+    compare = report["untrained_vs_incumbent"]
+    assert compare["gained"] == compare["lost"] == 2
+    assert compare["net"] == 0 and compare["p"] == 1.0
+    controls[0]["arms"][0]["stats"]["win"] = 1
+    changed = summary.final_overlap(pairs, controls, 13)["untrained_vs_incumbent"]
+    assert changed["gained"] == 3 and changed["delta_pp"] == pytest.approx(100 / 13)
+    with pytest.raises(ValueError, match="Mismatched"):
+        summary.final_overlap(pairs, controls[::-1], 13)
+    with pytest.raises(ValueError, match="Duplicate"):
+        summary.final_overlap(pairs * 2, controls * 2, 16)
+
+
 @pytest.mark.parametrize("training", [False, True])
 def test_training_and_evaluation_episode_queues_replay_their_own_stream(training):
     def first(obs, screen):
@@ -133,6 +156,37 @@ def test_unfiltered_neow_counts_and_resume(tmp_path, monkeypatch):
         panels.collect(tmp_path, spec, "cpu")
 
 
+def test_ironclad_resumes_the_exact_unfinished_suffix_and_keeps_worker_time(tmp_path, monkeypatch):
+    spec = dict(panels.plan("ironclad", "train"), n=4, block=4)
+    seeds = panels.seeds(spec)
+    path = tmp_path / "private.jsonl.gz"
+    calls = []
+
+    def play(plan, group, start):
+        assert plan == spec
+        calls.append((start, group))
+        for i in range(start, start + len(group)):
+            if len(calls) == 1 and i == 2:
+                raise RuntimeError("interrupt during start 2")
+            yield {"index": i, "floor": 1, "steps": 1, "outcome": "DEATH"}
+
+    monkeypatch.setattr(panels, "ironclad", play)
+    with pytest.raises(RuntimeError, match="interrupt"):
+        panels.independent_starts(spec, seeds, 0, path)
+    header, *rows = read(path)
+    assert [row["index"] for row in rows] == [0, 1]
+    with pytest.raises(ValueError, match="checkpoint"):
+        panels.independent_starts(spec, seeds[::-1], 0, path)
+    write(path, [header, rows[0], dict(rows[1], floor=99)])
+    with pytest.raises(ValueError, match="checkpoint"):
+        panels.independent_starts(spec, seeds, 0, path)
+    write(path, [dict(header, seconds=50), *rows])
+    start, complete, seconds = panels.independent_starts(spec, seeds, 0, path)
+    assert start == 0 and seconds >= 50
+    assert [r["index"] for r in complete] == list(range(4))
+    assert calls == [(0, seeds), (2, seeds[2:])]
+
+
 def test_independent_ironclad_blocks_commit_out_of_order_and_resume(tmp_path, monkeypatch):
     spec = dict(panels.plan("ironclad", "train"), n=5, block=2)
     generated = []
@@ -160,14 +214,16 @@ def test_independent_ironclad_blocks_commit_out_of_order_and_resume(tmp_path, mo
     assert not (tmp_path / "runs.jsonl.gz").exists()
     generated.clear()
     cases, costs = panels.collect(tmp_path, spec, "cpu")
-    assert generated == [0, 2]
+    # Worker 0 had finished even though the interruption prevented the
+    # coordinator from consuming its result. Its completed games survive.
+    assert generated == [2]
     assert [r["index"] for r in read(tmp_path / "runs.jsonl.gz")] == list(range(5))
     assert cases == [] and costs["n"] == 5 and costs["calls"] == 15
     assert (
         costs["seconds"] >= saved["seconds"] and costs["worker_seconds"] >= saved["worker_seconds"]
     )
     assert panels.collect(tmp_path, spec, "cpu", pool=Interrupted()) == (cases, costs)
-    assert generated == [0, 2]
+    assert generated == [2]
 
 
 def test_incomplete_ironclad_block_never_becomes_a_resume_point(tmp_path, monkeypatch):

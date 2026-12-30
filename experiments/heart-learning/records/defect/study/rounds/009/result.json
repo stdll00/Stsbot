@@ -1,0 +1,104 @@
+{
+  "actions": "270e8f259ad9a116eb4c0c5862286018a252a17ace0e805944aa90d551eff6f7",
+  "choice_seconds": 0.003744,
+  "choice_stats": {
+    "candidate": {
+      "nodes": 0,
+      "preferred_alternative": 0,
+      "took_alternative": 0
+    },
+    "examples": 0,
+    "parent": {
+      "nodes": 0,
+      "preferred_alternative": 0,
+      "took_alternative": 0
+    }
+  },
+  "choices": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "dev": {
+    "boss_hp_change": -101.33333333333333,
+    "candidate": {
+      "calls": 219,
+      "fallback": 0,
+      "inference_seconds": 24.792308,
+      "kills": 1,
+      "losses": {
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 332373,
+      "per_entrance": 0.08333333333333333,
+      "per_start": null,
+      "turn4": 4
+    },
+    "common_turn4": 3,
+    "entrances": 12,
+    "gained": 1,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 1,
+    "p": 1.0,
+    "player_hp_change": -0.3333333333333333,
+    "starts": null
+  },
+  "development": "940620c2ef1e5ad1f01ce39dbacce6c9788320f56aa067f4ccee9c16afb28326",
+  "development_seconds": 0.010761,
+  "discoveries": 0,
+  "fit_seconds": 0.0,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "531d206ccad8b60edfea932ddb6587871d38f678ccd1814802c6cc695b18610d",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "earlier_sweeps": 3,
+      "paired_fights": 4
+    },
+    "focus": null,
+    "fresh_sweep": true,
+    "parent": 7,
+    "penalty": 1.0,
+    "question": "Do untested late substitutions add wins after a training refill?",
+    "search": {
+      "advice": 32.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "6252072821192697324",
+      "3775019675681967726",
+      "5283376147082746728"
+    ],
+    "substitution_limit": 96
+  },
+  "reason": "development gain only",
+  "reused_from": 7,
+  "round": 9,
+  "search_seconds": 83.252819,
+  "single_changes": 0,
+  "substitutions": 288,
+  "teacher": "4969d1dd0d043e728c48d771468d764c431be254f63b3b5ed27ce83dd46e45bb",
+  "training": {
+    "pairs": 0,
+    "unchanged": true
+  }
+}

@@ -8,7 +8,10 @@
     4,
     5,
     6,
-    7
+    7,
+    8,
+    9,
+    10
   ],
   "character": "defect",
   "cohorts": {
@@ -79,6 +82,13 @@
         "starts": 65536
       },
       "incumbent": null,
+      "public_check": {
+        "calls": 32,
+        "fallbacks": 0,
+        "nodes": 81944,
+        "positions": 8,
+        "seconds": 7.239469
+      },
       "untrained_controls": {},
       "validation": {
         "candidate": {
@@ -128,6 +138,26 @@
         "starts": 131072,
         "wall_seconds": 120.003801
       }
+    }
+  ],
+  "retrospective_double_changes": [
+    {
+      "changes": [
+        {
+          "alternative": "Lockon+>CorruptHeart",
+          "prior": "Ball Lightning+>CorruptHeart",
+          "step": 56,
+          "turn": 6
+        },
+        {
+          "alternative": "Leap",
+          "prior": "Coolheaded+",
+          "step": 82,
+          "turn": 9
+        }
+      ],
+      "round": 10,
+      "seed": "5283376147082746728"
     }
   ],
   "retrospective_single_changes": [],
@@ -727,6 +757,258 @@
       "training_policy_calls": 0,
       "training_policy_nodes": 0,
       "training_policy_seconds": 0
+    },
+    {
+      "development": {
+        "candidate": {
+          "calls": 252,
+          "inference_seconds": 59.001693,
+          "kills": 1,
+          "nodes": 379316,
+          "nodes_per_call": 1505.2222222222222,
+          "per_entrance": 0.08333333333333333,
+          "per_start": 1.52587890625e-05,
+          "turn4": 4,
+          "turn4_per_entrance": 0.3333333333333333
+        },
+        "entrance_rate": 0.00018310546875,
+        "gained": 1,
+        "heart_entrances": 12,
+        "incumbent": {
+          "calls": 245,
+          "inference_seconds": 1.408041,
+          "kills": 0,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "per_entrance": 0.0,
+          "per_start": 0.0,
+          "turn4": 4,
+          "turn4_per_entrance": 0.3333333333333333
+        },
+        "lost": 0,
+        "net": 1,
+        "node_ratio": null,
+        "paired_p": 1.0,
+        "starts": 65536
+      },
+      "development_seconds": 63.294213,
+      "discoveries": 0,
+      "fit_seconds": 16.153205,
+      "lesson": {
+        "additional_fights": 2,
+        "additional_nodes": 46943,
+        "against_round": 7,
+        "boss_hp_change": 2.25,
+        "common_turn4": 4,
+        "extra_nodes_per_kill": null,
+        "gained": 1,
+        "loss_change": {
+          "finish": 0,
+          "middle": 0,
+          "opening": 0
+        },
+        "lost": 1,
+        "net": 0,
+        "new_state_pairs": 8,
+        "outcome": "regressions offset recovered wins",
+        "player_hp_change": -7.75,
+        "question": "Can new unfiltered training starts improve the leading public policy?",
+        "round": 8,
+        "single_changes": 0,
+        "turn4_change": 0
+      },
+      "model": "2bbde7e3a9fda8da7c7e8e5d4f3b732a6d581ed4eb744419f218bb9f02ad059e",
+      "new_pairs": 8,
+      "offline_nodes": 0,
+      "parent": 7,
+      "question": "Can new unfiltered training starts improve the leading public policy?",
+      "round": 8,
+      "search_seconds": 2.662775,
+      "single_changes": 0,
+      "supply": {
+        "cohort_decisions": 22886571,
+        "cohort_seconds": 6672.204659399999,
+        "counterfactuals": 15,
+        "discoveries": 1,
+        "historical_entrances": 0,
+        "new_entrance_rate": 0.0002593994140625,
+        "new_entrances": 17,
+        "new_starts": 65536,
+        "offline_nodes": 162224,
+        "reference_calls": 491,
+        "reference_overflow_calls": 0,
+        "reference_seconds": 10.349105,
+        "retrospective_single_changes": [],
+        "search_seconds": 22.026251
+      },
+      "training_fights": 2,
+      "training_policy_calls": 0,
+      "training_policy_nodes": 0,
+      "training_policy_seconds": 0
+    },
+    {
+      "choice_seconds": 0.003744,
+      "development": {
+        "candidate": {
+          "calls": 219,
+          "inference_seconds": 24.792308,
+          "kills": 1,
+          "nodes": 332373,
+          "nodes_per_call": 1517.6849315068494,
+          "per_entrance": 0.08333333333333333,
+          "per_start": 1.52587890625e-05,
+          "turn4": 4,
+          "turn4_per_entrance": 0.3333333333333333
+        },
+        "entrance_rate": 0.00018310546875,
+        "gained": 1,
+        "heart_entrances": 12,
+        "incumbent": {
+          "calls": 245,
+          "inference_seconds": 1.408041,
+          "kills": 0,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "per_entrance": 0.0,
+          "per_start": 0.0,
+          "turn4": 4,
+          "turn4_per_entrance": 0.3333333333333333
+        },
+        "lost": 0,
+        "net": 1,
+        "node_ratio": null,
+        "paired_p": 1.0,
+        "starts": 65536
+      },
+      "development_seconds": 0.010761,
+      "discoveries": 0,
+      "fit_seconds": 0.0,
+      "lesson": {
+        "additional_fights": 3,
+        "additional_nodes": 0,
+        "against_round": 7,
+        "boss_hp_change": 0.0,
+        "common_turn4": 4,
+        "extra_nodes_per_kill": null,
+        "gained": 0,
+        "loss_change": {
+          "finish": 0,
+          "middle": 0,
+          "opening": 0
+        },
+        "lost": 0,
+        "net": 0,
+        "new_state_pairs": 0,
+        "outcome": "identical policy, reused existing comparison",
+        "player_hp_change": 0.0,
+        "question": "Do untested late substitutions add wins after a training refill?",
+        "round": 9,
+        "single_changes": 0,
+        "turn4_change": 0
+      },
+      "model": "531d206ccad8b60edfea932ddb6587871d38f678ccd1814802c6cc695b18610d",
+      "new_pairs": 0,
+      "offline_nodes": 0,
+      "parent": 7,
+      "question": "Do untested late substitutions add wins after a training refill?",
+      "reused_from": 7,
+      "round": 9,
+      "search_seconds": 83.252819,
+      "single_changes": 0,
+      "substitution_seconds": 81.258648,
+      "substitutions": 288,
+      "training_choices": {
+        "candidate": {
+          "nodes": 0,
+          "preferred_alternative": 0,
+          "took_alternative": 0
+        },
+        "examples": 0,
+        "parent": {
+          "nodes": 0,
+          "preferred_alternative": 0,
+          "took_alternative": 0
+        }
+      },
+      "training_fights": 3,
+      "training_policy_calls": 2942,
+      "training_policy_nodes": 0,
+      "training_policy_seconds": 59.996982
+    },
+    {
+      "development": {
+        "candidate": {
+          "calls": 258,
+          "inference_seconds": 54.470049,
+          "kills": 0,
+          "nodes": 398079,
+          "nodes_per_call": 1542.9418604651162,
+          "per_entrance": 0.0,
+          "per_start": 0.0,
+          "turn4": 4,
+          "turn4_per_entrance": 0.3333333333333333
+        },
+        "entrance_rate": 0.00018310546875,
+        "gained": 0,
+        "heart_entrances": 12,
+        "incumbent": {
+          "calls": 245,
+          "inference_seconds": 1.408041,
+          "kills": 0,
+          "nodes": 0,
+          "nodes_per_call": 0.0,
+          "per_entrance": 0.0,
+          "per_start": 0.0,
+          "turn4": 4,
+          "turn4_per_entrance": 0.3333333333333333
+        },
+        "lost": 0,
+        "net": 0,
+        "node_ratio": null,
+        "paired_p": 1.0,
+        "starts": 65536
+      },
+      "development_seconds": 57.63408,
+      "discoveries": 1,
+      "double_changes": 1,
+      "fit_seconds": 0.043831,
+      "lesson": {
+        "additional_fights": 1,
+        "additional_nodes": 65706,
+        "against_round": 7,
+        "boss_hp_change": 13.0,
+        "common_turn4": 4,
+        "extra_nodes_per_kill": null,
+        "gained": 0,
+        "loss_change": {
+          "finish": 1,
+          "middle": 0,
+          "opening": 0
+        },
+        "lost": 1,
+        "net": -1,
+        "new_state_pairs": 2,
+        "outcome": "no additional Heart kills",
+        "player_hp_change": -7.25,
+        "question": "Can another change convert the longer baseline continuations into kills?",
+        "round": 10,
+        "single_changes": 0,
+        "turn4_change": 0
+      },
+      "model": "c2c75768f19210895f1798854e6ccb4f10237164334f9e540e9bd5decadf6639",
+      "new_pairs": 2,
+      "offline_nodes": 0,
+      "parent": 9,
+      "question": "Can another change convert the longer baseline continuations into kills?",
+      "round": 10,
+      "search_seconds": 1.718705,
+      "single_changes": 0,
+      "substitution_seconds": 0.932016,
+      "substitutions": 2,
+      "training_fights": 1,
+      "training_policy_calls": 2,
+      "training_policy_nodes": 0,
+      "training_policy_seconds": 0.033415
     }
   ],
   "training_collection": {

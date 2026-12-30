@@ -1,9 +1,13 @@
 """Human-scale summaries derived only from audited comparisons and training records."""
 
+from collections import Counter
+
 from scripts.watcher_fresh import PLAN
 
+from . import controls
 from .files import read
 from .ledger import progress
+from .metrics import summarize
 from .trials import directory
 
 
@@ -59,6 +63,29 @@ def outcomes(report, *, development_starts=None):
     if "reused" in report:
         summary["reused"] = report["reused"]
     return summary
+
+
+def final_overlap(pairs, predictions, starts):
+    """Account for every final start once, after the optional control has completed."""
+    matched = controls.match(predictions, pairs)
+    names = ("incumbent", "untrained", "candidate")
+    counts = Counter()
+    direct = []
+    for row, other in zip(pairs, matched, strict=True):
+        left, right = row["arms"]
+        middle = other["arms"][0]
+        arms = (left, middle, right)
+        winners = [name for name, arm in zip(names, arms, strict=True) if arm["stats"]["win"]]
+        counts["+".join(winners) or "none"] += 1
+        direct.append(dict(row, arms=[left, middle]))
+    comparison = summarize(direct, starts=starts)
+    return {
+        "not_reached": starts - len(pairs),
+        "winners_at_heart": dict(counts),
+        "untrained_vs_incumbent": {
+            key: comparison[key] for key in ("gained", "lost", "net", "p", "delta_pp", "ci95_pp")
+        },
+    }
 
 
 def collected(folder):
@@ -346,5 +373,11 @@ def report(root):
                 release["untrained_controls"][split] = outcomes(
                     read(control), development_starts=starts if split == "development" else None
                 )
+        if release["decision"] and "final" in release["untrained_controls"]:
+            release["final_overlap"] = final_overlap(
+                read(folder / "final/pairs.jsonl.gz"),
+                read(folder / "controls/final/predictions.jsonl.gz"),
+                frozen["plans"]["final"]["n"],
+            )
         result["releases"].append(release)
     return result

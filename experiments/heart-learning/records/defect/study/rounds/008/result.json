@@ -1,0 +1,106 @@
+{
+  "actions": "cb573309ae71ba79e91489dccf6c5b66ae929bcd545da8d43ced156fced36a86",
+  "dev": {
+    "boss_hp_change": -86.66666666666667,
+    "candidate": {
+      "calls": 252,
+      "fallback": 0,
+      "inference_seconds": 59.001693,
+      "kills": 1,
+      "losses": {
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 379316,
+      "per_entrance": 0.08333333333333333,
+      "per_start": null,
+      "turn4": 4
+    },
+    "common_turn4": 3,
+    "entrances": 12,
+    "gained": 1,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 1,
+    "p": 1.0,
+    "player_hp_change": -10.666666666666666,
+    "starts": null
+  },
+  "development": "6590238faed94f8d235a38e372069a94e383d6c7f552ca523e9a43a1a409cb0f",
+  "development_seconds": 63.294213,
+  "discoveries": 0,
+  "fit_seconds": 16.153205,
+  "incremental_kills": 0,
+  "labels": 3,
+  "model": "2bbde7e3a9fda8da7c7e8e5d4f3b732a6d581ed4eb744419f218bb9f02ad059e",
+  "new_pairs": 8,
+  "offline_nodes": 0,
+  "proposal": {
+    "bootstrap": true,
+    "focus": null,
+    "parent": 7,
+    "penalty": 1.0,
+    "question": "Can new unfiltered training starts improve the leading public policy?",
+    "search": {
+      "advice": 32.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "9085169888718016477",
+      "5283376147082746728"
+    ],
+    "supply": {
+      "ascension": 20,
+      "block": 8192,
+      "character": "defect",
+      "device": "cuda",
+      "master": "2655674945441020484",
+      "model": "keyed.npz + KeyGuard",
+      "model_sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078",
+      "n": 65536,
+      "seed_stream": "train",
+      "split": "train",
+      "threads": 3,
+      "width": 384
+    }
+  },
+  "reason": "development gain only",
+  "round": 8,
+  "search_seconds": 2.662775,
+  "single_changes": 0,
+  "teacher": "a525fd171250eb38fb2ac60d54483d5c13a5e4596c88a6e64ba48f3806a381bf",
+  "training": {
+    "actions": {
+      "features": 39,
+      "fights": 4,
+      "initial_loss": 2.377839,
+      "loss": 1.870659,
+      "pairs": 6
+    },
+    "features": 50,
+    "fights": 4,
+    "initial_loss": 2.456519,
+    "loss": 2.239017,
+    "pair_accuracy": 0.6875,
+    "pairs": 16
+  }
+}
