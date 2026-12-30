@@ -12,8 +12,8 @@ import numpy as np
 import torch
 from sts_env import eval_seed
 
-from scripts.silent_copilot_policy import Policy
-from stsbot.a20 import copilot_strategy
+from scripts.silent_copilot_policy import DECK_ID, TACTICS_ID, Policy
+from stsbot.a20 import copilot_strategy, silent_deck
 from stsbot.a20.copilot_forecast import resources
 from stsbot.a20.copilot_gate import Gate
 from stsbot.a20.copilot_view import action_name, describe
@@ -39,6 +39,7 @@ def counts(log):
         "reviewed": len(reviews),
         **({"finish_checks": len(log["finishes"])} if "finishes" in log else {}),
         **({"block_checks": len(log["blocks"])} if "blocks" in log else {}),
+        **({"deck_changes": len(log["deck_edits"])} if log.get("deck") else {}),
         "overrides": sum(r["choice"] != r["proposal"] for r in reviews),
         "automatic_pct": round(100 * model / (total - forced), 2) if total > forced else None,
     }
@@ -48,7 +49,9 @@ def current(game):
     return {k: a[0] for k, a in game.observe().items()}
 
 
-def initial(level, seed, index, automatic=False, *, focus=False, review_rewards=False):
+def initial(level, seed, index, automatic=False, *, focus=False, review_rewards=False, deck=False):
+    if deck and level != 20:
+        raise ValueError("Deck mode requires an A20 run")
     if automatic and focus:
         raise ValueError("Focus requires interactive review")
     if review_rewards and (automatic or level != 20):
@@ -62,6 +65,7 @@ def initial(level, seed, index, automatic=False, *, focus=False, review_rewards=
         "game_seed": str(int(eval_seed(seed, index))),
         "automatic_only": automatic,
         **({"review_rewards": True} if review_rewards else {}),
+        **({"deck": True, "deck_edits": []} if deck else {}),
         **({"finishes": []} if focus else {}),
         "actions": [],
         "forced": [],
@@ -79,6 +83,8 @@ def token(log):
         data.append("strategy")
     if log.get("tactics"):
         data.extend(("tactics", log.get("blocks", [])))
+    if log.get("deck"):
+        data.extend(("deck", log["deck_edits"]))
     digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
     return f"{len(log['actions'])}-{digest[:10]}"
 
@@ -216,6 +222,39 @@ def valid_control(value):
     return type(value) is int and 0 <= value <= 6
 
 
+def _check_modes(log, model_id):
+    if not isinstance(model_id, str) or model_id.endswith(DECK_ID) != log.get("deck", False):
+        raise ValueError("Checkpoint deck mode changed")
+    if model_id.removesuffix(DECK_ID).endswith(TACTICS_ID) != log.get("tactics", False):
+        raise ValueError("Checkpoint tactics mode changed")
+
+
+def _check_deck_edit(deck, guard, obs, step, edit, item, action=None):
+    """Verify a recorded edit from the public state and the pre-edit proposal."""
+    if item is not None and (
+        item.get("deck_edit") != edit or ("deck_edit" in item) != (edit is not None)
+    ):
+        raise ValueError(f"Deck edit checkpoint mismatch at {step}")
+    if edit is None:
+        return
+    prior = edit.get("prior")
+    proposal = edit.get("proposal")
+    legal = np.flatnonzero(obs["mask"])
+    if (
+        deck is None
+        or type(prior) is not int
+        or prior not in legal
+        or guard.restrict(obs, prior)
+        or type(proposal) is not int
+        or proposal not in legal
+        or guard.restrict(obs, proposal)
+        or prior == proposal
+        or proposal != (item["proposal"] if item is not None else action)
+        or {k: v for k, v in edit.items() if k != "step"} != deck.review(obs, prior)
+    ):
+        raise ValueError(f"Invalid deck edit at {step}")
+
+
 def _check_strategy(guard, obs, item, previous, step, pending=False, *, tactics=False):
     window = copilot_strategy.boss_window(obs, guard.schema, previous)
     if item is not None:
@@ -224,11 +263,12 @@ def _check_strategy(guard, obs, item, previous, step, pending=False, *, tactics=
         if "pivot" in item or item["reason"] == "deck_pivot":
             plan = item.get("pivot")
             old = plan.get("wave7") if isinstance(plan, dict) else None
+            prior = item["deck_edit"]["prior"] if "deck_edit" in item else item["proposal"]
             if (
                 type(old) is not int
                 or old not in np.flatnonzero(obs["mask"])
                 or plan != copilot_strategy.pivot(obs, guard.schema, old)
-                or item["proposal"] != (copilot_strategy.tactical_pick(plan) if tactics else old)
+                or prior != (copilot_strategy.tactical_pick(plan) if tactics else old)
                 or item["reason"] != "deck_pivot"
             ):
                 raise ValueError(f"Invalid deck pivot at {step}")
@@ -283,11 +323,14 @@ def restore(log):
         raise ValueError("Invalid finish checks")
     if "tactics" in log and log["tactics"] is not True:
         raise ValueError("Invalid tactics mode")
-    if "model_id" in log and (
-        not isinstance(log["model_id"], str)
-        or log["model_id"].endswith("/tactics-v1") != log.get("tactics", False)
-    ):
-        raise ValueError("Checkpoint tactics mode changed")
+    if "deck" in log and (log["deck"] is not True or log["ascension"] != 20):
+        raise ValueError("Invalid deck mode")
+    if ("deck_edits" in log) != log.get("deck", False):
+        raise ValueError("Invalid deck edit log")
+    deck = silent_deck.SilentDeck(game.schema) if log.get("deck") else None
+    edits = _by_step(log.get("deck_edits", []), n + int(log["pending"] is not None))
+    if "model_id" in log:
+        _check_modes(log, log["model_id"])
     blocks = _by_step(log.get("blocks", []), n)
     if "blocks" in log and (
         not log.get("tactics")
@@ -315,6 +358,8 @@ def restore(log):
         if i in reviewed:
             _check_checkpoint(guard, obs, reviewed[i], i, a)
             expected = None
+        if i in edits or i in reviewed:
+            _check_deck_edit(deck, guard, obs, i, edits.get(i), reviewed.get(i), a)
         if strategy:
             _check_strategy(
                 guard, obs, reviewed.get(i), previous, i, tactics=log.get("tactics", False)
@@ -358,6 +403,7 @@ def restore(log):
             raise ValueError("Terminal result mismatch")
     elif n or log["pending"] is not None:
         _check_checkpoint(guard, current(game), log["pending"], n)
+        _check_deck_edit(deck, guard, current(game), n, edits.get(n), log["pending"])
         if strategy:
             _check_strategy(
                 guard,
@@ -432,6 +478,7 @@ def advance(game, log, policy, reply=None, *, follow=False):
         return
     if log.get("model_id", policy.model_id) != policy.model_id:
         raise ValueError("Checkpoint model changed")
+    _check_modes(log, policy.model_id)
     if reply is None and log["pending"]:
         return
     gate = Gate(game.schema, strategy=log.get("strategy", False))
@@ -459,12 +506,16 @@ def advance(game, log, policy, reply=None, *, follow=False):
             action = int(legal[0])
         else:
             action, scores = policy.suggest()
+            edit = None
+            if log.get("deck") and policy.last_deck_edit is not None:
+                edit = {"step": len(log["actions"]), **policy.last_deck_edit}
+                log["deck_edits"].append(edit)
             if not log["automatic_only"]:
                 reason = gate.reason(obs, action, scores, log["reviews"])
                 extra = {}
                 if log.get("strategy"):
                     last = log["reviews"][-1] if log["reviews"] else None
-                    prior = policy.reward_prior if log.get("tactics") else None
+                    prior = policy.reward_prior if log.get("tactics") or log.get("deck") else None
                     reason, extra = copilot_strategy.review(
                         obs, game.schema, last, action if prior is None else prior, reason
                     )
@@ -486,6 +537,8 @@ def advance(game, log, policy, reply=None, *, follow=False):
                     elif reason in THREATS:
                         reason = None
                 if reason and len(legal) - len(blocked_by_key(obs, game.schema)) > 1:
+                    if edit is not None:
+                        extra["deck_edit"] = edit
                     if log.get("tactics") and policy.last_plan:
                         extra["fight_plan"] = policy.last_plan
                     top = sorted(scores, key=scores.get, reverse=True)[:3]
@@ -583,6 +636,7 @@ def main():
         action="store_true",
         help="Consider supported Acrobatics offers and compare fights in Acts I and II",
     )
+    parser.add_argument("--deck", action="store_true", help="Adjust A20H deck-building decisions")
     group.add_argument("--verify", action="store_true")
     parser.add_argument("--seed", type=seed_value)
     parser.add_argument("--index", type=seed_value)
@@ -608,6 +662,8 @@ def main():
     args = parser.parse_args()
     if args.new is None and (args.seed is not None or args.index is not None or args.auto):
         parser.error("--seed, --index and --auto require --new")
+    if args.deck and args.new != 20:
+        parser.error("--deck requires --new 20 and is preserved on resume")
     if args.tactics and args.new is None:
         parser.error("--tactics requires --new and is preserved on resume")
     if args.strategy and (args.new is None or args.auto):
@@ -636,6 +692,7 @@ def main():
             args.auto,
             focus=args.focus,
             review_rewards=args.review_rewards,
+            deck=args.deck,
         )
     elif original is None:
         parser.error("Session does not exist. Start it with --new and --seed.")
@@ -651,7 +708,8 @@ def main():
     def run(reply=None, follow=False):
         nonlocal original, policy
         if policy is None:
-            policy = Policy(game, tactics=True) if log.get("tactics") else Policy(game)
+            options = {mode: True for mode in ("tactics", "deck") if log.get(mode)}
+            policy = Policy(game, **options)
         advance(game, log, policy, reply, follow=follow)
         original = save(path, log, original)
 

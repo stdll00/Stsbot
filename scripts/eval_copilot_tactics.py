@@ -1,5 +1,6 @@
 """Compare A20H Silent --strategy --focus with and without --tactics.
 
+With --deck compare tactics against tactics plus deck instead.
 Accept every proposal, including boss prompts. Replay both new and cached games
 before publishing paired.csv and complete, replayable sessions for later analysis.
 Use a separate --cache directory when changing the policy implementation.
@@ -11,6 +12,7 @@ import gzip
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import torch
@@ -25,12 +27,12 @@ ARMS = ("base", "tactics")
 
 def play(seed, index, arm, cache):
     path = cache / arm / f"{seed}-{index}.json" if cache else None
-    tactics = arm == "tactics"
-    log = dict(initial(20, seed, index, focus=True), strategy=True)
+    tactics, deck = arm in ("tactics", "deck"), arm == "deck"
+    log = dict(initial(20, seed, index, focus=True, deck=deck), strategy=True)
     if tactics:
         log["tactics"] = True
     game = restore(log)
-    policy = Policy(game, tactics=tactics)
+    policy = Policy(game, tactics=tactics, deck=deck)
     cached = path is not None and path.is_file()
     if cached:
         expected = {k: v for k, v in log.items() if not isinstance(v, list)}
@@ -43,6 +45,7 @@ def play(seed, index, arm, cache):
         if (
             any(k not in log or log[k] != v for k, v in expected.items())
             or log.get("tactics", False) is not tactics
+            or log.get("deck", False) is not deck
             or log.get("review_rewards")
             or "finishes" not in log
             or "outcome" not in log
@@ -95,24 +98,27 @@ def play(seed, index, arm, cache):
         "acrobatics_picks": sum(choice == card for choice, card in acrobatics),
         "discard_alerts": sum(r["reason"] == "discard_refund" for r in reviews),
     }
+    if deck:
+        metrics["deck_changes"] = stats["deck_changes"]
     return log, metrics
 
 
-def pair(job):
+def pair(job, arms=ARMS):
     seed, index, cache = job
     records = {}
     row = {"seed": seed, "index": index}
-    for arm in ARMS:
+    for arm in arms:
         record, metrics = play(seed, index, arm, cache)
         records[arm] = record
         row["game_seed"] = record["game_seed"]
         row.update({f"{arm}_{k}": v for k, v in metrics.items()})
-    row["delta_floor"] = row["tactics_floor"] - row["base_floor"]
-    row["same_actions"] = int(records["base"]["actions"] == records["tactics"]["actions"])
+    old, new = arms
+    row["delta_floor"] = row[f"{new}_floor"] - row[f"{old}_floor"]
+    row["same_actions"] = int(records[old]["actions"] == records[new]["actions"])
     return row, records
 
 
-def summarize(rows):
+def summarize(rows, arms=ARMS):
     n = len(rows)
     report = {
         "seed": rows[0]["seed"],
@@ -122,7 +128,7 @@ def summarize(rows):
         "lower": sum(r["delta_floor"] < 0 for r in rows),
         "mean_delta_floor": sum(r["delta_floor"] for r in rows) / n,
     }
-    for arm in ARMS:
+    for arm in arms:
         totals = {
             k.removeprefix(f"{arm}_"): sum(r[k] for r in rows)
             for k in rows[0]
@@ -132,9 +138,10 @@ def summarize(rows):
         if totals["meaningful"]:
             totals["review_pct"] = 100 * totals["reviews"] / totals["meaningful"]
         report[arm] = totals
+    old, new = arms
     report["milestones"] = {}
     for key in ("act2_reached", "act2_clear", "act3_clear", "heart_killed"):
-        deltas = [r[f"tactics_{key}"] - r[f"base_{key}"] for r in rows]
+        deltas = [r[f"{new}_{key}"] - r[f"{old}_{key}"] for r in rows]
         report["milestones"][key] = {
             "improved": deltas.count(1),
             "regressed": deltas.count(-1),
@@ -142,19 +149,19 @@ def summarize(rows):
     return report
 
 
-def write_results(output, pairs):
+def write_results(output, pairs, arms=ARMS):
     rows = [row for row, _ in pairs]
     output.mkdir(parents=True, exist_ok=True)
     with (output / "paired.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    for arm in ARMS:
+    for arm in arms:
         with gzip.GzipFile(output / f"{arm}.jsonl.gz", "wb", mtime=0) as f:
             for _, records in pairs:
                 line = json.dumps(records[arm], sort_keys=True, separators=(",", ":"))
                 f.write((line + "\n").encode())
-    summary = json.dumps(summarize(rows), indent=2) + "\n"
+    summary = json.dumps(summarize(rows, arms), indent=2) + "\n"
     (output / "summary.json").write_text(summary, encoding="utf-8", newline="\n")
     print(summary, end="")
 
@@ -166,17 +173,19 @@ def main():
     parser.add_argument("--workers", type=positive, default=1)
     parser.add_argument("--cache", type=Path, help="Read and save complete per-arm sessions")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--deck", action="store_true", help="Compare tactics with tactics + deck")
     args = parser.parse_args()
+    arms = ("tactics", "deck") if args.deck else ARMS
     jobs = ((args.seed, i, args.cache) for i in range(args.count))
     pairs = []
     with ProcessPoolExecutor(
         max_workers=args.workers, initializer=torch.set_num_threads, initargs=(1,)
     ) as pool:
-        for i, result in enumerate(pool.map(pair, jobs), 1):
+        for i, result in enumerate(pool.map(partial(pair, arms=arms), jobs), 1):
             pairs.append(result)
             if i % 32 == 0:
                 print(f"{i}/{args.count} pairs", file=sys.stderr, flush=True)
-    write_results(args.output, pairs)
+    write_results(args.output, pairs, arms)
 
 
 if __name__ == "__main__":

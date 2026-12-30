@@ -1,0 +1,174 @@
+{
+  "boss_card": {
+    "A Thousand Cuts": {
+      "offers": 32,
+      "value": -0.011378
+    },
+    "Adrenaline": {
+      "offers": 40,
+      "value": 0.132199
+    },
+    "After Image": {
+      "offers": 33,
+      "value": -0.022995
+    },
+    "Bullet Time": {
+      "offers": 32,
+      "value": -0.049533
+    },
+    "Burst": {
+      "offers": 30,
+      "value": -0.027181
+    },
+    "Corpse Explosion": {
+      "offers": 35,
+      "value": 0.014735
+    },
+    "Die Die Die": {
+      "offers": 26,
+      "value": 0.01327
+    },
+    "Doppelganger": {
+      "offers": 42,
+      "value": -0.004559
+    },
+    "Envenom": {
+      "offers": 39,
+      "value": -0.024364
+    },
+    "Glass Knife": {
+      "offers": 25,
+      "value": 0.046096
+    },
+    "Grand Finale": {
+      "offers": 31,
+      "value": 0.003649
+    },
+    "Malaise": {
+      "offers": 31,
+      "value": 0.045942
+    },
+    "Night Terror": {
+      "offers": 34,
+      "value": -0.026878
+    },
+    "Phantasmal Killer": {
+      "offers": 30,
+      "value": -0.015444
+    },
+    "SKIP": {
+      "offers": 210,
+      "value": -0.030483
+    },
+    "Storm of Steel": {
+      "offers": 23,
+      "value": -0.003068
+    },
+    "Tools of the Trade": {
+      "offers": 29,
+      "value": -0.004578
+    },
+    "Unload": {
+      "offers": 41,
+      "value": -0.012102
+    },
+    "Venomology": {
+      "offers": 47,
+      "value": 0.068719
+    },
+    "Wraith Form v2": {
+      "offers": 35,
+      "value": -0.013927
+    }
+  },
+  "boss_relic": {
+    "Astrolabe": {
+      "offers": 32,
+      "value": -0.017005
+    },
+    "Black Star": {
+      "offers": 24,
+      "value": -0.070812
+    },
+    "Busted Crown": {
+      "offers": 24,
+      "value": 0.106481
+    },
+    "Calling Bell": {
+      "offers": 24,
+      "value": -0.05303
+    },
+    "Coffee Dripper": {
+      "offers": 25,
+      "value": 0.017181
+    },
+    "Cursed Key": {
+      "offers": 30,
+      "value": 0.033796
+    },
+    "Ectoplasm": {
+      "offers": 32,
+      "value": 0.094729
+    },
+    "Empty Cage": {
+      "offers": 25,
+      "value": -0.074794
+    },
+    "Fusion Hammer": {
+      "offers": 33,
+      "value": 0.080276
+    },
+    "HoveringKite": {
+      "offers": 28,
+      "value": -0.095197
+    },
+    "Pandora's Box": {
+      "offers": 29,
+      "value": 0.004441
+    },
+    "Philosopher's Stone": {
+      "offers": 43,
+      "value": -0.020135
+    },
+    "Ring of the Serpent": {
+      "offers": 37,
+      "value": -0.066602
+    },
+    "Runic Dome": {
+      "offers": 23,
+      "value": 0.004845
+    },
+    "Runic Pyramid": {
+      "offers": 23,
+      "value": -0.05674
+    },
+    "SacredBark": {
+      "offers": 30,
+      "value": -0.026204
+    },
+    "SlaversCollar": {
+      "offers": 25,
+      "value": 0.02572
+    },
+    "Snecko Eye": {
+      "offers": 22,
+      "value": 0.084436
+    },
+    "Sozu": {
+      "offers": 28,
+      "value": 0.062114
+    },
+    "Tiny House": {
+      "offers": 27,
+      "value": -0.044819
+    },
+    "Velvet Choker": {
+      "offers": 36,
+      "value": 0.042411
+    },
+    "WristBlade": {
+      "offers": 33,
+      "value": -0.03066
+    }
+  }
+}
