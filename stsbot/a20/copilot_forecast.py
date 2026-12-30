@@ -18,7 +18,7 @@ def _legal(mask, move):
     )
 
 
-def forecast(game, proposal, follow, *, samples=3):
+def forecast(game, proposal, follow, *, samples=3, check_block=False):
     """Return sampled outcomes, or None if any world cannot finish the turn.
 
     The first line illustrates one sample. Even matching action IDs across all
@@ -53,6 +53,7 @@ def forecast(game, proposal, follow, *, samples=3):
     wins = deaths = 0
     used = lost = False
     lines, health = [], []
+    blocked = check_block
     try:
         slots, failed = env.pool_roots(np.zeros(samples, dtype=np.int64), seeds, strict=False)
         if len(failed) or env.pool_stopped(slots).any():
@@ -62,7 +63,16 @@ def forecast(game, proposal, follow, *, samples=3):
         for i in range(samples):
             line = []
             move = int(proposal)
+            state = live["scalars"][0]
             for _ in range(28):
+                # At END_TURN the enemy can act and draw the next hand.
+                # Check determinism *before* that draw and require visible block.
+                if blocked and VERB[move] == "END_TURN":
+                    tally = env.pool_tally(slots[i : i + 1])[0]
+                    blocked = bool(
+                        state[s["block"]] >= state[s["incoming_max"]]
+                        and not (tally[RANDOM] != before[i, RANDOM]).any()
+                    )
                 line.append(move)
                 env.pool_step(slots[i : i + 1], [move], out)
                 state, events = out["scalars"][0], out["events"][0]
@@ -104,6 +114,12 @@ def forecast(game, proposal, follow, *, samples=3):
                     move = int(choice)
             else:
                 return None
+            if blocked:
+                blocked = (
+                    not (won or died)
+                    and VERB[line[-1]] == "END_TURN"
+                    and all(VERB[a] == "PLAY" for a in line[:-1])
+                )
             lines.append(line)
             wins += won
             deaths += died
@@ -112,6 +128,7 @@ def forecast(game, proposal, follow, *, samples=3):
     finally:
         env.pool_clear()
     return {
+        **({"blocked": blocked} if check_block else {}),
         "samples": samples,
         "wins": wins,
         "deaths": deaths,

@@ -1,0 +1,167 @@
+"""Compare A20H Silent --strategy --focus with and without --tactics.
+
+Accept every proposal, including boss prompts. Replay both new and cached games
+before publishing paired.csv and compact archives for scripts.ascension_replay.
+Use a separate --cache directory when changing the policy implementation.
+"""
+
+import argparse
+import csv
+import gzip
+import json
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import torch
+
+from scripts.silent_copilot import advance, counts, initial, restore, save, token
+from scripts.silent_copilot_policy import Policy
+from scripts.silent_credit_eval import cleared
+from stsbot.cli import positive, seed_value
+
+ARMS = ("base", "tactics")
+
+
+def play(seed, index, arm, cache):
+    path = cache / arm / f"{seed}-{index}.json" if cache else None
+    tactics = arm == "tactics"
+    log = dict(initial(20, seed, index, focus=True), strategy=True)
+    if tactics:
+        log["tactics"] = True
+    game = restore(log)
+    policy = Policy(game, tactics=tactics)
+    cached = path is not None and path.is_file()
+    if cached:
+        expected = {k: v for k, v in log.items() if not isinstance(v, list)}
+        expected.update(
+            model_id=policy.model_id,
+            schema_hash=game.schema.schema_hash,
+            static_digest=game.schema.static_digest,
+        )
+        log = json.loads(path.read_bytes())
+        if (
+            any(k not in log or log[k] != v for k, v in expected.items())
+            or log.get("tactics", False) is not tactics
+            or "finishes" not in log
+            or "outcome" not in log
+        ):
+            raise ValueError(f"Cache metadata mismatch or incomplete run: {path}")
+    else:
+        advance(game, log, policy)
+        while "outcome" not in log:
+            advance(game, log, policy, (token(log), "ok", "Matched baseline"))
+
+    # restore validates the complete action stream, checkpoints and terminal stats.
+    result = restore(log).result(0)
+    if not cached and result != game.result(0):
+        raise ValueError(f"Replay mismatch: {arm}/{seed}-{index}")
+    stats = counts(log)
+    if stats["overrides"] or any("control" in r for r in log["reviews"]):
+        raise ValueError(f"Unexpected intervention: {arm}/{seed}-{index}")
+    if path and not cached:
+        save(path, log, None)
+
+    # The compact file contains action IDs for replay, not a resumable session.
+    checkpoints = {"forced", "reviews", "finishes", "blocks", "pending"}
+    record = {k: v for k, v in log.items() if k not in checkpoints}
+    record.update(arm=arm, focus=True)
+    metrics = {
+        "floor": result["floor"],
+        "act2_reached": int(result["act"] >= 2),
+        "act2_clear": int(result["act"] >= 3),
+        "act3_clear": int(cleared(result)),
+        "heart_killed": result["heart_killed"],
+        "steps": stats["steps"],
+        "forced": stats["forced"],
+        "meaningful": stats["steps"] - stats["forced"],
+        "reviews": stats["reviewed"],
+        "finish_checks": stats["finish_checks"],
+        "block_checks": stats.get("block_checks", 0),
+    }
+    return record, metrics
+
+
+def pair(job):
+    seed, index, cache = job
+    records = {}
+    row = {"seed": seed, "index": index}
+    for arm in ARMS:
+        record, metrics = play(seed, index, arm, cache)
+        records[arm] = record
+        row["game_seed"] = record["game_seed"]
+        row.update({f"{arm}_{k}": v for k, v in metrics.items()})
+    row["delta_floor"] = row["tactics_floor"] - row["base_floor"]
+    row["same_actions"] = int(records["base"]["actions"] == records["tactics"]["actions"])
+    return row, records
+
+
+def summarize(rows):
+    n = len(rows)
+    report = {
+        "seed": rows[0]["seed"],
+        "pairs": n,
+        "same_actions": sum(r["same_actions"] for r in rows),
+        "higher": sum(r["delta_floor"] > 0 for r in rows),
+        "lower": sum(r["delta_floor"] < 0 for r in rows),
+        "mean_delta_floor": sum(r["delta_floor"] for r in rows) / n,
+    }
+    for arm in ARMS:
+        totals = {
+            k.removeprefix(f"{arm}_"): sum(r[k] for r in rows)
+            for k in rows[0]
+            if k.startswith(f"{arm}_")
+        }
+        totals["mean_floor"] = totals.pop("floor") / n
+        if totals["meaningful"]:
+            totals["review_pct"] = 100 * totals["reviews"] / totals["meaningful"]
+        report[arm] = totals
+    report["milestones"] = {}
+    for key in ("act2_reached", "act2_clear", "act3_clear", "heart_killed"):
+        deltas = [r[f"tactics_{key}"] - r[f"base_{key}"] for r in rows]
+        report["milestones"][key] = {
+            "improved": deltas.count(1),
+            "regressed": deltas.count(-1),
+        }
+    return report
+
+
+def write_results(output, pairs):
+    rows = [row for row, _ in pairs]
+    output.mkdir(parents=True, exist_ok=True)
+    with (output / "paired.csv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    for arm in ARMS:
+        with gzip.GzipFile(output / f"{arm}.jsonl.gz", "wb", mtime=0) as f:
+            for _, records in pairs:
+                line = json.dumps(records[arm], sort_keys=True, separators=(",", ":"))
+                f.write((line + "\n").encode())
+    summary = json.dumps(summarize(rows), indent=2) + "\n"
+    (output / "summary.json").write_text(summary, encoding="utf-8", newline="\n")
+    print(summary, end="")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=seed_value, required=True)
+    parser.add_argument("--count", type=positive, required=True)
+    parser.add_argument("--workers", type=positive, default=1)
+    parser.add_argument("--cache", type=Path, help="Read and save complete per-arm sessions")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    jobs = ((args.seed, i, args.cache) for i in range(args.count))
+    pairs = []
+    with ProcessPoolExecutor(
+        max_workers=args.workers, initializer=torch.set_num_threads, initargs=(1,)
+    ) as pool:
+        for i, result in enumerate(pool.map(pair, jobs), 1):
+            pairs.append(result)
+            if i % 32 == 0:
+                print(f"{i}/{args.count} pairs", file=sys.stderr, flush=True)
+    write_results(args.output, pairs)
+
+
+if __name__ == "__main__":
+    main()

@@ -8,6 +8,8 @@ import torch
 
 from scripts.silent_ascent import Choices
 from stsbot.a20.copilot_forecast import forecast
+from stsbot.a20.copilot_strategy import pivot, tactical_pick
+from stsbot.a20.copilot_tactics import FightTactics
 from stsbot.a20.refinement import RichEncoder
 from stsbot.a20.silent_assist import SilentAssist
 from stsbot.a20.silent_rescue import SilentRescue
@@ -20,7 +22,7 @@ PROFILE = "wave7"
 class Policy:
     """Apply the existing wave7 strategy at the actual ascension of the live run."""
 
-    def __init__(self, game, *, rescue=True):
+    def __init__(self, game, *, rescue=True, tactics=False):
         if game.character != "silent" or len(game.observe()["mask"]) != 1:
             raise ValueError("The copilot requires exactly one Silent run")
         self.game = game
@@ -30,8 +32,19 @@ class Policy:
         self.assist = SilentAssist(game.schema)
         self.rule = Choices(game.schema, PROFILE, ascension=game.ascension)
         self.rescue = SilentRescue(game, self._follow, ascension=game.ascension) if rescue else None
+        self.tactics = FightTactics(game, self._batch_follow, self.rule) if tactics else None
+        self.last_plan = None
         digest = sha256(MODEL.read_bytes()).hexdigest()
         self.model_id = f"engines:{digest}/{PROFILE}/keys" + ("/rescue" if rescue else "")
+        if tactics:
+            self.model_id += "/tactics-v1"
+
+    def _batch_follow(self, obs):
+        x = self.encode(obs)
+        scores, _ = self.actor(x)
+        # Equivalent copies can change order with batch size.
+        top = (scores >= scores.max(1, keepdim=True).values - 1e-5).int().argmax(1)
+        return x.engine_actions(top)
 
     def _scores(self, obs, *, raw=False):
         batch = {k: v[None] for k, v in obs.items()}
@@ -52,11 +65,13 @@ class Policy:
     @torch.inference_mode()
     def preview(self, proposal):
         """Sample the public turn without running a nested search."""
-        return forecast(self.game, proposal, self._follow)
+        return forecast(self.game, proposal, self._follow, check_block=self.tactics is not None)
 
     @torch.inference_mode()
     def suggest(self) -> tuple[int, dict[int, float]]:
         """Do not advance the run. Probabilities are raw, before policy overrides."""
+        self.last_plan = None
+        self.reward_prior = None
         batch = self.game.observe()
         obs = {k: v[0] for k, v in batch.items()}
         legal = np.flatnonzero(obs["mask"])
@@ -86,9 +101,21 @@ class Policy:
         if self.rule.eligible(batch)[0]:
             move = self.rule.choose(obs, move)
         if self.rescue is not None:
+            self.rescue.through_retain = (
+                self.tactics is not None and obs["scalars"][guard.s["act"]] <= 2
+            )
             alternative = self.rescue.choose(obs, move)
             if not guard.restrict(obs, alternative):
                 move = alternative
+        if self.tactics is not None:
+            plan = pivot(obs, self.game.schema, move)
+            if plan:
+                self.reward_prior = int(move)
+                move = tactical_pick(plan)
+            else:
+                self.last_plan = self.tactics.compare(obs, move, probabilities)
+                if self.last_plan:
+                    move = self.last_plan["pick"]
         if move not in probabilities or guard.restrict(obs, move):
             raise ValueError("Unsafe Silent copilot suggestion")
         return int(move), probabilities
