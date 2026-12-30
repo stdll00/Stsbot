@@ -105,12 +105,11 @@ def ending_jobs(train, evidence):
     return [(train[r["seed"]]["source"], r) for r in evidence if r["labels"]]
 
 
-def action_pairs(job):
+def action_examples(job):
     """Recreate the common prefix. Both choices must be legal on that same screen."""
     source, row = job
     if row["seed"] != source["seed"]:
         raise ValueError("Mismatched intervention source")
-    pairs = []
     if row["labels"]:
         entry, _ = battles.battles.entrance(source)
         for label in row["labels"]:
@@ -133,8 +132,12 @@ def action_pairs(job):
             for feature, value in move_features(obs, loss).items():
                 delta[feature] = delta.get(feature, 0.0) - value
             if any(delta.values()):
-                pairs.append([label["turn"], {k: v for k, v in delta.items() if v}])
-    return {"seed": row["seed"], "pairs": pairs}
+                yield label, state, {k: v for k, v in delta.items() if v}
+
+
+def action_pairs(job):
+    pairs = [[label["turn"], delta] for label, _, delta in action_examples(job)]
+    return {"seed": job[1]["seed"], "pairs": pairs}
 
 
 def origin(case, row):

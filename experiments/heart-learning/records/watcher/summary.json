@@ -12,7 +12,8 @@
     17,
     18,
     19,
-    20
+    20,
+    21
   ],
   "character": "watcher",
   "releases": [
@@ -164,6 +165,44 @@
           "paired_p": 0.09625244140625,
           "starts": 131072,
           "wall_seconds": 7005.436732
+        },
+        "validation": {
+          "candidate": {
+            "calls": 9341,
+            "inference_seconds": 2844.456271,
+            "kills": 30,
+            "nodes": 62381284,
+            "nodes_per_call": 6678.223316561396,
+            "per_entrance": 0.08152173913043478,
+            "per_start": 0.0002288818359375,
+            "turn4": 186,
+            "turn4_per_entrance": 0.5054347826086957
+          },
+          "ci95_pp": [
+            -0.00457763671875,
+            0.0091552734375
+          ],
+          "delta_pp": 0.002288818359375,
+          "entrance_rate": 0.0028076171875,
+          "gained": 13,
+          "heart_entrances": 368,
+          "incumbent": {
+            "calls": 8909,
+            "inference_seconds": 4573.808575,
+            "kills": 27,
+            "nodes": 49964561,
+            "nodes_per_call": 5608.324278819172,
+            "per_entrance": 0.07336956521739131,
+            "per_start": 0.00020599365234375,
+            "turn4": 177,
+            "turn4_per_entrance": 0.48097826086956524
+          },
+          "lost": 10,
+          "net": 3,
+          "node_ratio": 1.248510599342602,
+          "paired_p": 0.6776394844055176,
+          "starts": 131072,
+          "wall_seconds": 1549.090974
         }
       },
       "validation": {
@@ -1926,6 +1965,99 @@
       "training_policy_calls": 6760,
       "training_policy_nodes": 46595564,
       "training_policy_seconds": 2559.738051
+    },
+    {
+      "choice_seconds": 160.796433,
+      "development": {
+        "candidate": {
+          "calls": 9801,
+          "inference_seconds": 5774.365094,
+          "kills": 27,
+          "nodes": 79778892,
+          "nodes_per_call": 8139.872666054484,
+          "per_entrance": 0.07258064516129033,
+          "per_start": 0.00020599365234375,
+          "reserved": 36373,
+          "turn4": 194,
+          "turn4_per_entrance": 0.521505376344086,
+          "wide_calls": 1869
+        },
+        "entrance_rate": 0.002838134765625,
+        "gained": 17,
+        "heart_entrances": 372,
+        "incumbent": {
+          "calls": 9097,
+          "inference_seconds": null,
+          "kills": 15,
+          "nodes": 14833374,
+          "nodes_per_call": 1630.578652302957,
+          "per_entrance": 0.04032258064516129,
+          "per_start": 0.00011444091796875,
+          "turn4": 182,
+          "turn4_per_entrance": 0.489247311827957
+        },
+        "lost": 5,
+        "net": 12,
+        "node_ratio": 5.378337524557798,
+        "paired_p": 0.01690053939819336,
+        "starts": 131072
+      },
+      "development_seconds": 5806.698393,
+      "discoveries": 0,
+      "fit_seconds": 0.037775,
+      "lesson": {
+        "additional_fights": 18,
+        "additional_nodes": -874414,
+        "against_round": 17,
+        "boss_hp_change": -2.8978494623655915,
+        "common_turn4": 186,
+        "extra_nodes_per_kill": null,
+        "gained": 6,
+        "loss_change": {
+          "finish": 1,
+          "middle": 3,
+          "opening": -1
+        },
+        "lost": 9,
+        "net": -3,
+        "new_state_pairs": 562,
+        "outcome": "regressions offset recovered wins",
+        "player_hp_change": -0.34946236559139787,
+        "question": "Can learned preferences keep useful openings in search without overriding the final choice?",
+        "round": 21,
+        "single_changes": 0,
+        "turn4_change": 1
+      },
+      "model": "50b58995de7b461831997b813797be4e275349569563a37a7c7c6eeb0f673f34",
+      "new_pairs": 562,
+      "offline_nodes": 0,
+      "parent": 17,
+      "question": "Can learned preferences keep useful openings in search without overriding the final choice?",
+      "rechecked": 131,
+      "round": 21,
+      "search_seconds": 337.430384,
+      "single_changes": 0,
+      "training_choices": {
+        "candidate": {
+          "never_scored": 31,
+          "never_survived": 63,
+          "nodes": 1435822,
+          "preferred_alternative": 119,
+          "took_alternative": 16
+        },
+        "examples": 148,
+        "parent": {
+          "never_scored": 43,
+          "never_survived": 73,
+          "nodes": 1419889,
+          "preferred_alternative": 0,
+          "took_alternative": 16
+        }
+      },
+      "training_fights": 18,
+      "training_policy_calls": 5283,
+      "training_policy_nodes": 7674851,
+      "training_policy_seconds": 318.722316
     }
   ]
 }
