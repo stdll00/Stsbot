@@ -103,7 +103,14 @@ def refill(folder):
         **({"worker_seconds": cost["worker_seconds"]} if "worker_seconds" in cost else {}),
         **{
             key: cost[key]
-            for key in ("training_route", "forecasts", "forecast_samples", "simulated_steps")
+            for key in (
+                "training_route",
+                "forecasts",
+                "forecast_samples",
+                "simulated_steps",
+                "reviews",
+                "changed_actions",
+            )
             if key in cost
         },
     }

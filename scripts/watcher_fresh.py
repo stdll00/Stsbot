@@ -45,8 +45,10 @@ def check_terminal(reached, floor, outcome, killed):
 
 
 @torch.inference_mode()
-def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
-    """No search or selection on this panel. Keep full sequences for every Heart entrance."""
+def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL, training_guard=None):
+    """Keep every start. Only dedicated training streams may add turn search."""
+    if training_guard and (plan.get("split") != "train" or plan.get("seed_stream") != "train"):
+        raise ValueError("A training guard cannot modify an evaluation stream")
     size = len(seeds)
     width = min(size, plan["width"])
     game = Runs(width, 2026, seeds[:width], character=character, threads=plan["threads"])
@@ -56,6 +58,7 @@ def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
     model.eval()
     encode = model.encoder(game.schema)
     guard = KeyGuard(game.schema)
+    extra = training_guard(game) if training_guard else None
     floor = game.schema.col("scalars", "floor")
 
     def infer(view):
@@ -76,6 +79,8 @@ def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
         view = obs if active.all() else {k: v[active] for k, v in obs.items()}
         actions[active] = infer(view)
         guard.correct(obs, active, actions, infer)
+        if extra is not None:
+            extra.correct(obs, active, actions)
         moves[active, lengths[active]] = actions[active]
         lengths += active
         done = game.step(actions)["terminated"] > 0
@@ -94,6 +99,8 @@ def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
             elif result["outcome"] == "VICTORY":
                 # Retain the non-Heart victory for an independent replay of the distinction.
                 row["act3"] = moves[i, : lengths[i]].tolist()
+            if extra is not None:
+                row.update(extra.cost(i))
             yield row
             n += 1
             positions[i] += width

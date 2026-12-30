@@ -1,4 +1,4 @@
-"""Watcher turn search for Shield and Spear and the Heart."""
+"""Public one-turn rescue search and its Watcher deployment rules."""
 
 import numpy as np
 from sts_env import vocab_names
@@ -39,13 +39,12 @@ def _review_end(actions, prior, values):
     return int(actions[np.where(eligible, values.mean(axis=1), -np.inf).argmax()])
 
 
-class SpearSearch:
+class TurnSearch:
     """Compare complete turns for each first move, replanning after every real action."""
 
     def __init__(self, game):
-        if game.character != "watcher" or len(game.observe()["scalars"]) != 1:
-            raise ValueError("Spear search requires a single Watcher run")
         self.env = game.env
+        self.nodes = 0
         schema = game.schema
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.monster_hp = schema.col("monsters", "hp")
@@ -80,26 +79,7 @@ class SpearSearch:
             for name, weight in values.items():
                 self.weights[owner, powers.index(name)] = weight
 
-    def protect(self, obs, prior):
-        """Keep the policy's move if any sampled follow-up gets it through this turn."""
-        state = obs["scalars"]
-        turn = int(state[self.s["turn"]])
-        if state[self.s["floor"]] not in (55, 56) or turn <= 0:
-            return prior
-        # Leave room for chip damage such as Beat of Death and Burns.
-        if state[self.s["hp"]] + state[self.s["block"]] > state[self.s["incoming_max"]] + 6:
-            return prior
-        return self._sample(obs, turn, prior, review=False)
-
-    def reconsider(self, obs, prior):
-        """Double-check a proposed end of turn in the Heart fight, after rescue search."""
-        state = obs["scalars"]
-        turn = int(state[self.s["turn"]])
-        if state[self.s["floor"]] != 56 or turn <= 0 or VERB[prior] != "END_TURN":
-            return prior
-        return self._sample(obs, turn, prior, review=True)
-
-    def _sample(self, obs, turn, prior, *, review):
+    def _sample(self, obs, turn, prior, *, review, slot=0):
         actions = np.flatnonzero(obs["mask"] & self.allowed)
         if len(actions) < 2 or prior not in actions:
             return prior
@@ -107,7 +87,7 @@ class SpearSearch:
         trials = PULSE_TRIALS if review else TRIALS
         seeds = 9707533 + 7919 * turn + 104729 * np.arange(trials)
         try:
-            roots, failed = self.env.pool_roots(np.zeros(trials, int), seeds, strict=False)
+            roots, failed = self.env.pool_roots(np.full(trials, slot, int), seeds, strict=False)
             if len(failed) or self.env.pool_stopped(roots).any():
                 return prior
             return self._search(roots, actions, turn, prior, review=review)
@@ -153,6 +133,7 @@ class SpearSearch:
                 return prior
             out = env.alloc_pool_block(len(moves))
             nodes = env.pool_expand(parents[rows], moves, out)
+            self.nodes += len(moves)
             env.pool_release(parents)
             if out["error_code"].any() or out["truncated"].any():
                 return prior
@@ -191,3 +172,29 @@ class SpearSearch:
         if review:
             return _review_end(actions, prior, values)
         return int(actions[values.mean(1).argmax()])
+
+
+class SpearSearch(TurnSearch):
+    def __init__(self, game):
+        if game.character != "watcher" or len(game.observe()["scalars"]) != 1:
+            raise ValueError("Spear search requires a single Watcher run")
+        super().__init__(game)
+
+    def protect(self, obs, prior):
+        """Keep the policy's move if any sampled follow-up gets it through this turn."""
+        state = obs["scalars"]
+        turn = int(state[self.s["turn"]])
+        if state[self.s["floor"]] not in (55, 56) or turn <= 0:
+            return prior
+        # Leave room for chip damage such as Beat of Death and Burns.
+        if state[self.s["hp"]] + state[self.s["block"]] > state[self.s["incoming_max"]] + 6:
+            return prior
+        return self._sample(obs, turn, prior, review=False)
+
+    def reconsider(self, obs, prior):
+        """Double-check a proposed end of turn in the Heart fight, after rescue search."""
+        state = obs["scalars"]
+        turn = int(state[self.s["turn"]])
+        if state[self.s["floor"]] != 56 or turn <= 0 or VERB[prior] != "END_TURN":
+            return prior
+        return self._sample(obs, turn, prior, review=True)

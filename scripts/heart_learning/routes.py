@@ -1,13 +1,57 @@
-"""Collect additional Silent training battles when very few starts reach the Heart."""
+"""Compare training routes by matched Heart fights per hour on unfiltered starts."""
 
 from pathlib import Path
 
+import numpy as np
 import torch
 from sts_env import train_seed
+
+from stsbot.a20.spear import DEPTH, TRIALS, WIDTH, TurnSearch
 
 from .files import digest, read
 
 DRAFT = Path("experiments/silent-forecast/draft.json")
+FLOORS = (50, 51, 55)
+PROTECTION = {"floors": list(FLOORS), "samples": TRIALS, "width": WIDTH, "depth": DEPTH}
+
+
+class DefectGuard(TurnSearch):
+    """Review imminent visible lethal damage before the Heart on training starts."""
+
+    def __init__(self, game):
+        if game.character != "defect":
+            raise ValueError("Expected a Defect training stream")
+        super().__init__(game)
+        self.combat = game.schema.code("decision_kind", "COMBAT_TURN")
+        self.costs = np.zeros((len(game.observe()["scalars"]), 3), dtype=np.int64)
+
+    def correct(self, obs, active, actions):
+        s, state = self.s, obs["scalars"]
+        eligible = (
+            active
+            & (state[:, s["decision_kind"]] == self.combat)
+            & (state[:, s["turn"]] > 0)
+            & (state[:, s["runic_dome"]] == 0)
+            & (state[:, s["obs_overflow"]] == 0)
+            & (state[:, s["incoming_max"]] >= state[:, s["hp"]] + state[:, s["block"]])
+        )
+        for i in np.flatnonzero(eligible):
+            if state[i, s["floor"]] not in FLOORS:
+                continue
+            mask = obs["mask"][i]
+            prior = actions[i]
+            if not self.allowed[prior] or (mask & self.allowed).sum() < 2:
+                continue
+            before = self.nodes
+            actions[i] = self._sample(
+                {"mask": mask}, int(state[i, s["turn"]]), prior, review=False, slot=i
+            )
+            self.costs[i] += (1, self.nodes - before, int(actions[i] != prior))
+
+    def cost(self, slot):
+        checks, nodes, changes = map(int, self.costs[slot])
+        self.costs[slot] = 0
+        return {"reviews": checks, "simulated_steps": nodes, "changed_actions": changes}
 
 
 def draft_starts():
@@ -29,12 +73,20 @@ def route_cost(folder, spec):
         "entrances": len(rows),
         "matched": sum(bool(r["wins"] and r["losses"]) for r in rows),
         "seconds": round(seconds, 6),
+        **(
+            {"bosses": cohort["reached"]["50"], "shield": cohort["reached"]["55"]}
+            if spec["character"] == "defect"
+            else {}
+        ),
     }
 
 
 def select(spec, folder, history):
     """Compare only past training supplies, never unseen starts or release results."""
-    if spec["character"] != "silent" or not any("extend_dev" in r["proposal"] for r in history):
+    hero = spec["character"]
+    if hero not in ("silent", "defect") or (
+        hero == "silent" and not any("extend_dev" in r["proposal"] for r in history)
+    ):
         return spec
     if spec["split"] != "train" or spec.get("seed_stream") != "train":
         raise ValueError("Training routes require a training stream")
@@ -43,8 +95,23 @@ def select(spec, folder, history):
         for r in history
         if "supply" in r["proposal"]
     ]
-    if not costs or costs[0]["entrances"] * 4096 >= costs[0]["starts"]:
+    if not costs:
         return spec
+    first = costs[0]
+    if hero == "silent":
+        if first["entrances"] * 4096 >= first["starts"]:
+            return spec
+        alternative = "combined"
+    else:
+        # Try the boss rescue only when there are many chances to intervene
+        # and few of the starts with those fights supply a Heart entrance.
+        if (
+            first["bosses"] < 100
+            or first["shield"] * 10 >= first["bosses"]
+            or first["entrances"] * 2048 >= first["starts"]
+        ):
+            return spec
+        alternative = "protect"
 
     # Trial a different noncombat policy once. Thereafter compare how many
     # matched wins and, in a tie, Heart entrances each route supplies per hour.
@@ -54,10 +121,18 @@ def select(spec, folder, history):
         return tuple(sum(item[key] for item in same) / seconds for key in ("matched", "entrances"))
 
     spec = dict(spec, route_evidence=costs)
-    if any(c["route"] == "combined" for c in costs) and yield_rate("combined") <= yield_rate(
+    if any(c["route"] == alternative for c in costs) and yield_rate(alternative) <= yield_rate(
         "keys"
     ):
         return spec
+    if hero == "defect":
+        return dict(
+            spec,
+            training_route=alternative,
+            n=16384,
+            protection=PROTECTION,
+            model=spec["model"] + " + public turn rescue",
+        )
     return dict(
         spec,
         training_route="combined",
@@ -73,6 +148,15 @@ def select(spec, folder, history):
 
 
 def validate(spec):
+    if spec.get("training_route") == "protect":
+        if (
+            spec["character"] != "defect"
+            or spec["split"] != "train"
+            or spec.get("seed_stream") != "train"
+            or spec.get("protection") != PROTECTION
+        ):
+            raise ValueError("Invalid Defect training route")
+        return
     if "training_route" in spec and (
         spec["character"] != "silent"
         or spec["split"] != "train"
@@ -93,6 +177,8 @@ def collect(spec, group, start):
     from scripts.watcher_fresh import check_terminal
 
     validate(spec)
+    if spec.get("training_route") != "combined":
+        raise ValueError("Expected the combined Silent training route")
     runner = Runner(Pilot(spec["width"], spec["training_route"]), spec["trials"])
     runs = sorted(runner.play(enumerate(group, start)), key=lambda r: r["index"])
     rows = []

@@ -170,13 +170,15 @@ def generate_block(job):
     spec, device, start, group = job
     begin = time.perf_counter()
     character = spec["character"]
-    if "training_route" in spec:
+    route = spec.get("training_route")
+    if route == "combined":
         rows = routes.collect(spec, group, start)
     elif character == "ironclad":
         rows = ironclad(spec, group, start)
     else:
+        extra = {"training_guard": routes.DefectGuard} if route == "protect" else {}
         rows = generate(
-            spec, device, group, start, character=character, model_path=MODELS[character]
+            spec, device, group, start, character=character, model_path=MODELS[character], **extra
         )
     rows = sorted(rows, key=lambda r: r["index"])
     if [r["index"] for r in rows] != list(range(start, start + len(group))):
@@ -201,7 +203,7 @@ def produce(jobs, pool):
 
 def stage(folder, spec, device, *, pool=None):
     """Save complete unselected batches without opening them for comparison."""
-    if spec["character"] == "ironclad" or "training_route" in spec:
+    if spec["character"] == "ironclad" or spec.get("training_route") == "combined":
         device = "cpu"
     else:
         # GPU batches have a fixed shape and must not share a device across workers.
@@ -232,7 +234,7 @@ def stage(folder, spec, device, *, pool=None):
             worker_seconds += cost
             elapsed = previous["seconds"] + (time.perf_counter() - begin)
             totals = {"seconds": elapsed}
-            if spec["character"] == "ironclad" or "training_route" in spec:
+            if spec["character"] == "ironclad" or spec.get("training_route") == "combined":
                 totals["worker_seconds"] = worker_seconds
             write(timing, totals)
             completed += len(rows)
@@ -258,12 +260,24 @@ def inspect(folder, spec):
     cases = list(entrances(destination, seeds(spec), 0))
     levels = Counter()
     calls = 0
-    route = "training_route" in spec
-    forecasts = samples = simulated = 0
+    route = spec.get("training_route")
+    forecasts = samples = simulated = reviews = changed = 0
     for row in read_rows(destination):
         levels[row["floor"]] += 1
         calls += row["steps"]
-        if route:
+        if route == "protect":
+            if (
+                not 0 <= row.get("changed_actions", -1) <= row.get("reviews", -1) <= row["steps"]
+                or row.get("simulated_steps", -1) < 0
+                or (row["simulated_steps"] and not row["reviews"])
+                or (row["changed_actions"] and not row["simulated_steps"])
+                or (row["reviews"] and row["floor"] < min(routes.FLOORS))
+            ):
+                raise ValueError("Incomplete training rescue costs")
+            reviews += row["reviews"]
+            changed += row["changed_actions"]
+            simulated += row["simulated_steps"]
+        elif route == "combined":
             boundary = row["index"] % spec["block"] == 0
             if (
                 boundary != ("block_simulated_steps" in row)
@@ -290,7 +304,14 @@ def inspect(folder, spec):
         },
         "sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
     }
-    if route:
+    if route == "protect":
+        stats.update(
+            training_route=route,
+            reviews=reviews,
+            changed_actions=changed,
+            simulated_steps=simulated,
+        )
+    elif route == "combined":
         stats.update(
             training_route=spec["training_route"],
             forecasts=forecasts,

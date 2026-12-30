@@ -1,9 +1,15 @@
+from pathlib import Path
+
+import numpy as np
 import pytest
 import torch
 from sts_env import EVAL_BIT
+from sts_env._native import EnvEpisode
 
 from scripts.heart_learning import panels, routes, streams
 from scripts.heart_learning.files import read, write
+from scripts.watcher_fresh import generate
+from stsbot.a20.environment import Runs, config_for
 
 
 def past(folder, i, spec, *, entrants, matched, seconds):
@@ -83,3 +89,92 @@ def test_route_actual_starts_and_simulated_decisions_are_counted_separately(tmp_
     write(folder / "runs.jsonl.gz", rows)
     with pytest.raises(ValueError, match="route costs"):
         panels.inspect(folder, spec)
+
+
+def test_defect_training_route_requires_boss_losses_and_a_better_yield(tmp_path):
+    raw = panels.plan("defect", "train", 3)
+    initial = panels.plan("defect", "train", 2)
+    folder = tmp_path / "009"
+    assert routes.select(raw, folder, []) == raw
+    trial = past(folder, 8, initial, entrants=12, matched=1, seconds=4000)
+    panel = tmp_path / "008/supply/cohort.json"
+    cohort = read(panel)
+    cohort["reached"].update({"50": 1000, "55": 100})
+    write(panel, cohort)
+    assert routes.select(raw, folder, [trial]) == raw
+    cohort["reached"]["55"] = 40
+    write(panel, cohort)
+    spec = routes.select(raw, folder, [trial])
+    assert spec["training_route"] == "protect"
+    assert panels.seeds(spec) == panels.seeds(raw)[:16384]
+    for update in ({"split": "final"}, {"protection": {}}, {"character": "silent"}):
+        with pytest.raises(ValueError, match="training route"):
+            panels.seeds(dict(spec, **update))
+    with pytest.raises(ValueError, match="evaluation stream"):
+        next(generate({"split": "dev"}, "cpu", [5], 0, training_guard=routes.DefectGuard))
+    poor = past(folder, 9, spec, entrants=2, matched=0, seconds=900)
+    path = folder / "supply/cohort.json"
+    write(path, dict(read(path), reached={"50": 250, "55": 12, "56": 2}))
+    fourth = panels.plan("defect", "train", 4)
+    assert "training_route" not in routes.select(fourth, folder, [trial, poor])
+    improved = past(folder, 9, spec, entrants=2, matched=1, seconds=900)
+    write(path, dict(read(path), reached={"50": 250, "55": 12, "56": 2}))
+    assert routes.select(fourth, folder, [trial, improved])["training_route"] == "protect"
+
+
+def test_defect_rescue_only_uses_the_active_public_slot_and_releases_the_pool():
+    data = Path("experiments/heart-learning/records/defect/train/reference.jsonl.gz")
+    source = next(r["source"] for r in read(data) if r["source"]["seed"] == "11492640950145892016")
+    game = Runs(2, 2026, character="defect")
+    guard = routes.DefectGuard(game)
+    episode = EnvEpisode(config_for("defect"), int(source["seed"]))
+    for move in source["baseline"][:739]:
+        assert not episode.step(move)
+    state = episode.observation()["scalars"][0]
+    assert state[guard.s["floor"]] == 50
+    actions = []
+    for seed in (45, 94, 201):
+        copy = episode.copy()
+        copy.determinize(seed)
+        game.env.load_episode(1, copy)
+        obs = game.observe()
+        for key, value in copy.observation().items():
+            obs[key][1] = value[0]
+        chosen = np.array([999, 0])
+        assert obs["mask"][1, 0]
+        active = np.array([False, True])
+        for column, value in (("floor", 56), ("obs_overflow", 1), ("runic_dome", 1)):
+            changed = dict(obs, scalars=obs["scalars"].copy())
+            changed["scalars"][1, guard.s[column]] = value
+            guard.correct(changed, active, chosen)
+            assert not guard.cost(1)["reviews"]
+        guard.correct(obs, active, chosen)
+        assert chosen[0] == 999 and obs["mask"][1, chosen[1]] and not game.env.pool_live
+        cost = guard.cost(1)
+        assert cost["reviews"] == cost["changed_actions"] == 1 and cost["simulated_steps"] > 0
+        assert not guard.cost(0)["reviews"] and not guard.cost(1)["reviews"]
+        actions.append(chosen[1])
+    assert len(set(actions)) == 1
+
+
+def test_defect_training_generation_charges_only_real_or_simulated_steps_once(tmp_path):
+    torch.set_num_threads(1)
+    spec = dict(
+        panels.plan("defect", "train", 3),
+        training_route="protect",
+        protection=routes.PROTECTION,
+        width=3,
+        n=3,
+        block=3,
+        master="71893",
+    )
+    cases, stats = panels.collect(tmp_path, spec, "cpu")
+    assert panels.inspect(tmp_path, spec) == (cases, stats)
+    rows = read(tmp_path / "runs.jsonl.gz")
+    assert stats["n"] == len(rows) == 3 and stats["calls"] == sum(r["steps"] for r in rows)
+    for name in ("reviews", "changed_actions", "simulated_steps"):
+        assert stats[name] == sum(r[name] for r in rows)
+    rows[0]["changed_actions"] = rows[0]["reviews"] + 1
+    write(tmp_path / "runs.jsonl.gz", rows)
+    with pytest.raises(ValueError, match="rescue costs"):
+        panels.inspect(tmp_path, spec)
