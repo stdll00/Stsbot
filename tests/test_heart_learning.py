@@ -1388,6 +1388,41 @@ def test_runic_dome_never_triggers_the_wrath_budget_on_a_recorded_loss(case):
         assert not beam.wide_calls and not game.env.pool_live
 
 
+def test_dome_actions_match_even_when_end_turn_would_take_different_damage(case):
+    from scripts.heart_learning.archive import development
+    from stsbot.a20.tactics import VERB
+
+    folder = FROZEN / "study/rounds/006"
+    seed = "12010444241784733847"
+    pair = next(r for r in read(folder / "development.jsonl.gz") if r["seed"] == seed)
+    entry, _ = battles.battles.entrance(development()[seed]["source"])
+    state = teacher.branch(entry, pair["arms"][1]["moves"], 5)
+    obs = state.observation()
+    assert obs["scalars"][0, 17] and obs["scalars"][0, 9] == 2
+    end = int(np.flatnonzero(VERB == "END_TURN")[0])
+    assert obs["mask"][0, end]
+    game = battles.battles.game
+    model = ValueModel.load(read(folder / "model.json"))
+    choices = {}
+    for key in range(1234, 1258):
+        other = state.copy()
+        other.determinize(key)
+        before = other.observation()
+        np.testing.assert_array_equal(features(before, limits=True), features(obs, limits=True))
+        np.testing.assert_array_equal(before["mask"], obs["mask"])
+        # The reported damage bound is the same. Actual damage after ending
+        # the turn can still differ because the enemy intent is hidden.
+        witness = other.copy()
+        assert not witness.step(end)
+        hp = int(witness.observation()["scalars"][0, 4])
+        if hp not in choices:
+            restore(game, other)
+            choices[hp] = LearnedBeam(game, model).choose()
+    assert len(choices) > 1
+    assert set(choices.values()) == {pair["arms"][1]["moves"][5]}
+    assert not game.env.pool_live
+
+
 def test_widening_requires_concentrated_losses_and_is_tried_once():
     parent = {
         "round": 6,
