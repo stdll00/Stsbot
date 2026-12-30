@@ -1,0 +1,23 @@
+{
+  "additional_fights": 1,
+  "additional_nodes": 129310,
+  "against_round": 7,
+  "boss_hp_change": 24.75,
+  "common_turn4": 4,
+  "extra_nodes_per_kill": null,
+  "gained": 1,
+  "loss_change": {
+    "finish": 2,
+    "middle": -1,
+    "opening": -1
+  },
+  "lost": 1,
+  "net": 0,
+  "new_state_pairs": 0,
+  "outcome": "more Heart HP remained at turn four",
+  "player_hp_change": -1.25,
+  "question": "Can an earlier damage race convert survivors into kills?",
+  "round": 11,
+  "single_changes": 0,
+  "turn4_change": 1
+}
