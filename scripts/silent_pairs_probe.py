@@ -1,6 +1,7 @@
 """Do first changes on winning lines survive a new draw of all hidden information?"""
 
 import argparse
+import csv
 from pathlib import Path
 
 import torch
@@ -11,6 +12,7 @@ from scripts.silent_forecast import CONFIG, DEFAULT_BATCH, Pilot, write_rows
 from scripts.silent_horizon_fit import read
 from scripts.silent_pairs import PairRunner, fork, name, previous_map
 from scripts.silent_pairs_fit import DATA, terminal
+from stsbot.a20.compare import mcnemar
 
 SAMPLES = 918545
 
@@ -74,15 +76,74 @@ def probe(pilot, row, draws):
     }
 
 
+def outcomes(record):
+    """Matched gains/losses, conditional on one specific public prefix."""
+    for label, follow in (("actor", lambda side: side[0]), ("best_second", max)):
+        pairs = [(follow(a), follow(b)) for a, b in record["draws"]]
+        for floor in (17, 34, 50, 55, 56, 57):
+            before = sum(a[0] >= floor for a, _ in pairs)
+            after = sum(b[0] >= floor for _, b in pairs)
+            both = sum(min(a[0], b[0]) >= floor for a, b in pairs)
+            gain, loss = after - both, before - both
+            yield {
+                **{k: v for k, v in record.items() if k != "draws"},
+                "continuation": label,
+                "draws": len(pairs),
+                "target": floor if floor < 57 else "heart_killed",
+                "original": before,
+                "changed": after,
+                "gained": gain,
+                "lost": loss,
+                "p": float(f"{mcnemar(gain, loss):.8g}"),
+            }
+
+
+def report(source, samples, output, draws):
+    records, lines = [], []
+    for row in read(source):
+        selected = winning_edit(row)
+        if not selected:
+            continue
+        offer, kind = selected
+        (record,) = read(samples / f"{row['index']:05d}.jsonl.gz")
+        if (
+            row["index"] != record["index"]
+            or offer["step"] != record["step"]
+            or offer["floor"] != record["floor"]
+            or kind != record["kind"]
+            or name(offer, "prior") != record["prior"]
+            or name(offer, "other") != record["other"]
+            or len(record["draws"]) != draws
+        ):
+            raise ValueError("Different sensitivity sample")
+        records.append(record)
+        lines.extend(outcomes(record))
+    if not lines:
+        raise ValueError("No winning interventions")
+    write_rows(output / "draws.jsonl.gz", records)
+    with (output / "sensitivity.csv").open("w", encoding="utf8", newline="") as sink:
+        writer = csv.DictWriter(sink, fieldnames=lines[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(lines)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--source", type=Path, default=DATA / "search" / "wins.jsonl.gz")
     p.add_argument("--index", type=int, action="append")
     p.add_argument("--draws", type=int, default=512)
     p.add_argument("--output-dir", type=Path, required=True)
+    p.add_argument(
+        "--report", type=Path, help="Summarize all completed samples into this directory"
+    )
     args = p.parse_args()
     if not 1 <= args.draws <= 4096:
         p.error("Expected 1 to 4096 draws")
+    if args.report:
+        if args.index:
+            p.error("A sensitivity report includes every winning intervention")
+        report(args.source, args.output_dir, args.report, args.draws)
+        return
     torch.set_num_threads(1)
     pilot = Pilot(DEFAULT_BATCH, "combined")
     found = set()

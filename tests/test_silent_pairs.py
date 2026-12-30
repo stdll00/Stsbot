@@ -6,10 +6,10 @@ import pytest
 
 from scripts.silent_forecast import Run
 from scripts.silent_horizon_fit import read
-from scripts.silent_pairs import actions_for, grid, name, train_parent
-from scripts.silent_pairs_fit import DATA, aggregate, contrasts, fit
+from scripts.silent_pairs import actions_for, eligible, grid, name, retry, train_parent
+from scripts.silent_pairs_fit import DATA, aggregate, contrasts, fit, terminal
 from scripts.silent_pairs_play import PublicRunner
-from scripts.silent_pairs_probe import winning_edit
+from scripts.silent_pairs_probe import outcomes, winning_edit
 from scripts.silent_pairs_report import check_changes, search_summary
 from scripts.verify_silent_pairs import Replay
 from stsbot.a20.environment import Runs
@@ -87,6 +87,35 @@ def test_real_seed_replays_shifted_offers_and_retains_skip_into_catalyst():
     roots[j - 1]["second"] = root["first"]
     with pytest.raises(ValueError, match="next offer"):
         replay.search(row)
+
+
+def test_act_three_retry_preserves_the_first_two_edits_and_never_recurses():
+    def case(file):
+        return next(row for row in read(DATA / "search" / file) if row["index"] == 8896)
+
+    start = case("retry-parents.jsonl.gz")
+    later = case("retries.jsonl.gz")
+    assert retry(start) == {k: v for k, v in later.items() if k != "branches"}
+    assert later["original"] == "double"
+    assert (later["initial"], later["after"]) == (23, 59)
+    assert not eligible(later, {"floor": 33, "step": 200})
+    assert not eligible(later, {"floor": 34, "step": 59})
+    assert retry(later) is None
+    replay = Replay()
+    for row, step, expected in [
+        (start, 23, [[16, 16], [33, 56]]),
+        (later, 678, [[56, 55], [55, 57]]),
+    ]:
+        replay.search(row)
+        roots = row["branches"]
+        j = next(j for j, root in enumerate(roots) if root["first"]["step"] == step)
+        a, b = roots[j + 1]["first"], roots[j]["second"]
+        assert a["names"] == b["names"] and a["up"] == b["up"]
+        assert a["step"] != b["step"]
+        assert [[r["floor"] for r in side] for side in grid(row, j)] == expected
+    assert replay.counts["kills"] == 1
+    assert winning_edit(later)[1] == "double"
+    assert retry(dict(start, floor=56)) is None
 
 
 def end(floor):
@@ -190,3 +219,17 @@ def test_public_evaluation_forks_only_after_a_real_disagreement():
     assert len(run.actions) == 318
     with pytest.raises(ValueError, match="Unexplained"):
         check_changes(dict(row, changes=[], actions=child.actions), row, skip, None)
+
+
+def test_resampling_cannot_choose_a_more_favorable_world_for_one_side():
+    lost, at_heart, won = map(terminal, (end(27), end(56), end(57)))
+    samples = [
+        [[won, lost], [lost]],  # changing the first pick loses this win
+        [[at_heart], [at_heart, won]],  # saved only by changing both
+        [[lost], [lost]],
+    ]
+    actor, best = [row for row in outcomes({"draws": samples}) if row["target"] == "heart_killed"]
+    assert actor["draws"] == best["draws"] == 3
+    assert (actor["gained"], actor["lost"]) == (0, 1)
+    assert (best["gained"], best["lost"]) == (1, 1)
+    assert best["changed"] == best["original"] == 1

@@ -9,7 +9,7 @@ from sts_env import replay_games
 
 from scripts.silent_forecast import CONFIG
 from scripts.silent_horizon_fit import read
-from scripts.silent_pairs import actions_for, decision, train_parent
+from scripts.silent_pairs import actions_for, decision, eligible, train_parent
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView
 from stsbot.a20.tactics import VERB
@@ -75,7 +75,7 @@ class Replay:
         seed = row["game_seed"]
         roots = row["branches"]
         actual = self.play(seed, row["actions"], row)
-        if actual != [root["first"] for root in roots]:
+        if [v for v in actual if eligible(row, v)] != [root["first"] for root in roots]:
             raise ValueError("Missing or altered parent offer")
         for root in roots:
             first = root["first"]

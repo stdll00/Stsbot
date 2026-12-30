@@ -59,10 +59,17 @@ def fork(index, seed, actions, previous, episode, action):
 
 
 def previous_map(row, step):
+    if "after" in row:
+        return None  # The optional retry is in Act III, after the route planner stops.
     return next(
         ((f["floor"], f["turn"]) for f in reversed(row["forecasts"]) if f["step"] < step),
         None,
     )
+
+
+def eligible(row, offer):
+    # Do not spend the retry budget on another branch already searched in the first pass.
+    return "after" not in row or (offer["floor"] >= 34 and offer["step"] > row["after"])
 
 
 class PairRunner(Runner):
@@ -81,7 +88,10 @@ class PairRunner(Runner):
     def starts(self):
         for i, row in enumerate(self.rows):
             row["branches"] = []
-            for j, (ep, offer) in enumerate(parent_offers(self.game.schema, self.view, row)):
+            for ep, offer in parent_offers(self.game.schema, self.view, row):
+                if not eligible(row, offer):
+                    continue
+                j = len(row["branches"])
                 row["branches"].append({"first": offer})
                 t = offer["step"]
                 yield fork(
@@ -156,6 +166,32 @@ def actions_for(row, root, kind):
     if kind == "double":
         actions = actions[: root["second"]["step"]] + root["double"]["suffix"]
     return actions
+
+
+def retry(row):
+    """One later pair on a new route to the Heart. Never recurse or select by final HP."""
+    if "after" in row or row["floor"] >= 56:
+        return None
+    options = [
+        (root, kind)
+        for kind in ("single", "double")
+        for root in row["branches"]
+        if kind in root and root[kind]["floor"] >= 56
+    ]
+    if not options or any(root[kind]["heart_killed"] for root, kind in options):
+        return None
+    # Prefer fewer edits, then an earlier offer. Even for a single edit, the
+    # next offer on this path was already included in its two-offer search.
+    root, kind = options[0]
+    return {
+        "index": row["index"],
+        "game_seed": row["game_seed"],
+        "initial": root["first"]["step"],
+        "original": kind,
+        "after": root.get("second", root["first"])["step"],
+        "actions": actions_for(row, root, kind),
+        **{k: root[kind][k] for k in RESULT},
+    }
 
 
 def train_parent(row, index):
@@ -235,6 +271,7 @@ def save_viewer(path, rows):
         return {k: result[k] for k in ("floor", "last_encounter", "heart_killed", "hp")}
 
     cases = []
+    focus = {row["game_seed"]: row["initial"] for row in rows if "after" in row}
     for row in rows:
         roots = []
         for root in row["branches"]:
@@ -242,7 +279,15 @@ def save_viewer(path, rows):
             if "second" in root:
                 item.update(second=screen(root["second"]), double=ending(root["double"]))
             roots.append(item)
-        cases.append({"seed": seed_text(row["game_seed"]), "base": ending(row), "roots": roots})
+        cases.append(
+            {
+                "seed": seed_text(row["game_seed"]),
+                "base": ending(row),
+                "roots": roots,
+                "retry": "after" in row,
+                "initial": focus.get(row["game_seed"]),
+            }
+        )
     template = Path(__file__).with_name("silent_pairs_view.html").read_text(encoding="utf8")
     payload = json.dumps(cases, separators=(",", ":")).replace("<", "\\u003c")
     path.write_text(template.replace("__CASES__", payload), encoding="utf8")
@@ -274,17 +319,29 @@ def main():
     source = p.add_mutually_exclusive_group(required=True)
     source.add_argument("--game", type=parse_seed, help="Inspect one seed; excluded from training")
     source.add_argument("--parents", type=Path, help="Training shard from silent_forecast combined")
+    p.add_argument(
+        "--retry", action="store_true", help="Try one later pair on a newly found Heart loss"
+    )
     p.add_argument("--output-dir", type=Path)
     args = p.parse_args()
     torch.set_num_threads(1)
     if args.game is not None:
         row = play([(0, args.game)], "combined")[0]
         row.update(variant="combined", split="game", swap=False, trials=4)
-        PairRunner(Pilot(32, "combined"), [row]).search()
+        pilot = Pilot(32, "combined")
+        PairRunner(pilot, [row]).search()
         show(row)
+        rows = [row]
+        if args.retry and (second := retry(row)):
+            PairRunner(pilot, [second]).search()
+            print("Act III retry after", second["original"], "at step", second["initial"])
+            show(second)
+            rows.append(second)
         if args.output_dir:
-            write_rows(args.output_dir / f"game-{args.game}.jsonl.gz", [row])
-            save_viewer(args.output_dir / f"{seed_text(args.game)}.html", [row])
+            write_rows(args.output_dir / f"game-{args.game}.jsonl.gz", rows)
+            save_viewer(args.output_dir / f"{seed_text(args.game)}.html", rows)
+    elif args.retry:
+        p.error("For training, run --retry in silent_pairs_report after collecting all shards")
     elif args.output_dir:
         collect(Pilot(DEFAULT_BATCH, "combined"), args.parents, args.output_dir)
     else:

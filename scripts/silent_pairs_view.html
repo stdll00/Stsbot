@@ -12,6 +12,7 @@ small,label,.muted{font-size:14px;color:#475e5c}
 header>small{display:block;color:#006454;font-weight:750;letter-spacing:.1em}
 header>p{max-width:50em;margin:12px 0 22px}
 nav,#paths,.results{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#linked{margin-top:14px;color:#064c40}
 select,button{font:inherit;color:inherit;background:white;border:1px solid #9aadaa;border-radius:7px;padding:10px;min-width:0}
 button:enabled,select{cursor:pointer}button:enabled:hover{background:#dbede6}
 button:disabled{opacity:.45}
@@ -48,6 +49,7 @@ footer{margin-top:20px;font-size:14px;color:#435855}
 <button type="button" aria-label="次の報酬" id="forward">→</button>
 </div></div>
 </nav>
+<button type="button" id="linked" hidden></button>
 <div id="first" aria-live="polite"></div>
 <div id="paths"></div>
 <footer>各場面で従来の選択と対案を比較します。通常は見送りが対案です。従来が見送りなら、既存の評価で最も高いカードを対案にします。ほかの行動は従来方式に任せました。勝てる組み合わせは終局を見た後に判明したもので、未知のシードでの勝率とは別に扱います。</footer>
@@ -86,12 +88,13 @@ function display(){
   head.replaceChildren(); body.replaceChildren();
   if(!root){add(head,"p","このランには比較できるカード報酬がありません。");return}
   const first=root.first;
-  history.replaceState(null,"","#"+row.seed+"/"+first.step);
+  history.replaceState(null,"","#"+row.seed+"/"+first.step+(row.retry?"/retry":""));
+  if(row.retry) add(head,"p","初回の探索で心臓に届いた手順から、第3幕の報酬を再比較");
   add(head,"small",first.floor+"階　HP "+first.hp+"　デッキ "+first.size+"枚　"+first.step+"手後");
   offer(head,"h2",first);
   const endings=paths(row,j).flatMap(([,a,b])=>b?[a,b]:[a]);
   const count=endings.filter(v=>v.heart_killed).length;
-  add(head,"small","従来の結果　"+(row.base.heart_killed?"心臓撃破":row.base.floor+"階で終了")+"　／　"+endings.length+"通り中 "+count+"通りで撃破");
+  add(head,"small","変更前　"+(row.base.heart_killed?"心臓撃破":row.base.floor+"階で終了")+"　／　"+endings.length+"通り中 "+count+"通りで撃破");
   for(const [i,[second,a,b]] of paths(row,j).entries()){
     const branch=add(body,"section");
     add(branch,"small",i?"1回目に対案を選ぶ":"1回目に従来の手を選ぶ");
@@ -115,20 +118,29 @@ function display(){
 }
 function openCase(step){
   const row=cases[game.selectedIndex];
+  const linked=el("linked");
+  const other=cases.findIndex(r=>r.seed===row.seed&&r.retry!==row.retry);
+  linked.hidden=other<0;
+  linked.textContent=row.retry?"← 心臓までの手順を見つけた分岐に戻る":"このシードの第3幕を再探索した結果を見る →";
+  linked.onclick=()=>{game.selectedIndex=other;openCase()};
   point.replaceChildren();
   for(const [j,r] of row.roots.entries()){
     const text=(wins(row,j)?"★ ":"")+r.first.floor+"階　"+r.first.moves.map(label).join(" / ");
     point.add(new Option(text,j));
   }
-  const position=row.roots.findIndex(r=>r.first.step===step);
+  const focus=Number.isInteger(step)?step:(row.retry?null:row.initial);
+  const position=row.roots.findIndex(r=>r.first.step===focus);
   const win=row.roots.findIndex((r,j)=>wins(row,j));
   point.selectedIndex=position<0?Math.max(win,0):position;
   point.disabled=!row.roots.length;
   display();
 }
-for(const [i,row] of cases.entries()) game.add(new Option(row.seed,i));
-const [seed,t]=location.hash.slice(1).split("/");
-game.selectedIndex=Math.max(cases.findIndex(row=>row.seed===seed),0);
+for(const [i,row] of cases.entries()){
+  const suffix=row.retry?"　再探索":Number.isInteger(row.initial)?"　初回":"";
+  game.add(new Option(row.seed+suffix,i));
+}
+const [seed,t,pass]=location.hash.slice(1).split("/");
+game.selectedIndex=Math.max(cases.findIndex(row=>row.seed===seed&&row.retry===(pass==="retry")),0);
 openCase(Number(t));
 game.onchange=()=>openCase();
 point.onchange=display;

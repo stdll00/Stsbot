@@ -7,11 +7,12 @@ from itertools import combinations
 from pathlib import Path
 
 import numpy as np
+import torch
 from sts_env import eval_seed
 
-from scripts.silent_forecast import write_rows
+from scripts.silent_forecast import DEFAULT_BATCH, Pilot, write_rows
 from scripts.silent_horizon_fit import read
-from scripts.silent_pairs import TRAIN, save_viewer
+from scripts.silent_pairs import TRAIN, PairRunner, retry, save_viewer
 from scripts.silent_pairs_fit import DATA, terminal, training
 from scripts.silent_pairs_play import fingerprint, load_policy
 from scripts.verify_silent_forecast import METRICS, recordings, save_report
@@ -28,7 +29,7 @@ def best_lines(row):
     return row, single, pair
 
 
-def search_summary(rows, winners):
+def search_summary(rows, winners, retries=None):
     totals = {name: Counter() for name in ("combined", "one_edit", "up_to_two_edits")}
     counts = Counter()
     for row in rows:
@@ -37,6 +38,8 @@ def search_summary(rows, winners):
             counter.update(dict(zip(METRICS, terminal(line)[1:], strict=True)))
         if result[-1]["heart_killed"]:
             winners.append(row)
+        elif retries is not None and (later := retry(row)):
+            retries.append((row, later))
         roots = row["branches"]
         counts.update(starts=1, offers=len(roots), trajectories=1)
         for j, root in enumerate(roots):
@@ -55,6 +58,49 @@ def search_summary(rows, winners):
             elif before or after:
                 counts["only_one_followup"] += 1
     return {"train_seed": TRAIN, "search": dict(counts), "best_per_seed": totals}
+
+
+def retry_report(retries, output, viewer):
+    """Keep outcome-selected Act III examples out of the fitted training table."""
+    path = output / "retries.jsonl.gz"
+    cached = {}
+    if path.exists():
+        for row in read(path):
+            if row["index"] in cached:
+                raise ValueError("Duplicate retry")
+            cached[row["index"]] = row
+    missing = []
+    for _, later in retries:
+        previous = cached.pop(later["index"], None)
+        if previous is None:
+            missing.append(later)
+        else:
+            branches = previous.pop("branches")
+            if previous != later:
+                raise ValueError("Retry changed its starting trajectory")
+            later["branches"] = branches
+    if cached:
+        raise ValueError("Unexpected retry outside the search panel")
+    if missing:
+        PairRunner(Pilot(DEFAULT_BATCH, "combined"), missing).search()
+    replay = Replay()
+    sources = []
+    counts = Counter()
+    for parent, later in retries:
+        replay.search(later)
+        counts["starts"] += 1
+        counts["two_edits_to_heart"] += int(later["original"] == "double")
+        _, single, pair = best_lines(later)
+        if pair["heart_killed"]:
+            sources.append(parent)
+            viewer.extend([parent, later])
+            counts["wins"] += 1
+            counts["needed_two_more_edits"] += int(not single["heart_killed"])
+    counts["offers"] = replay.counts["offers"]
+    counts["extra_trajectories"] = replay.counts["trajectories"] - len(retries)
+    write_rows(path, (r for _, r in retries))
+    write_rows(output / "retry-parents.jsonl.gz", sources)
+    return dict(counts)
 
 
 def check_changes(row, base, policy, replay):
@@ -164,20 +210,30 @@ def main():
     p.add_argument("--games", type=positive, required=True)
     p.add_argument("--seed", type=seed_value, default=918542)
     p.add_argument("--replay", action="store_true", help="Replay all real trajectories")
+    p.add_argument(
+        "--retry", action="store_true", help="Search only new Heart losses a second time"
+    )
     args = p.parse_args()
+    torch.set_num_threads(1)
     if args.command == "search":
         winners = []
-        report = search_summary(training(args.directory, args.games), winners)
+        retries = [] if args.retry else None
+        report = search_summary(training(args.directory, args.games), winners, retries)
         if args.replay:
             replay = Replay()
             for row in training(args.directory, args.games):
                 replay.search(row)
         write_rows(args.output / "wins.jsonl.gz", winners)
-        save_viewer(args.output / "index.html", [*read(args.data / "example.jsonl.gz"), *winners])
+        viewer = [*read(args.data / "example.jsonl.gz"), *winners]
+        if args.retry:
+            report["retry"] = retry_report(retries, args.output, viewer)
+        save_viewer(args.output / "index.html", viewer)
         (args.output / "summary.json").write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf8"
         )
     else:
+        if args.retry:
+            p.error("Retrying an observed loss is restricted to the offline search")
         check_splits(args.games, args.seed)
         report = evaluate(
             args.directory,
