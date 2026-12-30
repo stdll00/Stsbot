@@ -1,0 +1,51 @@
+{
+  "evidence": {
+    "earlier_sweeps": 6,
+    "paired_fights": 1
+  },
+  "focus": null,
+  "fresh_sweep": true,
+  "parent": 13,
+  "penalty": 1.0,
+  "question": "Do untested late substitutions add wins after a training refill?",
+  "search": {
+    "advice": 32.0,
+    "blend": 0.5,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.65,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": [
+    "4975058642941349538",
+    "1025983879776651902"
+  ],
+  "substitution_limit": 96,
+  "supply": {
+    "ascension": 20,
+    "block": 512,
+    "character": "silent",
+    "device": "cpu",
+    "draft": "fe83e8b59177131eccae2bf937bf4feb4adb917cbc5e3d3e3fcf66bcc13a95d7",
+    "master": "2713259233967660457",
+    "model": "engines.npz + combined",
+    "model_sha256": "c9eb4a56307e283c442b40efa7ceb980f71f5dd51200f6f6452ec70ac712412f",
+    "n": 8192,
+    "route_evidence": [
+      {
+        "entrances": 3,
+        "matched": 0,
+        "route": "keys",
+        "seconds": 3841.478468,
+        "starts": 65536
+      }
+    ],
+    "seed_stream": "train",
+    "split": "train",
+    "threads": 2,
+    "training_route": "combined",
+    "trials": 4,
+    "width": 192
+  }
+}
