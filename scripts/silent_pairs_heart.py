@@ -128,6 +128,15 @@ def summary(rows, teacher, games, seed):
         }
         if not teacher:
             result[m]["p"] = mcnemar(len(after - before), len(before - after))
+    if not teacher:
+        # Apply the same combat change on both sides. Include starts where
+        # only one draft reached the Heart in the paired comparison.
+        base, trial = (set(result[m]["search_wins"]) for m in modes)
+        result["combined -> paired"] = {
+            "gained": sorted(trial - base),
+            "lost": sorted(base - trial),
+            "p": mcnemar(len(trial - base), len(base - trial)),
+        }
     return result
 
 
@@ -138,6 +147,8 @@ def check(rows, teacher, games, seed):
         i = r["index"]
         actual = int(train_seed(TRAIN, i, 0) if teacher else eval_seed(seed, i))
         key = i, r["kind"], r["step"]
+        if not teacher and (r["kind"] not in ("combined", "paired") or r["step"] is not None):
+            raise ValueError("Invalid public Heart entrance")
         seen[key] += 1
         if not 0 <= i < games or str(actual) != r["game_seed"] or seen[key] > 1:
             raise ValueError("Duplicate or incorrect Heart source")

@@ -38,7 +38,7 @@ def terminal(result):
     return (floor, *(int(floor >= f) for f in STAGES), killed)
 
 
-def contrasts(row):
+def contrasts(row, *, separate_second=False):
     """One label per decision. Never count the next parent decision again as a suffix."""
     base = terminal(row)
     for j, root in enumerate(row["branches"]):
@@ -52,14 +52,15 @@ def contrasts(row):
         best_changed = max(map(terminal, changed))
         yield "paired", root["first"], best_prior, best_changed
         if "second" in root:
-            yield "paired", root["second"], single, terminal(root["double"])
+            mode = "second" if separate_second else "paired"
+            yield mode, root["second"], single, terminal(root["double"])
 
 
-def aggregate(rows):
+def aggregate(rows, *, separate_second=False):
     """Integer sufficient statistics. Include both losses and zero differences."""
     counts = defaultdict(lambda: [0] * (len(VALUE) + 1))
     for row in rows:
-        for mode, offer, before, after in contrasts(row):
+        for mode, offer, before, after in contrasts(row, separate_second=separate_second):
             if (
                 alternative(offer, offer["prior"]) != offer["other"]
                 or min(before[0], after[0]) < offer["floor"]

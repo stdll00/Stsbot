@@ -1,0 +1,49 @@
+index,step,floor,kind,prior,other,continuation,draws,target,original,changed,gained,lost,p
+5811,389,24,regression,SKIP,Dagger Spray+,actor,512,17,512,512,0,0,1.0
+5811,389,24,regression,SKIP,Dagger Spray+,actor,512,34,448,457,48,39,0.39119097
+5811,389,24,regression,SKIP,Dagger Spray+,actor,512,50,391,390,69,70,1.0
+5811,389,24,regression,SKIP,Dagger Spray+,actor,512,55,187,161,66,92,0.046369354
+5811,389,24,regression,SKIP,Dagger Spray+,actor,512,56,115,94,50,71,0.068593638
+5811,389,24,regression,SKIP,Dagger Spray+,actor,512,heart_killed,22,15,13,20,0.29620637
+5811,389,24,regression,SKIP,Dagger Spray+,best_second,512,17,512,512,0,0,1.0
+5811,389,24,regression,SKIP,Dagger Spray+,best_second,512,34,489,503,21,7,0.012540951
+5811,389,24,regression,SKIP,Dagger Spray+,best_second,512,50,453,455,43,41,0.91320236
+5811,389,24,regression,SKIP,Dagger Spray+,best_second,512,55,252,220,59,91,0.011121594
+5811,389,24,regression,SKIP,Dagger Spray+,best_second,512,56,171,133,50,88,0.001539855
+5811,389,24,regression,SKIP,Dagger Spray+,best_second,512,heart_killed,38,24,15,29,0.048766766
+1665,95,8,regression,SKIP,Slice,actor,512,17,512,508,0,4,0.125
+1665,95,8,regression,SKIP,Slice,actor,512,34,39,47,31,23,0.34089094
+1665,95,8,regression,SKIP,Slice,actor,512,50,15,9,5,11,0.21011353
+1665,95,8,regression,SKIP,Slice,actor,512,55,0,0,0,0,1.0
+1665,95,8,regression,SKIP,Slice,actor,512,56,0,0,0,0,1.0
+1665,95,8,regression,SKIP,Slice,actor,512,heart_killed,0,0,0,0,1.0
+1665,95,8,regression,SKIP,Slice,best_second,512,17,512,511,0,1,1.0
+1665,95,8,regression,SKIP,Slice,best_second,512,34,70,66,32,36,0.71630076
+1665,95,8,regression,SKIP,Slice,best_second,512,50,23,17,9,15,0.30745625
+1665,95,8,regression,SKIP,Slice,best_second,512,55,2,0,0,2,0.5
+1665,95,8,regression,SKIP,Slice,best_second,512,56,1,0,0,1,1.0
+1665,95,8,regression,SKIP,Slice,best_second,512,heart_killed,0,0,0,0,1.0
+14922,67,5,regression,Well Laid Plans,SKIP,actor,512,17,167,177,88,78,0.48495656
+14922,67,5,regression,Well Laid Plans,SKIP,actor,512,34,11,18,13,6,0.16706848
+14922,67,5,regression,Well Laid Plans,SKIP,actor,512,50,2,7,6,1,0.125
+14922,67,5,regression,Well Laid Plans,SKIP,actor,512,55,1,1,0,0,1.0
+14922,67,5,regression,Well Laid Plans,SKIP,actor,512,56,1,1,0,0,1.0
+14922,67,5,regression,Well Laid Plans,SKIP,actor,512,heart_killed,0,0,0,0,1.0
+14922,67,5,regression,Well Laid Plans,SKIP,best_second,512,17,212,232,90,70,0.13282253
+14922,67,5,regression,Well Laid Plans,SKIP,best_second,512,34,21,28,20,13,0.29620637
+14922,67,5,regression,Well Laid Plans,SKIP,best_second,512,50,8,11,9,6,0.60723877
+14922,67,5,regression,Well Laid Plans,SKIP,best_second,512,55,2,1,0,1,1.0
+14922,67,5,regression,Well Laid Plans,SKIP,best_second,512,56,1,1,0,0,1.0
+14922,67,5,regression,Well Laid Plans,SKIP,best_second,512,heart_killed,0,0,0,0,1.0
+21,786,45,regression,PiercingWail,SKIP,actor,512,17,512,512,0,0,1.0
+21,786,45,regression,PiercingWail,SKIP,actor,512,34,512,512,0,0,1.0
+21,786,45,regression,PiercingWail,SKIP,actor,512,50,512,512,0,0,1.0
+21,786,45,regression,PiercingWail,SKIP,actor,512,55,321,315,101,107,0.72891855
+21,786,45,regression,PiercingWail,SKIP,actor,512,56,315,311,101,105,0.83449628
+21,786,45,regression,PiercingWail,SKIP,actor,512,heart_killed,88,81,60,67,0.59461549
+21,786,45,regression,PiercingWail,SKIP,best_second,512,17,512,512,0,0,1.0
+21,786,45,regression,PiercingWail,SKIP,best_second,512,34,512,512,0,0,1.0
+21,786,45,regression,PiercingWail,SKIP,best_second,512,50,512,512,0,0,1.0
+21,786,45,regression,PiercingWail,SKIP,best_second,512,55,430,421,50,59,0.4436695
+21,786,45,regression,PiercingWail,SKIP,best_second,512,56,425,418,53,60,0.57265648
+21,786,45,regression,PiercingWail,SKIP,best_second,512,heart_killed,140,147,85,78,0.63852155

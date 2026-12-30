@@ -1,6 +1,8 @@
 import csv
+import gzip
 import json
 from copy import deepcopy
+from itertools import combinations
 from types import SimpleNamespace
 
 import numpy as np
@@ -9,11 +11,13 @@ import pytest
 from scripts.silent_forecast import Run
 from scripts.silent_horizon_fit import read
 from scripts.silent_pairs import actions_for, eligible, grid, name, retry, train_parent
-from scripts.silent_pairs_fit import DATA, aggregate, contrasts, fit, terminal
+from scripts.silent_pairs_ablation import SOURCES, choose, fold, policies_for
+from scripts.silent_pairs_fit import DATA, STAGES, aggregate, contrasts, fit, terminal
 from scripts.silent_pairs_heart import summary as heart_summary
 from scripts.silent_pairs_play import PublicRunner, explain, fingerprint, load_policy
 from scripts.silent_pairs_probe import interventions, outcomes, winning_edit
 from scripts.silent_pairs_report import check_changes, reversal, search_summary
+from scripts.verify_silent_forecast import METRICS, compare
 from scripts.verify_silent_pairs import Replay
 from stsbot.a20.environment import Runs
 from stsbot.a20.silent_credit import RewardView
@@ -154,6 +158,26 @@ def test_labels_compare_the_best_followup_on_each_side_and_keep_losing_games():
         aggregate([row])
 
 
+def test_ablation_uses_identical_training_examples_and_holds_out_both_offers():
+    first = dict(offer(), step=25, prior=102, other=77)
+    second = dict(offer(), step=44, prior=77, other=102)
+    row = dict(
+        end(33),
+        branches=[{"first": first, "single": end(25), "second": second, "double": end(57)}],
+    )
+    split = aggregate([row] * 64, separate_second=True)
+    policies = policies_for([None, split], 0)
+    direct, look, extra, paired = policies.values()
+    assert direct["support"] == look["support"] and direct["comparisons"] == 64
+    assert extra["support"] == paired["support"] and extra["comparisons"] == 128
+    assert paired == fit(aggregate([row] * 64), "paired", 1.0)
+    assert choose(row, direct) == (33, -1, 0)
+    assert choose(row, look) == (25, 25, 1)  # limited support on that path's second offer
+    # Changing the held-out outcome does not change the chosen moves.
+    row["branches"][0]["single"] = end(27)
+    assert choose(row, look) == (27, 25, 1)
+
+
 def test_policy_has_no_access_to_hidden_continuations_and_abstains_on_weak_evidence():
     visible = offer()
     first = dict(visible, prior=102, other=77)
@@ -288,6 +312,13 @@ def test_heart_probe_counts_shared_seeds_once_and_keeps_lost_wins():
         "gained": [3],
         "lost": [7],
     }
+    live = [
+        dict(records[0], kind="combined"),
+        dict(records[1], kind="paired"),
+        dict(records[2], kind="combined"),
+    ]
+    after = heart_summary(live, False, 8, 1)
+    assert after["combined -> paired"] == {"gained": [1], "lost": [3], "p": 1.0}
 
 
 def test_only_unselected_first_pass_comparisons_feed_the_public_policies():
@@ -350,7 +381,7 @@ def test_victory_room_with_two_keys_is_a_valid_loss_for_a20h():
         replay.play(base["game_seed"], actions, dict(ending, heart_killed=1))
 
 
-@pytest.mark.parametrize("directory", ["search", "retry"])
+@pytest.mark.parametrize("directory", ["search", "retry", "lost"])
 def test_sensitivity_counts_match_the_archived_paired_worlds(directory):
     folder = DATA / directory
     with (folder / "sensitivity.csv").open(encoding="utf8") as f:
@@ -359,3 +390,57 @@ def test_sensitivity_counts_match_the_archived_paired_worlds(directory):
     assert len(records) == len({r["index"] for r in records}) > 0
     assert all(len(r["draws"]) == 512 for r in records)
     assert saved == [{k: str(v) for k, v in row.items()} for r in records for row in outcomes(r)]
+
+
+def test_held_out_ablation_only_counts_starts_once_and_controls_for_extra_examples():
+    folder = DATA / "development"
+    report = json.loads((folder / "ablation.json").read_text(encoding="utf8"))
+    arms = report["arms"]
+    assert list(arms) == ["combined", *SOURCES]
+    for a, b in (("single", "lookahead"), ("expanded", "paired")):
+        assert arms[a]["training_comparisons"] == arms[b]["training_comparisons"]
+        assert (
+            sum(arms[a]["training_comparisons"])
+            == 3 * load_policy(DATA, b if b == "paired" else a)["comparisons"]
+        )
+    with gzip.open(folder / "ablation.csv.gz", "rt", encoding="utf8") as stream:
+        data = np.loadtxt(stream, delimiter=",", skiprows=1, dtype=np.int32)
+    assert data.shape == (32768, 15)
+    assert np.array_equal(data[:, 0], np.arange(32768))
+    assert np.array_equal(data[:, 1], fold(data[:, 0]))
+    steps, edits = data[:, 7:11], data[:, 11:]
+    assert np.array_equal(steps == -1, edits == 0)
+    assert np.isin(edits, [0, 1, 2]).all()
+    assert ((data[:, 3:7] == data[:, 2:3]) | (edits > 0)).all()
+    values = {}
+    for j, (m, arm) in enumerate(arms.items()):
+        values[m] = data[:, 2 + j, None] >= np.array([*STAGES, 57])
+        assert arm["counts"] == dict(zip(METRICS, values[m].sum(0).tolist(), strict=True))
+        if j:
+            assert arm["changed_games"] == (edits[:, j - 1] > 0).sum()
+            assert arm["changed_twice"] == (edits[:, j - 1] == 2).sum()
+    for a, b in combinations(arms, 2):
+        assert report["paired"][f"{a} -> {b}"] == compare(values[a], values[b])
+
+
+def test_held_out_policy_selects_terror_and_keeps_the_winning_followups():
+    directory = DATA / "development"
+    report = json.loads((directory / "ablation.json").read_text(encoding="utf8"))
+    policy = load_policy(directory / "fold-3", "paired")
+    parent = next(r for r in read(DATA / "search" / "wins.jsonl.gz") if r["index"] == 32628)
+    assert fold(parent["index"]) == 3
+    assert policy["comparisons"] == report["arms"]["paired"]["training_comparisons"][3]
+    edit, kind = winning_edit(parent)
+    assert kind == "single" and name(edit, "other") == "Terror+"
+    root = next(r for r in parent["branches"] if r["first"] == edit)
+    moves = actions_for(parent, root, kind)
+    ending = dict(
+        root[kind],
+        index=parent["index"],
+        game_seed=parent["game_seed"],
+        actions=moves,
+        changes=[[edit["step"], edit["prior"], edit["other"]]],
+    )
+    assert (parent["floor"], len(moves), ending["heart_killed"], ending["hp"]) == (24, 1057, 1, 9)
+    check_changes(ending, parent, policy, Replay())
+    check_changes(ending, parent, load_policy(DATA, "paired"), Replay())

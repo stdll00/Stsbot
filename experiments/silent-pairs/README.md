@@ -8,9 +8,20 @@
 # 実シードを使う調査。実際に出た報酬と、その先の勝敗を保存
 python -m scripts.silent_pairs --game 2B8WI9GC8RM5U --retry --output-dir runs/pairs
 
-# 公開情報だけを使うプレイ。ネオーから各方式で独立に判断
-python -m scripts.silent_pairs_play compare --game 2B8WI9GC8RM5U --explain
+# 公開情報だけでネオーからプレイ。このシードを学習から外したモデルで撃破
+python -m scripts.silent_pairs_play paired --data experiments/silent-pairs/development/fold-3 --game K5D4MWZMJM6I --explain
+
+# 学習用の全シードを使った最終モデルと従来方式を比較
+python -m scripts.silent_pairs_play compare --game K5D4MWZMJM6I --explain
 ```
+
+## 先の報酬を見せずに勝ち筋を再現できた例
+
+[`K5D4MWZMJM6I` の18階](search/index.html#K5D4MWZMJM6I/194)では Bane、Terror+、Slice が出た。従来は見送り、24階のスレイバーズで敗れた。学習した `paired` は Terror+ を取った。その後のカード報酬には一度も補正をかけず、**残りHP9で心臓を撃破**した。
+
+この開始を含む8,192件を外して24,576件から学んだ[検証用の補正](development/fold-3/paired.json)を使い、ネオーから勝ち手順を読み込まずにプレイした。全1,057手が探索で見つけた手順と一致した。学習用の全32,768件から作った最終モデルでも、`paired` は同じ1回の変更で勝ち、`single` は24階で敗れた。
+
+このシードは成功例を見てから選んだ。18階の同じ提示から隠れた未来を512通り引き直すと、見送りの心臓到達が5件、取得が7件、撃破は両方0件だった。特定の勝ち筋を再現できても、未選別ランの撃破率の改善は別途確かめる必要がある。
 
 ## 2回とも変える必要があった例
 
@@ -78,6 +89,20 @@ python -m scripts.silent_pairs_play compare --game 2B8WI9GC8RM5U --explain
 
 [1回変更](single.json)は274,954件、[2回まで変更](paired.json)は513,910件から学んだ。どちらもリッジ係数64。カード、局面の区分、元の取得判断が同じ比較が32件以上あり、変更による予測得点の上積みが1点を超える場合だけ変える。2方式で比較件数も違うため、差の全てを1回目の評価方法の効果とは解釈できない。`--explain` の `predicted_points` はこの推定差、`comparisons` は同一区分の比較数を示す。
 
+## 次の報酬を考慮した効果と、学習例が増えた効果
+
+学習用の32,768開始を4組に分け、各組のシードとその全分岐を除外して学習した。除外した組で報酬を順に見て、初めて補正する局面と、その経路の直後の報酬だけで補正を許した。以後は従来方式に戻す。既に探索した手順を使える範囲の[比較](development/ablation.json)で、全報酬で補正を続ける本評価とは条件が異なる。[開始ごとの到達階と変更位置](development/ablation.csv.gz)も保存した。
+
+| 方式 | 1回目の評価 | 変更先の2回目も学習 | 変更した開始 | 17階 | 34階 | 50階 | 55階 | 56階 | 撃破 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 従来 | ー | ー | 0 | 13,780 | 1,464 | 703 | 53 | 16 | 0 |
+| `single` | 直接 | なし | 6,941 | 13,985 | 1,499 | 691 | 41 | 16 | 0 |
+| `lookahead` | 次の2案の良い方 | なし | 7,904 | 14,032 | 1,504 | 679 | 43 | 15 | 0 |
+| `expanded` | 直接 | あり | 8,325 | 14,081 | 1,514 | 677 | 46 | 15 | 0 |
+| `paired` | 次の2案の良い方 | あり | 8,213 | 14,078 | 1,503 | 682 | 44 | 15 | 1 |
+
+学習例を揃えた `expanded` と `paired` の比較では、先読みで新たに心臓に届いた3件と届かなくなった3件が相殺した。撃破の差は前述の Terror+ の1件だけで、先読み自体が平均的に有効という根拠はまだ弱い。どの補正でも従来より17階に進む件数が増えた一方、50階到達は減った。学習用の結果なので、方策の昇格には使わない。
+
 ## 違う未来でも同じ選択が有効か
 
 [最初の探索の7勝](search/sensitivity.csv)と[再探索の8勝](retry/sensitivity.csv)について、勝った経路の最初の変更直前まで戻った。各シードで変更数が少ない手順を優先し、同数なら早い手順を選んだ。再探索では第3幕の変更が対象になる。
@@ -98,6 +123,17 @@ python -m scripts.silent_pairs_play compare --game 2B8WI9GC8RM5U --explain
 ## 既存の勝ちと最初の不一致
 
 [過去の実績との照合](previous.csv)では、既存の `combined` が勝った5シードのうち、`single` は1勝、`paired` は2勝を維持した。`paired` が落とした3勝はいずれも変更が1回だった。24階の Dagger Spray+ 取得と5階の Well Laid Plans 見送りは56階で、8階の Slice 取得は33階で敗れた。別枠の `2YQN4WG9KC3WH` は3方式とも51階で敗れ、27階の見送りは学習後の実戦でも選べなかった。
+
+どちらかが落とした4勝も、[最初の変更を512通りずつ引き直した](lost/sensitivity.csv)。同じ変更で両方式が負けた場合は1局面として数えた。変更後は従来の判断に戻している。
+
+| 開始番号 | 最初の変更 | 50階 | 心臓到達 | 撃破 | 撃破の新規 / 喪失 |
+|---|---|---:|---:|---:|---:|
+| 5811 | 24階で Dagger Spray+ を取得 | 391 → 390 | 115 → 94 | 22 → 15 | 13 / 20 |
+| 1665 | 8階で Slice を取得 | 15 → 9 | 0 → 0 | 0 → 0 | 0 / 0 |
+| 14922 | 5階で Well Laid Plans を見送り | 2 → 7 | 1 → 1 | 0 → 0 | 0 / 0 |
+| 21 | 45階で Piercing Wail を見送り（`single` のみ） | 512 → 512 | 315 → 311 | 88 → 81 | 60 / 67 |
+
+5811では50階までの差は1件でも、心臓到達が21件減った。撃破については5811が p=0.296、21が p=0.595 で、残り2局面は撃破の比較材料がない。ここで落とした勝ちを根拠に特定のカードだけ補正対象から外すことはしていない。
 
 [従来のオンライン先読み](../silent-rewards/README.md)を試した `eval_seed(918526, i)` の4,096開始も照合した。`rewards` と `combined` の判断が初めて分かれた[2,470局面](first-disagreement.jsonl.gz)で、そこまでの手順を固定して `paired` に判断させると、従来の手を維持したのが2,356件、`rewards` と同じ手を選んだのが56件、別案が58件だった。これは1局面だけの照合である。
 
@@ -147,6 +183,7 @@ $d = 'runs/reproduce-pairs'
     python -m scripts.silent_pairs --parents "$d/parents-$_.jsonl.gz" --output-dir "$d/search"
 }
 python -m scripts.silent_pairs_fit --search "$d/search" --check
+python -m scripts.silent_pairs_ablation --search "$d/search" --output "$d/results/development" --export-fold 3
 python -m scripts.silent_pairs_report search "$d/search" --games 32768 --retry --replay --output "$d/results/search"
 python -m scripts.silent_pairs_heart search --input "$d/search" --games 32768 --output "$d/results/search"
 ```
