@@ -1,0 +1,65 @@
+{
+  "affected": 173,
+  "distinct": 6117,
+  "equal_fight": {
+    "accuracy": 0.781798,
+    "fold_losses": [
+      0.39999,
+      0.40572,
+      0.51013,
+      0.49383,
+      0.43083
+    ],
+    "loss": 0.44778
+  },
+  "equal_role": {
+    "accuracy": 0.787773,
+    "fold_losses": [
+      0.39615,
+      0.39982,
+      0.52132,
+      0.51403,
+      0.42222
+    ],
+    "loss": 0.45034
+  },
+  "equal_turn": {
+    "accuracy": 0.776689,
+    "fold_losses": [
+      0.41496,
+      0.40599,
+      0.50571,
+      0.50654,
+      0.43674
+    ],
+    "loss": 0.45368
+  },
+  "fights": 282,
+  "labels": "61a224263ec0aafd1e1118bcc8ded169b3f7bcccb9250573ccf2f5f7abefb118",
+  "pairs": 7055,
+  "penalty": 0.03,
+  "seconds": 31.135211,
+  "turns": true,
+  "unique": {
+    "accuracy": 0.782733,
+    "fold_losses": [
+      0.39632,
+      0.39924,
+      0.5145,
+      0.489,
+      0.43158
+    ],
+    "loss": 0.44578
+  },
+  "unique_turn": {
+    "accuracy": 0.778033,
+    "fold_losses": [
+      0.41374,
+      0.40621,
+      0.50607,
+      0.50516,
+      0.43427
+    ],
+    "loss": 0.45278
+  }
+}

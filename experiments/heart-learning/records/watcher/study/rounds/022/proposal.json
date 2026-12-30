@@ -1,0 +1,23 @@
+{
+  "endings": true,
+  "evidence": {
+    "pairs": 562,
+    "verified": 131
+  },
+  "focus": null,
+  "parent": 17,
+  "penalty": 1.0,
+  "question": "Do the newly certified paths improve the public state evaluation?",
+  "search": {
+    "blend": 0.5,
+    "depth": 14,
+    "horizon": 3,
+    "pressure": 0.3,
+    "samples": 5,
+    "spread": true,
+    "width": 24,
+    "wrath_width": 48
+  },
+  "seeds": [],
+  "study_penalty": true
+}

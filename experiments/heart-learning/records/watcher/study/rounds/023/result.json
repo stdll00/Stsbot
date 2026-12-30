@@ -1,0 +1,113 @@
+{
+  "dev": {
+    "boss_hp_change": 17.162650602409638,
+    "candidate": {
+      "calls": 10357,
+      "fallback": 0,
+      "inference_seconds": 6079.476082,
+      "kills": 29,
+      "losses": {
+        "finish": 29,
+        "middle": 135,
+        "opening": 179
+      },
+      "nodes": 90910173,
+      "per_entrance": 0.07795698924731183,
+      "per_start": null,
+      "turn4": 193,
+      "wide_calls": 1852
+    },
+    "common_turn4": 166,
+    "entrances": 372,
+    "gained": 16,
+    "incumbent": {
+      "calls": 9097,
+      "fallback": 0,
+      "inference_seconds": null,
+      "kills": 15,
+      "losses": {
+        "finish": 32,
+        "middle": 135,
+        "opening": 190
+      },
+      "nodes": 14833374,
+      "per_entrance": 0.04032258064516129,
+      "per_start": null,
+      "turn4": 182
+    },
+    "lost": 2,
+    "net": 14,
+    "p": 0.001312255859375,
+    "player_hp_change": 1.0903614457831325,
+    "starts": null
+  },
+  "development": "1c401523990fc35d6ef7a5dab47001037f24ad6c75e0ee29e58fdb392265e663",
+  "development_seconds": 2048.476425,
+  "discoveries": 0,
+  "ending_pairs": 1517,
+  "endings": "13cce502028f41de8e5a7fa194fbe1b1e84a581c1ccaa06c09b77df7c91f4779",
+  "fit_seconds": 0.64136,
+  "incremental_kills": -1,
+  "labels": 0,
+  "model": "3cdb22f9935f45cb373e0509f9ed1de44ffb071d8f4590c15be70c4645c53dd8",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "endings": true,
+    "evidence": {
+      "after": {
+        "accuracy": 0.780542,
+        "fold_losses": [
+          0.41659,
+          0.40985,
+          0.52453,
+          0.4945,
+          0.43534
+        ],
+        "loss": 0.45586,
+        "penalty": 0.03
+      },
+      "before": {
+        "accuracy": 0.770956,
+        "fold_losses": [
+          0.46056,
+          0.43381,
+          0.54487,
+          0.50214,
+          0.45919
+        ],
+        "loss": 0.47988,
+        "penalty": 1.0
+      },
+      "fights": 282
+    },
+    "focus": null,
+    "parent": 22,
+    "penalty": 0.03,
+    "question": "Does better ranking on every training fold improve public Heart kills?",
+    "search": {
+      "blend": 0.5,
+      "depth": 14,
+      "horizon": 3,
+      "pressure": 0.3,
+      "samples": 5,
+      "spread": true,
+      "width": 24,
+      "wrath_width": 48
+    },
+    "seeds": []
+  },
+  "reason": "development gain only",
+  "round": 23,
+  "search_seconds": 0.900197,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "features": 218,
+    "fights": 282,
+    "initial_loss": 128.238266,
+    "loss": 113.149776,
+    "pair_accuracy": 0.82272,
+    "pairs": 7055
+  }
+}
