@@ -1,0 +1,130 @@
+{
+  "actions": "d652c4dc944ccb7bdcb50cda1d551d83f601218b9db1f6a5ec1e2839ba2a6ee1",
+  "dev": {
+    "boss_hp_change": -89.66666666666667,
+    "candidate": {
+      "calls": 278,
+      "fallback": 0,
+      "inference_seconds": 107.828066,
+      "kills": 2,
+      "losses": {
+        "middle": 2,
+        "opening": 8
+      },
+      "nodes": 485589,
+      "per_entrance": 0.16666666666666666,
+      "per_start": null,
+      "turn4": 4
+    },
+    "common_turn4": 3,
+    "entrances": 12,
+    "gained": 2,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 2,
+    "p": 0.5,
+    "player_hp_change": 1.6666666666666667,
+    "starts": null
+  },
+  "development": "52a0544055504a3faccbacc2e311a1c2aaae5a8b8fb424fcb9a85951c1798bd7",
+  "development_seconds": 111.605259,
+  "discoveries": 0,
+  "ending_pairs": 12,
+  "endings": "b111665303a853f48e81dcf684358698c7e7923319b24495f7f26875b821a135",
+  "fit_seconds": 17.174245,
+  "incremental_kills": 0,
+  "labels": 5,
+  "model": "cc9ce78010223d6f07f437df91bb9953655e02ce7e05c50f07a202a73f9d9820",
+  "new_pairs": 14,
+  "offline_nodes": 0,
+  "proposal": {
+    "bootstrap": true,
+    "endings": true,
+    "focus": null,
+    "parent": 12,
+    "penalty": 1.0,
+    "question": "Can new unfiltered training starts improve the leading public policy?",
+    "search": {
+      "advice": 32.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "4845234569555500445",
+      "7977451838800291171",
+      "2871258239136386206"
+    ],
+    "supply": {
+      "ascension": 20,
+      "block": 8192,
+      "character": "defect",
+      "device": "cuda",
+      "master": "2384711363975840388",
+      "model": "keyed.npz + KeyGuard",
+      "model_sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078",
+      "n": 65536,
+      "route_evidence": [
+        {
+          "bosses": 1415,
+          "entrances": 17,
+          "matched": 2,
+          "route": "keys",
+          "seconds": 6704.580015,
+          "shield": 54,
+          "starts": 65536
+        },
+        {
+          "bosses": 288,
+          "entrances": 6,
+          "matched": 0,
+          "route": "protect",
+          "seconds": 1441.627976,
+          "shield": 15,
+          "starts": 16384
+        }
+      ],
+      "seed_stream": "train",
+      "split": "train",
+      "threads": 3,
+      "width": 384
+    }
+  },
+  "reason": "development gain only",
+  "round": 19,
+  "search_seconds": 5.966251,
+  "single_changes": 0,
+  "teacher": "533e0bf6ec0d02756a38486c5e4ee3922281f309186af4f01fc7e64d25e3ee7d",
+  "training": {
+    "actions": {
+      "features": 86,
+      "fights": 7,
+      "initial_loss": 4.020668,
+      "loss": 3.454658,
+      "pairs": 13
+    },
+    "features": 74,
+    "fights": 7,
+    "initial_loss": 3.673369,
+    "loss": 3.56434,
+    "pair_accuracy": 0.826984,
+    "pairs": 44
+  }
+}

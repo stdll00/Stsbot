@@ -1,0 +1,23 @@
+{
+  "additional_fights": 7,
+  "additional_nodes": 21389,
+  "against_round": 12,
+  "boss_hp_change": 2.5,
+  "common_turn4": 4,
+  "extra_nodes_per_kill": null,
+  "gained": 1,
+  "loss_change": {
+    "finish": -1,
+    "middle": 1,
+    "opening": 0
+  },
+  "lost": 1,
+  "net": 0,
+  "new_state_pairs": 1,
+  "outcome": "regressions offset recovered wins",
+  "player_hp_change": 3.75,
+  "question": "Do untested late substitutions add wins after a training refill?",
+  "round": 20,
+  "single_changes": 1,
+  "turn4_change": 0
+}

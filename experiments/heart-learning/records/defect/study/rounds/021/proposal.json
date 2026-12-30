@@ -1,0 +1,34 @@
+{
+  "endings": true,
+  "evidence": {
+    "extended_losses": {
+      "2871258239136386206": 31,
+      "4002368319954021972": 1,
+      "5626857524423705058": 6,
+      "7030796315833569303": 2,
+      "7871739483825740139": 7
+    }
+  },
+  "focus": null,
+  "follow_round": 20,
+  "parent": 20,
+  "penalty": 1.0,
+  "question": "Can another change convert the longer baseline continuations into kills?",
+  "search": {
+    "advice": 32.0,
+    "blend": 1.0,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.0,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": [
+    "7871739483825740139",
+    "7030796315833569303",
+    "5626857524423705058",
+    "4002368319954021972",
+    "2871258239136386206"
+  ],
+  "substitution_limit": 96
+}
