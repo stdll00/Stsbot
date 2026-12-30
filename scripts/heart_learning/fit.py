@@ -6,6 +6,7 @@ from dataclasses import replace
 import numpy as np
 import torch
 
+from stsbot.a20.heart_limits import SCALES as LIMITS
 from stsbot.a20.heart_value import FEATURES, POWER, PRIOR, SCALE, ValueModel, turn_position
 
 from .battles import phase
@@ -24,7 +25,7 @@ def encode(example):
     )
 
 
-def matrix(rows, focus, *, turns=False):
+def matrix(rows, focus, *, turns=False, limits=False):
     counts = Counter()
     for row in rows:
         counts[row["seed"]] += len(row["pairs"])
@@ -45,6 +46,13 @@ def matrix(rows, focus, *, turns=False):
         # covariate from the eventual duration or outcome of either trajectory.
         t = np.array([turn for r in rows for turn, _ in r["pairs"]])
         x = np.column_stack((x, x[:, :POWER] * turn_position(t)[:, None]))
+    if limits:
+        if not turns or any(len(r["pairs"]) != len(r["margins"]) for r in rows):
+            raise ValueError("Public margins require matched turn comparisons")
+        extra = np.asarray([v for r in rows for v in r["margins"]])
+        if extra.shape != (len(x), len(LIMITS)) or not np.isfinite(extra).all():
+            raise ValueError("Invalid public margins")
+        x = np.column_stack((x, extra))
     return x, weights
 
 
@@ -116,6 +124,8 @@ def fit(
     partial_rows=None,
     study_penalty=False,
     turns=False,
+    study_limits=False,
+    limits=False,
 ):
     """Bradley-Terry preference likelihood, with a prior for rare features.
 
@@ -124,6 +134,10 @@ def fit(
     """
     if turns and (partial_rows is not None or study_penalty):
         raise ValueError("Turn effects require the pooled training targets")
+    if (limits or study_limits) and (
+        character != "watcher" or not turns or (limits and study_limits)
+    ):
+        raise ValueError("Public margins require a turn-dependent Watcher model")
     if study_penalty and (
         fixed or focus or partial_rows is not None or search.advice or penalty != 1
     ):
@@ -160,9 +174,19 @@ def fit(
     if turns:
         previous = parent.turn_weights if parent else None
         initial = np.concatenate([initial, previous if previous is not None else np.zeros(POWER)])
-    weights, stats = fit_states(rows, focus, penalty, initial, turns=turns)
+    if limits:
+        previous = parent.limit_weights if parent else None
+        initial = np.concatenate(
+            [initial, previous if previous is not None else np.zeros(len(LIMITS))]
+        )
+    weights, stats = fit_states(rows, focus, penalty, initial, turns=turns, limits=limits)
+    margins = None
+    if limits:
+        weights, margins = weights[: -len(LIMITS)], weights[-len(LIMITS) :]
     if turns:
         weights, slopes = weights[:-POWER], weights[-POWER:]
+    if study_limits:
+        extra["limit_comparison"] = compare_limits(rows, penalty)
     if study_penalty:
         comparison = extra["regularization"] = compare_penalties(rows)
         # Use the same penalty and fight partitions for both representations.
@@ -170,18 +194,25 @@ def fit(
         trial = compare_penalties(rows, grid=(control["penalty"],), turns=True)["choices"][0]
         extra["turn_comparison"] = {"before": control, "after": trial}
     model = ValueModel(
-        character, weights, search, actions, parent.middle if parent else None, partial, slopes
+        character,
+        weights,
+        search,
+        actions,
+        parent.middle if parent else None,
+        partial,
+        slopes,
+        margins,
     )
     return model, {**stats, **extra}
 
 
-def fit_states(rows, focus, penalty, initial=None, *, turns=False):
-    x, w = matrix(rows, focus, turns=turns)
-    weights, stats = solve_states(x, w, penalty, initial, turns=turns)
+def fit_states(rows, focus, penalty, initial=None, *, turns=False, limits=False):
+    x, w = matrix(rows, focus, turns=turns, limits=limits)
+    weights, stats = solve_states(x, w, penalty, initial, turns=turns, limits=limits)
     return weights, {"fights": len({r["seed"] for r in rows if r["pairs"]}), **stats}
 
 
-def solve_states(x, w, penalty, initial=None, *, turns=False):
+def solve_states(x, w, penalty, initial=None, *, turns=False, limits=False):
     """Fit a weighted matrix. The caller determines which fights supply the rows."""
     center, scales = PRIOR, SCALE
     if turns:
@@ -189,6 +220,9 @@ def solve_states(x, w, penalty, initial=None, *, turns=False):
         # still use the same prior and penalty as the time-independent model.
         center = np.concatenate([PRIOR, np.zeros(POWER)])
         scales = np.concatenate([SCALE, 0.3 * SCALE[:POWER]])
+    if limits:
+        center = np.concatenate([center, np.zeros(len(LIMITS))])
+        scales = np.concatenate([scales, list(LIMITS.values())])
     if initial is None:
         initial = center
     active = np.flatnonzero(x.any(0))
@@ -235,6 +269,41 @@ def improves_folds(control, trial):
     return trial["accuracy"] >= control["accuracy"] and all(
         a < b for a, b in zip(trial["fold_losses"], control["fold_losses"], strict=True)
     )
+
+
+def compare_limits(rows, penalty):
+    """Use the same five held-out fight groups, turns and penalty on both sides."""
+    rows = [r for r in rows if r["pairs"]]
+    fold = partitions(r["seed"] for r in rows)
+    if len(fold) < 5:
+        raise ValueError("Insufficient distinct training fights")
+    x, w = matrix(rows, None, turns=True, limits=True)
+    ids = np.array([fold[r["seed"]] for r in rows for _ in r["pairs"]])
+    ending = np.array([r["ending"] for r in rows for _ in r["pairs"]], dtype=bool)
+    if not ending.any() or ending.all():
+        raise ValueError("Expected both starts and endings")
+    result = {"fights": len(fold), "pairs": len(w), "penalty": penalty}
+    for name, inputs in (("before", x[:, : -len(LIMITS)]), ("after", x)):
+        scores = np.zeros(len(w))
+        for i in range(5):
+            train = ids != i
+            weights, _ = solve_states(
+                inputs[train], w[train], penalty, turns=True, limits=name == "after"
+            )
+            scores[~train] = inputs[~train] @ weights / 100
+        loss = np.logaddexp(0, -scores)
+
+        def average(mask, loss=loss):
+            return round(float(np.average(loss[mask], weights=w[mask])), 5)
+
+        result[name] = {
+            "accuracy": round(float(np.average(scores > 0, weights=w)), 6),
+            "loss": round(float(np.average(loss, weights=w)), 5),
+            "fold_losses": [average(ids == i) for i in range(5)],
+            "starts": average(~ending),
+            "endings": average(ending),
+        }
+    return result
 
 
 def preferred_penalty(options, penalty):

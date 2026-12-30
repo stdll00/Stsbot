@@ -21,6 +21,7 @@ def untrained(record):
         middle=middle,
         partial=PRIOR if model.partial is not None else None,
         turn_weights=0 * model.turn_weights if model.turn_weights is not None else None,
+        limit_weights=0 * model.limit_weights if model.limit_weights is not None else None,
     ).export()
 
 

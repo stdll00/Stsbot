@@ -8,7 +8,7 @@ import torch
 
 from stsbot.a20.heart_value import Search, ValueModel
 
-from . import battles, stances, teacher
+from . import battles, limits, stances, teacher
 from .files import Elapsed, digest, read, write
 from .fit import compare_targets, encode, fit
 from .metrics import relative_to, summarize
@@ -112,6 +112,10 @@ def learns_actions(proposal):
 
 def learns_endings(proposal):
     return proposal.get("endings") and not proposal.get("fixed_state_weights")
+
+
+def learns_limits(proposal):
+    return learns_endings(proposal) and (proposal.get("study_limits") or proposal.get("limits"))
 
 
 def checks_choices(proposal):
@@ -450,6 +454,8 @@ def fitted(folder, character, proposal, evidence, parent, forks, middle, *, part
         partial_rows=partial_rows,
         study_penalty=proposal.get("study_penalty", False),
         turns=proposal.get("turns", False),
+        study_limits=proposal.get("study_limits", False),
+        limits=proposal.get("limits", False),
     )
     seconds = round(time.perf_counter() - start, 6)
     record = model.export()
@@ -519,6 +525,13 @@ def run_trial(
         jobs = teacher.ending_jobs(train, evidence)
         endings = cached(pool, teacher.ending_pairs, jobs, root / "endings", timer=search)
         commit(folder / "endings.jsonl.gz", endings)
+    inputs = evidence + endings
+    margins = None
+    if learns_limits(proposal):
+        jobs = limits.jobs(train, evidence, endings)
+        margins = cached(pool, limits.contrasts, jobs, root / "limits", timer=search)
+        commit(folder / "limits.jsonl.gz", margins)
+        inputs = limits.attach(evidence, endings, margins)
     forks = None
     tasks = []
     if learns_actions(proposal):
@@ -535,7 +548,7 @@ def run_trial(
             folder,
             character,
             proposal,
-            evidence if split else evidence + endings,
+            evidence if split else inputs,
             parent,
             forks,
             specialist(root, proposal),
@@ -571,6 +584,7 @@ def run_trial(
         **transfer,
         **reuse,
         **({"actions": digest(forks)} if forks is not None else {}),
+        **({"limits": digest(margins)} if margins is not None else {}),
         **(
             {"endings": digest(endings), "ending_pairs": sum(len(r["pairs"]) for r in endings)}
             if learns_endings(proposal)

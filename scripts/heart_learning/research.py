@@ -201,7 +201,7 @@ def confirmed_preference(train, history, batch):
 def inherited(proposal):
     return {
         name: True
-        for name in ("endings", "verified_actions", "split_values", "turns")
+        for name in ("endings", "verified_actions", "split_values", "turns", "limits")
         if proposal.get(name)
     }
 
@@ -511,9 +511,35 @@ def turn_trial(history):
         "focus": None,
         "endings": True,
         "turns": True,
+        "study_limits": True,
         "evidence": {"source": source["round"], **comparison},
         "penalty": prior["penalty"],
         "search": prior["search"],
+        "seeds": [],
+    }
+
+
+def limit_trial(history):
+    """Ask for a public trial only if both kinds of training labels benefit."""
+    if not history or not history[-1]["proposal"].get("study_limits"):
+        return None
+    parent = history[-1]
+    comparison = parent["training"]["limit_comparison"]
+    before, after = comparison["before"], comparison["after"]
+    if not improves_folds(before, after) or any(
+        after[name] >= before[name] for name in ("starts", "endings")
+    ):
+        return None
+    return {
+        "question": "Can visible damage limits and survival margins improve Heart kills?",
+        "parent": parent["round"],
+        "focus": None,
+        "endings": True,
+        "turns": True,
+        "limits": True,
+        "evidence": comparison,
+        "penalty": parent["proposal"]["penalty"],
+        "search": parent["proposal"]["search"],
         "seeds": [],
     }
 
@@ -806,6 +832,7 @@ def propose(train, history, used, batch, *, character="watcher"):
         or (reserve_openings(train, history) if character == "watcher" else None)
         or (regularization_trial(history) if character == "watcher" else None)
         or (turn_trial(history) if character == "watcher" else None)
+        or (limit_trial(history) if character == "watcher" else None)
     )
     if comparison:
         if character == "ironclad":

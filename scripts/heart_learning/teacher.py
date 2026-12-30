@@ -30,7 +30,7 @@ def branch(entry, moves, step):
     return state
 
 
-def inspect_line(entry, moves, won, *, last=False):
+def inspect_line(entry, moves, won, *, last=False, limits=False):
     """Keep the first or last public decision of each turn, before playing its action."""
     game = battles.battles.game
     if bool(replay(game, entry, moves, "teacher")[0]) != won:
@@ -51,16 +51,19 @@ def inspect_line(entry, moves, won, *, last=False):
     encoded = iter(())
     if complete:
         raw = {key: np.concatenate([row[key] for row in complete]) for key in TABLES}
-        encoded = iter(features(raw))
+        encoded = iter(features(raw, limits=limits))
     return {t: (i, next(encoded) if row is not None else None) for t, (i, row) in turns.items()}
 
 
-def labels(entry, won, lost, *, endings=False):
+def labels(entry, won, lost, *, endings=False, limits=False):
     """Compare states of opposite outcomes at *the same turn of the same fight*."""
     positives = [
-        (name, path, inspect_line(entry, path, True, last=endings)) for name, path in won.items()
+        (name, path, inspect_line(entry, path, True, last=endings, limits=limits))
+        for name, path in won.items()
     ]
-    negatives = [(path, inspect_line(entry, path, False, last=endings)) for path in lost]
+    negatives = [
+        (path, inspect_line(entry, path, False, last=endings, limits=limits)) for path in lost
+    ]
     labels = []
     pairs = []
     for name, win, a in positives:
@@ -85,7 +88,8 @@ def labels(entry, won, lost, *, endings=False):
             for t in sorted(shared & {max(b)} if endings else shared):
                 if a[t][0] > i and b[t][0] > i and a[t][1] is not None and b[t][1] is not None:
                     delta = a[t][1] - b[t][1]
-                    if delta.any():
+                    # Keep the same contrasts for both representations.
+                    if delta[: len(PRIOR)].any():
                         pairs.append((t, delta))
     return labels, pairs
 

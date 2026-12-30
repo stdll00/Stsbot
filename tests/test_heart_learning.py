@@ -1,4 +1,5 @@
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -12,6 +13,7 @@ from scripts.heart_learning import (
     cohorts,
     controls,
     interventions,
+    limits,
     public_check,
     release,
     teacher,
@@ -27,6 +29,7 @@ from scripts.heart_learning.research import (
     leader,
     learning_parent,
     lesson,
+    limit_trial,
     middle_policy,
     preserve_survival,
     propose,
@@ -144,10 +147,10 @@ def test_ironclad_overflow_keeps_the_game_and_uses_the_underlying_policy(monkeyp
     monkeypatch.setattr(battles, "battles", player, raising=False)
     observed = []
 
-    def checked(raw):
+    def checked(raw, *, limits=False):
         assert not raw["scalars"][:, player.s["obs_overflow"]].any()
         observed.append(len(raw["scalars"]))
-        return features(raw)
+        return features(raw, limits=limits)
 
     monkeypatch.setattr(teacher, "features", checked)
     teacher.inspect_line(entry, moves, False)
@@ -925,6 +928,108 @@ def test_turn_weights_match_training_at_public_children_and_reset_in_control(cas
         actions.append(LearnedBeam(player.game, model).choose())
         assert not player.game.env.pool_live
     assert len(set(actions)) == 1 and actions[0] is not None
+
+
+def test_public_margins_use_existing_training_pairs_and_live_observations(case):
+    from stsbot.a20.heart_limits import SCALES, margins
+
+    row = encode(teacher.archive_example(case))
+    ending = teacher.ending_pairs((case["source"], row))
+    record = limits.contrasts((case["source"], row, ending))
+    rows = limits.attach([row], [ending], [record])
+    search = Search(width=3, samples=2)
+    model, report = fit(rows, "watcher", search, turns=True, limits=True)
+    assert report["pairs"] == len(row["pairs"]) + len(ending["pairs"])
+    assert np.any(model.limit_weights)
+    saved = model.export()
+    assert saved["version"] == 5 and ValueModel.load(saved).export() == saved
+    assert fit([], "watcher", search, parent=model, fixed=True)[0].export() == saved
+    control = ValueModel.load(controls.untrained(saved))
+    np.testing.assert_array_equal(control.limit_weights, np.zeros(len(SCALES)))
+    with pytest.raises(ValueError, match="Unknown Heart"):
+        ValueModel.load(dict(saved, turn_weights=None))
+    with pytest.raises(ValueError, match="Unknown Heart"):
+        ValueModel.load(dict(saved, limit_weights={"seed": 1}))
+    with pytest.raises(ValueError, match="Invalid public margin"):
+        ValueModel.load(dict(saved, limit_weights={"margin": np.nan}))
+    with pytest.raises(ValueError, match="turn-dependent Watcher"):
+        fit(rows, "watcher", search, limits=True)
+    with pytest.raises(ValueError, match="Misaligned"):
+        limits.attach([row], [ending], [dict(record, starts=[])])
+    changed = deepcopy(row)
+    changed["pairs"][0][1][0][1] += 1
+    with pytest.raises(ValueError, match="Different public state"):
+        limits.contrasts((case["source"], changed, ending))
+
+    player = battles.battles
+    entry, _ = player.entrance(case["source"])
+    obs = entry.observation()
+    values = LearnedBeam(player.game, model)._values(obs)
+    base = LearnedBeam(player.game, replace(model, limit_weights=None))._values(obs)
+    delta = margins(obs) @ model.limit_weights * search.blend
+    for i in range(2):
+        np.testing.assert_allclose(values[i] - base[i], delta, atol=1e-9)
+    np.testing.assert_array_equal(values[2], base[2])
+    np.testing.assert_array_equal(features(obs, limits=True)[:, -len(SCALES) :], margins(obs))
+    actions = []
+    for seed in (14, 29, 45):
+        state = entry.copy()
+        state.determinize(seed)
+        restore(player.game, state)
+        actions.append(LearnedBeam(player.game, model).choose())
+        assert not player.game.env.pool_live
+    assert len(set(actions)) == 1 and actions[0] is not None
+
+
+def test_margins_ignore_hidden_cards_and_unavailable_intents(case):
+    from stsbot.a20.heart_limits import margins
+
+    entry, _ = battles.battles.entrance(case["source"])
+    obs = {k: np.repeat(v, 3, axis=0) for k, v in entry.observation().items()}
+    state = obs["scalars"]
+    state[:, [17, 31]] = 0
+    state[1, 17] = state[2, 31] = 1
+    state[:, 67] = 0
+    before = margins(obs)
+    obs["cards"][:, 10:] = 1
+    np.testing.assert_array_equal(margins(obs), before)
+    state[:, 67] = 999
+    after = margins(obs)
+    assert after[0, 0] and not before[0, 0]
+    np.testing.assert_array_equal(after[1:], before[1:])
+    assert not after[1:, :5].any()
+
+
+def test_margin_proposal_requires_both_roles_and_every_fold():
+    from stsbot.a20.heart_limits import SCALES
+
+    rows = [
+        {
+            "seed": str(seed),
+            "pairs": [[3, [[0, sign]]]],
+            "ending": sign == 1,
+            "margins": [[1.0, *([0.0] * (len(SCALES) - 1))]],
+        }
+        for seed in range(10)
+        for sign in (-1, 1)
+    ]
+    search = Search(width=3, samples=2)
+    model, stats = fit(rows, "watcher", search, turns=True, study_limits=True)
+    assert model.limit_weights is None
+    comparison = stats["limit_comparison"]
+    assert comparison["fights"] == 10 and comparison["pairs"] == 20
+    proposal = {"turns": True, "study_limits": True, "penalty": 1, "search": search.export()}
+    history = [{"round": 25, "proposal": proposal, "training": stats}]
+    choice = limit_trial(history)
+    assert choice["parent"] == 25 and choice["turns"] and choice["limits"]
+    assert choice["search"] == proposal["search"] and choice["penalty"] == 1
+    assert limit_trial(history + [{"proposal": choice}]) is None
+    after = comparison["after"]
+    for key in ("starts", "endings", "accuracy", "fold_losses"):
+        old = after[key]
+        after[key] = 0 if key == "accuracy" else comparison["before"][key]
+        assert limit_trial(history) is None
+        after[key] = old
 
 
 def test_within_turn_weights_apply_only_during_expansion(case):

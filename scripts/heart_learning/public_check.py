@@ -45,14 +45,15 @@ def probe(player, model, source, moves, index):
     entry, _ = player.entrance(source)
     before = teacher.branch(entry, moves, index)
     obs = before.observation()
-    visible = features(obs)
+    limits = model.for_turn(int(obs["scalars"][0, 9])).limit_weights is not None
+    visible = features(obs, limits=limits)
     nodes = calls = fallbacks = 0
     for shuffle in (None, *SHUFFLES):
         state = before.copy()
         if shuffle is not None:
             state.determinize(shuffle)
         current = state.observation()
-        if not np.array_equal(features(current), visible) or not np.array_equal(
+        if not np.array_equal(features(current, limits=limits), visible) or not np.array_equal(
             current["mask"], obs["mask"]
         ):
             raise ValueError(

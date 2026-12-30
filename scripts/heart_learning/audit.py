@@ -13,6 +13,7 @@ from . import (
     cohorts,
     controls,
     interventions,
+    limits,
     panels,
     public_check,
     release,
@@ -237,6 +238,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
     train = dict(initial)
     pending = {}
     verified_endings = []
+    verified_limits = []
     through = 0
     while (folder := trials.directory(root, len(history))).joinpath("result.json").is_file():
         result = read(folder / "result.json")
@@ -328,6 +330,17 @@ def audit_study(pool, root, train, dev, character, reinfer):
                 or result["ending_pairs"] != sum(len(r["pairs"]) for r in endings)
             ):
                 raise ValueError("Different last-decision observations")
+        inputs = evidence + endings
+        if trials.learns_limits(proposal):
+            jobs = limits.jobs(train, evidence, endings)
+            verified_limits.extend(pool.map(limits.contrasts, jobs[len(verified_limits) :]))
+            if verified_limits != read(folder / "limits.jsonl.gz") or result["limits"] != digest(
+                verified_limits
+            ):
+                raise ValueError("Different public margins in training")
+            inputs = limits.attach(evidence, endings, verified_limits)
+        elif "limits" in result:
+            raise ValueError("Unexpected public margins")
         saved = ValueModel.load(record)
         parent = None
         if history:
@@ -385,7 +398,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
         else:
             split = proposal.get("split_values") and trials.learns_endings(proposal)
             learned, stats = fit(
-                evidence if split else evidence + endings,
+                evidence if split else inputs,
                 character,
                 saved.search,
                 focus=proposal["focus"],
@@ -397,6 +410,8 @@ def audit_study(pool, root, train, dev, character, reinfer):
                 partial_rows=endings if split else None,
                 study_penalty=proposal.get("study_penalty", False),
                 turns=proposal.get("turns", False),
+                study_limits=proposal.get("study_limits", False),
+                limits=proposal.get("limits", False),
             )
         if (
             not np.allclose(learned.weights, saved.weights, atol=1e-5)
@@ -410,6 +425,12 @@ def audit_study(pool, root, train, dev, character, reinfer):
             or stats["pairs"] != result["training"]["pairs"]
             or stats.get("regularization") != result["training"].get("regularization")
             or stats.get("turn_comparison") != result["training"].get("turn_comparison")
+            or stats.get("limit_comparison") != result["training"].get("limit_comparison")
+            or (learned.limit_weights is None) != (saved.limit_weights is None)
+            or (
+                learned.limit_weights is not None
+                and not np.allclose(learned.limit_weights, saved.limit_weights, atol=1e-5)
+            )
             or (learned.turn_weights is None) != (saved.turn_weights is None)
             or (
                 learned.turn_weights is not None
