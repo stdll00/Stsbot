@@ -3,14 +3,19 @@
 import gzip
 import json
 import sys
+from collections import Counter
 from copy import deepcopy
 from pathlib import Path
 
+import numpy as np
 import pytest
+from sts_env import replay_episodes
 
 from scripts import eval_copilot_tactics as paired
 from scripts import silent_copilot as pilot
 from scripts.silent_copilot_turns import compare
+from stsbot.a20.environment import config_for
+from stsbot.a20.review import restore as load_snapshot
 
 DATA = Path("experiments/silent-strategy/tactics")
 
@@ -58,7 +63,11 @@ def test_visible_block_checked_against_actual_turn():
     pilot.advance(game, log, policy)
     assert log["pending"]["step"] == 471
     block = log["blocks"][0]
-    assert block["step"] == 439 and block["forecast"]["line"] == [8, 15, 9, 1, 0]
+    line = block["forecast"]["line"]
+    # Windows and Linux may rank equivalent copies of Defend differently.
+    assert block["step"] == 439 and line == log["actions"][439:444]
+    assert line[0] == block["proposal"] and line[-1] == 0
+    assert pilot.clean_block(block["forecast"], line[0], 12)
     assert pilot.brief(pilot.restore(log), log) == pilot.brief(game, log)
     for change in (
         {"agreement": False},
@@ -66,9 +75,9 @@ def test_visible_block_checked_against_actual_turn():
         {"hp_lost": True},
         {"blocked": False},
     ):
-        assert not pilot.clean_block(dict(block["forecast"], **change), 8, 12)
+        assert not pilot.clean_block(dict(block["forecast"], **change), line[0], 12)
     # A fabricated claim of a clean block cannot cover an early END_TURN.
-    block["forecast"]["line"] = [8, 0]
+    block["forecast"]["line"] = [line[0], 0]
     log["actions"][440] = 0
     with pytest.raises(ValueError, match="Uncovered attack"):
         pilot.restore(log)
@@ -112,3 +121,65 @@ def test_cli_persists_mode_and_rejects_incompatible_cache(tmp_path, monkeypatch,
     pilot.save(cache, row, None)
     with pytest.raises(ValueError, match="metadata"):
         paired.play(row["seed"], 1, "tactics", tmp_path)
+
+
+def test_replay_manual_and_one_choice_branches():
+    """Check archived alternatives on the same engine state, without inference."""
+    with gzip.open(DATA / "branches.json.gz", "rt", encoding="utf8") as f:
+        data = json.load(f)
+    with gzip.open(DATA / "tactics.jsonl.gz", "rt", encoding="utf8") as f:
+        rows = {r["index"]: r for r in map(json.loads, f)}
+
+    manual = data["manual"]
+    base = rows[202]
+    assert manual["actions"][:1219] == base["actions"][:1219]
+    assert pilot.restore(manual).result(0)["outcome"] == "DEATH"
+    game = pilot.Runs(1, 2026, character="silent", ascension=20)
+
+    def snapshot(row, step):
+        actions = row["actions"]
+        states, _ = replay_episodes(
+            config_for("silent", ascension=20),
+            [int(row["game_seed"])],
+            actions,
+            [0, len(actions)],
+            [step],
+            num_threads=1,
+        )
+        return states[0]
+
+    def finish(line):
+        for i, action in enumerate(line):
+            assert pilot.apply(game, action) == (i == len(line) - 1)
+        return game.result(0)
+
+    options = {(b["step"], b["action"]): b for b in data["single"]}
+    assert len(options) == len(data["single"]) == 184
+    for step in range(1219, len(base["actions"])):
+        saved = snapshot(base, step)
+        load_snapshot(game, saved)
+        for a in np.flatnonzero(pilot.current(game)["mask"]):
+            if a == base["actions"][step]:
+                continue
+            branch = options.pop((step, a))
+            assert branch["line"][0] == a
+            load_snapshot(game, saved)
+            assert finish(branch["line"])["outcome"] == "DEATH"
+    assert not options
+
+    passes = {
+        (row["index"], t["step"]): t["pivot"]["wave7"]
+        for row in rows.values()
+        for t in row["reviews"]
+        if "pivot" in t and t["choice"] != t["pivot"]["wave7"]
+    }
+    assert len(passes) == len(data["skip"]) == 33
+    differences = Counter()
+    for branch in data["skip"]:
+        i, step = branch["index"], branch["step"]
+        assert passes.pop((i, step)) == branch["skip_line"][0] == 240
+        load_snapshot(game, snapshot(rows[i], step))
+        end = finish(branch["skip_line"])
+        assert end["floor"] == branch["skip_floor"] and rows[i]["floor"] == branch["pick_floor"]
+        differences[np.sign(branch["pick_floor"] - branch["skip_floor"])] += 1
+    assert differences == {1: 5, 0: 21, -1: 7}
