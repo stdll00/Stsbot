@@ -592,6 +592,7 @@ def run(
                     pool,
                     initial,
                     original_dev,
+                    dev,
                     history,
                     proposal["extend_dev"],
                     device=device,

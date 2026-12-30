@@ -16,8 +16,8 @@ def leader(history):
     """More Heart kills first. Break ties by the cheaper public policy."""
     # Before a development extension all policies had zero wins. Those shorter
     # comparisons cannot compete on cost or qualify for later promotion.
-    for i, trial in enumerate(history):
-        if "extend_dev" in trial.get("proposal", {}):
+    for i in reversed(range(len(history))):
+        if "extend_dev" in history[i].get("proposal", {}):
             history = history[i:]
             break
     return max(

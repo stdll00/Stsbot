@@ -87,22 +87,37 @@ def extensions(history):
 
 def development_trial(character, dev, history):
     """If no policy has won, broaden a sparse comparison without opening a holdout."""
-    if character not in ("silent", "defect") or len(dev) >= 8 or extensions(history):
-        return None
-    refill = next((r for r in history if "supply" in r["proposal"]), None)
-    if not refill or len(history) < refill["round"] + 5:
+    if character not in ("silent", "defect") or len(dev) >= 8:
         return None
     if any(r["dev"][arm]["kills"] for r in history for arm in ("incumbent", "candidate")):
         return None
-    discoveries = [
-        r for r in history[refill["round"] :] if r.get("single_changes") or r.get("double_changes")
-    ]
+    previous = [r for r in history if "extend_dev" in r["proposal"]]
+    start = previous[-1]["round"] + 1 if previous else 0
+    refills = [r for r in history[start:] if "supply" in r["proposal"]]
+    if not refills or len(history) < refills[0]["round"] + 5:
+        return None
+    recent = history[refills[0]["round"] :]
+    discoveries = [r for r in recent if r.get("single_changes") or r.get("double_changes")]
+    evidence = {"entrances": len(dev), "comparisons": len(history), "kills": 0}
+    if previous:
+        # More zeroes alone do not warrant another 65,536 games. Require new
+        # winning examples and two fresh training cohorts since the last test.
+        if len(refills) < 2:
+            return None
+        discoveries = discoveries or [r for r in recent if r.get("new_pairs")]
+        if not discoveries:
+            return None
+        evidence.update(
+            after_extension=previous[-1]["round"],
+            supplies=[r["round"] for r in refills],
+            new_examples=[r["round"] for r in discoveries],
+        )
     parent = learning_parent(discoveries or history)
     base = parent["proposal"]
     return {
         "question": "Can more unselected development starts distinguish policies with no kills?",
-        "evidence": {"entrances": len(dev), "comparisons": len(history), "kills": 0},
-        "extend_dev": panels.plan(character, "dev", 2),
+        "evidence": evidence,
+        "extend_dev": panels.plan(character, "dev", len(previous) + 2),
         "parent": parent["round"],
         "focus": base["focus"],
         "search": base["search"],
@@ -112,13 +127,19 @@ def development_trial(character, dev, history):
     }
 
 
-def broaden(folder, pool, initial, dev, history, spec, *, device=None, plans=()):
+def broaden(folder, pool, initial, original_dev, dev, history, spec, *, device=None, plans=()):
     """Freeze one extra development cohort and evaluate only its public control."""
     character = spec["character"]
-    if spec != panels.plan(character, "dev", 2) or extensions(history):
+    previous = extensions(history)
+    if spec != panels.plan(character, "dev", len(previous) + 2):
         raise ValueError("Different development extension")
     panels.check_splits(
-        character, initial, dev, plans, additions=additions(history), extensions=[spec]
+        character,
+        initial,
+        original_dev,
+        plans,
+        additions=additions(history),
+        extensions=[*previous, spec],
     )
     path = folder / "extra-dev"
     target = path / "reference.jsonl.gz"

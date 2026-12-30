@@ -179,6 +179,19 @@ def test_all_character_seed_check_ignores_evaluation_bit_and_does_not_open_resul
     }
 
 
+def test_multiple_development_streams_are_checked_before_the_next_cycle(tmp_path, monkeypatch):
+    for attempt in (13, 19):
+        path = tmp_path / f"study/rounds/{attempt:03d}/extra-dev/plan.json"
+        path.parent.mkdir(parents=True)
+        path.write_text("unopened")
+    monkeypatch.setattr(streams.panels, "seeds", lambda spec: [spec["master"]])
+    monkeypatch.setattr(streams.cohorts, "saved", lambda _: [])
+    groups = list(streams.groups({"defect": tmp_path}, 3))
+    assert [seeds[0] for role, seeds in groups if role == "dev"] == [
+        streams.panels.plan("defect", "dev", i)["master"] for i in range(1, 5)
+    ]
+
+
 def test_all_resumes_only_missing_controls_even_after_last_decision(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
     monkeypatch.setattr(streams, "check", lambda *_: pytest.fail("new release scheduled"))

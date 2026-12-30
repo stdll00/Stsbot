@@ -229,7 +229,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
             )
         if "extend_dev" in proposal:
             dev = cohorts.broaden(
-                folder, pool, initial, original_dev, history, proposal["extend_dev"]
+                folder, pool, initial, original_dev, dev, history, proposal["extend_dev"]
             )
         record = read(folder / "model.json")
         rows = read(folder / "teacher.jsonl.gz")

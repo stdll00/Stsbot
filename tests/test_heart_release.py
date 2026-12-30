@@ -632,6 +632,61 @@ def test_sparse_development_extension_preserves_previous_scores_and_training(tmp
     assert release.selection(tmp_path, history, 5, None, 2, {}) is None
 
 
+def test_sparse_development_retry_needs_new_teacher_examples_and_training_cohorts():
+    dev = dict.fromkeys(range(6))
+    history = [
+        {
+            "round": i,
+            "dev": summarize([pair(1, False, False)]),
+            "proposal": {"search": {}, "penalty": 1.0, "focus": None},
+        }
+        for i in range(7)
+    ]
+    history[0]["double_changes"] = 1
+    history[1]["proposal"]["extend_dev"] = panels.plan("silent", "dev", 2)
+    history[2]["proposal"]["supply"] = {}
+    history[3]["new_pairs"] = 2
+    assert cohorts.development_trial("silent", dev, history) is None
+    history[4]["proposal"]["supply"] = {}
+    assert cohorts.development_trial("silent", dev, history[:-1]) is None
+    assert cohorts.development_trial("silent", dev, history)["parent"] == 3
+    history[3]["new_pairs"] = 0
+    assert cohorts.development_trial("silent", dev, history) is None
+    history[5]["single_changes"] = 1
+    proposal = cohorts.development_trial("silent", dev, history)
+    assert proposal["parent"] == 5
+    assert proposal["evidence"]["supplies"] == [2, 4]
+    assert proposal["evidence"]["new_examples"] == [5]
+    assert proposal["extend_dev"] == panels.plan("silent", "dev", 3)
+    history[6]["dev"] = summarize([pair(1, True, False)])
+    assert cohorts.development_trial("silent", dev, history) is None
+    latest = {"round": 7, "proposal": proposal, "dev": summarize([pair(1, False, False)])}
+    latest["dev"]["candidate"]["nodes"] *= 10
+    assert trials.leader([*history, latest]) is latest
+
+
+def test_broaden_accumulates_entrances_and_checks_every_earlier_start(tmp_path, monkeypatch):
+    first, second, third = (panels.plan("defect", "dev", i) for i in (1, 2, 3))
+    history = [{"round": 0, "proposal": {"extend_dev": second}}]
+    initial = {"11": {}}
+    dev = {**initial, "22": {}}
+    groups = {first["master"]: [11, 12], second["master"]: [22, 23], third["master"]: [33, 34]}
+    monkeypatch.setattr(panels, "seeds", lambda spec: groups.get(spec["master"], []))
+    monkeypatch.setattr(panels, "check_reserved", lambda _: None)
+    source = {"seed": "33"}
+    monkeypatch.setattr(panels, "inspect", lambda path, spec: ([source], {"n": 2}))
+    write(tmp_path / "extra-dev/cohort.json", {"n": 2})
+    write(tmp_path / "extra-dev/reference.jsonl.gz", [{"source": source, "reference": {}}])
+    args = (tmp_path, None, {}, initial, dev, history)
+    with pytest.raises(ValueError, match="Different development extension"):
+        cohorts.broaden(*args, second)
+    assert list(cohorts.broaden(*args, third)) == ["11", "22", "33"]
+    assert list(dev) == ["11", "22"]
+    groups[third["master"]][-1] = 23
+    with pytest.raises(ValueError, match="Repeated game seed"):
+        cohorts.broaden(*args, third)
+
+
 def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
     root = tmp_path / "local"
