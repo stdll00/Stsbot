@@ -247,6 +247,12 @@ class DefectAct1:
         self.expedition = True
         self.split = None
         self.rules = Tactics(games.schema, games.character)
+        # No held-out kill gain yet. Keep Act 4 search opt-in.
+        self.endgame = False
+        self.heart_search = False
+        self.fight_search = False
+        # More Act 3 boss entries did not yield more Heart attempts.
+        self.elite_search = False
         self.key_route = KeyRoute(self.rules)
         self.rollout = BossRollout(games, student) if student is not None else None
         # Optional comparison only. The held-out cohort did not improve.
@@ -259,8 +265,32 @@ class DefectAct1:
         self.first = FirstBossSearch(games)
         self.credit = json.loads(CREDIT.read_text(encoding="utf8"))["gain"]
 
+    def use_pre_heart_policy(self):
+        """Freeze the policy at 66023fb for paired A20H data collection and evaluation."""
+        self.endgame = False
+        self.heart_search = False
+        self.elite_search = False
+        self.fight_search = False
+        if self.builder:
+            self.builder.heart_draft = False
+            self.builder.heart_relics = False
+        if self.key_route:
+            self.key_route.keep_healing = False
+
+    def use_endgame_policy(self):
+        """Enable the experimental A20 Shield and Spear and Heart searches."""
+        self.use_pre_heart_policy()
+        self.endgame = True
+        self.heart_search = True
+
+    def use_spire_policy(self):
+        """Measure the change at Shield and Spear in isolation."""
+        self.use_endgame_policy()
+        self.heart_search = False
+
     def use_city_policy(self):
         """Keep the City reward and shop improvements with the previous boss policy."""
+        self.use_pre_heart_policy()
         if self.rollout:
             self.rollout.summit = False
 
@@ -391,5 +421,28 @@ class DefectAct1:
                 ):
                     actions[i] = a
                     break
-        if self.search_boss and expedition and self.rollout and later.any():
-            self.rollout.apply(obs, later, actions)
+        if self.search_boss and expedition and self.rollout:
+            if self.fight_search:
+                encounters = (
+                    fight & ~boss & ~certain & (act >= 2) & (state[:, s["ascension"]] == 20)
+                )
+                self.rollout.encounters(obs, encounters, actions)
+            if later.any():
+                self.rollout.apply(obs, later, actions)
+            if self.endgame:
+                # Act 3 setup turns do better with the student. Try to rescue lethal
+                # incoming attacks, but plan from turn one against Shield and Spear.
+                danger = state[:, s["incoming_max"]] >= state[:, s["hp"]] + state[:, s["block"]]
+                elite = state[:, s["room_kind"]] == self.boss.elite
+                beyond = self.elite_search & (act == 3) & elite & danger
+                spire = (act == 4) & elite & (floor == 55)
+                heart = self.heart_search & (act == 4) & (floor == 56)
+                search = (
+                    active
+                    & ~certain
+                    & (kind == self.boss.combat)
+                    & (state[:, s["ascension"]] == 20)
+                    & (beyond | spire | heart)
+                )
+                if search.any():
+                    self.rollout.endgame(obs, search, actions)

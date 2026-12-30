@@ -61,8 +61,8 @@ def run(batch):
     return groups
 
 
-def continue_offers(groups, *, level, act, merged=False):
-    """Apply each candidate to the same prefix, then finish the following act."""
+def continue_offers(groups, *, level, act, merged=False, target=None):
+    """Apply each candidate to the same prefix, then play through the chosen act."""
     children = [
         {"game_seed": g["game_seed"], "actions": g["actions"] + [b["action"]]}
         for g in groups
@@ -70,7 +70,14 @@ def continue_offers(groups, *, level, act, merged=False):
     ]
     if children:
         rows = resume(
-            children, level, act + 1, "defect-act1", start_act=act, merged=merged, beyond=act == 2
+            children,
+            level,
+            target or act + 1,
+            "defect-act1",
+            start_act=act,
+            merged=merged,
+            beyond=act == 2 and target is None,
+            pre_heart=target == 4,
         )
         for b, row in zip((b for g in groups for b in g["branches"]), rows, strict=True):
             b.update(

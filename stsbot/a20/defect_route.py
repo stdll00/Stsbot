@@ -3,7 +3,7 @@
 import numpy as np
 from sts_env import vocab_names
 
-from .route import adjust
+from .route import EVENTS, adjust
 from .tactics import MARK_OF_THE_BLOOM, SOURCE, VERB
 
 CAMP = ("", *vocab_names()["campfire_option"])
@@ -12,6 +12,10 @@ CAMP = ("", *vocab_names()["campfire_option"])
 class KeyRoute:
     def __init__(self, rules):
         self.rules = rules
+        # Experimental. Forgoing all upgrades for healing reduced Act 4 entries.
+        self.keep_healing = False
+        self.event = rules.schema.code("decision_kind", "EVENT")
+        self.bloom = EVENTS.index("MindBloom")
         schema = rules.schema
         self.path = {c.name: c.offset for c in schema["paths"].columns}
         self.map = schema.code("decision_kind", "MAP")
@@ -73,6 +77,15 @@ class KeyRoute:
         for i in np.flatnonzero(early):
             actions[i] = self.early(obs, i, state[i], actions[i])
         third = active & (act == 3)
+        if self.keep_healing:
+            # At Mind Bloom take the boss fight instead of losing all future healing.
+            bloom = third & (kind == self.event) & (state[:, s["ascension"]] == 20)
+            for i in np.flatnonzero(bloom & (state[:, s["event_id"]] == self.bloom)):
+                if VERB[actions[i]] == "CHOOSE_OPTION" and SOURCE[actions[i]] == 1:
+                    for a in np.flatnonzero(obs["mask"][i]):
+                        if VERB[a] == "CHOOSE_OPTION" and SOURCE[a] == 0:
+                            actions[i] = a
+                            break
         for i in np.flatnonzero(third & (kind == self.map)):
             actions[i] = adjust(self.rules, obs, i, "MAP", state[i], actions[i])
         for i in np.flatnonzero(third & (kind == self.camp)):

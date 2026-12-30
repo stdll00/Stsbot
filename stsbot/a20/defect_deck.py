@@ -2,7 +2,15 @@
 
 import numpy as np
 
-from .defect_city import FROST, deck_counts, features, learned_weights, offers, recommend
+from .defect_city import (
+    FROST,
+    deck_counts,
+    endgame_weights,
+    features,
+    learned_weights,
+    offers,
+    recommend,
+)
 from .tactics import CARDS, RELICS, SOURCE, VERB
 
 PURGE = (
@@ -50,12 +58,56 @@ class DeckBuilder:
         self.schema = schema
         self.beyond_support = True
         self.city_draft = True
+        # The A20 fit did not increase Heart kills out of fold. Keep it opt-in.
+        self.heart_draft = False
+        self.heart_relics = False
+        self.boss_relic = schema.code("decision_kind", "BOSS_RELIC")
         self.shop_ascension = 0
         self.s = {c.name: c.offset for c in schema["scalars"].columns}
         self.deck = schema.code("loc", "DECK")
         self.shop = schema.code("decision_kind", "SHOP")
         self.select = schema.code("decision_kind", "DECK_SELECT")
         self.reward = schema.code("decision_kind", "CARD_REWARD")
+
+    def relic(self, obs, i, prior):
+        """Keep potion use, skips and the student choice outside specific deck needs."""
+        if VERB[prior] != "CHOOSE_OPTION":
+            return prior
+        state = obs["scalars"][i]
+        deck = deck_counts(obs["cards"][i], self.deck)
+        if deck.total() != state[self.s["deck_size"]]:
+            return prior
+        options = {
+            RELICS[obs["options"][i, SOURCE[a], 1]]: a
+            for a in np.flatnonzero(obs["mask"][i])
+            if VERB[a] == "CHOOSE_OPTION"
+        }
+        if deck["Strike_B"] + deck["Defend_B"] >= 5 and "Pandora's Box" in options:
+            return options["Pandora's Box"]
+        if state[self.s["act"]] != 2:
+            return prior
+        items = {RELICS[k] for k in obs["relics"][i, :, 0] if k}
+        # Pyramid can clog the hand on three energy. Favor an extra energy
+        # source that still allows potions and more than six cards per turn.
+        if "Runic Pyramid" in items and state[self.s["energy_master"]] <= 3:
+            for name in (
+                "Fusion Hammer",
+                "Nuclear Battery",
+                "Cursed Key",
+                "Busted Crown",
+                "SlaversCollar",
+            ):
+                if name in options:
+                    return options[name]
+        # Preserve the costs of the existing orb engine and grow its slots.
+        focus = deck["Defragment"] or deck["Biased Cognition"] or "DataDisk" in items
+        if (
+            prior == options.get("Snecko Eye")
+            and "Inserter" in options
+            and (focus or deck["Consume"])
+        ):
+            return options["Inserter"]
+        return prior
 
     def purchase(self, obs, i, legal, cards, deck, prior):
         """Spend late gold on scaling, defense and removing weak draws."""
@@ -162,20 +214,25 @@ class DeckBuilder:
         chosen = prefer(order)
         if third_shop:
             return self.purchase(obs, i, legal, cards, deck, chosen)
-        if (
-            self.city_draft
-            and kind == self.reward
-            and state[self.s["floor"]] == 33
-            and state[self.s["act"]] == 2
-            and state[self.s["ascension"]] == 0
-        ):
+        if kind == self.reward and state[self.s["floor"]] == 33 and state[self.s["act"]] == 2:
+            level = state[self.s["ascension"]]
+            if self.city_draft and level == 0:
+                weights = learned_weights()
+            elif self.heart_draft and level == 20:
+                weights = endgame_weights()
+            else:
+                return chosen
             design = features(offers(obs, i), chosen, deck, state[self.s["energy_master"]])
-            return recommend(design, chosen, learned_weights())
+            return recommend(design, chosen, weights)
         return chosen
 
     def apply(self, obs, active, actions):
         state = obs["scalars"]
         kind = state[:, self.s["decision_kind"]]
+        if self.heart_relics:
+            offers = active & (kind == self.boss_relic) & (state[:, self.s["ascension"]] == 20)
+            for i in np.flatnonzero(offers):
+                actions[i] = self.relic(obs, i, actions[i])
         eligible = active & (state[:, self.s["act"]] >= 2) & (state[:, self.s["act"]] <= 3)
         for i in np.flatnonzero(
             eligible & ((kind == self.reward) | (kind == self.shop) | (kind == self.select))

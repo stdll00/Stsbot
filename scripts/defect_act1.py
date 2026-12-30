@@ -168,6 +168,30 @@ def batch(task):
             policy.defect.use_beyond_policy()
         if args.routes_only or args.no_support:
             policy.defect.builder.beyond_support = False
+        # These archived comparisons all used the same experimental Act 4 policy.
+        if (
+            args.endgame
+            or args.heart_relics
+            or args.fight_cost
+            or args.heart_draft
+            or args.heart_bloom
+            or args.heart_elites
+        ):
+            policy.defect.use_endgame_policy()
+        if args.heart_relics:
+            policy.defect.builder.heart_relics = True
+        if args.fight_cost:
+            policy.defect.fight_search = True
+        if args.heart_draft:
+            policy.defect.builder.heart_draft = True
+        if args.heart_bloom or args.heart_elites:
+            policy.defect.key_route.keep_healing = True
+        if args.heart_elites:
+            policy.defect.elite_search = True
+        if args.pre_heart:
+            policy.defect.use_pre_heart_policy()
+        if args.spire_only:
+            policy.defect.use_spire_policy()
         if args.pre_summit or args.city_only or args.shop_only:
             policy.defect.use_city_policy()
         if args.city_only:
@@ -238,6 +262,30 @@ def main():
     versions.add_argument(
         "--no-support", action="store_true", help="omit the additional Act 3 support cards at A0"
     )
+    versions.add_argument(
+        "--endgame", action="store_true", help="try A20 Shield and Spear and Heart search"
+    )
+    versions.add_argument(
+        "--heart-relics",
+        action="store_true",
+        help="use --endgame plus deck-aware A20 boss relic picks",
+    )
+    versions.add_argument(
+        "--fight-cost", action="store_true", help="use --endgame plus Act 2 and 3 non-boss search"
+    )
+    versions.add_argument(
+        "--heart-draft", action="store_true", help="use --endgame plus A20 City reward scores"
+    )
+    versions.add_argument(
+        "--heart-bloom", action="store_true", help="use --endgame plus the Mind Bloom fight"
+    )
+    versions.add_argument(
+        "--heart-elites", action="store_true", help="add A20 Act 3 elite rescue to --heart-bloom"
+    )
+    versions.add_argument(
+        "--spire-only", action="store_true", help="add only Shield and Spear search to PR 5"
+    )
+    versions.add_argument("--pre-heart", action="store_true", help="freeze the policy at PR 5")
     versions.add_argument("--pre-summit", action="store_true", help="freeze the policy at c36e8d9")
     versions.add_argument("--beyond-only", action="store_true", help="freeze the policy at 5b14f0c")
     versions.add_argument(
@@ -265,6 +313,14 @@ def main():
         or args.routes_only
         or args.no_support
         or args.beyond_only
+        or args.endgame
+        or args.heart_relics
+        or args.fight_cost
+        or args.heart_draft
+        or args.heart_elites
+        or args.heart_bloom
+        or args.spire_only
+        or args.pre_heart
         or args.pre_summit
         or args.city_only
         or args.shop_only
