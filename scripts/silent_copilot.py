@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ import numpy as np
 import torch
 from sts_env import eval_seed
 
-from scripts.silent_copilot_policy import DECK_ID, TACTICS_ID, Policy
+from scripts.silent_copilot_policy import DECK_ID, HEART_ID, TACTICS_ID, Policy
 from stsbot.a20 import copilot_strategy, silent_deck
 from stsbot.a20.copilot_forecast import resources
 from stsbot.a20.copilot_gate import Gate
@@ -20,6 +21,7 @@ from stsbot.a20.copilot_view import action_name, describe
 from stsbot.a20.environment import Runs
 from stsbot.a20.keys import KeyGuard
 from stsbot.a20.silent_credit import RewardView
+from stsbot.a20.silent_heart import HEART, SCREEN, keep_actor
 from stsbot.a20.silent_rewards import decision as reward_decision
 from stsbot.a20.tactics import VERB
 from stsbot.cli import seed_value
@@ -40,6 +42,7 @@ def counts(log):
         **({"finish_checks": len(log["finishes"])} if "finishes" in log else {}),
         **({"block_checks": len(log["blocks"])} if "blocks" in log else {}),
         **({"deck_changes": len(log["deck_edits"])} if log.get("deck") else {}),
+        **({"heart_checks": len(log["heart_plans"])} if log.get("heart") else {}),
         "overrides": sum(r["choice"] != r["proposal"] for r in reviews),
         "automatic_pct": round(100 * model / (total - forced), 2) if total > forced else None,
     }
@@ -49,7 +52,19 @@ def current(game):
     return {k: a[0] for k, a in game.observe().items()}
 
 
-def initial(level, seed, index, automatic=False, *, focus=False, review_rewards=False, deck=False):
+def initial(
+    level,
+    seed,
+    index,
+    automatic=False,
+    *,
+    focus=False,
+    review_rewards=False,
+    deck=False,
+    heart=False,
+):
+    if heart and level != 20:
+        raise ValueError("Heart mode requires an A20 run")
     if deck and level != 20:
         raise ValueError("Deck mode requires an A20 run")
     if automatic and focus:
@@ -66,6 +81,7 @@ def initial(level, seed, index, automatic=False, *, focus=False, review_rewards=
         "automatic_only": automatic,
         **({"review_rewards": True} if review_rewards else {}),
         **({"deck": True, "deck_edits": []} if deck else {}),
+        **({"heart": True, "heart_plans": []} if heart else {}),
         **({"finishes": []} if focus else {}),
         "actions": [],
         "forced": [],
@@ -85,6 +101,8 @@ def token(log):
         data.extend(("tactics", log.get("blocks", [])))
     if log.get("deck"):
         data.extend(("deck", log["deck_edits"]))
+    if log.get("heart"):
+        data.extend(("heart", log["heart_plans"]))
     digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
     return f"{len(log['actions'])}-{digest[:10]}"
 
@@ -223,10 +241,12 @@ def valid_control(value):
 
 
 def _check_modes(log, model_id):
-    if not isinstance(model_id, str) or model_id.endswith(DECK_ID) != log.get("deck", False):
-        raise ValueError("Checkpoint deck mode changed")
-    if model_id.removesuffix(DECK_ID).endswith(TACTICS_ID) != log.get("tactics", False):
-        raise ValueError("Checkpoint tactics mode changed")
+    if not isinstance(model_id, str):
+        raise TypeError("Invalid checkpoint model")
+    for name, suffix in (("heart", HEART_ID), ("deck", DECK_ID), ("tactics", TACTICS_ID)):
+        if model_id.endswith(suffix) != log.get(name, False):
+            raise ValueError(f"Checkpoint {name} mode changed")
+        model_id = model_id.removesuffix(suffix)
 
 
 def _check_deck_edit(deck, guard, obs, step, edit, item, action=None):
@@ -253,6 +273,66 @@ def _check_deck_edit(deck, guard, obs, step, edit, item, action=None):
         or {k: v for k, v in edit.items() if k != "step"} != deck.review(obs, prior)
     ):
         raise ValueError(f"Invalid deck edit at {step}")
+
+
+def _check_heart_plan(guard, obs, step, plan, item, action=None):
+    """Validate the recorded comparison without sampling any new draws on replay."""
+    if item is not None and (
+        item.get("heart_plan") != plan or ("heart_plan" in item) != (plan is not None)
+    ):
+        raise ValueError(f"Heart plan checkpoint mismatch at {step}")
+    if plan is None:
+        return
+    options = plan.get("options")
+    legal = np.flatnonzero(obs["mask"])
+    if (
+        HEART not in obs["monsters"][:, guard.schema.col("monsters", "monster_id")]
+        or not obs["scalars"][guard.s["final_act"]]
+        or not isinstance(plan.get("reason"), str)
+        or not plan["reason"].strip()
+        or obs["scalars"][guard.s["obs_overflow"]]
+        or any(
+            type(plan.get(k)) is not int or plan[k] <= 0 for k in ("samples", "horizon", "nodes")
+        )
+        or type(plan.get("turn")) is not int
+        or plan["turn"] != obs["scalars"][guard.s["turn"]]
+        or type(plan.get("prior")) is not int
+        or plan["prior"] not in legal
+        or type(plan.get("pick")) is not int
+        or plan["pick"] != (item["proposal"] if item is not None else action)
+        or not isinstance(options, list)
+        or len(options) < 2
+    ):
+        raise ValueError(f"Invalid Heart plan at {step}")
+    seen = set()
+    for option in options:
+        if (
+            not isinstance(option, dict)
+            or any(
+                type(option.get(k)) is not int for k in ("action", "wins", "survived", "covered")
+            )
+            or option["action"] not in legal
+            or option["action"] in seen
+            or not 0 <= option["wins"] <= option["survived"] <= option["covered"] <= plan["samples"]
+            or type(option.get("regret")) not in (int, float)
+            or not 0 <= option["regret"] < math.inf
+        ):
+            raise ValueError(f"Invalid Heart option at {step}")
+        seen.add(option["action"])
+    wins = plan.get("actor_wins")
+    if "actor_wins" not in plan or (
+        wins is not None and (type(wins) is not int or not 0 <= wins <= SCREEN)
+    ):
+        raise ValueError(f"Invalid Heart forecast at {step}")
+    keep = keep_actor(wins)
+    if (
+        type(plan.get("search_pick")) is not int
+        or plan["search_pick"] not in seen
+        or (plan["reason"] == "keep_actor") != keep
+        or plan["pick"] != (plan["prior"] if keep else plan["search_pick"])
+        or plan["pick"] not in seen
+    ):
+        raise ValueError(f"Invalid Heart pick at {step}")
 
 
 def _check_strategy(guard, obs, item, previous, step, pending=False, *, tactics=False):
@@ -328,9 +408,22 @@ def restore(log):
     if ("deck_edits" in log) != log.get("deck", False):
         raise ValueError("Invalid deck edit log")
     deck = silent_deck.SilentDeck(game.schema) if log.get("deck") else None
-    edits = _by_step(log.get("deck_edits", []), n + int(log["pending"] is not None))
+    if "heart" in log and (log["heart"] is not True or log["ascension"] != 20):
+        raise ValueError("Invalid Heart mode")
+    if ("heart_plans" in log) != log.get("heart", False):
+        raise ValueError("Invalid Heart plan log")
+    through_pending = n + int(log["pending"] is not None)
+    edits = _by_step(log.get("deck_edits", []), through_pending)
+    plans = _by_step(log.get("heart_plans", []), through_pending)
     if "model_id" in log:
         _check_modes(log, log["model_id"])
+    forecast = None
+    for plan in plans.values():
+        if forecast is not None and (keep_actor(forecast) or forecast != plan.get("actor_wins")):
+            raise ValueError("Inconsistent Heart forecast")
+        forecast = plan.get("actor_wins")
+        if forecast is not None and type(forecast) is not int:
+            raise ValueError("Invalid Heart forecast")
     blocks = _by_step(log.get("blocks", []), n)
     if "blocks" in log and (
         not log.get("tactics")
@@ -360,6 +453,8 @@ def restore(log):
             expected = None
         if i in edits or i in reviewed:
             _check_deck_edit(deck, guard, obs, i, edits.get(i), reviewed.get(i), a)
+        if i in plans or i in reviewed:
+            _check_heart_plan(guard, obs, i, plans.get(i), reviewed.get(i), a)
         if strategy:
             _check_strategy(
                 guard, obs, reviewed.get(i), previous, i, tactics=log.get("tactics", False)
@@ -404,6 +499,7 @@ def restore(log):
     elif n or log["pending"] is not None:
         _check_checkpoint(guard, current(game), log["pending"], n)
         _check_deck_edit(deck, guard, current(game), n, edits.get(n), log["pending"])
+        _check_heart_plan(guard, current(game), n, plans.get(n), log["pending"])
         if strategy:
             _check_strategy(
                 guard,
@@ -481,6 +577,8 @@ def advance(game, log, policy, reply=None, *, follow=False):
     _check_modes(log, policy.model_id)
     if reply is None and log["pending"]:
         return
+    if log.get("heart_plans"):
+        policy.heart.screen = log["heart_plans"][-1]["actor_wins"]
     gate = Gate(game.schema, strategy=log.get("strategy", False))
     manual = decide(game, log, *reply) if reply is not None else None
     reward_view = RewardView(game.schema) if log.get("review_rewards") else None
@@ -510,6 +608,10 @@ def advance(game, log, policy, reply=None, *, follow=False):
             if log.get("deck") and policy.last_deck_edit is not None:
                 edit = {"step": len(log["actions"]), **policy.last_deck_edit}
                 log["deck_edits"].append(edit)
+            heart_plan = None
+            if log.get("heart") and policy.last_heart_plan is not None:
+                heart_plan = {"step": len(log["actions"]), **policy.last_heart_plan}
+                log["heart_plans"].append(heart_plan)
             if not log["automatic_only"]:
                 reason = gate.reason(obs, action, scores, log["reviews"])
                 extra = {}
@@ -539,6 +641,8 @@ def advance(game, log, policy, reply=None, *, follow=False):
                 if reason and len(legal) - len(blocked_by_key(obs, game.schema)) > 1:
                     if edit is not None:
                         extra["deck_edit"] = edit
+                    if heart_plan is not None:
+                        extra["heart_plan"] = heart_plan
                     if log.get("tactics") and policy.last_plan:
                         extra["fight_plan"] = policy.last_plan
                     top = sorted(scores, key=scores.get, reverse=True)[:3]
@@ -637,6 +741,9 @@ def main():
         help="Consider supported Acrobatics offers and compare fights in Acts I and II",
     )
     parser.add_argument("--deck", action="store_true", help="Adjust A20H deck-building decisions")
+    parser.add_argument(
+        "--heart", action="store_true", help="Compare sampled moves against the A20 Heart"
+    )
     group.add_argument("--verify", action="store_true")
     parser.add_argument("--seed", type=seed_value)
     parser.add_argument("--index", type=seed_value)
@@ -664,6 +771,8 @@ def main():
         parser.error("--seed, --index and --auto require --new")
     if args.deck and args.new != 20:
         parser.error("--deck requires --new 20 and is preserved on resume")
+    if args.heart and args.new != 20:
+        parser.error("--heart requires --new 20 and is preserved on resume")
     if args.tactics and args.new is None:
         parser.error("--tactics requires --new and is preserved on resume")
     if args.strategy and (args.new is None or args.auto):
@@ -693,6 +802,7 @@ def main():
             focus=args.focus,
             review_rewards=args.review_rewards,
             deck=args.deck,
+            heart=args.heart,
         )
     elif original is None:
         parser.error("Session does not exist. Start it with --new and --seed.")
@@ -708,7 +818,7 @@ def main():
     def run(reply=None, follow=False):
         nonlocal original, policy
         if policy is None:
-            options = {mode: True for mode in ("tactics", "deck") if log.get(mode)}
+            options = {mode: True for mode in ("tactics", "deck", "heart") if log.get(mode)}
             policy = Policy(game, **options)
         advance(game, log, policy, reply, follow=follow)
         original = save(path, log, original)
