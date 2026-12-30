@@ -18,18 +18,56 @@ def keep_actor(wins):
     return wins is not None and 3 * wins >= SCREEN
 
 
-class SilentHeart(HeartBeam):
-    """Rank attacks, setup and defense on the same three synthetic draws."""
+class SilentBeam(HeartBeam):
+    """Shared public search statistics for the two Act IV encounters."""
 
     characters = ("silent",)
     depth = 16
 
-    def __init__(self, game, follow=None):
+    def __init__(self, game):
         super().__init__(game, "deep")
-        self.follow = follow
-        self.screen = None
         self.s = {c.name: c.offset for c in game.schema["scalars"].columns}
         self.monster = game.schema.col("monsters", "monster_id")
+
+    def _begin(self):
+        self.options = []
+        self.alive = np.zeros((self.trials, len(self.allowed)), dtype=bool)
+        self.victories = np.zeros_like(self.alive)
+
+    def _record(self, best, samples, first, scores, finished, dead):
+        super()._record(best, samples, first, scores, finished, dead)
+        alive = finished & ~dead
+        self.alive[samples[alive], first[alive]] = True
+        won = alive & self._won
+        self.victories[samples[won], first[won]] = True
+
+    def _select(self, best, legal):
+        regret = self._regrets(best, legal)
+        if regret is None:
+            return None
+        average = regret.mean(0)
+        self.options = [
+            {
+                "action": int(action),
+                "covered": int(np.isfinite(best[:, action]).sum()),
+                "survived": int(self.alive[:, action].sum()),
+                "wins": int(self.victories[:, action].sum()),
+                "regret": round(float(cost), 4),
+            }
+            for action, cost in zip(legal, average, strict=True)
+        ]
+        # A move pruned in every world should never beat an evaluated line.
+        average[~np.isfinite(best[:, legal]).any(0)] = np.inf
+        return int(legal[np.argmin(average)])
+
+
+class SilentHeart(SilentBeam):
+    """Rank attacks, setup and defense on the same three synthetic draws."""
+
+    def __init__(self, game, follow=None):
+        super().__init__(game)
+        self.follow = follow
+        self.screen = None
         player = {
             "After Image": 130,
             "Noxious Fumes": 70,
@@ -62,32 +100,6 @@ class SilentHeart(HeartBeam):
             + 4 * np.minimum(6, state[:, s["block"]])
         )
         return value, partial, incoming
-
-    def _record(self, best, samples, first, scores, finished, dead):
-        super()._record(best, samples, first, scores, finished, dead)
-        alive = finished & ~dead
-        self.alive[samples[alive], first[alive]] = True
-        won = alive & self._won
-        self.victories[samples[won], first[won]] = True
-
-    def _select(self, best, legal):
-        regret = self._regrets(best, legal)
-        if regret is None:
-            return None
-        average = regret.mean(0)
-        self.options = [
-            {
-                "action": int(action),
-                "covered": int(np.isfinite(best[:, action]).sum()),
-                "survived": int(self.alive[:, action].sum()),
-                "wins": int(self.victories[:, action].sum()),
-                "regret": round(float(cost), 4),
-            }
-            for action, cost in zip(legal, average, strict=True)
-        ]
-        # A move pruned in every world should never beat an evaluated line.
-        average[~np.isfinite(best[:, legal]).any(0)] = np.inf
-        return int(legal[np.argmin(average)])
 
     def _search(self, turn, mask, legal):
         obs = self.game.observe()
@@ -134,12 +146,10 @@ class SilentHeart(HeartBeam):
         )
 
     def choose(self):
-        self.options = []
+        self._begin()
         if not self._eligible({k: v[0] for k, v in self.game.observe().items()}):
             return None
         self.reason = "heart_search"
-        self.alive = np.zeros((self.trials, len(self.allowed)), dtype=bool)
-        self.victories = np.zeros_like(self.alive)
         return super().choose()
 
     def _forecast(self, turn, prior):

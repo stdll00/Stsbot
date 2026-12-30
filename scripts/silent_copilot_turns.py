@@ -45,7 +45,7 @@ def finish_turn(policy, log, step, initial):
 
 def compare(log):
     game = Runs(1, 2026, [int(log["game_seed"])], "silent", ascension=log["ascension"])
-    options = {mode: True for mode in ("tactics", "deck", "heart") if log.get(mode)}
+    options = {mode: True for mode in ("tactics", "deck", "heart", "shield") if log.get(mode)}
     policy = Policy(game, **options)
     if policy.model_id != log["model_id"]:
         raise ValueError("Expected the same policy as in the recorded games")

@@ -1,0 +1,5295 @@
+[
+  {
+    "cohort": "final",
+    "seed": 965807,
+    "index": 4521,
+    "control": {
+      "variant": "control",
+      "index": 4521,
+      "game_seed": "9801956013486779579",
+      "floor": 55,
+      "outcome": "DEATH",
+      "shield_spear": {
+        "step": 886,
+        "hp": 30,
+        "max_hp": 76,
+        "potions": [],
+        "relics": [
+          "Bag of Preparation",
+          "Bottled Flame",
+          "Cursed Key",
+          "HornCleat",
+          "Kunai",
+          "Mark of the Bloom",
+          "Ninja Scroll",
+          "Oddly Smooth Stone",
+          "Paper Crane",
+          "Pear",
+          "Pen Nib",
+          "Question Card",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Pyramid"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Bane+": 1,
+          "Caltrops+": 1,
+          "Cloak And Dagger+": 4,
+          "Clumsy": 1,
+          "Corpse Explosion+": 1,
+          "Dagger Throw+": 1,
+          "Defend_G+": 5,
+          "Dodge and Roll+": 1,
+          "Flying Knee+": 1,
+          "Footwork+": 2,
+          "Leg Sweep+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Regret": 1,
+          "Strike_G+": 4,
+          "Survivor+": 1
+        }
+      },
+      "hp_left": 0,
+      "turns": [
+        {
+          "step": 886,
+          "turn": 1,
+          "hp": 30,
+          "incoming": 12,
+          "actions": [
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[1] Defend_G+",
+            "PLAY[4] Footwork+",
+            "PLAY[4] Backflip+",
+            "PLAY[0] Dagger Throw+ -> [0] SpireShield",
+            "SELECT_CARD[0] Defend_G+"
+          ]
+        },
+        {
+          "step": 894,
+          "turn": 2,
+          "hp": 30,
+          "incoming": 74,
+          "actions": [
+            "PLAY[7] Adrenaline+",
+            "PLAY[3] Footwork+",
+            "PLAY[8] Defend_G+",
+            "PLAY[7] Cloak And Dagger+",
+            "PLAY[7] Shiv -> [1] SpireSpear",
+            "PLAY[7] Shiv -> [1] SpireSpear",
+            "PLAY[1] Strike_G+ -> [1] SpireSpear",
+            "PLAY[5] Flying Knee+ -> [1] SpireSpear",
+            "PLAY[1] Strike_G+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 903,
+          "turn": 3,
+          "hp": 9,
+          "incoming": 57,
+          "actions": [
+            "PLAY[2] Dodge and Roll+",
+            "PLAY[2] Neutralize+ -> [0] SpireShield",
+            "PLAY[4] Defend_G+",
+            "PLAY[3] Strike_G+ -> [1] SpireSpear",
+            "PLAY[1] Noxious Fumes+"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 4521,
+      "game_seed": "9801956013486779579",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 886,
+        "hp": 30,
+        "max_hp": 76,
+        "potions": [],
+        "relics": [
+          "Bag of Preparation",
+          "Bottled Flame",
+          "Cursed Key",
+          "HornCleat",
+          "Kunai",
+          "Mark of the Bloom",
+          "Ninja Scroll",
+          "Oddly Smooth Stone",
+          "Paper Crane",
+          "Pear",
+          "Pen Nib",
+          "Question Card",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Pyramid"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Bane+": 1,
+          "Caltrops+": 1,
+          "Cloak And Dagger+": 4,
+          "Clumsy": 1,
+          "Corpse Explosion+": 1,
+          "Dagger Throw+": 1,
+          "Defend_G+": 5,
+          "Dodge and Roll+": 1,
+          "Flying Knee+": 1,
+          "Footwork+": 2,
+          "Leg Sweep+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Regret": 1,
+          "Strike_G+": 4,
+          "Survivor+": 1
+        }
+      },
+      "heart": {
+        "step": 940,
+        "hp": 26,
+        "max_hp": 76,
+        "potions": [],
+        "relics": [
+          "Bag of Preparation",
+          "Bottled Flame",
+          "Cursed Key",
+          "HornCleat",
+          "Incense Burner",
+          "Kunai",
+          "Mark of the Bloom",
+          "Ninja Scroll",
+          "Oddly Smooth Stone",
+          "Paper Crane",
+          "Pear",
+          "Pen Nib",
+          "Question Card",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Pyramid"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Bane+": 1,
+          "Caltrops+": 1,
+          "Cloak And Dagger+": 4,
+          "Clumsy": 1,
+          "Corpse Explosion+": 1,
+          "Dagger Throw+": 1,
+          "Defend_G+": 5,
+          "Dodge and Roll+": 1,
+          "Flying Knee+": 1,
+          "Footwork+": 2,
+          "Leg Sweep+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Regret": 1,
+          "Strike_G+": 4,
+          "Survivor+": 1,
+          "Wraith Form v2": 1
+        }
+      },
+      "hp_left": 17,
+      "turns": [
+        {
+          "step": 886,
+          "turn": 1,
+          "hp": 30,
+          "incoming": 12,
+          "actions": [
+            "PLAY[8] Footwork+",
+            "PLAY[8] Backflip+",
+            "PLAY[3] Dagger Throw+ -> [1] SpireSpear",
+            "SELECT_CARD[6] Strike_G+",
+            "PLAY[8] Footwork+",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 894,
+          "turn": 2,
+          "hp": 30,
+          "incoming": 61,
+          "actions": [
+            "PLAY[1] Defend_G+",
+            "PLAY[1] Defend_G+",
+            "PLAY[6] Adrenaline+",
+            "PLAY[7] Cloak And Dagger+",
+            "PLAY[5] Noxious Fumes+",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[6] Shiv -> [1] SpireSpear",
+            "PLAY[4] Flying Knee+ -> [1] SpireSpear",
+            "PLAY[4] Defend_G+",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 904,
+          "turn": 3,
+          "hp": 30,
+          "incoming": 57,
+          "actions": [
+            "PLAY[4] Neutralize+ -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[1] Strike_G+ -> [0] SpireShield",
+            "PLAY[1] Dodge and Roll+",
+            "PLAY[3] Defend_G+",
+            "PLAY[0] Corpse Explosion+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 910,
+          "turn": 4,
+          "hp": 28,
+          "incoming": 30,
+          "actions": [
+            "PLAY[5] Cloak And Dagger+",
+            "PLAY[1] Caltrops+",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[0] Strike_G+ -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 916,
+          "turn": 5,
+          "hp": 28,
+          "incoming": 48,
+          "actions": [
+            "PLAY[5] Leg Sweep+ -> [1] SpireSpear",
+            "PLAY[4] Cloak And Dagger+",
+            "PLAY[4] Bane+ -> [0] SpireShield",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[4] Shiv -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 921,
+          "turn": 6,
+          "hp": 26,
+          "incoming": 54,
+          "actions": [
+            "PLAY[4] Dodge and Roll+",
+            "PLAY[2] Defend_G+",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[0] Strike_G+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 927,
+          "turn": 7,
+          "hp": 26,
+          "incoming": 0,
+          "actions": [
+            "PLAY[5] Strike_G+ -> [1] SpireSpear",
+            "PLAY[1] Defend_G+",
+            "PLAY[1] Corpse Explosion+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 930,
+          "turn": 8,
+          "hp": 26,
+          "incoming": 83,
+          "actions": [
+            "PLAY[6] Neutralize+ -> [1] SpireSpear",
+            "PLAY[1] Defend_G+",
+            "PLAY[0] Survivor+",
+            "SELECT_CARD[0] Flying Knee+",
+            "END_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "final",
+    "seed": 965807,
+    "index": 20522,
+    "control": {
+      "variant": "control",
+      "index": 20522,
+      "game_seed": "13589151441280373270",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 1065,
+        "hp": 71,
+        "max_hp": 71,
+        "potions": [],
+        "relics": [
+          "Blood Vial",
+          "Busted Crown",
+          "Dead Branch",
+          "Gambling Chip",
+          "Kunai",
+          "Letter Opener",
+          "Mummified Hand",
+          "NeowsBlessing",
+          "Ninja Scroll",
+          "Ornamental Fan",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Smiling Mask"
+        ],
+        "cards": {
+          "Accuracy": 1,
+          "Adrenaline": 1,
+          "AscendersBane": 1,
+          "Backflip": 1,
+          "Backstab": 1,
+          "Blade Dance": 2,
+          "Caltrops": 1,
+          "Cloak And Dagger": 1,
+          "Dash": 1,
+          "Defend_G+": 5,
+          "Dodge and Roll": 2,
+          "Footwork+": 2,
+          "Leg Sweep": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Parasite": 1,
+          "Strike_G+": 4,
+          "Survivor": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "heart": {
+        "step": 1149,
+        "hp": 44,
+        "max_hp": 71,
+        "potions": [
+          "PowerPotion"
+        ],
+        "relics": [
+          "Blood Vial",
+          "Busted Crown",
+          "Dead Branch",
+          "Gambling Chip",
+          "Kunai",
+          "Letter Opener",
+          "Mummified Hand",
+          "NeowsBlessing",
+          "Ninja Scroll",
+          "Ornamental Fan",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Smiling Mask",
+          "StoneCalendar"
+        ],
+        "cards": {
+          "Accuracy": 1,
+          "Acrobatics+": 1,
+          "Adrenaline": 1,
+          "AscendersBane": 1,
+          "Backflip": 1,
+          "Backstab": 1,
+          "Blade Dance": 2,
+          "Caltrops": 1,
+          "Cloak And Dagger": 1,
+          "Dash": 1,
+          "Defend_G+": 5,
+          "Dodge and Roll": 2,
+          "Footwork+": 2,
+          "Leg Sweep": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Parasite": 1,
+          "Strike_G+": 4,
+          "Survivor": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "hp_left": 14,
+      "turns": [
+        {
+          "step": 1065,
+          "turn": 1,
+          "hp": 71,
+          "incoming": null,
+          "actions": [
+            "SELECT_CARD[8] Survivor",
+            "SELECT_CARD[5] Strike_G+",
+            "CONFIRM",
+            "PLAY[7] Dash -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[8] A Thousand Cuts",
+            "PLAY[4] Neutralize+ -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Backstab -> [1] SpireSpear",
+            "PLAY[0] Defend_G+",
+            "PLAY[2] Defend_G+"
+          ]
+        },
+        {
+          "step": 1077,
+          "turn": 2,
+          "hp": 71,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Blade Dance",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[6] Slice -> [1] SpireSpear",
+            "PLAY[5] PiercingWail",
+            "PLAY[4] Well Laid Plans",
+            "PLAY[2] Defend_G+",
+            "PLAY[3] Choke -> [1] SpireSpear",
+            "SELECT_CARD[0] AscendersBane"
+          ]
+        },
+        {
+          "step": 1087,
+          "turn": 3,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Footwork+",
+            "PLAY[3] Footwork+",
+            "PLAY[0] Blade Dance",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[2] Adrenaline",
+            "PLAY[1] Dodge and Roll",
+            "PLAY[6] A Thousand Cuts",
+            "PLAY[4] Defend_G+",
+            "PLAY[3] Escape Plan",
+            "PLAY[0] Dodge and Roll",
+            "PLAY[3] Caltrops",
+            "PLAY[2] Accuracy",
+            "PLAY[1] Malaise -> [1] SpireSpear",
+            "PLAY[0] Finisher -> [0] SpireShield",
+            "SELECT_CARD[0] Wraith Form v2"
+          ]
+        },
+        {
+          "step": 1104,
+          "turn": 4,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Strike_G+ -> [1] SpireSpear",
+            "PLAY[4] Strike_G+ -> [1] SpireSpear",
+            "PLAY[0] Wraith Form v2",
+            "PLAY[1] Noxious Fumes+",
+            "PLAY[1] Backflip",
+            "SELECT_CARD[0] Defend_G+"
+          ]
+        },
+        {
+          "step": 1110,
+          "turn": 5,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[3] Wraith Form v2+",
+            "PLAY[3] Leg Sweep -> [1] SpireSpear",
+            "PLAY[3] Strike_G+ -> [0] SpireShield",
+            "SELECT_CARD[0] Defend_G+"
+          ]
+        },
+        {
+          "step": 1114,
+          "turn": 6,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[3] Finisher -> [0] SpireShield",
+            "PLAY[4] Neutralize+ -> [0] SpireShield",
+            "PLAY[0] Defend_G+",
+            "PLAY[0] Defend_G+",
+            "PLAY[0] Defend_G+"
+          ]
+        },
+        {
+          "step": 1119,
+          "turn": 7,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Blade Dance",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[6] Blade Dance",
+            "PLAY[5] Doppelganger",
+            "PLAY[5] Shiv -> [0] SpireShield",
+            "PLAY[5] Shiv -> [0] SpireShield",
+            "PLAY[5] Shiv -> [0] SpireShield",
+            "PLAY[8] Concentrate",
+            "SELECT_CARD[1] Burn",
+            "SELECT_CARD[3] Phantasmal Killer",
+            "SELECT_CARD[2] Dodge and Roll",
+            "PLAY[4] Heel Hook -> [0] SpireShield",
+            "PLAY[4] Predator -> [0] SpireShield",
+            "SELECT_CARD[3] Leg Sweep"
+          ]
+        },
+        {
+          "step": 1135,
+          "turn": 8,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[8] Blade Dance",
+            "PLAY[9] Shiv -> [0] SpireShield",
+            "PLAY[4] Choke -> [0] SpireShield",
+            "PLAY[5] Strike_G+ -> [0] SpireShield",
+            "PLAY[7] Doppelganger",
+            "PLAY[2] Escape Plan",
+            "SELECT_CARD[3] Parasite"
+          ]
+        },
+        {
+          "step": 1142,
+          "turn": 9,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[6] Blade Dance",
+            "PLAY[7] Predator -> [0] SpireShield"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 20522,
+      "game_seed": "13589151441280373270",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 1065,
+        "hp": 71,
+        "max_hp": 71,
+        "potions": [],
+        "relics": [
+          "Blood Vial",
+          "Busted Crown",
+          "Dead Branch",
+          "Gambling Chip",
+          "Kunai",
+          "Letter Opener",
+          "Mummified Hand",
+          "NeowsBlessing",
+          "Ninja Scroll",
+          "Ornamental Fan",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Smiling Mask"
+        ],
+        "cards": {
+          "Accuracy": 1,
+          "Adrenaline": 1,
+          "AscendersBane": 1,
+          "Backflip": 1,
+          "Backstab": 1,
+          "Blade Dance": 2,
+          "Caltrops": 1,
+          "Cloak And Dagger": 1,
+          "Dash": 1,
+          "Defend_G+": 5,
+          "Dodge and Roll": 2,
+          "Footwork+": 2,
+          "Leg Sweep": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Parasite": 1,
+          "Strike_G+": 4,
+          "Survivor": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "heart": {
+        "step": 1161,
+        "hp": 44,
+        "max_hp": 71,
+        "potions": [
+          "PowerPotion"
+        ],
+        "relics": [
+          "Blood Vial",
+          "Busted Crown",
+          "Dead Branch",
+          "Gambling Chip",
+          "Kunai",
+          "Letter Opener",
+          "Mummified Hand",
+          "NeowsBlessing",
+          "Ninja Scroll",
+          "Ornamental Fan",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Smiling Mask",
+          "StoneCalendar"
+        ],
+        "cards": {
+          "Accuracy": 1,
+          "Acrobatics+": 1,
+          "Adrenaline": 1,
+          "AscendersBane": 1,
+          "Backflip": 1,
+          "Backstab": 1,
+          "Blade Dance": 2,
+          "Caltrops": 1,
+          "Cloak And Dagger": 1,
+          "Dash": 1,
+          "Defend_G+": 5,
+          "Dodge and Roll": 2,
+          "Footwork+": 2,
+          "Leg Sweep": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Parasite": 1,
+          "Strike_G+": 4,
+          "Survivor": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "hp_left": 14,
+      "turns": [
+        {
+          "step": 1065,
+          "turn": 1,
+          "hp": 71,
+          "incoming": null,
+          "actions": [
+            "CONFIRM",
+            "PLAY[9] Dash -> [0] SpireShield",
+            "PLAY[3] Backstab -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[8] Dash -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Defend_G+",
+            "PLAY[1] Neutralize+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 1074,
+          "turn": 2,
+          "hp": 71,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Blade Dance",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[6] Well Laid Plans",
+            "PLAY[5] Predator -> [1] SpireSpear",
+            "PLAY[3] Defend_G+",
+            "PLAY[3] Shiv -> [1] SpireSpear",
+            "END_TURN",
+            "SELECT_CARD[1] Slice"
+          ]
+        },
+        {
+          "step": 1083,
+          "turn": 3,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[6] Footwork+",
+            "PLAY[4] Footwork+",
+            "PLAY[3] Dodge and Roll",
+            "PLAY[3] Dodge and Roll",
+            "PLAY[1] Defend_G+",
+            "PLAY[2] Adrenaline",
+            "PLAY[4] Blade Dance",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[2] Defend_G+",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[0] Slice -> [0] SpireShield",
+            "PLAY[4] Finisher -> [0] SpireShield",
+            "SELECT_CARD[1] Accuracy"
+          ]
+        },
+        {
+          "step": 1097,
+          "turn": 4,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[5] Backflip",
+            "PLAY[2] Caltrops",
+            "PLAY[3] Noxious Fumes+",
+            "PLAY[0] Accuracy",
+            "PLAY[4] Blade Dance",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[0] Malaise -> [0] SpireShield",
+            "PLAY[1] Strike_G+ -> [1] SpireSpear",
+            "PLAY[1] Strike_G+ -> [1] SpireSpear",
+            "END_TURN",
+            "SELECT_CARD[1] Envenom"
+          ]
+        },
+        {
+          "step": 1110,
+          "turn": 5,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Wraith Form v2+",
+            "PLAY[4] Leg Sweep -> [1] SpireSpear",
+            "PLAY[0] Envenom",
+            "END_TURN",
+            "SELECT_CARD[0] Cloak And Dagger"
+          ]
+        },
+        {
+          "step": 1115,
+          "turn": 6,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[5] Neutralize+ -> [0] SpireShield",
+            "PLAY[0] Cloak And Dagger",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[3] Survivor",
+            "SELECT_CARD[0] Burn",
+            "PLAY[1] Dash -> [0] SpireShield",
+            "PLAY[1] Phantasmal Killer",
+            "SELECT_CARD[0] Defend_G+"
+          ]
+        },
+        {
+          "step": 1123,
+          "turn": 7,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Blade Dance",
+            "PLAY[5] Shiv -> [1] SpireSpear",
+            "PLAY[5] Shiv -> [1] SpireSpear",
+            "PLAY[5] Shiv -> [1] SpireSpear",
+            "PLAY[6] Blade Dance",
+            "PLAY[7] Shiv -> [1] SpireSpear",
+            "PLAY[1] Finisher -> [1] SpireSpear",
+            "PLAY[6] Shiv -> [1] SpireSpear",
+            "PLAY[6] Shiv -> [0] SpireShield",
+            "PLAY[6] Leg Sweep -> [0] SpireShield",
+            "PLAY[7] Concentrate",
+            "SELECT_CARD[0] Defend_G+",
+            "SELECT_CARD[0] Strike_G+",
+            "SELECT_CARD[0] Dash",
+            "PLAY[3] Heel Hook -> [0] SpireShield",
+            "PLAY[2] Finisher -> [0] SpireShield",
+            "PLAY[1] Doppelganger",
+            "END_TURN",
+            "SELECT_CARD[1] Wraith Form v2"
+          ]
+        },
+        {
+          "step": 1142,
+          "turn": 8,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[5] Blade Dance",
+            "PLAY[6] Shiv -> [0] SpireShield",
+            "PLAY[0] Wraith Form v2",
+            "PLAY[5] Shiv -> [0] SpireShield",
+            "PLAY[6] Footwork",
+            "PLAY[5] Shiv -> [0] SpireShield",
+            "PLAY[4] Leg Sweep -> [0] SpireShield",
+            "PLAY[4] Doppelganger",
+            "PLAY[0] Outmaneuver",
+            "SELECT_CARD[2] Glass Knife"
+          ]
+        },
+        {
+          "step": 1152,
+          "turn": 9,
+          "hp": 42,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] Glass Knife -> [0] SpireShield",
+            "PLAY[0] Slice -> [0] SpireShield",
+            "END_TURN",
+            "SELECT_CARD[0] Tools of the Trade"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "evaluation",
+    "seed": 918460,
+    "index": 5811,
+    "control": {
+      "variant": "control",
+      "index": 5811,
+      "game_seed": "9540975434936023317",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 908,
+        "hp": 76,
+        "max_hp": 80,
+        "potions": [],
+        "relics": [
+          "Bronze Scales",
+          "Girya",
+          "Incense Burner",
+          "MutagenicStrength",
+          "Ninja Scroll",
+          "Pantograph",
+          "Paper Crane",
+          "Red Mask",
+          "Ring of the Snake",
+          "Singing Bowl",
+          "SlaversCollar",
+          "Sozu",
+          "Strawberry",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "After Image": 1,
+          "AscendersBane": 1,
+          "Blur+": 2,
+          "Catalyst+": 2,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 1,
+          "Dagger Spray": 1,
+          "Dagger Throw": 1,
+          "Deadly Poison+": 2,
+          "Defend_G+": 5,
+          "Deflect+": 2,
+          "Escape Plan": 1,
+          "Leg Sweep+": 2,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "Strike_G+": 2,
+          "Survivor": 1
+        }
+      },
+      "heart": {
+        "step": 947,
+        "hp": 76,
+        "max_hp": 82,
+        "potions": [],
+        "relics": [
+          "Bronze Scales",
+          "Girya",
+          "Happy Flower",
+          "Incense Burner",
+          "MutagenicStrength",
+          "Ninja Scroll",
+          "Pantograph",
+          "Paper Crane",
+          "Red Mask",
+          "Ring of the Snake",
+          "Singing Bowl",
+          "SlaversCollar",
+          "Sozu",
+          "Strawberry",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "After Image": 1,
+          "AscendersBane": 1,
+          "Blur+": 2,
+          "Catalyst+": 2,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 1,
+          "Dagger Spray": 1,
+          "Dagger Throw": 1,
+          "Deadly Poison+": 2,
+          "Defend_G+": 5,
+          "Deflect+": 2,
+          "Escape Plan": 1,
+          "Leg Sweep+": 2,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "Strike_G+": 2,
+          "Survivor": 1
+        }
+      },
+      "hp_left": 40,
+      "turns": [
+        {
+          "step": 908,
+          "turn": 1,
+          "hp": 76,
+          "incoming": 12,
+          "actions": [
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[4] Noxious Fumes+",
+            "PLAY[1] Adrenaline+",
+            "PLAY[6] Noxious Fumes+",
+            "PLAY[5] Dagger Throw -> [1] SpireSpear",
+            "SELECT_CARD[2] Catalyst+",
+            "PLAY[0] Blur+",
+            "PLAY[1] Escape Plan",
+            "PLAY[3] Deflect+",
+            "PLAY[2] Survivor",
+            "SELECT_CARD[0] Defend_G+",
+            "PLAY[0] Defend_G+"
+          ]
+        },
+        {
+          "step": 922,
+          "turn": 2,
+          "hp": 76,
+          "incoming": 61,
+          "actions": [
+            "PLAY[2] Deadly Poison+ -> [1] SpireSpear",
+            "PLAY[2] Defend_G+",
+            "PLAY[2] Defend_G+"
+          ]
+        },
+        {
+          "step": 925,
+          "turn": 3,
+          "hp": 49,
+          "incoming": 3,
+          "actions": [
+            "PLAY[2] Catalyst+ -> [1] SpireSpear",
+            "PLAY[2] Crippling Poison+",
+            "PLAY[2] Strike_G+ -> [0] SpireShield",
+            "PLAY[1] Blur+"
+          ]
+        },
+        {
+          "step": 929,
+          "turn": 4,
+          "hp": 49,
+          "incoming": 8,
+          "actions": [
+            "PLAY[4] Strike_G+ -> [0] SpireShield",
+            "PLAY[3] Deflect+",
+            "PLAY[2] Deadly Poison+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 932,
+          "turn": 5,
+          "hp": 49,
+          "incoming": 72,
+          "actions": [
+            "PLAY[1] Cloak And Dagger+",
+            "PLAY[1] Leg Sweep+ -> [0] SpireShield",
+            "PLAY[1] Dagger Spray",
+            "PLAY[1] Neutralize+ -> [0] SpireShield",
+            "PLAY[0] After Image",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 939,
+          "turn": 6,
+          "hp": 49,
+          "incoming": 24,
+          "actions": [
+            "PLAY[1] Defend_G+",
+            "PLAY[3] Deflect+",
+            "END_TURN"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 5811,
+      "game_seed": "9540975434936023317",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 908,
+        "hp": 76,
+        "max_hp": 80,
+        "potions": [],
+        "relics": [
+          "Bronze Scales",
+          "Girya",
+          "Incense Burner",
+          "MutagenicStrength",
+          "Ninja Scroll",
+          "Pantograph",
+          "Paper Crane",
+          "Red Mask",
+          "Ring of the Snake",
+          "Singing Bowl",
+          "SlaversCollar",
+          "Sozu",
+          "Strawberry",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "After Image": 1,
+          "AscendersBane": 1,
+          "Blur+": 2,
+          "Catalyst+": 2,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 1,
+          "Dagger Spray": 1,
+          "Dagger Throw": 1,
+          "Deadly Poison+": 2,
+          "Defend_G+": 5,
+          "Deflect+": 2,
+          "Escape Plan": 1,
+          "Leg Sweep+": 2,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "Strike_G+": 2,
+          "Survivor": 1
+        }
+      },
+      "heart": {
+        "step": 945,
+        "hp": 82,
+        "max_hp": 82,
+        "potions": [],
+        "relics": [
+          "Bronze Scales",
+          "Girya",
+          "Happy Flower",
+          "Incense Burner",
+          "MutagenicStrength",
+          "Ninja Scroll",
+          "Pantograph",
+          "Paper Crane",
+          "Red Mask",
+          "Ring of the Snake",
+          "Singing Bowl",
+          "SlaversCollar",
+          "Sozu",
+          "Strawberry",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "After Image": 1,
+          "AscendersBane": 1,
+          "Blur+": 2,
+          "Catalyst+": 2,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 1,
+          "Dagger Spray": 1,
+          "Dagger Throw": 1,
+          "Deadly Poison+": 2,
+          "Defend_G+": 5,
+          "Deflect+": 2,
+          "Escape Plan": 1,
+          "Leg Sweep+": 2,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "Strike_G+": 2,
+          "Survivor": 1
+        }
+      },
+      "hp_left": 50,
+      "turns": [
+        {
+          "step": 908,
+          "turn": 1,
+          "hp": 76,
+          "incoming": 12,
+          "actions": [
+            "PLAY[3] Blur+",
+            "PLAY[3] Adrenaline+",
+            "PLAY[5] Noxious Fumes+",
+            "PLAY[8] Noxious Fumes+",
+            "PLAY[5] Escape Plan",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[3] Dagger Throw -> [1] SpireSpear",
+            "SELECT_CARD[1] Catalyst+",
+            "PLAY[3] Deflect+",
+            "PLAY[0] Defend_G+",
+            "PLAY[0] Defend_G+",
+            "PLAY[0] Survivor"
+          ]
+        },
+        {
+          "step": 922,
+          "turn": 2,
+          "hp": 76,
+          "incoming": 61,
+          "actions": [
+            "PLAY[3] Defend_G+",
+            "PLAY[3] Defend_G+",
+            "PLAY[2] Deadly Poison+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 925,
+          "turn": 3,
+          "hp": 57,
+          "incoming": 3,
+          "actions": [
+            "PLAY[3] Crippling Poison+",
+            "PLAY[2] Catalyst+ -> [1] SpireSpear",
+            "PLAY[1] Blur+",
+            "PLAY[1] Strike_G+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 929,
+          "turn": 4,
+          "hp": 57,
+          "incoming": 8,
+          "actions": [
+            "PLAY[3] Deflect+",
+            "PLAY[2] Deadly Poison+ -> [0] SpireShield",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 932,
+          "turn": 5,
+          "hp": 57,
+          "incoming": 0,
+          "actions": [
+            "PLAY[4] Neutralize+ -> [0] SpireShield",
+            "PLAY[0] After Image",
+            "PLAY[1] Leg Sweep+ -> [0] SpireShield",
+            "PLAY[0] Cloak And Dagger+",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 937,
+          "turn": 6,
+          "hp": 57,
+          "incoming": 22,
+          "actions": [
+            "PLAY[1] Defend_G+",
+            "PLAY[2] Leg Sweep+ -> [0] SpireShield",
+            "END_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "evaluation",
+    "seed": 918460,
+    "index": 9894,
+    "control": {
+      "variant": "control",
+      "index": 9894,
+      "game_seed": "10757006862005354012",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 834,
+        "hp": 86,
+        "max_hp": 86,
+        "potions": [
+          "Block Potion"
+        ],
+        "relics": [
+          "Blood Vial",
+          "Calipers",
+          "Du-Vu Doll",
+          "FaceOfCleric",
+          "Frozen Egg 2",
+          "Kunai",
+          "Mummified Hand",
+          "MutagenicStrength",
+          "NeowsBlessing",
+          "Pandora's Box",
+          "Peace Pipe",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Sundial",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "Adrenaline": 1,
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Bouncing Flask+": 2,
+          "Caltrops": 1,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 2,
+          "Dark Shackles+": 1,
+          "Deadly Poison+": 1,
+          "Deflect+": 2,
+          "Dodge and Roll+": 1,
+          "Expertise": 1,
+          "Footwork+": 1,
+          "Malaise": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "Poisoned Stab": 1,
+          "Slice": 1,
+          "Survivor": 1,
+          "Venomology": 1,
+          "Wraith Form v2+": 2
+        }
+      },
+      "heart": {
+        "step": 877,
+        "hp": 74,
+        "max_hp": 87,
+        "potions": [
+          "Weak Potion"
+        ],
+        "relics": [
+          "Blood Vial",
+          "Blue Candle",
+          "Calipers",
+          "Du-Vu Doll",
+          "FaceOfCleric",
+          "Frozen Egg 2",
+          "Kunai",
+          "Mummified Hand",
+          "MutagenicStrength",
+          "NeowsBlessing",
+          "Pandora's Box",
+          "Peace Pipe",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Sundial",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "Adrenaline": 1,
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Bouncing Flask+": 2,
+          "Caltrops": 1,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 2,
+          "Dark Shackles+": 1,
+          "Deadly Poison+": 1,
+          "Deflect+": 2,
+          "Dodge and Roll+": 1,
+          "Escape Plan+": 1,
+          "Expertise": 1,
+          "Footwork+": 1,
+          "Malaise": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "Poisoned Stab": 1,
+          "Slice": 1,
+          "Survivor": 1,
+          "Venomology": 1,
+          "Wraith Form v2+": 2
+        }
+      },
+      "hp_left": 17,
+      "turns": [
+        {
+          "step": 834,
+          "turn": 1,
+          "hp": 86,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] After Image+",
+            "PLAY[1] Footwork+",
+            "PLAY[0] Bouncing Flask+",
+            "PLAY[2] Adrenaline",
+            "PLAY[3] Noxious Fumes+",
+            "PLAY[3] Dark Shackles+ -> [1] SpireSpear",
+            "PLAY[1] Deflect+",
+            "PLAY[0] Malaise -> [1] SpireSpear",
+            "PLAY[0] Survivor",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 844,
+          "turn": 2,
+          "hp": 86,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[2] Deadly Poison+ -> [1] SpireSpear",
+            "PLAY[2] Caltrops",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "USE_POTION[0] Block Potion"
+          ]
+        },
+        {
+          "step": 850,
+          "turn": 3,
+          "hp": 72,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Wraith Form v2+",
+            "PLAY[2] Wraith Form v2+",
+            "PLAY[0] Slice -> [1] SpireSpear",
+            "PLAY[0] Venomology",
+            "USE_POTION[0] Swift Potion",
+            "PLAY[2] Poisoned Stab -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 856,
+          "turn": 4,
+          "hp": 72,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Crippling Poison+",
+            "PLAY[3] Neutralize+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 858,
+          "turn": 5,
+          "hp": 71,
+          "incoming": null,
+          "actions": [
+            "PLAY[3] Neutralize+ -> [0] SpireShield",
+            "PLAY[2] Crippling Poison+",
+            "PLAY[1] Noxious Fumes+",
+            "PLAY[1] Poisoned Stab -> [0] SpireShield",
+            "PLAY[0] Deflect+"
+          ]
+        },
+        {
+          "step": 863,
+          "turn": 6,
+          "hp": 71,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Dodge and Roll+",
+            "PLAY[0] Deadly Poison+ -> [0] SpireShield",
+            "PLAY[1] Slice -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 867,
+          "turn": 7,
+          "hp": 71,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Survivor",
+            "SELECT_CARD[0] Burn",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "END_TURN"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 9894,
+      "game_seed": "10757006862005354012",
+      "floor": 56,
+      "outcome": "DEATH",
+      "shield_spear": {
+        "step": 834,
+        "hp": 86,
+        "max_hp": 86,
+        "potions": [
+          "Block Potion"
+        ],
+        "relics": [
+          "Blood Vial",
+          "Calipers",
+          "Du-Vu Doll",
+          "FaceOfCleric",
+          "Frozen Egg 2",
+          "Kunai",
+          "Mummified Hand",
+          "MutagenicStrength",
+          "NeowsBlessing",
+          "Pandora's Box",
+          "Peace Pipe",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Sundial",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "Adrenaline": 1,
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Bouncing Flask+": 2,
+          "Caltrops": 1,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 2,
+          "Dark Shackles+": 1,
+          "Deadly Poison+": 1,
+          "Deflect+": 2,
+          "Dodge and Roll+": 1,
+          "Expertise": 1,
+          "Footwork+": 1,
+          "Malaise": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "Poisoned Stab": 1,
+          "Slice": 1,
+          "Survivor": 1,
+          "Venomology": 1,
+          "Wraith Form v2+": 2
+        }
+      },
+      "heart": {
+        "step": 875,
+        "hp": 72,
+        "max_hp": 87,
+        "potions": [
+          "Swift Potion",
+          "Weak Potion"
+        ],
+        "relics": [
+          "Blood Vial",
+          "Blue Candle",
+          "Calipers",
+          "Du-Vu Doll",
+          "FaceOfCleric",
+          "Frozen Egg 2",
+          "Kunai",
+          "Mummified Hand",
+          "MutagenicStrength",
+          "NeowsBlessing",
+          "Pandora's Box",
+          "Peace Pipe",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Sundial",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "Adrenaline": 1,
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Bouncing Flask+": 2,
+          "Caltrops": 1,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 2,
+          "Dark Shackles+": 1,
+          "Deadly Poison+": 1,
+          "Deflect+": 2,
+          "Dodge and Roll+": 1,
+          "Escape Plan+": 1,
+          "Expertise": 1,
+          "Footwork+": 1,
+          "Malaise": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "Poisoned Stab": 1,
+          "Slice": 1,
+          "Survivor": 1,
+          "Venomology": 1,
+          "Wraith Form v2+": 2
+        }
+      },
+      "hp_left": 0,
+      "turns": [
+        {
+          "step": 834,
+          "turn": 1,
+          "hp": 86,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] After Image+",
+            "PLAY[1] Footwork+",
+            "PLAY[2] Deflect+",
+            "PLAY[2] Adrenaline",
+            "PLAY[0] Bouncing Flask+",
+            "PLAY[2] Noxious Fumes+",
+            "PLAY[0] Malaise -> [1] SpireSpear",
+            "PLAY[1] Dark Shackles+ -> [0] SpireShield",
+            "PLAY[0] Survivor",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 844,
+          "turn": 2,
+          "hp": 86,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Caltrops",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[3] Shiv -> [1] SpireSpear",
+            "USE_POTION[0] Block Potion",
+            "PLAY[3] Shiv -> [1] SpireSpear",
+            "PLAY[2] Deadly Poison+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 850,
+          "turn": 3,
+          "hp": 69,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Wraith Form v2+",
+            "PLAY[1] Venomology",
+            "PLAY[2] Dodge and Roll+",
+            "PLAY[0] Slice -> [0] SpireShield",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 855,
+          "turn": 4,
+          "hp": 69,
+          "incoming": null,
+          "actions": [
+            "PLAY[3] Poisoned Stab -> [1] SpireSpear",
+            "PLAY[3] Expertise",
+            "PLAY[5] Crippling Poison+",
+            "PLAY[4] Neutralize+ -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 860,
+          "turn": 5,
+          "hp": 69,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Crippling Poison+",
+            "PLAY[1] Noxious Fumes+",
+            "PLAY[2] Deadly Poison+ -> [0] SpireShield",
+            "PLAY[0] Deflect+",
+            "PLAY[0] Survivor",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 866,
+          "turn": 6,
+          "hp": 69,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Wraith Form v2+",
+            "PLAY[0] Dodge and Roll+",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 869,
+          "turn": 7,
+          "hp": 69,
+          "incoming": null,
+          "actions": [
+            "END_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "evaluation",
+    "seed": 918460,
+    "index": 19627,
+    "control": {
+      "variant": "control",
+      "index": 19627,
+      "game_seed": "13063077113432938593",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 625,
+        "hp": 72,
+        "max_hp": 72,
+        "potions": [],
+        "relics": [
+          "Art of War",
+          "ClockworkSouvenir",
+          "Darkstone Periapt",
+          "Dream Catcher",
+          "Du-Vu Doll",
+          "Eternal Feather",
+          "InkBottle",
+          "Letter Opener",
+          "NeowsBlessing",
+          "Ornamental Fan",
+          "Pandora's Box",
+          "Question Card",
+          "Ring of the Snake",
+          "SlaversCollar",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 2,
+          "Blur+": 2,
+          "Caltrops+": 1,
+          "Catalyst+": 3,
+          "Cloak And Dagger+": 2,
+          "Dagger Spray": 1,
+          "Deadly Poison+": 4,
+          "Deflect+": 1,
+          "Dodge and Roll+": 2,
+          "Doppelganger+": 1,
+          "Leg Sweep+": 2,
+          "Noxious Fumes+": 2,
+          "Outmaneuver+": 1,
+          "Predator": 1,
+          "Survivor": 1,
+          "Underhanded Strike": 1,
+          "Wraith Form v2+": 2,
+          "Writhe": 1
+        }
+      },
+      "heart": {
+        "step": 663,
+        "hp": 58,
+        "max_hp": 72,
+        "potions": [
+          "ColorlessPotion"
+        ],
+        "relics": [
+          "Art of War",
+          "ClockworkSouvenir",
+          "Darkstone Periapt",
+          "Dream Catcher",
+          "Du-Vu Doll",
+          "Eternal Feather",
+          "InkBottle",
+          "Letter Opener",
+          "NeowsBlessing",
+          "Nunchaku",
+          "Ornamental Fan",
+          "Pandora's Box",
+          "Question Card",
+          "Ring of the Snake",
+          "SlaversCollar",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 2,
+          "Blur+": 2,
+          "Caltrops+": 1,
+          "Catalyst+": 3,
+          "Cloak And Dagger+": 2,
+          "Dagger Spray": 1,
+          "Deadly Poison+": 4,
+          "Deflect+": 1,
+          "Dodge and Roll+": 2,
+          "Doppelganger+": 1,
+          "Leg Sweep+": 2,
+          "Noxious Fumes+": 2,
+          "Outmaneuver+": 1,
+          "Predator": 1,
+          "Survivor": 1,
+          "Underhanded Strike": 1,
+          "Wraith Form v2+": 2,
+          "Writhe": 1
+        }
+      },
+      "hp_left": 25,
+      "turns": [
+        {
+          "step": 625,
+          "turn": 1,
+          "hp": 72,
+          "incoming": 33,
+          "actions": [
+            "PLAY[1] After Image+",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[2] Doppelganger+",
+            "PLAY[4] Deflect+",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[4] Shiv -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 631,
+          "turn": 2,
+          "hp": 58,
+          "incoming": 60,
+          "actions": [
+            "PLAY[7] Wraith Form v2+",
+            "PLAY[5] Noxious Fumes+",
+            "PLAY[2] Caltrops+",
+            "PLAY[3] Cloak And Dagger+",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[4] Shiv -> [1] SpireSpear",
+            "PLAY[4] Blur+"
+          ]
+        },
+        {
+          "step": 638,
+          "turn": 3,
+          "hp": 58,
+          "incoming": 3,
+          "actions": [
+            "PLAY[2] Backflip+",
+            "PLAY[3] Backflip+",
+            "PLAY[6] Deadly Poison+ -> [1] SpireSpear",
+            "PLAY[4] Outmaneuver+"
+          ]
+        },
+        {
+          "step": 642,
+          "turn": 4,
+          "hp": 58,
+          "incoming": 0,
+          "actions": [
+            "PLAY[4] Predator -> [1] SpireSpear",
+            "PLAY[2] Dodge and Roll+",
+            "PLAY[2] Noxious Fumes+"
+          ]
+        },
+        {
+          "step": 645,
+          "turn": 5,
+          "hp": 58,
+          "incoming": 72,
+          "actions": [
+            "PLAY[3] Wraith Form v2+",
+            "PLAY[1] Deadly Poison+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 647,
+          "turn": 6,
+          "hp": 58,
+          "incoming": 3,
+          "actions": [
+            "PLAY[2] Outmaneuver+",
+            "PLAY[3] Cloak And Dagger+",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[1] Deflect+"
+          ]
+        },
+        {
+          "step": 652,
+          "turn": 7,
+          "hp": 58,
+          "incoming": 0,
+          "actions": [
+            "PLAY[2] Predator -> [1] SpireSpear",
+            "PLAY[3] Catalyst+ -> [0] SpireShield",
+            "PLAY[2] Survivor",
+            "SELECT_CARD[0] Burn"
+          ]
+        },
+        {
+          "step": 656,
+          "turn": 8,
+          "hp": 58,
+          "incoming": 56,
+          "actions": [
+            "PLAY[3] Deadly Poison+ -> [0] SpireSpear",
+            "PLAY[4] Deadly Poison+ -> [0] SpireSpear",
+            "PLAY[2] Catalyst+ -> [0] SpireSpear",
+            "PLAY[4] Catalyst+ -> [0] SpireSpear"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 19627,
+      "game_seed": "13063077113432938593",
+      "floor": 56,
+      "outcome": "DEATH",
+      "shield_spear": {
+        "step": 625,
+        "hp": 72,
+        "max_hp": 72,
+        "potions": [],
+        "relics": [
+          "Art of War",
+          "ClockworkSouvenir",
+          "Darkstone Periapt",
+          "Dream Catcher",
+          "Du-Vu Doll",
+          "Eternal Feather",
+          "InkBottle",
+          "Letter Opener",
+          "NeowsBlessing",
+          "Ornamental Fan",
+          "Pandora's Box",
+          "Question Card",
+          "Ring of the Snake",
+          "SlaversCollar",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 2,
+          "Blur+": 2,
+          "Caltrops+": 1,
+          "Catalyst+": 3,
+          "Cloak And Dagger+": 2,
+          "Dagger Spray": 1,
+          "Deadly Poison+": 4,
+          "Deflect+": 1,
+          "Dodge and Roll+": 2,
+          "Doppelganger+": 1,
+          "Leg Sweep+": 2,
+          "Noxious Fumes+": 2,
+          "Outmaneuver+": 1,
+          "Predator": 1,
+          "Survivor": 1,
+          "Underhanded Strike": 1,
+          "Wraith Form v2+": 2,
+          "Writhe": 1
+        }
+      },
+      "heart": {
+        "step": 664,
+        "hp": 58,
+        "max_hp": 72,
+        "potions": [
+          "ColorlessPotion"
+        ],
+        "relics": [
+          "Art of War",
+          "ClockworkSouvenir",
+          "Darkstone Periapt",
+          "Dream Catcher",
+          "Du-Vu Doll",
+          "Eternal Feather",
+          "InkBottle",
+          "Letter Opener",
+          "NeowsBlessing",
+          "Nunchaku",
+          "Ornamental Fan",
+          "Pandora's Box",
+          "Question Card",
+          "Ring of the Snake",
+          "SlaversCollar",
+          "Toxic Egg 2"
+        ],
+        "cards": {
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 2,
+          "Blur+": 2,
+          "Caltrops+": 1,
+          "Catalyst+": 3,
+          "Cloak And Dagger+": 2,
+          "Dagger Spray": 1,
+          "Deadly Poison+": 4,
+          "Deflect+": 1,
+          "Dodge and Roll+": 2,
+          "Doppelganger+": 1,
+          "Leg Sweep+": 2,
+          "Noxious Fumes+": 2,
+          "Outmaneuver+": 1,
+          "Predator": 1,
+          "Survivor": 1,
+          "Underhanded Strike": 1,
+          "Wraith Form v2+": 2,
+          "Writhe": 1
+        }
+      },
+      "hp_left": 0,
+      "turns": [
+        {
+          "step": 625,
+          "turn": 1,
+          "hp": 72,
+          "incoming": 33,
+          "actions": [
+            "PLAY[1] After Image+",
+            "PLAY[6] Deflect+",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[5] Shiv -> [0] SpireShield",
+            "PLAY[5] Shiv -> [0] SpireShield",
+            "PLAY[2] Doppelganger+"
+          ]
+        },
+        {
+          "step": 631,
+          "turn": 2,
+          "hp": 58,
+          "incoming": 60,
+          "actions": [
+            "PLAY[7] Wraith Form v2+",
+            "PLAY[2] Caltrops+",
+            "PLAY[4] Noxious Fumes+",
+            "PLAY[3] Cloak And Dagger+",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[2] Deadly Poison+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 638,
+          "turn": 3,
+          "hp": 58,
+          "incoming": 3,
+          "actions": [
+            "PLAY[2] Backflip+",
+            "PLAY[3] Backflip+",
+            "PLAY[6] Deadly Poison+ -> [0] SpireShield",
+            "PLAY[0] Catalyst+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 642,
+          "turn": 4,
+          "hp": 58,
+          "incoming": 0,
+          "actions": [
+            "PLAY[3] Noxious Fumes+",
+            "PLAY[2] Dodge and Roll+",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 645,
+          "turn": 5,
+          "hp": 58,
+          "incoming": 88,
+          "actions": [
+            "PLAY[0] Leg Sweep+ -> [1] SpireSpear",
+            "PLAY[2] Wraith Form v2+"
+          ]
+        },
+        {
+          "step": 647,
+          "turn": 6,
+          "hp": 58,
+          "incoming": 3,
+          "actions": [
+            "PLAY[4] Catalyst+ -> [1] SpireSpear",
+            "PLAY[1] Backflip+",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[0] Leg Sweep+ -> [0] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 654,
+          "turn": 7,
+          "hp": 58,
+          "incoming": 0,
+          "actions": [
+            "PLAY[3] Survivor",
+            "SELECT_CARD[0] Burn",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 657,
+          "turn": 8,
+          "hp": 58,
+          "incoming": 40,
+          "actions": [
+            "PLAY[3] Deadly Poison+ -> [0] SpireSpear",
+            "PLAY[3] Deadly Poison+ -> [0] SpireSpear",
+            "PLAY[2] Outmaneuver+",
+            "PLAY[2] Underhanded Strike -> [0] SpireSpear"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "evaluation",
+    "seed": 918460,
+    "index": 21517,
+    "control": {
+      "variant": "control",
+      "index": 21517,
+      "game_seed": "14727711301622689045",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 911,
+        "hp": 49,
+        "max_hp": 71,
+        "potions": [
+          "Energy Potion"
+        ],
+        "relics": [
+          "Akabeko",
+          "Bag of Marbles",
+          "Coffee Dripper",
+          "Eternal Feather",
+          "Frozen Egg 2",
+          "Happy Flower",
+          "Juzu Bracelet",
+          "Lantern",
+          "Mark of the Bloom",
+          "Mercury Hourglass",
+          "MutagenicStrength",
+          "Ninja Scroll",
+          "Pandora's Box",
+          "Red Mask",
+          "Ring of the Snake",
+          "Snake Skull",
+          "Sundial",
+          "Thread and Needle",
+          "Tiny Chest"
+        ],
+        "cards": {
+          "A Thousand Cuts+": 1,
+          "After Image+": 3,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Bane+": 1,
+          "Blade Dance+": 1,
+          "Bullet Time+": 1,
+          "Calculated Gamble+": 1,
+          "Caltrops+": 1,
+          "Catalyst+": 1,
+          "Corpse Explosion+": 1,
+          "Deflect+": 1,
+          "Dodge and Roll+": 1,
+          "Envenom+": 1,
+          "Escape Plan+": 1,
+          "Footwork+": 2,
+          "Malaise+": 2,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Poisoned Stab+": 1,
+          "Survivor+": 1,
+          "Underhanded Strike+": 1,
+          "Unload+": 1,
+          "Wraith Form v2+": 2,
+          "Writhe": 1
+        }
+      },
+      "heart": {
+        "step": 946,
+        "hp": 49,
+        "max_hp": 71,
+        "potions": [],
+        "relics": [
+          "Akabeko",
+          "Bag of Marbles",
+          "Coffee Dripper",
+          "Eternal Feather",
+          "Frozen Egg 2",
+          "Happy Flower",
+          "Juzu Bracelet",
+          "Lantern",
+          "Mark of the Bloom",
+          "Mercury Hourglass",
+          "MutagenicStrength",
+          "Ninja Scroll",
+          "Pandora's Box",
+          "Red Mask",
+          "Ring of the Snake",
+          "Snake Skull",
+          "Sundial",
+          "Thread and Needle",
+          "Tiny Chest",
+          "War Paint"
+        ],
+        "cards": {
+          "A Thousand Cuts+": 1,
+          "After Image+": 3,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Bane+": 1,
+          "Blade Dance+": 1,
+          "Bullet Time+": 1,
+          "Calculated Gamble+": 1,
+          "Caltrops+": 1,
+          "Catalyst+": 1,
+          "Corpse Explosion+": 1,
+          "Dash+": 1,
+          "Deflect+": 1,
+          "Dodge and Roll+": 1,
+          "Envenom+": 1,
+          "Escape Plan+": 1,
+          "Footwork+": 2,
+          "Malaise+": 2,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Poisoned Stab+": 1,
+          "Survivor+": 1,
+          "Underhanded Strike+": 1,
+          "Unload+": 1,
+          "Wraith Form v2+": 2,
+          "Writhe": 1
+        }
+      },
+      "hp_left": 8,
+      "turns": [
+        {
+          "step": 911,
+          "turn": 1,
+          "hp": 49,
+          "incoming": 33,
+          "actions": [
+            "PLAY[3] After Image+",
+            "PLAY[4] After Image+",
+            "USE_POTION[0] Energy Potion",
+            "PLAY[4] After Image+",
+            "PLAY[6] Backflip+",
+            "PLAY[7] Corpse Explosion+ -> [1] SpireSpear",
+            "PLAY[6] Catalyst+ -> [1] SpireSpear",
+            "PLAY[5] Neutralize+ -> [0] SpireShield",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 922,
+          "turn": 2,
+          "hp": 49,
+          "incoming": 40,
+          "actions": [
+            "PLAY[2] Wraith Form v2+",
+            "PLAY[2] Escape Plan+",
+            "PLAY[3] A Thousand Cuts+"
+          ]
+        },
+        {
+          "step": 925,
+          "turn": 3,
+          "hp": 49,
+          "incoming": 3,
+          "actions": [
+            "PLAY[0] Dodge and Roll+",
+            "PLAY[1] Poisoned Stab+ -> [1] SpireSpear",
+            "PLAY[1] Underhanded Strike+ -> [1] SpireSpear",
+            "PLAY[0] Malaise+ -> [1] SpireSpear",
+            "PLAY[0] Malaise+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 930,
+          "turn": 4,
+          "hp": 49,
+          "incoming": 0,
+          "actions": [
+            "PLAY[3] Footwork+",
+            "PLAY[2] Calculated Gamble+",
+            "PLAY[0] Wraith Form v2+"
+          ]
+        },
+        {
+          "step": 933,
+          "turn": 5,
+          "hp": 49,
+          "incoming": 5,
+          "actions": [
+            "PLAY[2] Blade Dance+",
+            "PLAY[3] Noxious Fumes+",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[0] Deflect+",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[1] Survivor+"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 21517,
+      "game_seed": "14727711301622689045",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 911,
+        "hp": 49,
+        "max_hp": 71,
+        "potions": [
+          "Energy Potion"
+        ],
+        "relics": [
+          "Akabeko",
+          "Bag of Marbles",
+          "Coffee Dripper",
+          "Eternal Feather",
+          "Frozen Egg 2",
+          "Happy Flower",
+          "Juzu Bracelet",
+          "Lantern",
+          "Mark of the Bloom",
+          "Mercury Hourglass",
+          "MutagenicStrength",
+          "Ninja Scroll",
+          "Pandora's Box",
+          "Red Mask",
+          "Ring of the Snake",
+          "Snake Skull",
+          "Sundial",
+          "Thread and Needle",
+          "Tiny Chest"
+        ],
+        "cards": {
+          "A Thousand Cuts+": 1,
+          "After Image+": 3,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Bane+": 1,
+          "Blade Dance+": 1,
+          "Bullet Time+": 1,
+          "Calculated Gamble+": 1,
+          "Caltrops+": 1,
+          "Catalyst+": 1,
+          "Corpse Explosion+": 1,
+          "Deflect+": 1,
+          "Dodge and Roll+": 1,
+          "Envenom+": 1,
+          "Escape Plan+": 1,
+          "Footwork+": 2,
+          "Malaise+": 2,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Poisoned Stab+": 1,
+          "Survivor+": 1,
+          "Underhanded Strike+": 1,
+          "Unload+": 1,
+          "Wraith Form v2+": 2,
+          "Writhe": 1
+        }
+      },
+      "heart": {
+        "step": 961,
+        "hp": 49,
+        "max_hp": 71,
+        "potions": [],
+        "relics": [
+          "Akabeko",
+          "Bag of Marbles",
+          "Coffee Dripper",
+          "Eternal Feather",
+          "Frozen Egg 2",
+          "Happy Flower",
+          "Juzu Bracelet",
+          "Lantern",
+          "Mark of the Bloom",
+          "Mercury Hourglass",
+          "MutagenicStrength",
+          "Ninja Scroll",
+          "Pandora's Box",
+          "Red Mask",
+          "Ring of the Snake",
+          "Snake Skull",
+          "Sundial",
+          "Thread and Needle",
+          "Tiny Chest",
+          "War Paint"
+        ],
+        "cards": {
+          "A Thousand Cuts+": 1,
+          "After Image+": 3,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Bane+": 1,
+          "Blade Dance+": 1,
+          "Bullet Time+": 1,
+          "Calculated Gamble+": 1,
+          "Caltrops+": 1,
+          "Catalyst+": 1,
+          "Corpse Explosion+": 1,
+          "Dash+": 1,
+          "Deflect+": 1,
+          "Dodge and Roll+": 1,
+          "Envenom+": 1,
+          "Escape Plan+": 1,
+          "Footwork+": 2,
+          "Malaise+": 2,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Poisoned Stab+": 1,
+          "Survivor+": 1,
+          "Underhanded Strike+": 1,
+          "Unload+": 1,
+          "Wraith Form v2+": 2,
+          "Writhe": 1
+        }
+      },
+      "hp_left": 8,
+      "turns": [
+        {
+          "step": 911,
+          "turn": 1,
+          "hp": 49,
+          "incoming": 33,
+          "actions": [
+            "PLAY[3] After Image+",
+            "PLAY[4] After Image+",
+            "PLAY[6] Neutralize+ -> [0] SpireShield",
+            "PLAY[6] Backflip+",
+            "PLAY[4] After Image+",
+            "PLAY[4] Caltrops+",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 921,
+          "turn": 2,
+          "hp": 49,
+          "incoming": 40,
+          "actions": [
+            "PLAY[2] Wraith Form v2+",
+            "PLAY[2] Escape Plan+",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 924,
+          "turn": 3,
+          "hp": 49,
+          "incoming": 3,
+          "actions": [
+            "PLAY[1] Malaise+ -> [0] SpireShield",
+            "PLAY[3] Malaise+ -> [0] SpireShield",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 927,
+          "turn": 4,
+          "hp": 49,
+          "incoming": 0,
+          "actions": [
+            "PLAY[3] Footwork+",
+            "PLAY[2] Calculated Gamble+",
+            "PLAY[0] Wraith Form v2+",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 931,
+          "turn": 5,
+          "hp": 49,
+          "incoming": 5,
+          "actions": [
+            "PLAY[4] Noxious Fumes+",
+            "PLAY[2] Blade Dance+",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 935,
+          "turn": 6,
+          "hp": 49,
+          "incoming": 3,
+          "actions": [
+            "PLAY[2] Blade Dance+",
+            "PLAY[2] Backflip+",
+            "PLAY[8] Neutralize+ -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[2] Dodge and Roll+",
+            "PLAY[0] Unload+ -> [0] SpireShield",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 945,
+          "turn": 7,
+          "hp": 49,
+          "incoming": 1,
+          "actions": [
+            "PLAY[2] Catalyst+ -> [0] SpireShield",
+            "PLAY[3] Calculated Gamble+",
+            "PLAY[0] Escape Plan+",
+            "PLAY[1] Shiv -> [1] SpireSpear",
+            "PLAY[1] Shiv -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 951,
+          "turn": 8,
+          "hp": 49,
+          "incoming": 56,
+          "actions": [
+            "PLAY[2] Envenom+",
+            "PLAY[2] Poisoned Stab+ -> [1] SpireSpear",
+            "PLAY[0] Underhanded Strike+ -> [1] SpireSpear",
+            "USE_POTION[0] Energy Potion",
+            "PLAY[0] Corpse Explosion+ -> [0] SpireShield"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "validation",
+    "seed": 918477,
+    "index": 1665,
+    "control": {
+      "variant": "control",
+      "index": 1665,
+      "game_seed": "12098524496635243882",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 889,
+        "hp": 46,
+        "max_hp": 83,
+        "potions": [],
+        "relics": [
+          "CeramicFish",
+          "Ectoplasm",
+          "FaceOfCleric",
+          "InkBottle",
+          "Juzu Bracelet",
+          "Mark of the Bloom",
+          "Mummified Hand",
+          "Pandora's Box",
+          "Paper Crane",
+          "Potion Belt",
+          "Ring of the Snake",
+          "Torii",
+          "Tough Bandages",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "A Thousand Cuts+": 1,
+          "Adrenaline+": 1,
+          "After Image+": 2,
+          "All Out Attack+": 1,
+          "AscendersBane": 1,
+          "Bouncing Flask+": 1,
+          "Cloak And Dagger+": 2,
+          "Concentrate+": 1,
+          "Crippling Poison+": 1,
+          "Dash+": 1,
+          "Deadly Poison+": 1,
+          "Deflect+": 2,
+          "Expertise+": 1,
+          "Footwork+": 1,
+          "Leg Sweep+": 1,
+          "Malaise+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Predator+": 1,
+          "Survivor+": 1,
+          "Tools of the Trade+": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "heart": {
+        "step": 950,
+        "hp": 34,
+        "max_hp": 84,
+        "potions": [
+          "Fire Potion"
+        ],
+        "relics": [
+          "CeramicFish",
+          "Ectoplasm",
+          "FaceOfCleric",
+          "Ice Cream",
+          "InkBottle",
+          "Juzu Bracelet",
+          "Mark of the Bloom",
+          "Mummified Hand",
+          "Pandora's Box",
+          "Paper Crane",
+          "Potion Belt",
+          "Ring of the Snake",
+          "Torii",
+          "Tough Bandages",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "A Thousand Cuts": 1,
+          "A Thousand Cuts+": 1,
+          "Adrenaline+": 1,
+          "After Image+": 2,
+          "All Out Attack+": 1,
+          "AscendersBane": 1,
+          "Bouncing Flask+": 1,
+          "Cloak And Dagger+": 2,
+          "Concentrate+": 1,
+          "Crippling Poison+": 1,
+          "Dash+": 1,
+          "Deadly Poison+": 1,
+          "Deflect+": 2,
+          "Expertise+": 1,
+          "Footwork+": 1,
+          "Leg Sweep+": 1,
+          "Malaise+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Predator+": 1,
+          "Survivor+": 1,
+          "Tools of the Trade+": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "hp_left": 15,
+      "turns": [
+        {
+          "step": 889,
+          "turn": 1,
+          "hp": 46,
+          "incoming": 33,
+          "actions": [
+            "PLAY[0] After Image+",
+            "PLAY[0] After Image+",
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[3] Deflect+",
+            "PLAY[3] Tools of the Trade+",
+            "PLAY[2] Deadly Poison+ -> [1] SpireSpear",
+            "PLAY[0] All Out Attack+"
+          ]
+        },
+        {
+          "step": 896,
+          "turn": 2,
+          "hp": 34,
+          "incoming": 40,
+          "actions": [
+            "SELECT_CARD[0] Burn",
+            "PLAY[2] Wraith Form v2+",
+            "PLAY[1] A Thousand Cuts+",
+            "PLAY[1] Leg Sweep+ -> [1] SpireSpear",
+            "PLAY[1] Malaise+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 901,
+          "turn": 3,
+          "hp": 34,
+          "incoming": 3,
+          "actions": [
+            "SELECT_CARD[5] Expertise+",
+            "PLAY[2] Noxious Fumes+",
+            "PLAY[1] Crippling Poison+",
+            "PLAY[0] Adrenaline+",
+            "PLAY[4] Neutralize+ -> [0] SpireShield",
+            "PLAY[1] Dash+ -> [1] SpireSpear",
+            "PLAY[1] Deflect+",
+            "PLAY[0] Concentrate+"
+          ]
+        },
+        {
+          "step": 909,
+          "turn": 4,
+          "hp": 34,
+          "incoming": 1,
+          "actions": [
+            "SELECT_CARD[0] Burn",
+            "PLAY[2] Footwork+",
+            "PLAY[3] Survivor+",
+            "SELECT_CARD[0] Burn",
+            "PLAY[0] Cloak And Dagger+",
+            "PLAY[1] Shiv -> [1] SpireSpear",
+            "PLAY[1] Shiv -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 917,
+          "turn": 5,
+          "hp": 34,
+          "incoming": 24,
+          "actions": [
+            "SELECT_CARD[1] Burn",
+            "PLAY[0] Cloak And Dagger+",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[0] Deflect+",
+            "PLAY[1] Survivor+",
+            "SELECT_CARD[0] Burn",
+            "PLAY[1] Shiv -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 924,
+          "turn": 6,
+          "hp": 34,
+          "incoming": 24,
+          "actions": [
+            "SELECT_CARD[0] Burn",
+            "PLAY[3] Leg Sweep+ -> [0] SpireShield",
+            "PLAY[2] Neutralize+ -> [0] SpireShield",
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[1] Deflect+",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 930,
+          "turn": 7,
+          "hp": 34,
+          "incoming": 24,
+          "actions": [
+            "SELECT_CARD[5] Burn",
+            "PLAY[1] Dash+ -> [1] SpireSpear",
+            "PLAY[3] Cloak And Dagger+",
+            "PLAY[2] All Out Attack+",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 936,
+          "turn": 8,
+          "hp": 34,
+          "incoming": 0,
+          "actions": [
+            "SELECT_CARD[3] Deflect+",
+            "PLAY[0] Expertise+",
+            "PLAY[5] Deflect+",
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[3] Neutralize+ -> [0] SpireShield",
+            "END_TURN"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 1665,
+      "game_seed": "12098524496635243882",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 889,
+        "hp": 46,
+        "max_hp": 83,
+        "potions": [],
+        "relics": [
+          "CeramicFish",
+          "Ectoplasm",
+          "FaceOfCleric",
+          "InkBottle",
+          "Juzu Bracelet",
+          "Mark of the Bloom",
+          "Mummified Hand",
+          "Pandora's Box",
+          "Paper Crane",
+          "Potion Belt",
+          "Ring of the Snake",
+          "Torii",
+          "Tough Bandages",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "A Thousand Cuts+": 1,
+          "Adrenaline+": 1,
+          "After Image+": 2,
+          "All Out Attack+": 1,
+          "AscendersBane": 1,
+          "Bouncing Flask+": 1,
+          "Cloak And Dagger+": 2,
+          "Concentrate+": 1,
+          "Crippling Poison+": 1,
+          "Dash+": 1,
+          "Deadly Poison+": 1,
+          "Deflect+": 2,
+          "Expertise+": 1,
+          "Footwork+": 1,
+          "Leg Sweep+": 1,
+          "Malaise+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Predator+": 1,
+          "Survivor+": 1,
+          "Tools of the Trade+": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "heart": {
+        "step": 941,
+        "hp": 33,
+        "max_hp": 84,
+        "potions": [
+          "Fire Potion"
+        ],
+        "relics": [
+          "CeramicFish",
+          "Ectoplasm",
+          "FaceOfCleric",
+          "Ice Cream",
+          "InkBottle",
+          "Juzu Bracelet",
+          "Mark of the Bloom",
+          "Mummified Hand",
+          "Pandora's Box",
+          "Paper Crane",
+          "Potion Belt",
+          "Ring of the Snake",
+          "Torii",
+          "Tough Bandages",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "A Thousand Cuts": 1,
+          "A Thousand Cuts+": 1,
+          "Adrenaline+": 1,
+          "After Image+": 2,
+          "All Out Attack+": 1,
+          "AscendersBane": 1,
+          "Bouncing Flask+": 1,
+          "Cloak And Dagger+": 2,
+          "Concentrate+": 1,
+          "Crippling Poison+": 1,
+          "Dash+": 1,
+          "Deadly Poison+": 1,
+          "Deflect+": 2,
+          "Expertise+": 1,
+          "Footwork+": 1,
+          "Leg Sweep+": 1,
+          "Malaise+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Predator+": 1,
+          "Survivor+": 1,
+          "Tools of the Trade+": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "hp_left": 12,
+      "turns": [
+        {
+          "step": 889,
+          "turn": 1,
+          "hp": 46,
+          "incoming": 33,
+          "actions": [
+            "PLAY[0] After Image+",
+            "PLAY[0] After Image+",
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[3] Deflect+",
+            "PLAY[1] Predator+ -> [0] SpireShield",
+            "PLAY[2] Tools of the Trade+",
+            "PLAY[1] Deadly Poison+ -> [1] SpireSpear",
+            "PLAY[0] All Out Attack+"
+          ]
+        },
+        {
+          "step": 897,
+          "turn": 2,
+          "hp": 33,
+          "incoming": 40,
+          "actions": [
+            "SELECT_CARD[0] Burn",
+            "PLAY[1] A Thousand Cuts+",
+            "PLAY[4] Adrenaline+",
+            "PLAY[5] Noxious Fumes+",
+            "PLAY[1] Wraith Form v2+",
+            "PLAY[3] Crippling Poison+",
+            "PLAY[1] Leg Sweep+ -> [0] SpireShield",
+            "PLAY[2] Concentrate+",
+            "SELECT_CARD[0] Burn",
+            "SELECT_CARD[1] Dash+",
+            "PLAY[0] Malaise+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 908,
+          "turn": 3,
+          "hp": 33,
+          "incoming": 3,
+          "actions": [
+            "SELECT_CARD[2] Cloak And Dagger+",
+            "PLAY[4] Footwork+",
+            "PLAY[2] Neutralize+ -> [0] SpireShield",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[1] Deflect+",
+            "PLAY[1] Shiv -> [0] SpireShield",
+            "PLAY[0] Expertise+",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[6] Deflect+",
+            "PLAY[4] Deadly Poison+ -> [0] SpireShield",
+            "PLAY[3] All Out Attack+"
+          ]
+        },
+        {
+          "step": 919,
+          "turn": 4,
+          "hp": 33,
+          "incoming": 1,
+          "actions": [
+            "SELECT_CARD[0] Burn",
+            "PLAY[4] Neutralize+ -> [1] SpireSpear",
+            "PLAY[2] Bouncing Flask+",
+            "PLAY[2] Deflect+",
+            "PLAY[1] Concentrate+"
+          ]
+        },
+        {
+          "step": 924,
+          "turn": 5,
+          "hp": 33,
+          "incoming": 28,
+          "actions": [
+            "SELECT_CARD[0] Burn",
+            "PLAY[1] Cloak And Dagger+",
+            "PLAY[3] Cloak And Dagger+",
+            "PLAY[3] Shiv -> [1] SpireSpear",
+            "PLAY[6] Deflect+",
+            "PLAY[3] Shiv -> [1] SpireSpear",
+            "PLAY[3] Shiv -> [1] SpireSpear",
+            "PLAY[0] Predator+ -> [1] SpireSpear",
+            "PLAY[2] Shiv -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 933,
+          "turn": 6,
+          "hp": 33,
+          "incoming": 16,
+          "actions": [
+            "SELECT_CARD[0] Expertise+",
+            "PLAY[1] Deflect+",
+            "END_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "validation",
+    "seed": 918477,
+    "index": 7851,
+    "control": {
+      "variant": "control",
+      "index": 7851,
+      "game_seed": "18304763757777995584",
+      "floor": 56,
+      "outcome": "DEATH",
+      "shield_spear": {
+        "step": 776,
+        "hp": 58,
+        "max_hp": 76,
+        "potions": [],
+        "relics": [
+          "Frozen Egg 2",
+          "Fusion Hammer",
+          "Kunai",
+          "Mark of the Bloom",
+          "Matryoshka",
+          "Medical Kit",
+          "Nunchaku",
+          "Paper Crane",
+          "Pear",
+          "Red Mask",
+          "Ring of the Snake",
+          "Sozu",
+          "Tingsha",
+          "Toxic Egg 2",
+          "TwistedFunnel"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 3,
+          "Backstab+": 1,
+          "Bouncing Flask+": 1,
+          "Caltrops+": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 3,
+          "Dash+": 2,
+          "Deadly Poison+": 2,
+          "Defend_G+": 5,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Predator+": 1,
+          "Prepared+": 1,
+          "Strike_G+": 3,
+          "Survivor+": 1
+        }
+      },
+      "heart": {
+        "step": 814,
+        "hp": 33,
+        "max_hp": 76,
+        "potions": [],
+        "relics": [
+          "Frozen Egg 2",
+          "Fusion Hammer",
+          "Kunai",
+          "Mark of the Bloom",
+          "Matryoshka",
+          "Medical Kit",
+          "Nunchaku",
+          "Orichalcum",
+          "Paper Crane",
+          "Pear",
+          "Red Mask",
+          "Ring of the Snake",
+          "Sozu",
+          "Tingsha",
+          "Toxic Egg 2",
+          "TwistedFunnel"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 4,
+          "Backstab+": 1,
+          "Bouncing Flask+": 1,
+          "Caltrops+": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 3,
+          "Dash+": 2,
+          "Deadly Poison+": 2,
+          "Defend_G+": 5,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Predator+": 1,
+          "Prepared+": 1,
+          "Strike_G+": 3,
+          "Survivor+": 1
+        }
+      },
+      "hp_left": 0,
+      "turns": [
+        {
+          "step": 776,
+          "turn": 1,
+          "hp": 58,
+          "incoming": 12,
+          "actions": [
+            "PLAY[1] After Image+",
+            "PLAY[5] Crippling Poison+",
+            "PLAY[0] Backstab+ -> [1] SpireSpear",
+            "PLAY[2] Dash+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 780,
+          "turn": 2,
+          "hp": 58,
+          "incoming": 36,
+          "actions": [
+            "PLAY[4] Prepared+",
+            "SELECT_CARD[0] Burn",
+            "SELECT_CARD[0] Burn",
+            "PLAY[1] Backflip+",
+            "PLAY[4] Backflip+",
+            "PLAY[5] Deadly Poison+ -> [1] SpireSpear",
+            "PLAY[0] Crippling Poison+"
+          ]
+        },
+        {
+          "step": 787,
+          "turn": 3,
+          "hp": 43,
+          "incoming": 34,
+          "actions": [
+            "PLAY[3] Crippling Poison+",
+            "PLAY[2] Strike_G+ -> [1] SpireSpear",
+            "PLAY[1] Defend_G+",
+            "PLAY[0] Catalyst+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 791,
+          "turn": 4,
+          "hp": 33,
+          "incoming": 23,
+          "actions": [
+            "PLAY[3] Backflip+",
+            "PLAY[2] Defend_G+",
+            "PLAY[4] Predator+ -> [1] SpireSpear",
+            "PLAY[0] Neutralize+ -> [0] SpireShield",
+            "PLAY[2] Deadly Poison+ -> [1] SpireSpear",
+            "PLAY[1] Noxious Fumes+"
+          ]
+        },
+        {
+          "step": 797,
+          "turn": 5,
+          "hp": 33,
+          "incoming": 28,
+          "actions": [
+            "PLAY[0] Burn",
+            "PLAY[0] Burn",
+            "PLAY[0] Adrenaline+",
+            "PLAY[0] Defend_G+",
+            "PLAY[0] Defend_G+",
+            "PLAY[2] Prepared+",
+            "SELECT_CARD[0] Strike_G+",
+            "SELECT_CARD[1] Strike_G+",
+            "PLAY[2] Backflip+",
+            "PLAY[2] Dash+ -> [0] SpireSpear",
+            "PLAY[2] Caltrops+",
+            "END_TURN"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 7851,
+      "game_seed": "18304763757777995584",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 776,
+        "hp": 58,
+        "max_hp": 76,
+        "potions": [],
+        "relics": [
+          "Frozen Egg 2",
+          "Fusion Hammer",
+          "Kunai",
+          "Mark of the Bloom",
+          "Matryoshka",
+          "Medical Kit",
+          "Nunchaku",
+          "Paper Crane",
+          "Pear",
+          "Red Mask",
+          "Ring of the Snake",
+          "Sozu",
+          "Tingsha",
+          "Toxic Egg 2",
+          "TwistedFunnel"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 3,
+          "Backstab+": 1,
+          "Bouncing Flask+": 1,
+          "Caltrops+": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 3,
+          "Dash+": 2,
+          "Deadly Poison+": 2,
+          "Defend_G+": 5,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Predator+": 1,
+          "Prepared+": 1,
+          "Strike_G+": 3,
+          "Survivor+": 1
+        }
+      },
+      "heart": {
+        "step": 815,
+        "hp": 45,
+        "max_hp": 76,
+        "potions": [],
+        "relics": [
+          "Frozen Egg 2",
+          "Fusion Hammer",
+          "Kunai",
+          "Mark of the Bloom",
+          "Matryoshka",
+          "Medical Kit",
+          "Nunchaku",
+          "Orichalcum",
+          "Paper Crane",
+          "Pear",
+          "Red Mask",
+          "Ring of the Snake",
+          "Sozu",
+          "Tingsha",
+          "Toxic Egg 2",
+          "TwistedFunnel"
+        ],
+        "cards": {
+          "Adrenaline+": 1,
+          "After Image+": 1,
+          "AscendersBane": 1,
+          "Backflip+": 4,
+          "Backstab+": 1,
+          "Bouncing Flask+": 1,
+          "Caltrops+": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger+": 1,
+          "Crippling Poison+": 3,
+          "Dash+": 2,
+          "Deadly Poison+": 2,
+          "Defend_G+": 5,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "Predator+": 1,
+          "Prepared+": 1,
+          "Strike_G+": 3,
+          "Survivor+": 1
+        }
+      },
+      "hp_left": 2,
+      "turns": [
+        {
+          "step": 776,
+          "turn": 1,
+          "hp": 58,
+          "incoming": 12,
+          "actions": [
+            "PLAY[6] Crippling Poison+",
+            "PLAY[3] Cloak And Dagger+",
+            "PLAY[0] Backstab+ -> [1] SpireSpear",
+            "PLAY[0] After Image+",
+            "PLAY[3] Shiv -> [1] SpireSpear",
+            "PLAY[3] Shiv -> [1] SpireSpear",
+            "PLAY[0] Strike_G+ -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 784,
+          "turn": 2,
+          "hp": 58,
+          "incoming": 36,
+          "actions": [
+            "PLAY[3] Backflip+",
+            "PLAY[2] Crippling Poison+",
+            "PLAY[4] Survivor+",
+            "SELECT_CARD[0] Burn",
+            "PLAY[1] Prepared+",
+            "SELECT_CARD[0] Burn",
+            "SELECT_CARD[0] AscendersBane",
+            "PLAY[1] Backflip+"
+          ]
+        },
+        {
+          "step": 792,
+          "turn": 3,
+          "hp": 57,
+          "incoming": 34,
+          "actions": [
+            "PLAY[3] Crippling Poison+",
+            "PLAY[0] Catalyst+ -> [0] SpireShield",
+            "PLAY[0] Defend_G+",
+            "PLAY[0] Strike_G+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 796,
+          "turn": 4,
+          "hp": 48,
+          "incoming": 23,
+          "actions": [
+            "PLAY[3] Backflip+",
+            "PLAY[1] Caltrops+",
+            "PLAY[0] Neutralize+ -> [1] SpireSpear",
+            "PLAY[0] Defend_G+",
+            "PLAY[0] Noxious Fumes+",
+            "PLAY[0] Deadly Poison+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 802,
+          "turn": 5,
+          "hp": 48,
+          "incoming": 28,
+          "actions": [
+            "PLAY[2] Adrenaline+",
+            "PLAY[2] Defend_G+",
+            "PLAY[2] Defend_G+",
+            "PLAY[0] Burn",
+            "PLAY[0] Burn",
+            "PLAY[1] Deadly Poison+ -> [0] SpireSpear",
+            "PLAY[0] Strike_G+ -> [0] SpireSpear"
+          ]
+        },
+        {
+          "step": 809,
+          "turn": 6,
+          "hp": 45,
+          "incoming": 0,
+          "actions": [
+            "END_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "validation",
+    "seed": 918477,
+    "index": 14922,
+    "control": {
+      "variant": "control",
+      "index": 14922,
+      "game_seed": "17221982241370424861",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 1023,
+        "hp": 71,
+        "max_hp": 71,
+        "potions": [
+          "DistilledChaos",
+          "Energy Potion"
+        ],
+        "relics": [
+          "Bronze Scales",
+          "Calipers",
+          "Calling Bell",
+          "Coffee Dripper",
+          "Dead Branch",
+          "Eternal Feather",
+          "Gremlin Horn",
+          "Happy Flower",
+          "Incense Burner",
+          "Lizard Tail",
+          "Mercury Hourglass",
+          "Nunchaku",
+          "Orichalcum",
+          "Pen Nib",
+          "Red Mask",
+          "Ring of the Snake",
+          "StrikeDummy",
+          "The Courier"
+        ],
+        "cards": {
+          "Adrenaline": 1,
+          "After Image": 1,
+          "Apotheosis+": 1,
+          "AscendersBane": 1,
+          "Bite": 3,
+          "Bite+": 1,
+          "Blade Dance": 1,
+          "Blur": 1,
+          "Caltrops": 1,
+          "Cloak And Dagger": 1,
+          "CurseOfTheBell": 1,
+          "Dagger Spray": 1,
+          "Defend_G": 4,
+          "Defend_G+": 1,
+          "Envenom": 1,
+          "Footwork+": 1,
+          "Infinite Blades": 1,
+          "Neutralize": 1,
+          "Poisoned Stab": 1,
+          "Quick Slash": 1,
+          "Survivor": 1,
+          "Terror": 1,
+          "Well Laid Plans": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "heart": {
+        "step": 1104,
+        "hp": 67,
+        "max_hp": 78,
+        "potions": [],
+        "relics": [
+          "Bronze Scales",
+          "Calipers",
+          "Calling Bell",
+          "Coffee Dripper",
+          "Dead Branch",
+          "Eternal Feather",
+          "Gremlin Horn",
+          "Happy Flower",
+          "Incense Burner",
+          "Lizard Tail",
+          "Mercury Hourglass",
+          "Nunchaku",
+          "Orichalcum",
+          "Pen Nib",
+          "Red Mask",
+          "Ring of the Snake",
+          "Strawberry",
+          "StrikeDummy",
+          "The Courier"
+        ],
+        "cards": {
+          "Adrenaline": 1,
+          "After Image": 1,
+          "Apotheosis+": 1,
+          "AscendersBane": 1,
+          "Bite": 3,
+          "Bite+": 1,
+          "Blade Dance": 1,
+          "Blur": 1,
+          "Caltrops": 1,
+          "Cloak And Dagger": 1,
+          "CurseOfTheBell": 1,
+          "Dagger Spray": 1,
+          "Defend_G": 4,
+          "Defend_G+": 1,
+          "Envenom": 1,
+          "Footwork+": 1,
+          "Infinite Blades": 1,
+          "Neutralize": 1,
+          "Poisoned Stab": 1,
+          "Quick Slash": 1,
+          "Survivor": 1,
+          "Terror": 1,
+          "Well Laid Plans": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "hp_left": 23,
+      "turns": [
+        {
+          "step": 1023,
+          "turn": 1,
+          "hp": 71,
+          "incoming": 3,
+          "actions": [
+            "PLAY[5] Apotheosis+",
+            "USE_POTION[1] Energy Potion",
+            "PLAY[1] Footwork+",
+            "PLAY[3] Caltrops+",
+            "PLAY[0] Infinite Blades+",
+            "PLAY[3] Corpse Explosion -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 1030,
+          "turn": 2,
+          "hp": 71,
+          "incoming": 40,
+          "actions": [
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "USE_POTION[0] DistilledChaos",
+            "SELECT_CARD[0] Burn",
+            "PLAY[2] Well Laid Plans+",
+            "PLAY[3] Distraction",
+            "PLAY[2] Blur+",
+            "PLAY[3] Bouncing Flask",
+            "PLAY[2] Blade Dance",
+            "PLAY[2] Shiv -> [1] SpireSpear",
+            "PLAY[2] Shiv -> [1] SpireSpear",
+            "PLAY[2] Shiv -> [1] SpireSpear",
+            "PLAY[4] Caltrops",
+            "SELECT_CARD[1] Bullet Time",
+            "SELECT_CARD[0] Bite+"
+          ]
+        },
+        {
+          "step": 1044,
+          "turn": 3,
+          "hp": 65,
+          "incoming": 57,
+          "actions": [
+            "PLAY[3] After Image+",
+            "PLAY[5] Terror+ -> [1] SpireSpear",
+            "PLAY[6] PiercingWail",
+            "PLAY[6] Crippling Poison",
+            "PLAY[3] Adrenaline+",
+            "PLAY[6] Blade Dance+",
+            "PLAY[7] Calculated Gamble",
+            "PLAY[0] Cloak And Dagger+",
+            "PLAY[9] Shiv -> [0] SpireShield",
+            "PLAY[9] Concentrate",
+            "SELECT_CARD[6] AscendersBane",
+            "SELECT_CARD[1] CurseOfTheBell",
+            "SELECT_CARD[6] Storm of Steel",
+            "PLAY[0] Defend_G+",
+            "PLAY[4] Quick Slash+ -> [1] SpireSpear",
+            "SELECT_CARD[0] Defend_G+",
+            "SELECT_CARD[2] Defend_G+"
+          ]
+        },
+        {
+          "step": 1061,
+          "turn": 4,
+          "hp": 60,
+          "incoming": 12,
+          "actions": [
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[5] Storm of Steel",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[5] A Thousand Cuts",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[4] Escape Plan",
+            "PLAY[0] Corpse Explosion -> [0] SpireShield",
+            "PLAY[2] Skewer -> [1] SpireSpear",
+            "END_TURN",
+            "SELECT_CARD[3] Corpse Explosion",
+            "SELECT_CARD[2] Outmaneuver"
+          ]
+        },
+        {
+          "step": 1077,
+          "turn": 5,
+          "hp": 60,
+          "incoming": 72,
+          "actions": [
+            "PLAY[2] Shiv -> [1] SpireSpear",
+            "PLAY[7] Adrenaline",
+            "PLAY[8] Blade Dance",
+            "PLAY[9] Shiv -> [1] SpireSpear",
+            "PLAY[9] Burst",
+            "PLAY[5] Cloak And Dagger+",
+            "PLAY[8] Shiv -> [1] SpireSpear",
+            "PLAY[8] Shiv -> [1] SpireSpear",
+            "PLAY[7] Calculated Gamble",
+            "PLAY[9] Wraith Form v2+",
+            "PLAY[5] Neutralize+ -> [0] SpireShield",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[7] Backstab -> [1] SpireSpear",
+            "PLAY[6] Storm of Steel",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "SELECT_CARD[5] Burst",
+            "SELECT_CARD[1] Storm of Steel"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 14922,
+      "game_seed": "17221982241370424861",
+      "floor": 56,
+      "outcome": "DEATH",
+      "shield_spear": {
+        "step": 1023,
+        "hp": 71,
+        "max_hp": 71,
+        "potions": [
+          "DistilledChaos",
+          "Energy Potion"
+        ],
+        "relics": [
+          "Bronze Scales",
+          "Calipers",
+          "Calling Bell",
+          "Coffee Dripper",
+          "Dead Branch",
+          "Eternal Feather",
+          "Gremlin Horn",
+          "Happy Flower",
+          "Incense Burner",
+          "Lizard Tail",
+          "Mercury Hourglass",
+          "Nunchaku",
+          "Orichalcum",
+          "Pen Nib",
+          "Red Mask",
+          "Ring of the Snake",
+          "StrikeDummy",
+          "The Courier"
+        ],
+        "cards": {
+          "Adrenaline": 1,
+          "After Image": 1,
+          "Apotheosis+": 1,
+          "AscendersBane": 1,
+          "Bite": 3,
+          "Bite+": 1,
+          "Blade Dance": 1,
+          "Blur": 1,
+          "Caltrops": 1,
+          "Cloak And Dagger": 1,
+          "CurseOfTheBell": 1,
+          "Dagger Spray": 1,
+          "Defend_G": 4,
+          "Defend_G+": 1,
+          "Envenom": 1,
+          "Footwork+": 1,
+          "Infinite Blades": 1,
+          "Neutralize": 1,
+          "Poisoned Stab": 1,
+          "Quick Slash": 1,
+          "Survivor": 1,
+          "Terror": 1,
+          "Well Laid Plans": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "heart": {
+        "step": 1082,
+        "hp": 78,
+        "max_hp": 78,
+        "potions": [],
+        "relics": [
+          "Bronze Scales",
+          "Calipers",
+          "Calling Bell",
+          "Coffee Dripper",
+          "Dead Branch",
+          "Eternal Feather",
+          "Gremlin Horn",
+          "Happy Flower",
+          "Incense Burner",
+          "Lizard Tail",
+          "Mercury Hourglass",
+          "Nunchaku",
+          "Orichalcum",
+          "Pen Nib",
+          "Red Mask",
+          "Ring of the Snake",
+          "Strawberry",
+          "StrikeDummy",
+          "The Courier"
+        ],
+        "cards": {
+          "Adrenaline": 1,
+          "After Image": 1,
+          "Apotheosis+": 1,
+          "AscendersBane": 1,
+          "Bite": 3,
+          "Bite+": 1,
+          "Blade Dance": 1,
+          "Blur": 1,
+          "Caltrops": 1,
+          "Cloak And Dagger": 1,
+          "CurseOfTheBell": 1,
+          "Dagger Spray": 1,
+          "Defend_G": 4,
+          "Defend_G+": 1,
+          "Envenom": 1,
+          "Footwork+": 1,
+          "Infinite Blades": 1,
+          "Neutralize": 1,
+          "Poisoned Stab": 1,
+          "Quick Slash": 1,
+          "Survivor": 1,
+          "Terror": 1,
+          "Well Laid Plans": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "hp_left": 0,
+      "turns": [
+        {
+          "step": 1023,
+          "turn": 1,
+          "hp": 71,
+          "incoming": 3,
+          "actions": [
+            "PLAY[3] Wraith Form v2+",
+            "PLAY[1] Footwork+",
+            "USE_POTION[1] Energy Potion",
+            "PLAY[3] Apotheosis+",
+            "PLAY[2] Caltrops+",
+            "USE_POTION[0] DistilledChaos",
+            "SELECT_CARD[0] Infinite Blades+",
+            "SELECT_CARD[1] Dagger Spray+"
+          ]
+        },
+        {
+          "step": 1031,
+          "turn": 2,
+          "hp": 71,
+          "incoming": 4,
+          "actions": [
+            "PLAY[6] Neutralize+ -> [0] SpireShield",
+            "PLAY[1] Dagger Spray+",
+            "PLAY[0] Infinite Blades+",
+            "END_TURN",
+            "SELECT_CARD[0] Survivor+",
+            "SELECT_CARD[0] Defend_G+"
+          ]
+        },
+        {
+          "step": 1037,
+          "turn": 3,
+          "hp": 71,
+          "incoming": 1,
+          "actions": [
+            "PLAY[3] After Image+",
+            "PLAY[5] Terror+ -> [0] SpireShield",
+            "PLAY[3] Adrenaline+",
+            "PLAY[2] Shiv -> [1] SpireSpear",
+            "PLAY[3] Poisoned Stab+ -> [0] SpireShield",
+            "PLAY[2] Bite+ -> [0] SpireShield",
+            "PLAY[3] Blade Dance+",
+            "PLAY[6] Shiv -> [0] SpireShield",
+            "PLAY[9] Malaise -> [0] SpireShield",
+            "PLAY[9] Adrenaline",
+            "PLAY[6] Shiv -> [0] SpireShield",
+            "PLAY[6] Shiv -> [0] SpireShield",
+            "PLAY[6] Shiv -> [0] SpireShield",
+            "PLAY[9] Caltrops",
+            "SELECT_CARD[0] Survivor+",
+            "SELECT_CARD[5] Cloak And Dagger+"
+          ]
+        },
+        {
+          "step": 1053,
+          "turn": 4,
+          "hp": 71,
+          "incoming": 2,
+          "actions": [
+            "PLAY[6] Envenom+",
+            "PLAY[2] Shiv -> [1] SpireSpear",
+            "PLAY[6] PiercingWail",
+            "PLAY[6] Crippling Poison",
+            "SELECT_CARD[0] Survivor+",
+            "SELECT_CARD[5] Grand Finale"
+          ]
+        },
+        {
+          "step": 1059,
+          "turn": 5,
+          "hp": 71,
+          "incoming": 50,
+          "actions": [
+            "PLAY[2] Shiv -> [1] SpireSpear",
+            "PLAY[1] Grand Finale",
+            "PLAY[3] Defend_G+",
+            "PLAY[4] Quick Slash+ -> [1] SpireSpear",
+            "PLAY[4] Calculated Gamble",
+            "PLAY[5] Storm of Steel",
+            "PLAY[0] Shiv -> [0] SpireShield",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[1] Storm of Steel",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[0] Shiv -> [1] SpireSpear",
+            "PLAY[1] Skewer -> [1] SpireSpear",
+            "END_TURN",
+            "SELECT_CARD[0] A Thousand Cuts",
+            "SELECT_CARD[0] Escape Plan"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "validation",
+    "seed": 918477,
+    "index": 32351,
+    "control": {
+      "variant": "control",
+      "index": 32351,
+      "game_seed": "15141254049003129510",
+      "floor": 56,
+      "outcome": "DEATH",
+      "shield_spear": {
+        "step": 895,
+        "hp": 96,
+        "max_hp": 96,
+        "potions": [
+          "Swift Potion",
+          "FairyPotion"
+        ],
+        "relics": [
+          "Fusion Hammer",
+          "Mango",
+          "Odd Mushroom",
+          "Paper Crane",
+          "Pear",
+          "Potion Belt",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "Apotheosis": 1,
+          "AscendersBane": 1,
+          "Backflip": 1,
+          "Bouncing Flask": 1,
+          "Burst": 1,
+          "Catalyst": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger": 1,
+          "Corpse Explosion": 1,
+          "Crippling Poison": 1,
+          "Deadly Poison": 2,
+          "Deadly Poison+": 1,
+          "Defend_G": 5,
+          "Dodge and Roll": 2,
+          "Footwork+": 1,
+          "Infinite Blades": 1,
+          "Leg Sweep": 1,
+          "Malaise": 1,
+          "Neutralize": 1,
+          "Predator": 1,
+          "Strike_G": 2,
+          "Survivor": 1,
+          "Terror": 1,
+          "Writhe": 1
+        }
+      },
+      "heart": {
+        "step": 919,
+        "hp": 19,
+        "max_hp": 96,
+        "potions": [
+          "Poison Potion"
+        ],
+        "relics": [
+          "Fusion Hammer",
+          "Mango",
+          "Odd Mushroom",
+          "Oddly Smooth Stone",
+          "Paper Crane",
+          "Pear",
+          "Potion Belt",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "Apotheosis": 1,
+          "AscendersBane": 1,
+          "Backflip": 1,
+          "Bouncing Flask": 1,
+          "Burst": 1,
+          "Catalyst": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger": 1,
+          "Corpse Explosion": 1,
+          "Crippling Poison": 1,
+          "Deadly Poison": 2,
+          "Deadly Poison+": 1,
+          "Defend_G": 5,
+          "Dodge and Roll": 2,
+          "Footwork+": 1,
+          "Infinite Blades": 1,
+          "Leg Sweep": 1,
+          "Malaise": 1,
+          "Neutralize": 1,
+          "Noxious Fumes": 1,
+          "Predator": 1,
+          "Strike_G": 2,
+          "Survivor": 1,
+          "Terror": 1,
+          "Writhe": 1
+        }
+      },
+      "hp_left": 0,
+      "turns": [
+        {
+          "step": 895,
+          "turn": 1,
+          "hp": 96,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Burst",
+            "USE_POTION[0] Swift Potion",
+            "PLAY[6] Neutralize -> [1] SpireSpear",
+            "PLAY[6] Deadly Poison+ -> [1] SpireSpear",
+            "PLAY[6] Terror -> [1] SpireSpear",
+            "PLAY[2] Deadly Poison -> [1] SpireSpear",
+            "PLAY[1] Defend_G"
+          ]
+        },
+        {
+          "step": 902,
+          "turn": 2,
+          "hp": 89,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Corpse Explosion -> [1] SpireSpear",
+            "PLAY[3] Strike_G -> [1] SpireSpear",
+            "PLAY[2] Defend_G"
+          ]
+        },
+        {
+          "step": 905,
+          "turn": 3,
+          "hp": 29,
+          "incoming": null,
+          "actions": [
+            "PLAY[3] Apotheosis",
+            "PLAY[2] Catalyst+ -> [1] SpireSpear",
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[1] Malaise+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 909,
+          "turn": 4,
+          "hp": 19,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Backflip+",
+            "PLAY[5] Survivor+",
+            "SELECT_CARD[2] Defend_G+",
+            "PLAY[2] Defend_G+",
+            "PLAY[2] Defend_G+"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 32351,
+      "game_seed": "15141254049003129510",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 895,
+        "hp": 96,
+        "max_hp": 96,
+        "potions": [
+          "Swift Potion",
+          "FairyPotion"
+        ],
+        "relics": [
+          "Fusion Hammer",
+          "Mango",
+          "Odd Mushroom",
+          "Paper Crane",
+          "Pear",
+          "Potion Belt",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "Apotheosis": 1,
+          "AscendersBane": 1,
+          "Backflip": 1,
+          "Bouncing Flask": 1,
+          "Burst": 1,
+          "Catalyst": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger": 1,
+          "Corpse Explosion": 1,
+          "Crippling Poison": 1,
+          "Deadly Poison": 2,
+          "Deadly Poison+": 1,
+          "Defend_G": 5,
+          "Dodge and Roll": 2,
+          "Footwork+": 1,
+          "Infinite Blades": 1,
+          "Leg Sweep": 1,
+          "Malaise": 1,
+          "Neutralize": 1,
+          "Predator": 1,
+          "Strike_G": 2,
+          "Survivor": 1,
+          "Terror": 1,
+          "Writhe": 1
+        }
+      },
+      "heart": {
+        "step": 928,
+        "hp": 13,
+        "max_hp": 96,
+        "potions": [
+          "Poison Potion",
+          "FairyPotion"
+        ],
+        "relics": [
+          "Fusion Hammer",
+          "Mango",
+          "Odd Mushroom",
+          "Oddly Smooth Stone",
+          "Paper Crane",
+          "Pear",
+          "Potion Belt",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "Apotheosis": 1,
+          "AscendersBane": 1,
+          "Backflip": 1,
+          "Bouncing Flask": 1,
+          "Burst": 1,
+          "Catalyst": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger": 1,
+          "Corpse Explosion": 1,
+          "Crippling Poison": 1,
+          "Deadly Poison": 2,
+          "Deadly Poison+": 1,
+          "Defend_G": 5,
+          "Dodge and Roll": 2,
+          "Footwork+": 1,
+          "Infinite Blades": 1,
+          "Leg Sweep": 1,
+          "Malaise": 1,
+          "Neutralize": 1,
+          "Noxious Fumes": 1,
+          "Predator": 1,
+          "Strike_G": 2,
+          "Survivor": 1,
+          "Terror": 1,
+          "Writhe": 1
+        }
+      },
+      "hp_left": 12,
+      "turns": [
+        {
+          "step": 895,
+          "turn": 1,
+          "hp": 96,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Burst",
+            "PLAY[4] Dodge and Roll",
+            "PLAY[4] Dodge and Roll",
+            "PLAY[1] Defend_G",
+            "PLAY[1] Deadly Poison -> [0] SpireShield",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 901,
+          "turn": 2,
+          "hp": 95,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Terror -> [0] SpireShield",
+            "PLAY[3] Deadly Poison+ -> [1] SpireSpear",
+            "USE_POTION[0] Swift Potion",
+            "PLAY[2] Neutralize -> [1] SpireSpear",
+            "PLAY[3] Defend_G",
+            "PLAY[2] Corpse Explosion -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 907,
+          "turn": 3,
+          "hp": 64,
+          "incoming": null,
+          "actions": [
+            "PLAY[3] Apotheosis",
+            "PLAY[1] Bouncing Flask+",
+            "PLAY[1] Catalyst+ -> [1] SpireSpear",
+            "PLAY[1] Malaise+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 911,
+          "turn": 4,
+          "hp": 24,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Backflip+",
+            "PLAY[5] Survivor+",
+            "SELECT_CARD[0] Burn",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 915,
+          "turn": 5,
+          "hp": 24,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] Footwork+",
+            "PLAY[3] Strike_G+ -> [0] SpireShield",
+            "PLAY[0] Leg Sweep+ -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 919,
+          "turn": 6,
+          "hp": 13,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] Crippling Poison+",
+            "PLAY[0] Catalyst+ -> [1] SpireSpear",
+            "PLAY[0] Cloak And Dagger+",
+            "END_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "fresh",
+    "seed": 918492,
+    "index": 21,
+    "control": {
+      "variant": "control",
+      "index": 21,
+      "game_seed": "14722556906104508560",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 982,
+        "hp": 77,
+        "max_hp": 77,
+        "potions": [
+          "Swift Potion",
+          "Strength Potion"
+        ],
+        "relics": [
+          "Ancient Tea Set",
+          "Bag of Preparation",
+          "CeramicFish",
+          "Darkstone Periapt",
+          "Dead Branch",
+          "DollysMirror",
+          "Kunai",
+          "Nunchaku",
+          "Pandora's Box",
+          "PreservedInsect",
+          "Red Mask",
+          "Regal Pillow",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Shuriken",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "Accuracy+": 1,
+          "AscendersBane": 1,
+          "Backstab": 1,
+          "Blur": 1,
+          "Caltrops": 1,
+          "Catalyst": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger": 2,
+          "Crippling Poison": 1,
+          "Deadly Poison": 1,
+          "Dodge and Roll": 1,
+          "Dodge and Roll+": 1,
+          "Flying Knee": 1,
+          "Neutralize": 1,
+          "Noxious Fumes+": 2,
+          "PiercingWail": 2,
+          "Slice": 3,
+          "Survivor": 1,
+          "Venomology": 1,
+          "Wraith Form v2+": 3
+        }
+      },
+      "heart": {
+        "step": 1024,
+        "hp": 72,
+        "max_hp": 77,
+        "potions": [
+          "Block Potion"
+        ],
+        "relics": [
+          "Ancient Tea Set",
+          "Bag of Preparation",
+          "CeramicFish",
+          "Darkstone Periapt",
+          "Dead Branch",
+          "DollysMirror",
+          "Kunai",
+          "Nunchaku",
+          "Pandora's Box",
+          "PreservedInsect",
+          "Red Mask",
+          "Regal Pillow",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Shuriken",
+          "Toy Ornithopter",
+          "Whetstone"
+        ],
+        "cards": {
+          "Accuracy+": 1,
+          "AscendersBane": 1,
+          "Backstab": 1,
+          "Blur": 1,
+          "Caltrops": 1,
+          "Catalyst": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger": 2,
+          "Crippling Poison": 1,
+          "Deadly Poison": 1,
+          "Die Die Die": 1,
+          "Dodge and Roll": 1,
+          "Dodge and Roll+": 1,
+          "Flying Knee": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "PiercingWail": 2,
+          "Slice": 2,
+          "Slice+": 1,
+          "Survivor": 1,
+          "Venomology": 1,
+          "Wraith Form v2+": 3
+        }
+      },
+      "hp_left": 29,
+      "turns": [
+        {
+          "step": 982,
+          "turn": 1,
+          "hp": 77,
+          "incoming": null,
+          "actions": [
+            "USE_POTION[1] Strength Potion",
+            "USE_POTION[0] Swift Potion",
+            "PLAY[2] Neutralize -> [1] SpireSpear",
+            "PLAY[8] PiercingWail",
+            "PLAY[8] Terror -> [1] SpireSpear",
+            "PLAY[1] Venomology",
+            "USE_POTION[0] Fire Potion -> [0] SpireShield",
+            "PLAY[5] Cloak And Dagger",
+            "PLAY[4] Caltrops",
+            "PLAY[2] Dodge and Roll+",
+            "PLAY[6] Shiv -> [0] SpireShield",
+            "PLAY[0] Backstab -> [0] SpireShield",
+            "PLAY[3] Skewer -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 995,
+          "turn": 2,
+          "hp": 77,
+          "incoming": null,
+          "actions": [
+            "PLAY[5] Wraith Form v2+",
+            "PLAY[4] Noxious Fumes+"
+          ]
+        },
+        {
+          "step": 997,
+          "turn": 3,
+          "hp": 76,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Wraith Form v2+",
+            "PLAY[0] Cloak And Dagger",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[0] Slice -> [0] SpireShield",
+            "PLAY[1] Slice -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 1002,
+          "turn": 4,
+          "hp": 76,
+          "incoming": null,
+          "actions": [
+            "PLAY[1] Wraith Form v2+",
+            "PLAY[0] Deadly Poison -> [1] SpireSpear",
+            "PLAY[0] Slice -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 1005,
+          "turn": 5,
+          "hp": 74,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Flying Knee -> [1] SpireSpear",
+            "PLAY[3] Noxious Fumes+",
+            "PLAY[2] Survivor",
+            "SELECT_CARD[0] Burn"
+          ]
+        },
+        {
+          "step": 1009,
+          "turn": 6,
+          "hp": 72,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] PiercingWail",
+            "PLAY[4] Prepared",
+            "SELECT_CARD[1] Burn",
+            "PLAY[3] Die Die Die",
+            "PLAY[3] Bouncing Flask",
+            "PLAY[1] Cloak And Dagger",
+            "PLAY[2] Shiv -> [0] SpireSpear",
+            "PLAY[2] Escape Plan",
+            "PLAY[2] Catalyst -> [0] SpireSpear",
+            "PLAY[1] Slice -> [0] SpireSpear"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 21,
+      "game_seed": "14722556906104508560",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 982,
+        "hp": 77,
+        "max_hp": 77,
+        "potions": [
+          "Swift Potion",
+          "Strength Potion"
+        ],
+        "relics": [
+          "Ancient Tea Set",
+          "Bag of Preparation",
+          "CeramicFish",
+          "Darkstone Periapt",
+          "Dead Branch",
+          "DollysMirror",
+          "Kunai",
+          "Nunchaku",
+          "Pandora's Box",
+          "PreservedInsect",
+          "Red Mask",
+          "Regal Pillow",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Shuriken",
+          "Toy Ornithopter"
+        ],
+        "cards": {
+          "Accuracy+": 1,
+          "AscendersBane": 1,
+          "Backstab": 1,
+          "Blur": 1,
+          "Caltrops": 1,
+          "Catalyst": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger": 2,
+          "Crippling Poison": 1,
+          "Deadly Poison": 1,
+          "Dodge and Roll": 1,
+          "Dodge and Roll+": 1,
+          "Flying Knee": 1,
+          "Neutralize": 1,
+          "Noxious Fumes+": 2,
+          "PiercingWail": 2,
+          "Slice": 3,
+          "Survivor": 1,
+          "Venomology": 1,
+          "Wraith Form v2+": 3
+        }
+      },
+      "heart": {
+        "step": 1019,
+        "hp": 74,
+        "max_hp": 77,
+        "potions": [
+          "Block Potion",
+          "Strength Potion"
+        ],
+        "relics": [
+          "Ancient Tea Set",
+          "Bag of Preparation",
+          "CeramicFish",
+          "Darkstone Periapt",
+          "Dead Branch",
+          "DollysMirror",
+          "Kunai",
+          "Nunchaku",
+          "Pandora's Box",
+          "PreservedInsect",
+          "Red Mask",
+          "Regal Pillow",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Shuriken",
+          "Toy Ornithopter",
+          "Whetstone"
+        ],
+        "cards": {
+          "Accuracy+": 1,
+          "AscendersBane": 1,
+          "Backstab": 1,
+          "Blur": 1,
+          "Caltrops": 1,
+          "Catalyst": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger": 2,
+          "Crippling Poison": 1,
+          "Deadly Poison": 1,
+          "Die Die Die": 1,
+          "Dodge and Roll": 1,
+          "Dodge and Roll+": 1,
+          "Flying Knee": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 2,
+          "PiercingWail": 2,
+          "Slice": 2,
+          "Slice+": 1,
+          "Survivor": 1,
+          "Venomology": 1,
+          "Wraith Form v2+": 3
+        }
+      },
+      "hp_left": 22,
+      "turns": [
+        {
+          "step": 982,
+          "turn": 1,
+          "hp": 77,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Dodge and Roll+",
+            "PLAY[0] Backstab -> [0] SpireShield",
+            "PLAY[1] Neutralize -> [0] SpireShield",
+            "PLAY[6] Terror -> [0] SpireShield",
+            "USE_POTION[0] Swift Potion",
+            "PLAY[7] PiercingWail",
+            "PLAY[0] Venomology",
+            "PLAY[3] Cloak And Dagger",
+            "PLAY[9] Shiv -> [0] SpireShield",
+            "PLAY[6] Noxious Fumes+",
+            "PLAY[4] Skewer -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 994,
+          "turn": 2,
+          "hp": 77,
+          "incoming": null,
+          "actions": [
+            "PLAY[3] Wraith Form v2+",
+            "PLAY[0] Expertise",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 997,
+          "turn": 3,
+          "hp": 76,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Wraith Form v2+",
+            "PLAY[3] Accuracy+",
+            "PLAY[0] Slice -> [0] SpireShield",
+            "PLAY[1] Slice -> [0] SpireShield",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 1002,
+          "turn": 4,
+          "hp": 75,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] Crippling Poison",
+            "PLAY[2] Noxious Fumes+",
+            "PLAY[1] Survivor",
+            "SELECT_CARD[0] Flying Knee",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 1007,
+          "turn": 5,
+          "hp": 75,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Catalyst -> [0] SpireShield",
+            "PLAY[3] Catalyst+ -> [1] SpireSpear",
+            "PLAY[3] Prepared",
+            "SELECT_CARD[0] Burn",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 1012,
+          "turn": 6,
+          "hp": 69,
+          "incoming": null,
+          "actions": [
+            "USE_POTION[0] Fire Potion -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "fresh",
+    "seed": 918492,
+    "index": 26591,
+    "control": {
+      "variant": "control",
+      "index": 26591,
+      "game_seed": "11024345549943625106",
+      "floor": 56,
+      "outcome": "DEATH",
+      "shield_spear": {
+        "step": 857,
+        "hp": 71,
+        "max_hp": 71,
+        "potions": [],
+        "relics": [
+          "FossilizedHelix",
+          "Lizard Tail",
+          "Molten Egg 2",
+          "NeowsBlessing",
+          "OrangePellets",
+          "Pandora's Box",
+          "Pen Nib",
+          "Pocketwatch",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Shuriken",
+          "Toxic Egg 2",
+          "Unceasing Top",
+          "WingedGreaves"
+        ],
+        "cards": {
+          "After Image": 1,
+          "AscendersBane": 1,
+          "Backflip+": 2,
+          "Backstab": 3,
+          "Blade Dance": 1,
+          "Bouncing Flask": 1,
+          "Burst+": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger+": 1,
+          "Corpse Explosion+": 1,
+          "Deadly Poison+": 1,
+          "Die Die Die": 1,
+          "Dodge and Roll+": 2,
+          "Eviscerate": 1,
+          "Grand Finale": 1,
+          "Heel Hook": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes": 2,
+          "PiercingWail+": 1,
+          "Slice": 1,
+          "Storm of Steel+": 1,
+          "Survivor": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "heart": {
+        "step": 884,
+        "hp": 22,
+        "max_hp": 71,
+        "potions": [
+          "BlessingOfTheForge"
+        ],
+        "relics": [
+          "FossilizedHelix",
+          "Lizard Tail",
+          "Molten Egg 2",
+          "NeowsBlessing",
+          "OrangePellets",
+          "Pandora's Box",
+          "Pen Nib",
+          "Pocketwatch",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Shuriken",
+          "Torii",
+          "Toxic Egg 2",
+          "Unceasing Top",
+          "WingedGreaves"
+        ],
+        "cards": {
+          "After Image": 1,
+          "AscendersBane": 1,
+          "Backflip+": 2,
+          "Backstab": 3,
+          "Blade Dance": 1,
+          "Bouncing Flask": 1,
+          "Burst+": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger+": 1,
+          "Corpse Explosion+": 1,
+          "Crippling Poison+": 1,
+          "Deadly Poison+": 1,
+          "Die Die Die": 1,
+          "Dodge and Roll+": 2,
+          "Eviscerate": 1,
+          "Grand Finale": 1,
+          "Heel Hook": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes": 2,
+          "PiercingWail+": 1,
+          "Slice": 1,
+          "Storm of Steel+": 1,
+          "Survivor": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "hp_left": 0,
+      "turns": [
+        {
+          "step": 857,
+          "turn": 1,
+          "hp": 71,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] After Image",
+            "PLAY[4] PiercingWail+",
+            "PLAY[3] Deadly Poison+ -> [1] SpireSpear",
+            "PLAY[0] Backstab -> [1] SpireSpear",
+            "PLAY[0] Backstab -> [1] SpireSpear",
+            "PLAY[0] Backstab -> [1] SpireSpear",
+            "PLAY[0] Survivor"
+          ]
+        },
+        {
+          "step": 864,
+          "turn": 2,
+          "hp": 59,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Dodge and Roll+"
+          ]
+        },
+        {
+          "step": 865,
+          "turn": 3,
+          "hp": 22,
+          "incoming": null,
+          "actions": [
+            "PLAY[1] Wraith Form v2+",
+            "PLAY[1] Noxious Fumes"
+          ]
+        },
+        {
+          "step": 867,
+          "turn": 4,
+          "hp": 22,
+          "incoming": null,
+          "actions": [
+            "PLAY[3] Burst+",
+            "PLAY[5] Corpse Explosion+ -> [0] SpireShield",
+            "PLAY[1] Die Die Die",
+            "PLAY[3] Neutralize+ -> [0] SpireShield",
+            "PLAY[3] Slice -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 872,
+          "turn": 5,
+          "hp": 22,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Catalyst+ -> [0] SpireShield",
+            "PLAY[2] Backflip+",
+            "PLAY[4] Dodge and Roll+",
+            "PLAY[3] Burst+"
+          ]
+        },
+        {
+          "step": 876,
+          "turn": 6,
+          "hp": 22,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] Corpse Explosion+ -> [0] SpireShield",
+            "PLAY[1] Noxious Fumes",
+            "PLAY[0] Neutralize+ -> [1] SpireSpear"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 26591,
+      "game_seed": "11024345549943625106",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 857,
+        "hp": 71,
+        "max_hp": 71,
+        "potions": [],
+        "relics": [
+          "FossilizedHelix",
+          "Lizard Tail",
+          "Molten Egg 2",
+          "NeowsBlessing",
+          "OrangePellets",
+          "Pandora's Box",
+          "Pen Nib",
+          "Pocketwatch",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Shuriken",
+          "Toxic Egg 2",
+          "Unceasing Top",
+          "WingedGreaves"
+        ],
+        "cards": {
+          "After Image": 1,
+          "AscendersBane": 1,
+          "Backflip+": 2,
+          "Backstab": 3,
+          "Blade Dance": 1,
+          "Bouncing Flask": 1,
+          "Burst+": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger+": 1,
+          "Corpse Explosion+": 1,
+          "Deadly Poison+": 1,
+          "Die Die Die": 1,
+          "Dodge and Roll+": 2,
+          "Eviscerate": 1,
+          "Grand Finale": 1,
+          "Heel Hook": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes": 2,
+          "PiercingWail+": 1,
+          "Slice": 1,
+          "Storm of Steel+": 1,
+          "Survivor": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "heart": {
+        "step": 886,
+        "hp": 26,
+        "max_hp": 71,
+        "potions": [
+          "BlessingOfTheForge"
+        ],
+        "relics": [
+          "FossilizedHelix",
+          "Lizard Tail",
+          "Molten Egg 2",
+          "NeowsBlessing",
+          "OrangePellets",
+          "Pandora's Box",
+          "Pen Nib",
+          "Pocketwatch",
+          "Red Mask",
+          "Ring of the Snake",
+          "Runic Dome",
+          "Shuriken",
+          "Torii",
+          "Toxic Egg 2",
+          "Unceasing Top",
+          "WingedGreaves"
+        ],
+        "cards": {
+          "After Image": 1,
+          "AscendersBane": 1,
+          "Backflip+": 2,
+          "Backstab": 3,
+          "Blade Dance": 1,
+          "Bouncing Flask": 1,
+          "Burst+": 1,
+          "Catalyst+": 1,
+          "Cloak And Dagger+": 1,
+          "Corpse Explosion+": 1,
+          "Crippling Poison+": 1,
+          "Deadly Poison+": 1,
+          "Die Die Die": 1,
+          "Dodge and Roll+": 2,
+          "Eviscerate": 1,
+          "Grand Finale": 1,
+          "Heel Hook": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes": 2,
+          "PiercingWail+": 1,
+          "Slice": 1,
+          "Storm of Steel+": 1,
+          "Survivor": 1,
+          "Wraith Form v2+": 1
+        }
+      },
+      "hp_left": 5,
+      "turns": [
+        {
+          "step": 857,
+          "turn": 1,
+          "hp": 71,
+          "incoming": null,
+          "actions": [
+            "PLAY[3] Deadly Poison+ -> [0] SpireShield",
+            "PLAY[3] After Image",
+            "PLAY[3] PiercingWail+",
+            "PLAY[0] Backstab -> [1] SpireSpear",
+            "PLAY[0] Backstab -> [1] SpireSpear",
+            "PLAY[0] Backstab -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 864,
+          "turn": 2,
+          "hp": 59,
+          "incoming": null,
+          "actions": [
+            "PLAY[2] Backflip+",
+            "PLAY[4] Dodge and Roll+"
+          ]
+        },
+        {
+          "step": 866,
+          "turn": 3,
+          "hp": 31,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] Wraith Form v2+",
+            "PLAY[0] Noxious Fumes"
+          ]
+        },
+        {
+          "step": 868,
+          "turn": 4,
+          "hp": 31,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Neutralize+ -> [0] SpireShield",
+            "PLAY[3] Noxious Fumes",
+            "PLAY[3] Corpse Explosion+ -> [0] SpireShield",
+            "PLAY[4] Catalyst+ -> [0] SpireShield",
+            "PLAY[3] Slice -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 873,
+          "turn": 5,
+          "hp": 31,
+          "incoming": null,
+          "actions": [
+            "PLAY[4] Blade Dance",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 877,
+          "turn": 6,
+          "hp": 26,
+          "incoming": null,
+          "actions": [
+            "PLAY[0] Heel Hook -> [0] SpireShield",
+            "PLAY[0] Neutralize+ -> [0] SpireShield",
+            "PLAY[0] Corpse Explosion+ -> [0] SpireShield",
+            "PLAY[3] Deadly Poison+ -> [0] SpireShield"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cohort": "deck",
+    "seed": 943273,
+    "index": 3938,
+    "control": {
+      "variant": "control",
+      "index": 3938,
+      "game_seed": "15457620376180935314",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 1268,
+        "hp": 64,
+        "max_hp": 80,
+        "potions": [
+          "Dexterity Potion"
+        ],
+        "relics": [
+          "Akabeko",
+          "Boot",
+          "Bronze Scales",
+          "Coffee Dripper",
+          "DollysMirror",
+          "Mango",
+          "MawBank",
+          "Odd Mushroom",
+          "Oddly Smooth Stone",
+          "Omamori",
+          "Orrery",
+          "Pantograph",
+          "Ring of the Serpent",
+          "Shuriken",
+          "Toxic Egg 2",
+          "Toy Ornithopter",
+          "Whetstone"
+        ],
+        "cards": {
+          "Accuracy+": 1,
+          "Adrenaline+": 3,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Blade Dance+": 1,
+          "Blur+": 1,
+          "Bouncing Flask+": 1,
+          "Catalyst+": 2,
+          "Cloak And Dagger+": 2,
+          "Dash+": 1,
+          "Defend_G+": 5,
+          "Deflect+": 1,
+          "Dodge and Roll+": 1,
+          "Endless Agony": 1,
+          "Escape Plan+": 1,
+          "Footwork": 1,
+          "Footwork+": 2,
+          "Leg Sweep+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "PiercingWail+": 1,
+          "Strike_G+": 2,
+          "Survivor": 1
+        }
+      },
+      "heart": {
+        "step": 1341,
+        "hp": 38,
+        "max_hp": 80,
+        "potions": [],
+        "relics": [
+          "Akabeko",
+          "Boot",
+          "Bronze Scales",
+          "Coffee Dripper",
+          "DollysMirror",
+          "InkBottle",
+          "Mango",
+          "MawBank",
+          "Odd Mushroom",
+          "Oddly Smooth Stone",
+          "Omamori",
+          "Orrery",
+          "Pantograph",
+          "Ring of the Serpent",
+          "Shuriken",
+          "Toxic Egg 2",
+          "Toy Ornithopter",
+          "Whetstone"
+        ],
+        "cards": {
+          "Accuracy+": 1,
+          "Adrenaline+": 3,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Blade Dance+": 1,
+          "Blur+": 1,
+          "Bouncing Flask+": 1,
+          "Catalyst+": 2,
+          "Cloak And Dagger+": 2,
+          "Dash+": 1,
+          "Defend_G+": 5,
+          "Deflect+": 1,
+          "Dodge and Roll+": 1,
+          "Endless Agony": 1,
+          "Escape Plan+": 1,
+          "Flying Knee": 1,
+          "Footwork": 1,
+          "Footwork+": 2,
+          "Leg Sweep+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "PiercingWail+": 1,
+          "Strike_G+": 2,
+          "Survivor": 1
+        }
+      },
+      "hp_left": 1,
+      "turns": [
+        {
+          "step": 1268,
+          "turn": 1,
+          "hp": 64,
+          "incoming": 33,
+          "actions": [
+            "USE_POTION[0] Dexterity Potion",
+            "PLAY[5] Endless Agony -> [1] SpireSpear",
+            "PLAY[1] Blur+",
+            "PLAY[4] Endless Agony -> [1] SpireSpear",
+            "PLAY[0] Dash+ -> [1] SpireSpear",
+            "PLAY[2] PiercingWail+"
+          ]
+        },
+        {
+          "step": 1274,
+          "turn": 2,
+          "hp": 63,
+          "incoming": 40,
+          "actions": [
+            "PLAY[3] Backflip+",
+            "PLAY[6] Adrenaline+",
+            "PLAY[6] Footwork",
+            "PLAY[3] Defend_G+",
+            "PLAY[5] Defend_G+",
+            "PLAY[2] Accuracy+",
+            "PLAY[2] Strike_G+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 1281,
+          "turn": 3,
+          "hp": 56,
+          "incoming": 57,
+          "actions": [
+            "PLAY[3] Cloak And Dagger+",
+            "PLAY[0] Footwork+",
+            "PLAY[0] Defend_G+",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[2] Survivor",
+            "SELECT_CARD[0] AscendersBane",
+            "PLAY[1] Shiv -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 1288,
+          "turn": 4,
+          "hp": 42,
+          "incoming": 16,
+          "actions": [
+            "PLAY[3] Footwork+",
+            "PLAY[3] Noxious Fumes+",
+            "PLAY[0] Neutralize+ -> [1] SpireSpear",
+            "PLAY[1] Deflect+",
+            "PLAY[1] Adrenaline+",
+            "PLAY[1] Dodge and Roll+",
+            "PLAY[0] Leg Sweep+ -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 1296,
+          "turn": 5,
+          "hp": 42,
+          "incoming": 60,
+          "actions": [
+            "PLAY[5] Cloak And Dagger+",
+            "PLAY[3] Defend_G+",
+            "PLAY[2] Adrenaline+",
+            "PLAY[2] Escape Plan+",
+            "PLAY[6] Backflip+",
+            "PLAY[7] Cloak And Dagger+",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [1] SpireSpear",
+            "PLAY[5] Shiv -> [1] SpireSpear",
+            "PLAY[5] Shiv -> [1] SpireSpear",
+            "PLAY[4] Defend_G+",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 1308,
+          "turn": 6,
+          "hp": 42,
+          "incoming": 60,
+          "actions": [
+            "PLAY[2] Neutralize+ -> [0] SpireShield",
+            "PLAY[1] Defend_G+",
+            "PLAY[0] Strike_G+ -> [1] SpireSpear",
+            "PLAY[1] Survivor",
+            "SELECT_CARD[1] Burn"
+          ]
+        },
+        {
+          "step": 1313,
+          "turn": 7,
+          "hp": 35,
+          "incoming": 20,
+          "actions": [
+            "PLAY[3] Blur+",
+            "PLAY[4] Dodge and Roll+",
+            "PLAY[1] Deflect+",
+            "PLAY[1] Strike_G+ -> [1] SpireSpear",
+            "PLAY[0] Defend_G+"
+          ]
+        },
+        {
+          "step": 1318,
+          "turn": 8,
+          "hp": 35,
+          "incoming": 83,
+          "actions": [
+            "PLAY[5] Cloak And Dagger+",
+            "PLAY[5] Shiv -> [1] SpireSpear",
+            "PLAY[3] Bouncing Flask+",
+            "PLAY[4] Shiv -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 1322,
+          "turn": 9,
+          "hp": 33,
+          "incoming": 83,
+          "actions": [
+            "PLAY[1] Dash+ -> [1] SpireSpear",
+            "PLAY[2] Neutralize+ -> [0] SpireShield",
+            "PLAY[1] Blade Dance+",
+            "PLAY[0] Defend_G+",
+            "PLAY[2] Shiv -> [1] SpireSpear",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 1330,
+          "turn": 10,
+          "hp": 13,
+          "incoming": 13,
+          "actions": [
+            "PLAY[4] Blur+",
+            "PLAY[2] Deflect+"
+          ]
+        },
+        {
+          "step": 1332,
+          "turn": 11,
+          "hp": 13,
+          "incoming": 0,
+          "actions": [
+            "PLAY[3] Escape Plan+",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[0] Strike_G+ -> [0] SpireShield",
+            "PLAY[1] Strike_G+ -> [0] SpireShield"
+          ]
+        }
+      ]
+    },
+    "shield": {
+      "variant": "shield",
+      "index": 3938,
+      "game_seed": "15457620376180935314",
+      "floor": 57,
+      "outcome": "VICTORY",
+      "shield_spear": {
+        "step": 1268,
+        "hp": 64,
+        "max_hp": 80,
+        "potions": [
+          "Dexterity Potion"
+        ],
+        "relics": [
+          "Akabeko",
+          "Boot",
+          "Bronze Scales",
+          "Coffee Dripper",
+          "DollysMirror",
+          "Mango",
+          "MawBank",
+          "Odd Mushroom",
+          "Oddly Smooth Stone",
+          "Omamori",
+          "Orrery",
+          "Pantograph",
+          "Ring of the Serpent",
+          "Shuriken",
+          "Toxic Egg 2",
+          "Toy Ornithopter",
+          "Whetstone"
+        ],
+        "cards": {
+          "Accuracy+": 1,
+          "Adrenaline+": 3,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Blade Dance+": 1,
+          "Blur+": 1,
+          "Bouncing Flask+": 1,
+          "Catalyst+": 2,
+          "Cloak And Dagger+": 2,
+          "Dash+": 1,
+          "Defend_G+": 5,
+          "Deflect+": 1,
+          "Dodge and Roll+": 1,
+          "Endless Agony": 1,
+          "Escape Plan+": 1,
+          "Footwork": 1,
+          "Footwork+": 2,
+          "Leg Sweep+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "PiercingWail+": 1,
+          "Strike_G+": 2,
+          "Survivor": 1
+        }
+      },
+      "heart": {
+        "step": 1331,
+        "hp": 79,
+        "max_hp": 80,
+        "potions": [],
+        "relics": [
+          "Akabeko",
+          "Boot",
+          "Bronze Scales",
+          "Coffee Dripper",
+          "DollysMirror",
+          "InkBottle",
+          "Mango",
+          "MawBank",
+          "Odd Mushroom",
+          "Oddly Smooth Stone",
+          "Omamori",
+          "Orrery",
+          "Pantograph",
+          "Ring of the Serpent",
+          "Shuriken",
+          "Toxic Egg 2",
+          "Toy Ornithopter",
+          "Whetstone"
+        ],
+        "cards": {
+          "Accuracy+": 1,
+          "Adrenaline+": 3,
+          "AscendersBane": 1,
+          "Backflip+": 1,
+          "Blade Dance+": 1,
+          "Blur+": 1,
+          "Bouncing Flask+": 1,
+          "Catalyst+": 2,
+          "Cloak And Dagger+": 2,
+          "Dash+": 1,
+          "Defend_G+": 5,
+          "Deflect+": 1,
+          "Dodge and Roll+": 1,
+          "Endless Agony": 1,
+          "Escape Plan+": 1,
+          "Flying Knee": 1,
+          "Footwork": 1,
+          "Footwork+": 2,
+          "Leg Sweep+": 1,
+          "Neutralize+": 1,
+          "Noxious Fumes+": 1,
+          "PiercingWail+": 1,
+          "Strike_G+": 2,
+          "Survivor": 1
+        }
+      },
+      "hp_left": 22,
+      "turns": [
+        {
+          "step": 1268,
+          "turn": 1,
+          "hp": 64,
+          "incoming": 33,
+          "actions": [
+            "USE_POTION[0] Dexterity Potion",
+            "PLAY[0] Dash+ -> [0] SpireShield",
+            "PLAY[0] Blur+",
+            "PLAY[3] Endless Agony -> [0] SpireShield",
+            "PLAY[3] Endless Agony -> [0] SpireShield",
+            "PLAY[0] Blade Dance+",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 1278,
+          "turn": 2,
+          "hp": 63,
+          "incoming": 40,
+          "actions": [
+            "PLAY[3] Backflip+",
+            "PLAY[3] Defend_G+",
+            "PLAY[5] Adrenaline+",
+            "PLAY[5] Footwork",
+            "PLAY[5] Defend_G+",
+            "PLAY[2] Accuracy+",
+            "PLAY[2] Strike_G+ -> [1] SpireSpear"
+          ]
+        },
+        {
+          "step": 1285,
+          "turn": 3,
+          "hp": 54,
+          "incoming": 57,
+          "actions": [
+            "PLAY[0] Footwork+",
+            "PLAY[2] Cloak And Dagger+",
+            "PLAY[4] Shiv -> [0] SpireShield",
+            "PLAY[0] Defend_G+",
+            "PLAY[2] Survivor",
+            "SELECT_CARD[2] Shiv"
+          ]
+        },
+        {
+          "step": 1291,
+          "turn": 4,
+          "hp": 54,
+          "incoming": 24,
+          "actions": [
+            "PLAY[1] Leg Sweep+ -> [1] SpireSpear",
+            "PLAY[4] Adrenaline+",
+            "PLAY[2] Footwork+",
+            "PLAY[3] Dodge and Roll+",
+            "PLAY[2] Noxious Fumes+",
+            "PLAY[0] Neutralize+ -> [1] SpireSpear",
+            "END_TURN"
+          ]
+        },
+        {
+          "step": 1298,
+          "turn": 5,
+          "hp": 54,
+          "incoming": 72,
+          "actions": [
+            "PLAY[3] Defend_G+",
+            "PLAY[3] Escape Plan+",
+            "PLAY[3] Cloak And Dagger+",
+            "PLAY[2] Adrenaline+",
+            "PLAY[5] Survivor",
+            "SELECT_CARD[0] Burn",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[1] Catalyst+ -> [1] SpireSpear",
+            "PLAY[1] Dash+ -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 1308,
+          "turn": 6,
+          "hp": 54,
+          "incoming": 40,
+          "actions": [
+            "PLAY[3] Catalyst+ -> [1] SpireSpear",
+            "PLAY[3] Shiv -> [0] SpireShield",
+            "PLAY[3] Backflip+",
+            "PLAY[2] Blade Dance+",
+            "PLAY[2] Escape Plan+",
+            "PLAY[2] PiercingWail+",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield",
+            "PLAY[2] Shiv -> [0] SpireShield"
+          ]
+        },
+        {
+          "step": 1318,
+          "turn": 7,
+          "hp": 54,
+          "incoming": 30,
+          "actions": [
+            "PLAY[0] Cloak And Dagger+",
+            "PLAY[5] Shiv -> [1] SpireSpear",
+            "PLAY[1] Strike_G+ -> [0] SpireShield",
+            "PLAY[2] Strike_G+ -> [0] SpireShield",
+            "PLAY[3] Shiv -> [1] SpireSpear",
+            "PLAY[2] Blur+"
+          ]
+        },
+        {
+          "step": 1324,
+          "turn": 8,
+          "hp": 54,
+          "incoming": 83,
+          "actions": [
+            "PLAY[2] Deflect+",
+            "END_TURN"
+          ]
+        }
+      ]
+    }
+  }
+]

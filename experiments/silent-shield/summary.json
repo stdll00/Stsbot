@@ -1,0 +1,470 @@
+{
+  "dev": {
+    "starts": 24,
+    "checks": 900,
+    "changes": 544,
+    "same_actions": 0,
+    "control": {
+      "heart_reached": 9,
+      "heart_killed": 0,
+      "heart_hp_mean": 20.0,
+      "heart_hp_per_start": 7.5,
+      "heart_potions": 4,
+      "heart_potions_mean": 0.4444444444444444,
+      "deaths_by_turn": {
+        "1": 1,
+        "2": 6,
+        "4": 2,
+        "5": 3,
+        "6": 2,
+        "8": 1
+      }
+    },
+    "shield": {
+      "heart_reached": 13,
+      "heart_killed": 0,
+      "heart_hp_mean": 24.846153846153847,
+      "heart_hp_per_start": 13.458333333333334,
+      "heart_potions": 8,
+      "heart_potions_mean": 0.6153846153846154,
+      "deaths_by_turn": {
+        "1": 1,
+        "2": 4,
+        "3": 1,
+        "6": 1,
+        "8": 3,
+        "11": 1
+      }
+    },
+    "both_reached": 9,
+    "paired_hp_delta": 10.88888888888889,
+    "heart_reached": {
+      "gained": 4,
+      "lost": 0,
+      "p": 0.125
+    },
+    "heart_killed": {
+      "gained": 0,
+      "lost": 0,
+      "p": 1.0
+    }
+  },
+  "final": {
+    "starts": 60,
+    "checks": 1942,
+    "changes": 1202,
+    "same_actions": 0,
+    "control": {
+      "heart_reached": 18,
+      "heart_killed": 1,
+      "heart_hp_mean": 27.555555555555557,
+      "heart_hp_per_start": 8.266666666666667,
+      "heart_potions": 9,
+      "heart_potions_mean": 0.5,
+      "deaths_by_turn": {
+        "1": 3,
+        "2": 20,
+        "3": 6,
+        "5": 9,
+        "6": 4
+      }
+    },
+    "shield": {
+      "heart_reached": 28,
+      "heart_killed": 2,
+      "heart_hp_mean": 27.821428571428573,
+      "heart_hp_per_start": 12.983333333333333,
+      "heart_potions": 18,
+      "heart_potions_mean": 0.6428571428571429,
+      "deaths_by_turn": {
+        "1": 3,
+        "2": 15,
+        "3": 1,
+        "4": 1,
+        "5": 4,
+        "6": 4,
+        "8": 4
+      }
+    },
+    "both_reached": 17,
+    "paired_hp_delta": 5.235294117647059,
+    "heart_reached": {
+      "gained": 11,
+      "lost": 1,
+      "p": 0.00634765625
+    },
+    "heart_killed": {
+      "gained": 1,
+      "lost": 0,
+      "p": 1.0
+    }
+  },
+  "evaluation": {
+    "starts": 50,
+    "checks": 1687,
+    "changes": 1036,
+    "same_actions": 0,
+    "control": {
+      "heart_reached": 17,
+      "heart_killed": 4,
+      "heart_hp_mean": 35.529411764705884,
+      "heart_hp_per_start": 12.08,
+      "heart_potions": 6,
+      "heart_potions_mean": 0.35294117647058826,
+      "deaths_by_turn": {
+        "1": 3,
+        "2": 8,
+        "3": 7,
+        "4": 1,
+        "5": 10,
+        "6": 2,
+        "9": 1,
+        "11": 1
+      }
+    },
+    "shield": {
+      "heart_reached": 25,
+      "heart_killed": 2,
+      "heart_hp_mean": 33.32,
+      "heart_hp_per_start": 16.66,
+      "heart_potions": 14,
+      "heart_potions_mean": 0.56,
+      "deaths_by_turn": {
+        "1": 3,
+        "2": 8,
+        "3": 4,
+        "5": 8,
+        "7": 1,
+        "11": 1
+      }
+    },
+    "both_reached": 16,
+    "paired_hp_delta": -0.75,
+    "heart_reached": {
+      "gained": 9,
+      "lost": 1,
+      "p": 0.021484375
+    },
+    "heart_killed": {
+      "gained": 0,
+      "lost": 2,
+      "p": 0.5
+    }
+  },
+  "validation": {
+    "starts": 48,
+    "checks": 1600,
+    "changes": 1015,
+    "same_actions": 0,
+    "control": {
+      "heart_reached": 18,
+      "heart_killed": 2,
+      "heart_hp_mean": 24.0,
+      "heart_hp_per_start": 9.0,
+      "heart_potions": 12,
+      "heart_potions_mean": 0.6666666666666666,
+      "deaths_by_turn": {
+        "1": 2,
+        "2": 10,
+        "3": 4,
+        "4": 2,
+        "5": 10,
+        "6": 1,
+        "8": 1
+      }
+    },
+    "shield": {
+      "heart_reached": 23,
+      "heart_killed": 3,
+      "heart_hp_mean": 34.869565217391305,
+      "heart_hp_per_start": 16.708333333333332,
+      "heart_potions": 14,
+      "heart_potions_mean": 0.6086956521739131,
+      "deaths_by_turn": {
+        "1": 1,
+        "2": 10,
+        "3": 2,
+        "5": 8,
+        "6": 2,
+        "8": 2
+      }
+    },
+    "both_reached": 13,
+    "paired_hp_delta": 10.461538461538462,
+    "heart_reached": {
+      "gained": 10,
+      "lost": 5,
+      "p": 0.3017578125
+    },
+    "heart_killed": {
+      "gained": 2,
+      "lost": 1,
+      "p": 1.0
+    }
+  },
+  "fresh": {
+    "starts": 61,
+    "checks": 1994,
+    "changes": 1255,
+    "same_actions": 0,
+    "control": {
+      "heart_reached": 23,
+      "heart_killed": 1,
+      "heart_hp_mean": 25.043478260869566,
+      "heart_hp_per_start": 9.442622950819672,
+      "heart_potions": 15,
+      "heart_potions_mean": 0.6521739130434783,
+      "deaths_by_turn": {
+        "1": 3,
+        "2": 13,
+        "3": 7,
+        "5": 5,
+        "6": 6,
+        "7": 1,
+        "8": 3
+      }
+    },
+    "shield": {
+      "heart_reached": 27,
+      "heart_killed": 2,
+      "heart_hp_mean": 29.555555555555557,
+      "heart_hp_per_start": 13.081967213114755,
+      "heart_potions": 15,
+      "heart_potions_mean": 0.5555555555555556,
+      "deaths_by_turn": {
+        "1": 3,
+        "2": 14,
+        "3": 2,
+        "5": 9,
+        "6": 2,
+        "7": 2,
+        "8": 1,
+        "9": 1
+      }
+    },
+    "both_reached": 19,
+    "paired_hp_delta": 7.7894736842105265,
+    "heart_reached": {
+      "gained": 8,
+      "lost": 4,
+      "p": 0.3876953125
+    },
+    "heart_killed": {
+      "gained": 1,
+      "lost": 0,
+      "p": 1.0
+    }
+  },
+  "deck": {
+    "starts": 9,
+    "checks": 580,
+    "changes": 399,
+    "same_actions": 0,
+    "control": {
+      "heart_reached": 4,
+      "heart_killed": 1,
+      "heart_hp_mean": 39.0,
+      "heart_hp_per_start": 17.333333333333332,
+      "heart_potions": 1,
+      "heart_potions_mean": 0.25,
+      "deaths_by_turn": {
+        "1": 1,
+        "2": 1,
+        "5": 3
+      }
+    },
+    "shield": {
+      "heart_reached": 6,
+      "heart_killed": 1,
+      "heart_hp_mean": 34.333333333333336,
+      "heart_hp_per_start": 22.88888888888889,
+      "heart_potions": 3,
+      "heart_potions_mean": 0.5,
+      "deaths_by_turn": {
+        "1": 1,
+        "5": 1,
+        "8": 1
+      }
+    },
+    "both_reached": 3,
+    "paired_hp_delta": 23.333333333333332,
+    "heart_reached": {
+      "gained": 3,
+      "lost": 1,
+      "p": 0.625
+    },
+    "heart_killed": {
+      "gained": 0,
+      "lost": 0,
+      "p": 1.0
+    }
+  },
+  "combined": {
+    "starts": 159,
+    "checks": 5281,
+    "changes": 3306,
+    "same_actions": 0,
+    "control": {
+      "heart_reached": 58,
+      "heart_killed": 7,
+      "heart_hp_mean": 27.79310344827586,
+      "heart_hp_per_start": 10.138364779874214,
+      "heart_potions": 33,
+      "heart_potions_mean": 0.5689655172413793,
+      "deaths_by_turn": {
+        "1": 8,
+        "2": 31,
+        "3": 18,
+        "4": 3,
+        "5": 25,
+        "6": 9,
+        "7": 1,
+        "8": 4,
+        "9": 1,
+        "11": 1
+      }
+    },
+    "shield": {
+      "heart_reached": 75,
+      "heart_killed": 7,
+      "heart_hp_mean": 32.44,
+      "heart_hp_per_start": 15.30188679245283,
+      "heart_potions": 43,
+      "heart_potions_mean": 0.5733333333333334,
+      "deaths_by_turn": {
+        "1": 7,
+        "2": 32,
+        "3": 8,
+        "5": 25,
+        "6": 4,
+        "7": 3,
+        "8": 3,
+        "9": 1,
+        "11": 1
+      }
+    },
+    "both_reached": 48,
+    "paired_hp_delta": 5.666666666666667,
+    "heart_reached": {
+      "gained": 27,
+      "lost": 10,
+      "p": 0.007632078602910042
+    },
+    "heart_killed": {
+      "gained": 3,
+      "lost": 3,
+      "p": 1.0
+    }
+  },
+  "dev_final": {
+    "starts": 84,
+    "checks": 2842,
+    "changes": 1746,
+    "same_actions": 0,
+    "control": {
+      "heart_reached": 27,
+      "heart_killed": 1,
+      "heart_hp_mean": 25.037037037037038,
+      "heart_hp_per_start": 8.047619047619047,
+      "heart_potions": 13,
+      "heart_potions_mean": 0.48148148148148145,
+      "deaths_by_turn": {
+        "1": 4,
+        "2": 26,
+        "3": 6,
+        "4": 2,
+        "5": 12,
+        "6": 6,
+        "8": 1
+      }
+    },
+    "shield": {
+      "heart_reached": 41,
+      "heart_killed": 2,
+      "heart_hp_mean": 26.878048780487806,
+      "heart_hp_per_start": 13.119047619047619,
+      "heart_potions": 26,
+      "heart_potions_mean": 0.6341463414634146,
+      "deaths_by_turn": {
+        "1": 4,
+        "2": 19,
+        "3": 2,
+        "4": 1,
+        "5": 4,
+        "6": 5,
+        "8": 7,
+        "11": 1
+      }
+    },
+    "both_reached": 26,
+    "paired_hp_delta": 7.1923076923076925,
+    "heart_reached": {
+      "gained": 15,
+      "lost": 1,
+      "p": 0.000518798828125
+    },
+    "heart_killed": {
+      "gained": 1,
+      "lost": 0,
+      "p": 1.0
+    }
+  },
+  "all": {
+    "starts": 252,
+    "checks": 8703,
+    "changes": 5451,
+    "same_actions": 0,
+    "control": {
+      "heart_reached": 89,
+      "heart_killed": 9,
+      "heart_hp_mean": 27.46067415730337,
+      "heart_hp_per_start": 9.698412698412698,
+      "heart_potions": 47,
+      "heart_potions_mean": 0.5280898876404494,
+      "deaths_by_turn": {
+        "1": 13,
+        "2": 58,
+        "3": 24,
+        "4": 5,
+        "5": 40,
+        "6": 15,
+        "7": 1,
+        "8": 5,
+        "9": 1,
+        "11": 1
+      }
+    },
+    "shield": {
+      "heart_reached": 122,
+      "heart_killed": 10,
+      "heart_hp_mean": 30.66393442622951,
+      "heart_hp_per_start": 14.845238095238095,
+      "heart_potions": 72,
+      "heart_potions_mean": 0.5901639344262295,
+      "deaths_by_turn": {
+        "1": 12,
+        "2": 51,
+        "3": 10,
+        "4": 1,
+        "5": 30,
+        "6": 9,
+        "7": 3,
+        "8": 11,
+        "9": 1,
+        "11": 2
+      }
+    },
+    "both_reached": 77,
+    "paired_hp_delta": 6.87012987012987,
+    "heart_reached": {
+      "gained": 45,
+      "lost": 12,
+      "p": 1.3127443164284713e-05
+    },
+    "heart_killed": {
+      "gained": 4,
+      "lost": 3,
+      "p": 1.0
+    }
+  }
+}
