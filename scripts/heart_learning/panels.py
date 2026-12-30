@@ -18,6 +18,7 @@ from scripts.watcher_fresh_battles import check_start, entrances
 from stsbot.a20 import heart
 
 from . import battles, routes
+from .batch import BatchProgress
 from .files import digest, read, write
 from .trials import commit
 
@@ -209,6 +210,7 @@ def generate_block(job, *, cache=None):
     begin = time.perf_counter()
     character = spec["character"]
     route = spec.get("training_route")
+    progress = None
     if route == "combined":
         rows = routes.collect(spec, group, start)
     elif character == "ironclad":
@@ -217,13 +219,17 @@ def generate_block(job, *, cache=None):
         rows = ironclad(spec, group, start)
     else:
         extra = {"training_guard": routes.DefectGuard} if route == "protect" else {}
+        if cache is not None:
+            progress = BatchProgress(cache / f"{start:06d}.jsonl.gz", spec, device, start, group)
+            extra["progress"] = progress
         rows = generate(
             spec, device, group, start, character=character, model_path=MODELS[character], **extra
         )
     rows = sorted(rows, key=lambda r: r["index"])
     if [r["index"] for r in rows] != list(range(start, start + len(group))):
         raise ValueError("Incomplete Neow block")
-    return start, rows, time.perf_counter() - begin
+    resumed = progress.previous if progress is not None else 0
+    return start, rows, resumed + (time.perf_counter() - begin)
 
 
 def produce(jobs, pool, *, cache=None):
@@ -270,17 +276,21 @@ def stage(folder, spec, device, *, pool=None):
         completed = spec["n"] - sum(len(job[-1]) for job in jobs)
         worker_seconds = previous.get("worker_seconds", previous["seconds"])
         begin = time.perf_counter()
-        checkpoints = cache / "independent" if spec["character"] == "ironclad" else None
+        batched = spec["character"] != "ironclad" and spec.get("training_route") != "combined"
+        checkpoints = cache / ("live" if batched else "independent")
         for start, rows, cost in produce(jobs, pool, cache=checkpoints):
             save(rows, paths[start])
             worker_seconds += cost
-            elapsed = previous["seconds"] + (time.perf_counter() - begin)
+            # A serial network batch carries elapsed time from interrupted
+            # segments. Independent CPU games can overlap in wall time.
+            elapsed = (
+                worker_seconds if batched else previous["seconds"] + (time.perf_counter() - begin)
+            )
             totals = {"seconds": elapsed}
             if spec["character"] == "ironclad" or spec.get("training_route") == "combined":
                 totals["worker_seconds"] = worker_seconds
             write(timing, totals)
-            if checkpoints is not None:
-                (checkpoints / f"{start:06d}.jsonl.gz").unlink(missing_ok=True)
+            (checkpoints / f"{start:06d}.jsonl.gz").unlink(missing_ok=True)
             completed += len(rows)
             print(spec["split"], completed, "/", spec["n"], flush=True)
         save((r for path in paths.values() for r in read_rows(path)), destination)
