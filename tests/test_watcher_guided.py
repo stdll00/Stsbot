@@ -172,7 +172,7 @@ def test_reference_weights_depend_on_cards_actually_played(examples):
         guided.reference(study.game, path[:-1], states)
 
 
-@pytest.mark.parametrize("stage", ["guided", "resources"])
+@pytest.mark.parametrize("stage", ["guided", "resources", "resources-wide"])
 def test_all_changes_to_the_original_losses_have_terminal_replays(stage):
     study.setup()
     rows = records(DATA / f"{stage}.jsonl.gz")

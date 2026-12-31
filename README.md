@@ -19,9 +19,9 @@
 
 ## ウォッチャーの心臓戦に勝ち筋はあるか
 
-[保存済みの心臓戦676戦](experiments/watcher-lines/README.md)のうち、**[勝ち手順を再生できたのは290戦](experiments/watcher-lines/resources.md)**。[初手から全合法手をたどると必ず死亡する戦闘](experiments/watcher-lines/resolution.md)が44戦あり、342戦は未確定。ここには保存した山札順を使う事後探索も含む。[公開情報だけでの比較](experiments/watcher-lines/forks.md)では従来28勝、探索幅を倍にすると32勝。いずれも心臓到達後の成績。
+[保存済みの心臓戦676戦](experiments/watcher-lines/README.md)のうち、**[勝ち手順を再生できたのは294戦](experiments/watcher-lines/resources-wide.md)**。[初手から全合法手をたどると必ず死亡する戦闘](experiments/watcher-lines/resolution.md)が44戦あり、338戦は未確定。ここには保存した山札順を使う事後探索も含む。[公開情報だけでの比較](experiments/watcher-lines/forks.md)では従来28勝、探索幅を倍にすると32勝。いずれも心臓到達後の成績。
 
-[別の131,072ランでの検証](experiments/watcher-fresh/README.md)では心臓に到達した372戦のうち、**181戦に勝ち手順があり、27戦は全手順で死亡、164戦は未確定**。公開情報による主比較では通常幅と倍幅がともに15勝で、7戦ずつ勝敗が入れ替わった。[初ターンの判断を修正すると、その後を通常の探索に任せて勝てた例](experiments/watcher-lines/resources.md)もシードから再生できる。
+[別の131,072ランでの検証](experiments/watcher-fresh/README.md)では心臓に到達した372戦のうち、**184戦に勝ち手順があり、27戦は全手順で死亡、161戦は未確定**。公開情報による主比較では通常幅と倍幅がともに15勝で、7戦ずつ勝敗が入れ替わった。[初ターンの判断を修正すると、その後を通常の探索に任せて勝てた例](experiments/watcher-lines/resources.md)もシードから再生できる。
 
 通常幅で負けた新規357戦のうち、全手順での死亡が当時確認済みだった12戦を除き、[345戦で40,504通りの変更を試した](experiments/watcher-fresh/single.md)。**57戦で1手だけ変えて勝てた**。このうち[公開情報を使う別の3方策が勝てる手を提案した](experiments/watcher-fresh/advice.md)のは17戦。提案を採用するタイミングを決めて372戦で試すと、通常の15勝に対して10〜17勝だった。既定の方策は維持している。
 
