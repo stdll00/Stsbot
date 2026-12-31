@@ -829,6 +829,51 @@ def test_sparse_development_extension_preserves_previous_scores_and_training(tmp
     assert release.selection(tmp_path, history, 5, None, 2, {}) is None
 
 
+def test_defect_rechecks_all_positive_contenders_after_tied_rescues():
+    dev = dict.fromkeys(range(12))
+    history = []
+    for i, wins in enumerate((0, 1, 2, 2, 2, 2, 2)):
+        scores = summarize([pair(j, False, j < wins) for j in dev])
+        scores["candidate"]["nodes"] = 10 - i
+        history.append(
+            {
+                "round": i,
+                "model": str(i),
+                "dev": scores,
+                "proposal": {"search": {}, "penalty": 1, "focus": None},
+                "single_changes": int(i == 3),
+                "double_changes": int(i == 4),
+            }
+        )
+
+    def proposal(rows):
+        return cohorts.development_trial("defect", dev, rows)
+
+    assert proposal(history[:-1]) is None
+    assert proposal(history[:-1] + [history[-2]]) is None
+    for i, key in ((3, "single_changes"), (4, "double_changes")):
+        changed = history.copy()
+        changed[i] = dict(changed[i], **{key: 0})
+        assert proposal(changed) is None
+    assert cohorts.development_trial("silent", dev, history) is None
+    assert cohorts.development_trial("defect", dict.fromkeys(range(17)), history) is None
+    for i, parent in enumerate(range(6, 0, -1)):
+        job = proposal(history)
+        group = job["saturation"]
+        assert group["tied"] == [6, 5, 4, 3, 2] and group["kills"] == 2
+        assert group["rounds"] == [6, 5, 4, 3, 2, 1] and group["position"] == i
+        assert job["parent"] == parent and not job["seeds"]
+        if i == 0:
+            assert job["extend_dev"] == panels.plan("defect", "dev", 2)
+            dev.update(dict.fromkeys(range(32)))
+        else:
+            assert "extend_dev" not in job
+        history.append(dict(history[parent], round=len(history), proposal=job))
+        assert release.rechecking(history[-1]) is (parent != 1)
+    assert proposal(history) is None
+    assert proposal(history + [history[3]]) is None
+
+
 def test_sparse_development_retry_needs_new_teacher_examples_and_training_cohorts():
     dev = dict.fromkeys(range(6))
     history = [

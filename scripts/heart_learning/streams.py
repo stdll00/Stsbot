@@ -26,6 +26,7 @@ def groups(roots, through):
                 yield "prior_training", routes.draft_starts()
                 yield "prior_training", routes.boss_starts()
                 yield "pilot", routes.deck_pilot()
+                yield "pilot", routes.prior_silent_panels()
             yield "train", [row["seed"] for row in cohorts.saved(character)]
             yield "train", panels.seeds(panels.plan(character, "train"))
             yield "dev", panels.seeds(panels.plan(character, "dev"))
@@ -38,7 +39,7 @@ def groups(roots, through):
             yield "train", panels.seeds(panels.plan(character, "train", i))
         extensions = sum(1 for _ in root.glob("study/rounds/*/extra-dev/plan.json"))
         if (last >= 3 and character in ("silent", "defect")) or (
-            character == "ironclad" and not extensions
+            character in ("ironclad", "defect") and not extensions
         ):
             extensions += 1  # Also check the next prospective development stream.
         for i in range(2, 2 + extensions):

@@ -160,6 +160,7 @@ def study(root, through, development_starts=None):
             if "substitution_limit" not in row
             for stats in (
                 (row.get("public") or {}).get("stats"),
+                row.get("expert"),
                 (row.get("single") or {}).get("cost"),
             )
             if stats
@@ -215,6 +216,7 @@ def study(root, through, development_starts=None):
                 **({"supply": refill(folder / "supply")} if "supply" in result["proposal"] else {}),
                 "training_fights": len(rows),
                 "discoveries": result["discoveries"],
+                **({"silent_expert": result["silent_expert"]} if "silent_expert" in result else {}),
                 "single_changes": result["single_changes"],
                 **(
                     {"public_comparison": result["public_comparison"]}
