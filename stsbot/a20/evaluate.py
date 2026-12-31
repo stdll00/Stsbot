@@ -41,10 +41,23 @@ class SmallPolicy:
         self.keys = KeyGuard(games.schema) if strategy == "keys" else None
         self.endgame = None
         self.defect = None
-        if strategy == "defect-act1":
+        self.deep = None
+        if strategy == "deep":
+            from .deep import DeepBattles
+
+            self.deep = DeepBattles(games, model)
+            if games.character != "defect":
+                # The student decides everything outside of fights.
+                self.assist = False
+                self.keys = KeyGuard(games.schema)
+                self.rules = self.search = None
+                return
+        if strategy in ("defect-act1", "deep"):
             from .defect_act1 import DefectAct1
 
             self.defect = DefectAct1(games, model)
+            if self.deep:
+                self.defect.use_endgame_policy()
             self.keys = KeyGuard(games.schema)
             self.rules = self.search = None
             return
@@ -99,6 +112,8 @@ class SmallPolicy:
                 plans = self.search.plan(active & ~certain)
                 planned = plans >= 0
                 actions[planned] = plans[planned]
+        if self.deep:
+            self.deep.apply(obs, active, actions, choices, logits)
         if self.keys is not None:
             self.keys.correct(obs, active, actions, self._choose_again)
         return actions, actions != choices.engine_actions(logits.argmax(1))

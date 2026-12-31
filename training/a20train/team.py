@@ -66,7 +66,7 @@ class Member:
         except (OSError, ValueError):
             live = {}
         for k in LIVE:
-            if k in live:
+            if k in live and hasattr(self.t.a, k):  # a20train.clone has fewer
                 setattr(self.t.a, k, type(getattr(self.t.a, k))(live[k]))
         self.until = g["until"]
         if self.until < time.time():  # no leader for a while: train alone until it is back

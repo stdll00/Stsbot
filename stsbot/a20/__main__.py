@@ -32,6 +32,7 @@ def main():
             "ascent",
             "adaptive",
             "defect-act1",
+            "deep",
             "keys",
             "rescue",
             "defend",
@@ -84,6 +85,7 @@ def main():
             "ascent",
             "adaptive",
             "defect-act1",
+            "deep",
         ),
         default="auto",
     )
@@ -172,6 +174,8 @@ def main():
         cli.error(f"{args.strategy} requires Defect, Watcher or Silent")
     if getattr(args, "strategy", None) == "defect-act1" and char != "defect":
         cli.error("defect-act1 requires --character defect")
+    if getattr(args, "strategy", None) == "deep" and char not in ("defect", "watcher"):
+        cli.error("deep requires --character defect or watcher")
     folder = profile.directory(Path("runs/a20"))
     if args.command in ("collect", "transfer") and not profile.teacher:
         cli.error(f"No public teacher registered for {char}. Use search-train --character {char}.")
@@ -209,7 +213,7 @@ def main():
         packaged = profile.directory(Path("models/a20"))
         if profile.teacher:
             checkpoint = "transfer.npz"
-        elif args.command == "heart" and args.strategy == "defect-act1":
+        elif args.command == "heart" and args.strategy in ("defect-act1", "deep"):
             checkpoint = "keyed.npz"
         elif args.command == "heart" and args.strategy in ("specialist", "ascent"):
             # Preserve the reference runs, including all three recorded Heart kills.
