@@ -1,0 +1,29 @@
+{
+  "endings": true,
+  "evidence": {
+    "leader": {
+      "middle_deaths": 1,
+      "turn4": 4
+    },
+    "specialist": {
+      "middle_deaths": 0,
+      "turn4": 3
+    }
+  },
+  "fixed_state_weights": true,
+  "focus": null,
+  "middle_round": 21,
+  "parent": 12,
+  "penalty": 1.0,
+  "question": "Can a middle-turn specialist preserve the leader's opening and finish?",
+  "search": {
+    "advice": 32.0,
+    "blend": 1.0,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.0,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": []
+}

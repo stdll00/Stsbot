@@ -57,6 +57,11 @@ def evidence(root):
             yield folder / "actions.jsonl.gz"
         if "endings" in result:
             yield folder / "endings.jsonl.gz"
+        if "limits" in result:
+            yield folder / "limits.jsonl.gz"
+        if "resampling" in result:
+            for name in ("inputs.json", "time.json", "rollouts.jsonl.gz", "labels.jsonl.gz"):
+                yield folder / "resampling" / name
         if "choices" in result:
             yield folder / "choices.jsonl.gz"
         proposal = read(folder / "proposal.json")
@@ -69,6 +74,8 @@ def evidence(root):
     for attempt in range(1, completed + int(pending) + 1):
         folder = root / "cycles" / f"{attempt:03d}"
         yield folder / "selection.json"
+        if (folder / "public-check.json").is_file():
+            yield folder / "public-check.json"
         decision = None
         if attempt <= completed:
             yield folder / "decision.json"
@@ -138,12 +145,29 @@ def export(root, character):
         raise ValueError("Wrong character for this record")
     files = manifest(root)
     destination = RECORDS / character
-    if (destination / "manifest.json").exists() and not check(destination).keys() <= files.keys():
-        raise ValueError("Cannot drop published evidence")
+    target = destination / "manifest.json"
+    previous = read(target) if target.exists() else {}
+    marker = root / "publication.json"
+    binding = {"from": digest(previous), "to": digest(files)}
+    if previous:
+        if not previous.keys() <= files.keys():
+            raise ValueError("Cannot drop published evidence")
+        if marker.is_file() and read(marker) == binding:
+            # A crash may have made new evidence visible before the manifest
+            # was replaced. All old artifacts must still be intact. The single
+            # mutable file can also match the exact new, audited registry.
+            for name, expected in previous.items():
+                allowed = {expected, files[name]} if name == "registry.json" else {expected}
+                if fingerprint(destination / name) not in allowed:
+                    raise ValueError("Published artifacts do not match the manifest")
+        else:
+            check(destination)
+    write(marker, binding)
     transfer(root, destination, files)
     if manifest(destination) != files:
         raise ValueError("Incomplete published record")
-    write(destination / "manifest.json", files)
+    write(target, files)
+    marker.unlink()
     print("saved", len(files), "verified artifacts in", destination, flush=True)
 
 

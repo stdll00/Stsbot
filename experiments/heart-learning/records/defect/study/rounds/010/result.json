@@ -1,0 +1,100 @@
+{
+  "actions": "7d31f26226aab5ddc37b8ab211a0c6ce6b286487f35ffe192da76559b51a8c6a",
+  "dev": {
+    "boss_hp_change": -72.33333333333333,
+    "candidate": {
+      "calls": 258,
+      "fallback": 0,
+      "inference_seconds": 54.470049,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 398079,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "common_turn4": 3,
+    "entrances": 12,
+    "gained": 0,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -10.0,
+    "starts": null
+  },
+  "development": "c5842ce8c9a3b95ef215f91dbfdba43872b0adcc3cea29ed1c43564141533dfc",
+  "development_seconds": 57.63408,
+  "discoveries": 1,
+  "double_changes": 1,
+  "fit_seconds": 0.043831,
+  "incremental_kills": -1,
+  "labels": 2,
+  "model": "c2c75768f19210895f1798854e6ccb4f10237164334f9e540e9bd5decadf6639",
+  "new_pairs": 2,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "extended_losses": {
+        "5283376147082746728": 10
+      }
+    },
+    "focus": null,
+    "follow_round": 9,
+    "parent": 9,
+    "penalty": 1.0,
+    "question": "Can another change convert the longer baseline continuations into kills?",
+    "search": {
+      "advice": 32.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "5283376147082746728"
+    ],
+    "substitution_limit": 96
+  },
+  "reason": "no additional Heart kills",
+  "round": 10,
+  "search_seconds": 1.718705,
+  "single_changes": 0,
+  "substitutions": 2,
+  "teacher": "7f30765373e5194d3ada42f630ee14c9c60b153f7e21b51e9803a42674cab763",
+  "training": {
+    "actions": {
+      "features": 53,
+      "fights": 4,
+      "initial_loss": 2.342012,
+      "loss": 1.94149,
+      "pairs": 8
+    },
+    "features": 50,
+    "fights": 4,
+    "initial_loss": 2.517514,
+    "loss": 2.298394,
+    "pair_accuracy": 0.645833,
+    "pairs": 18
+  }
+}

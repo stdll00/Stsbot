@@ -1,0 +1,47 @@
+{
+  "endings": true,
+  "evidence": {
+    "after": {
+      "accuracy": 0.781798,
+      "fold_losses": [
+        0.39999,
+        0.40572,
+        0.51013,
+        0.49383,
+        0.43083
+      ],
+      "loss": 0.44778,
+      "penalty": 0.03
+    },
+    "before": {
+      "accuracy": 0.780542,
+      "fold_losses": [
+        0.41659,
+        0.40985,
+        0.52453,
+        0.4945,
+        0.43534
+      ],
+      "loss": 0.45586,
+      "penalty": 0.03
+    },
+    "source": 22
+  },
+  "focus": null,
+  "parent": 23,
+  "penalty": 0.03,
+  "question": "Can the same state features improve Heart kills when their weights vary with the public turn?",
+  "search": {
+    "blend": 0.5,
+    "depth": 14,
+    "horizon": 3,
+    "pressure": 0.3,
+    "samples": 5,
+    "spread": true,
+    "width": 24,
+    "wrath_width": 48
+  },
+  "seeds": [],
+  "study_limits": true,
+  "turns": true
+}

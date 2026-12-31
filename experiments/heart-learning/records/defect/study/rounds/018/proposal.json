@@ -1,0 +1,26 @@
+{
+  "back": 2,
+  "endings": true,
+  "focus": "opening",
+  "parent": 12,
+  "penalty": 1.0,
+  "priorities": {
+    "opening": 0.000206
+  },
+  "question": "Will more public shuffles avoid early lethal lines?",
+  "search": {
+    "blend": 0.5,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.25,
+    "samples": 11,
+    "width": 12
+  },
+  "seeds": [
+    "5545919696338761837",
+    "7984540155405699648",
+    "1113782399910530197",
+    "2074154340103395945"
+  ],
+  "width": 48
+}

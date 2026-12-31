@@ -1,0 +1,155 @@
+{
+  "actions": "af7e74007358e76777ce26631d40a0672e608d054da002309f2a3362dafff45a",
+  "choice_seconds": 1.480959,
+  "choice_stats": {
+    "candidate": {
+      "nodes": 559,
+      "preferred_alternative": 2,
+      "took_alternative": 1
+    },
+    "examples": 2,
+    "parent": {
+      "nodes": 559,
+      "preferred_alternative": 2,
+      "took_alternative": 1
+    }
+  },
+  "choices": "583b42a22e820a4ac36b1a25a312bdf76a6e909c9bcfd390f06e2927801d8af0",
+  "dev": {
+    "boss_hp_change": -18.666666666666668,
+    "candidate": {
+      "calls": 213,
+      "fallback": 0,
+      "inference_seconds": 19.484257,
+      "kills": 0,
+      "losses": {
+        "finish": 3,
+        "opening": 3
+      },
+      "nodes": 441472,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 3
+    },
+    "common_turn4": 3,
+    "entrances": 6,
+    "gained": 0,
+    "incumbent": {
+      "calls": 254,
+      "fallback": 0,
+      "inference_seconds": 1.56961,
+      "kills": 0,
+      "losses": {
+        "finish": 2,
+        "middle": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 3
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -6.666666666666667,
+    "starts": null
+  },
+  "development": "e191a9beaf47bd60900906e02bb64c8e1db8e5c3f370e6fc7a8f67e9a6333ea9",
+  "development_seconds": 0.006775,
+  "discoveries": 0,
+  "fit_seconds": 0.0,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "a104300c73d89bb9f50950e07e1cef5664f78b0f6a74e513ffe083b90968aba7",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "evidence": {
+      "earlier_sweeps": 11,
+      "paired_fights": 1
+    },
+    "focus": null,
+    "fresh_sweep": true,
+    "parent": 13,
+    "penalty": 1.0,
+    "question": "Do untested late substitutions add wins after a training refill?",
+    "search": {
+      "advice": 32.0,
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.65,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "3505407618714450479"
+    ],
+    "substitution_limit": 96,
+    "supply": {
+      "ascension": 20,
+      "block": 8192,
+      "character": "silent",
+      "device": "cuda",
+      "master": "2646276619299678513",
+      "model": "engines.npz + KeyGuard",
+      "model_sha256": "c9eb4a56307e283c442b40efa7ceb980f71f5dd51200f6f6452ec70ac712412f",
+      "n": 65536,
+      "route_evidence": [
+        {
+          "entrances": 3,
+          "followup_seconds": 63.490107,
+          "matched": 0,
+          "recovered": 1,
+          "route": "keys",
+          "seconds": 3841.478468,
+          "starts": 65536
+        },
+        {
+          "entrances": 5,
+          "followup_seconds": 18.075445,
+          "matched": 0,
+          "recovered": 0,
+          "route": "combined",
+          "seconds": 1602.658005,
+          "starts": 8192
+        },
+        {
+          "entrances": 5,
+          "followup_seconds": 53.254885,
+          "matched": 0,
+          "recovered": 0,
+          "route": "combined",
+          "seconds": 1183.708266,
+          "starts": 8192
+        },
+        {
+          "entrances": 2,
+          "followup_seconds": 7.904342,
+          "matched": 0,
+          "recovered": 0,
+          "route": "combined",
+          "seconds": 1007.942266,
+          "starts": 8192
+        }
+      ],
+      "route_exploration": 1,
+      "seed_stream": "train",
+      "split": "train",
+      "threads": 3,
+      "width": 384
+    }
+  },
+  "reason": "no additional Heart kills",
+  "reused_from": 13,
+  "round": 24,
+  "search_seconds": 12.839573,
+  "single_changes": 0,
+  "substitutions": 96,
+  "teacher": "99907a4cc4211da1eebab55110846528c3d606dce11546a094e8fbe286068220",
+  "training": {
+    "pairs": 0,
+    "unchanged": true
+  }
+}

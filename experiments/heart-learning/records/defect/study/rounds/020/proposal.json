@@ -1,0 +1,31 @@
+{
+  "endings": true,
+  "evidence": {
+    "earlier_sweeps": 7,
+    "paired_fights": 7
+  },
+  "focus": null,
+  "fresh_sweep": true,
+  "parent": 12,
+  "penalty": 1.0,
+  "question": "Do untested late substitutions add wins after a training refill?",
+  "search": {
+    "advice": 32.0,
+    "blend": 1.0,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.0,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": [
+    "7871739483825740139",
+    "3315321520958194231",
+    "7030796315833569303",
+    "5626857524423705058",
+    "4002368319954021972",
+    "7977451838800291171",
+    "2871258239136386206"
+  ],
+  "substitution_limit": 96
+}

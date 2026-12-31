@@ -1,0 +1,23 @@
+{
+  "additional_fights": 8,
+  "additional_nodes": -244888,
+  "against_round": 5,
+  "boss_hp_change": 1.2479338842975207,
+  "common_turn4": 121,
+  "extra_nodes_per_kill": null,
+  "gained": 0,
+  "loss_change": {
+    "finish": 0,
+    "middle": 0,
+    "opening": 0
+  },
+  "lost": 0,
+  "net": 0,
+  "new_state_pairs": 19,
+  "outcome": "same kill count with less search",
+  "player_hp_change": -2.0,
+  "question": "Does planning through the next attack cycle close late fights?",
+  "round": 8,
+  "single_changes": 1,
+  "turn4_change": 0
+}

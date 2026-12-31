@@ -1,0 +1,23 @@
+{
+  "additional_fights": 5,
+  "additional_nodes": 1707,
+  "against_round": 12,
+  "boss_hp_change": -48.666666666666664,
+  "common_turn4": 3,
+  "extra_nodes_per_kill": null,
+  "gained": 0,
+  "loss_change": {
+    "finish": 0,
+    "middle": -1,
+    "opening": 1
+  },
+  "lost": 0,
+  "net": 0,
+  "new_state_pairs": 8,
+  "outcome": "fewer fights survived the first attack cycle",
+  "player_hp_change": -6.666666666666667,
+  "question": "Can another change convert the longer baseline continuations into kills?",
+  "round": 21,
+  "single_changes": 0,
+  "turn4_change": -1
+}

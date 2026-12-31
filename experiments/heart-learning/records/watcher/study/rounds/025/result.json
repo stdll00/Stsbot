@@ -1,0 +1,147 @@
+{
+  "dev": {
+    "boss_hp_change": 22.6,
+    "candidate": {
+      "calls": 10498,
+      "fallback": 0,
+      "inference_seconds": 4998.346772,
+      "kills": 32,
+      "losses": {
+        "finish": 30,
+        "middle": 141,
+        "opening": 169
+      },
+      "nodes": 94065642,
+      "per_entrance": 0.08602150537634409,
+      "per_start": null,
+      "turn4": 203,
+      "wide_calls": 1873
+    },
+    "common_turn4": 170,
+    "entrances": 372,
+    "gained": 21,
+    "incumbent": {
+      "calls": 9097,
+      "fallback": 0,
+      "inference_seconds": null,
+      "kills": 15,
+      "losses": {
+        "finish": 32,
+        "middle": 135,
+        "opening": 190
+      },
+      "nodes": 14833374,
+      "per_entrance": 0.04032258064516129,
+      "per_start": null,
+      "turn4": 182
+    },
+    "lost": 4,
+    "net": 17,
+    "p": 0.0009105205535888672,
+    "player_hp_change": 1.588235294117647,
+    "starts": null
+  },
+  "development": "7247256c3cbf9c17ad5c99c30b3ee2437b5e90e295b251042ad5154f029980e4",
+  "development_seconds": 1679.116889,
+  "discoveries": 0,
+  "ending_pairs": 1517,
+  "endings": "13cce502028f41de8e5a7fa194fbe1b1e84a581c1ccaa06c09b77df7c91f4779",
+  "fit_seconds": 3.462341,
+  "incremental_kills": 2,
+  "labels": 0,
+  "limits": "3a448fecc94a52de61d03cb367e8a58f32af043669bfedc6b6ff262a2fbd1f5d",
+  "model": "bd6fb39454a8706e9bb290b438c4a0a156c474d7a723bfd296e64d2bc2f3b817",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "endings": true,
+    "evidence": {
+      "after": {
+        "accuracy": 0.781798,
+        "fold_losses": [
+          0.39999,
+          0.40572,
+          0.51013,
+          0.49383,
+          0.43083
+        ],
+        "loss": 0.44778,
+        "penalty": 0.03
+      },
+      "before": {
+        "accuracy": 0.780542,
+        "fold_losses": [
+          0.41659,
+          0.40985,
+          0.52453,
+          0.4945,
+          0.43534
+        ],
+        "loss": 0.45586,
+        "penalty": 0.03
+      },
+      "source": 22
+    },
+    "focus": null,
+    "parent": 23,
+    "penalty": 0.03,
+    "question": "Can the same state features improve Heart kills when their weights vary with the public turn?",
+    "search": {
+      "blend": 0.5,
+      "depth": 14,
+      "horizon": 3,
+      "pressure": 0.3,
+      "samples": 5,
+      "spread": true,
+      "width": 24,
+      "wrath_width": 48
+    },
+    "seeds": [],
+    "study_limits": true,
+    "turns": true
+  },
+  "reason": "development gain only",
+  "round": 25,
+  "search_seconds": 18.478758,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "features": 233,
+    "fights": 282,
+    "initial_loss": 113.149776,
+    "limit_comparison": {
+      "after": {
+        "accuracy": 0.78392,
+        "endings": 0.1526,
+        "fold_losses": [
+          0.39419,
+          0.39986,
+          0.50114,
+          0.48408,
+          0.42916
+        ],
+        "loss": 0.44137,
+        "starts": 0.53974
+      },
+      "before": {
+        "accuracy": 0.781798,
+        "endings": 0.16861,
+        "fold_losses": [
+          0.39999,
+          0.40572,
+          0.51013,
+          0.49383,
+          0.43083
+        ],
+        "loss": 0.44778,
+        "starts": 0.54289
+      },
+      "fights": 282,
+      "pairs": 7055,
+      "penalty": 0.03
+    },
+    "loss": 110.889905,
+    "pair_accuracy": 0.831987,
+    "pairs": 7055
+  }
+}

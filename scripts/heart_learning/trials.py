@@ -1,7 +1,6 @@
 """One resumable chain of diagnosis, branching, fitting and public development play."""
 
 import time
-from concurrent.futures import ProcessPoolExecutor
 from itertools import islice
 from pathlib import Path
 
@@ -9,13 +8,14 @@ import torch
 
 from stsbot.a20.heart_value import Search, ValueModel
 
-from . import battles, stances, teacher
+from . import battles, limits, robustness, stances, teacher
 from .files import Elapsed, digest, read, write
 from .fit import compare_targets, encode, fit
 from .metrics import relative_to, summarize
 from .research import (
     diagnose,
     extend_survivors,
+    inherited,
     leader,
     lesson,
     propose,
@@ -105,12 +105,17 @@ def learns_actions(proposal):
         proposal["search"].get("advice")
         and "middle_round" not in proposal
         and "extend_dev" not in proposal
+        and "saturation" not in proposal
         and not proposal.get("empty_supply")
     )
 
 
 def learns_endings(proposal):
     return proposal.get("endings") and not proposal.get("fixed_state_weights")
+
+
+def learns_limits(proposal):
+    return learns_endings(proposal) and (proposal.get("study_limits") or proposal.get("limits"))
 
 
 def checks_choices(proposal):
@@ -169,13 +174,21 @@ def teacher_counts(rows):
 
 
 def review(root, history, result):
-    previous = leader(history)
+    previous = comparison_leader(history, result["proposal"])
     control = prior = None
     if previous and previous["dev"]["net"] > 0:
         prior = previous["round"]
         control = read(directory(root, prior) / "development.jsonl.gz")
     pairs = read(directory(root, result["round"]) / "development.jsonl.gz")
     return lesson(relative_to(pairs, control), prior, result)
+
+
+def comparison_leader(history, proposal):
+    # On the first expanded cohort only the reference and this model have
+    # played all starts. A shorter, perfect record cannot serve as the control.
+    if "extend_dev" in proposal:
+        return None
+    return leader(history)
 
 
 def public_plays(root, rounds, parent):
@@ -227,6 +240,63 @@ def comparison_proposal(root, history, character):
     return public_comparison(prior, newer, report, rounds, seeds)
 
 
+def earlier_substitutions(root, history, character):
+    """Spend one more budget on untested earlier moves when fresh fights stall."""
+    if character not in ("silent", "defect") or any(
+        r["dev"][arm]["kills"] for r in history for arm in ("incumbent", "candidate")
+    ):
+        return None
+    sweeps = [r for r in history if "follow_round" in r["proposal"]]
+    success = next((r for r in reversed(sweeps) if r.get("double_changes")), None)
+    if not success:
+        return None
+    # One extension per new successful ordinary sweep. An extension cannot
+    # justify more extensions by itself.
+    if any("continue_sweep" in r["proposal"] and r["round"] >= success["round"] for r in sweeps):
+        return None
+    stalled = [r for r in sweeps if r["round"] > success["round"] and r["substitutions"]]
+    if len(stalled) < 3:
+        return None
+    options = []
+    for trial in [success, *stalled]:
+        index = trial["round"]
+        rows = read(directory(root, index) / "teacher.jsonl.gz")
+        if digest(rows) != trial["teacher"]:
+            raise ValueError("Substitution evidence changed")
+        for row in rows:
+            attempts = row["attempts"]
+            first = row["followup"]
+            if (
+                not row["double"]
+                and len(attempts) == row["substitution_limit"]
+                and attempts[-1]["step"] > first["step"] + 1
+            ):
+                options.append((first["boss_before_last"], index, row))
+    if not options:
+        return None
+    hp, index, row = min(options, key=lambda item: item[:2])
+    parent = leader(history)
+    original = parent["proposal"]
+    return {
+        "question": "Can untried earlier second changes finish the closest surviving training line?",
+        "evidence": {
+            "success": success["round"],
+            "stalled": [r["round"] for r in stalled],
+            "boss_before_last": hp,
+            "previous_step": row["attempts"][-1]["step"],
+        },
+        "follow_round": history[index]["proposal"]["follow_round"],
+        "continue_sweep": index,
+        "substitution_limit": row["substitution_limit"],
+        "seeds": [row["seed"]],
+        "parent": parent["round"],
+        "focus": original["focus"],
+        "search": original["search"],
+        "penalty": original["penalty"],
+        **inherited(original),
+    }
+
+
 def next_experiment(root, pool, train, dev, history, used, batch, character):
     """Use saved development moves for targeted diagnostics, never a release panel."""
     from .cohorts import development_trial
@@ -245,6 +315,9 @@ def next_experiment(root, pool, train, dev, history, used, batch, character):
         follow = extend_survivors(parent, extended)
         if follow:
             return follow
+    earlier = earlier_substitutions(root, history, character)
+    if earlier:
+        return earlier
     extra = stances.target(history, character)
     target = extra or warning_target(history, character)
     if target:
@@ -278,14 +351,20 @@ def next_experiment(root, pool, train, dev, history, used, batch, character):
 
 
 def prior_probes(root, proposal):
-    if "follow_round" not in proposal:
-        return {}
-    rows = read(directory(root, proposal["follow_round"]) / "teacher.jsonl.gz")
-    return {row["seed"]: row for row in rows}
+    sources = []
+    for key in ("follow_round", "continue_sweep"):
+        if key in proposal:
+            rows = read(directory(root, proposal[key]) / "teacher.jsonl.gz")
+            sources.append({row["seed"]: row for row in rows})
+    return {seed: tuple(source[seed] for source in sources) for seed in proposal["seeds"]}
 
 
-def no_new_examples(proposal, rows):
-    if "extend_dev" in proposal:
+def no_new_examples(proposal, rows, resampling=None):
+    if resampling is not None:
+        if rows:
+            raise ValueError("Resampling must isolate the change in training examples")
+        return not resampling["comparison"]["improves"]
+    if "extend_dev" in proposal or "saturation" in proposal:
         if rows:
             raise ValueError("Development observations cannot be teacher examples")
         return True
@@ -293,7 +372,9 @@ def no_new_examples(proposal, rows):
         if rows:
             raise ValueError("Unexpected evidence for an empty training refill")
         return True
-    follow = "follow_round" in proposal or "fresh_sweep" in proposal or "contrast" in proposal
+    follow = any(
+        key in proposal for key in ("follow_round", "fresh_sweep", "contrast", "discovery_phase")
+    )
     return follow and not any(r["labels"] for r in rows)
 
 
@@ -377,6 +458,8 @@ def fitted(folder, character, proposal, evidence, parent, forks, middle, *, part
         partial_rows=partial_rows,
         study_penalty=proposal.get("study_penalty", False),
         turns=proposal.get("turns", False),
+        study_limits=proposal.get("study_limits", False),
+        limits=proposal.get("limits", False),
     )
     seconds = round(time.perf_counter() - start, 6)
     record = model.export()
@@ -403,6 +486,9 @@ def run_trial(
     index = len(history)
     folder = directory(root, index)
     commit(folder / "proposal.json", proposal)
+    source = proposal.get("resample_from")
+    if source == index:
+        robustness.collect(root, train, index, pool)
     parent = None
     search = Elapsed(folder / "search-time.json")
     labels = folder / "teacher.jsonl.gz"
@@ -427,12 +513,7 @@ def run_trial(
         operation = contrast
     elif proposal.get("substitution_limit"):
         previous = prior_probes(root, proposal)
-        jobs = [
-            (train[s], proposal["substitution_limit"], previous[s])
-            if previous
-            else (train[s], proposal["substitution_limit"])
-            for s in proposal["seeds"]
-        ]
+        jobs = [(train[s], proposal["substitution_limit"], *previous[s]) for s in proposal["seeds"]]
         operation = sweep
     else:
         jobs = [(train[s], parent, proposal["width"], proposal["back"]) for s in proposal["seeds"]]
@@ -451,6 +532,18 @@ def run_trial(
         jobs = teacher.ending_jobs(train, evidence)
         endings = cached(pool, teacher.ending_pairs, jobs, root / "endings", timer=search)
         commit(folder / "endings.jsonl.gz", endings)
+    inputs = evidence + endings
+    margins = None
+    if learns_limits(proposal):
+        jobs = limits.jobs(train, evidence, endings)
+        margins = cached(pool, limits.contrasts, jobs, root / "limits", timer=search)
+        commit(folder / "limits.jsonl.gz", margins)
+        inputs = limits.attach(evidence, endings, margins)
+    resampling = None
+    if source == index:
+        inputs, resampling = robustness.assess(root, train, index, pool, inputs, proposal)
+    elif source is not None and not proposal.get("fixed_state_weights"):
+        inputs = robustness.inherit(root, source, inputs)
     forks = None
     tasks = []
     if learns_actions(proposal):
@@ -458,7 +551,9 @@ def run_trial(
         forks = cached(pool, teacher.action_pairs, tasks, root / "forks", timer=search)
         commit(folder / "actions.jsonl.gz", forks)
     search_seconds = search.checkpoint(done=True)
-    if no_new_examples(proposal, rows):
+    if resampling:
+        search_seconds += resampling["seconds"]
+    if no_new_examples(proposal, rows, resampling):
         record, training, fit_seconds = parent, {"unchanged": True, "pairs": 0}, 0.0
         commit(folder / "model.json", record)
     else:
@@ -467,7 +562,7 @@ def run_trial(
             folder,
             character,
             proposal,
-            evidence if split else evidence + endings,
+            evidence if split else inputs,
             parent,
             forks,
             specialist(root, proposal),
@@ -494,7 +589,7 @@ def run_trial(
     )
     write(folder / "development.jsonl.gz", pairs)
     report = summarize(pairs)
-    previous = leader(history)
+    previous = comparison_leader(history, proposal)
     result = {
         "round": index,
         "proposal": proposal,
@@ -503,6 +598,8 @@ def run_trial(
         **transfer,
         **reuse,
         **({"actions": digest(forks)} if forks is not None else {}),
+        **({"limits": digest(margins)} if margins is not None else {}),
+        **({"resampling": resampling} if resampling is not None else {}),
         **(
             {"endings": digest(endings), "ending_pairs": sum(len(r["pairs"]) for r in endings)}
             if learns_endings(proposal)
@@ -565,7 +662,7 @@ def run(
     initial = train
     original_dev = dev
     train = dict(initial)
-    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+    with battles.executor(workers, character) as pool:
         for index in range(rounds):
             folder = directory(root, index)
             start = time.perf_counter()
@@ -593,6 +690,7 @@ def run(
                     pool,
                     initial,
                     original_dev,
+                    dev,
                     history,
                     proposal["extend_dev"],
                     device=device,
@@ -605,6 +703,8 @@ def run(
                 rows = read(folder / "teacher.jsonl.gz")
                 pairs = read(folder / "development.jsonl.gz")
                 check_development(pairs, dev, incumbent)
+                if proposal.get("resample_from") == index:
+                    robustness.check(folder, result["resampling"])
                 if (
                     result["round"] != index
                     or result["proposal"] != proposal
@@ -614,6 +714,12 @@ def run(
                     or result["model"] != digest(read(folder / "model.json"))
                     or result["development"] != digest(pairs)
                     or result["dev"] != summarize(pairs)
+                    or ("resampling" in result) != (proposal.get("resample_from") == index)
+                    or bool(learns_limits(proposal)) != ("limits" in result)
+                    or (
+                        learns_limits(proposal)
+                        and result["limits"] != digest(read(folder / "limits.jsonl.gz"))
+                    )
                     or (
                         checks_choices(proposal)
                         and result["choices"] != digest(read(folder / "choices.jsonl.gz"))

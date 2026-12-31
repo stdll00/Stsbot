@@ -10,6 +10,7 @@ from scripts.heart_learning import (
     files,
     ledger,
     panels,
+    public_check,
     release,
     stances,
     summary,
@@ -38,6 +39,29 @@ def pair(seed, control, candidate):
         }
 
     return {"seed": str(seed), "index": seed, "arms": [arm(control), arm(candidate)]}
+
+
+def test_three_policy_summary_separates_no_entrance_and_no_kill():
+    # The final control and both main arms have to play from the same entrance.
+    pairs = [pair(i, bool(i & 1), bool(i & 4)) for i in range(8)]
+    controls = [
+        dict(row, arms=[pair(i, bool(i & 2), False)["arms"][0]]) for i, row in enumerate(pairs)
+    ]
+    report = summary.final_overlap(pairs, controls, 13)
+    counts = report["winners_at_heart"]
+    assert report["not_reached"] == 5 and sum(counts.values()) == 8
+    assert len(counts) == 8 and set(counts.values()) == {1}
+    assert counts["none"] == counts["incumbent+untrained+candidate"] == 1
+    compare = report["untrained_vs_incumbent"]
+    assert compare["gained"] == compare["lost"] == 2
+    assert compare["net"] == 0 and compare["p"] == 1.0
+    controls[0]["arms"][0]["stats"]["win"] = 1
+    changed = summary.final_overlap(pairs, controls, 13)["untrained_vs_incumbent"]
+    assert changed["gained"] == 3 and changed["delta_pp"] == pytest.approx(100 / 13)
+    with pytest.raises(ValueError, match="Mismatched"):
+        summary.final_overlap(pairs, controls[::-1], 13)
+    with pytest.raises(ValueError, match="Duplicate"):
+        summary.final_overlap(pairs * 2, controls * 2, 16)
 
 
 @pytest.mark.parametrize("training", [False, True])
@@ -132,6 +156,37 @@ def test_unfiltered_neow_counts_and_resume(tmp_path, monkeypatch):
         panels.collect(tmp_path, spec, "cpu")
 
 
+def test_ironclad_resumes_the_exact_unfinished_suffix_and_keeps_worker_time(tmp_path, monkeypatch):
+    spec = dict(panels.plan("ironclad", "train"), n=4, block=4)
+    seeds = panels.seeds(spec)
+    path = tmp_path / "private.jsonl.gz"
+    calls = []
+
+    def play(plan, group, start):
+        assert plan == spec
+        calls.append((start, group))
+        for i in range(start, start + len(group)):
+            if len(calls) == 1 and i == 2:
+                raise RuntimeError("interrupt during start 2")
+            yield {"index": i, "floor": 1, "steps": 1, "outcome": "DEATH"}
+
+    monkeypatch.setattr(panels, "ironclad", play)
+    with pytest.raises(RuntimeError, match="interrupt"):
+        panels.independent_starts(spec, seeds, 0, path)
+    header, *rows = read(path)
+    assert [row["index"] for row in rows] == [0, 1]
+    with pytest.raises(ValueError, match="checkpoint"):
+        panels.independent_starts(spec, seeds[::-1], 0, path)
+    write(path, [header, rows[0], dict(rows[1], floor=99)])
+    with pytest.raises(ValueError, match="checkpoint"):
+        panels.independent_starts(spec, seeds, 0, path)
+    write(path, [dict(header, seconds=50), *rows])
+    start, complete, seconds = panels.independent_starts(spec, seeds, 0, path)
+    assert start == 0 and seconds >= 50
+    assert [r["index"] for r in complete] == list(range(4))
+    assert calls == [(0, seeds), (2, seeds[2:])]
+
+
 def test_independent_ironclad_blocks_commit_out_of_order_and_resume(tmp_path, monkeypatch):
     spec = dict(panels.plan("ironclad", "train"), n=5, block=2)
     generated = []
@@ -159,14 +214,16 @@ def test_independent_ironclad_blocks_commit_out_of_order_and_resume(tmp_path, mo
     assert not (tmp_path / "runs.jsonl.gz").exists()
     generated.clear()
     cases, costs = panels.collect(tmp_path, spec, "cpu")
-    assert generated == [0, 2]
+    # Worker 0 had finished even though the interruption prevented the
+    # coordinator from consuming its result. Its completed games survive.
+    assert generated == [2]
     assert [r["index"] for r in read(tmp_path / "runs.jsonl.gz")] == list(range(5))
     assert cases == [] and costs["n"] == 5 and costs["calls"] == 15
     assert (
         costs["seconds"] >= saved["seconds"] and costs["worker_seconds"] >= saved["worker_seconds"]
     )
     assert panels.collect(tmp_path, spec, "cpu", pool=Interrupted()) == (cases, costs)
-    assert generated == [0, 2]
+    assert generated == [2]
 
 
 def test_incomplete_ironclad_block_never_becomes_a_resume_point(tmp_path, monkeypatch):
@@ -213,9 +270,20 @@ def test_sealed_pair_and_rejection_paths(tmp_path, monkeypatch, gains, opened, a
         return report
 
     monkeypatch.setattr(release, "measure", measure)
+    path = folder / "public-check.json"
+    check = {"selection": digest(frozen), "seconds": 2.0}
+    write(path, check)
     decision = release.decide(tmp_path, folder, frozen, 1, "cpu")
     assert calls == opened and decision["active"] == active
+    assert decision["public_check"] == digest(check)
     assert release.approved(tmp_path, "watcher", 1) == active
+    write(path, dict(check, seconds=3.0))
+    with pytest.raises(ValueError, match="changed public check"):
+        release.approved(tmp_path, "watcher", 1)
+    path.unlink()
+    with pytest.raises(ValueError, match="Missing"):
+        release.approved(tmp_path, "watcher", 1)
+    write(path, check)
     with pytest.raises(ValueError, match="changed"):
         release.decide(tmp_path, folder, dict(frozen, candidate=100), 1, "cpu")
     assert calls == opened
@@ -310,6 +378,7 @@ def test_two_release_cycles_pass_the_verified_model_forward_and_resume(tmp_path,
 
     monkeypatch.setattr(release.trials, "run", run)
     monkeypatch.setattr(release, "measure", measure)
+    monkeypatch.setattr(public_check, "ensure", lambda *args: None)
     params = {"rounds": 1, "cycles": 2, "batch": 3, "workers": 1, "device": "cpu"}
     after = []
 
@@ -358,6 +427,9 @@ def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
     source = directory(tmp_path / "study", 0)
     write(source / "model.json", model)
     dev = [pair(4, False, True)]
+    dev[0]["arms"][0]["moves"] = [1, 2]
+    dev[0]["arms"][1]["moves"] = [1, 3]
+    write(source / "proposal.json", {})
     write(source / "development.jsonl.gz", dev)
     history = [{"round": 0, "model": digest(model), "dev": summarize(dev)}]
     requested = []
@@ -368,12 +440,28 @@ def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
 
     monkeypatch.setattr(release.trials, "run", run)
     monkeypatch.setattr(release, "measure", lambda *args: pytest.fail("opened panel during freeze"))
+    inputs = {"4": {"source": {"seed": "4", "index": 4}}}
+    checks = []
+
+    def assess(sample, frozen):
+        assert read(tmp_path / "cycles/001/selection.json") == frozen
+        checks.append(sample)
+        return {
+            "selection": digest(frozen),
+            "shuffles": list(public_check.SHUFFLES),
+            "positions": [
+                {"seed": "4", "step": 2, "action": 3, "calls": 4, "nodes": 32, "fallbacks": 0}
+            ],
+            "seconds": 0.25,
+        }
+
+    monkeypatch.setattr(public_check, "assess", assess)
     for budget in (1, 9):
         release.campaign(
             tmp_path,
             "watcher",
             {},
-            {},
+            inputs,
             cycles=1,
             rounds=budget,
             batch=1,
@@ -383,7 +471,16 @@ def test_freeze_is_resumable_and_never_starts_a_panel(tmp_path, monkeypatch):
             after_decision=lambda _: pytest.fail("called secondary comparison during freeze"),
         )
     assert requested == [1, 1]
+    assert checks == [[(inputs["4"]["source"], [1, 3], 1)]]
     assert read(tmp_path / "cycles/001/selection.json")["models"] == [None, model]
+    path = tmp_path / "cycles/001/public-check.json"
+    probe = read(path)
+    probe["positions"][0]["action"] = 2
+    write(path, probe)
+    with pytest.raises(ValueError, match="public check position"):
+        release.campaign(
+            tmp_path, "watcher", {}, inputs, cycles=1, rounds=1, batch=1, workers=1, device="cpu"
+        )
     assert not (tmp_path / "registry.json").exists()
     assert not (tmp_path / "validation").exists()
     assert not (tmp_path / "final").exists()
@@ -556,6 +653,106 @@ def test_no_new_policy_advances_to_fresh_data_with_a_finite_budget(tmp_path, mon
         release.advance(*args, rounds=1, empty_windows=2)
 
 
+def test_small_budget_does_not_choose_from_part_of_a_recheck(tmp_path, monkeypatch):
+    calls = []
+
+    def develop(root, *args, rounds, plans):
+        calls.append(rounds)
+        return [
+            {
+                "round": i,
+                "model": str(i % 5),
+                "dev": {"net": 1},
+                "proposal": (
+                    {"saturation": {"rounds": list(range(5)), "position": i - 5}} if i >= 5 else {}
+                ),
+            }
+            for i in range(rounds)
+        ]
+
+    monkeypatch.setattr(trials, "run", develop)
+    args = (tmp_path, {}, {}, 5, None, [{"validation": {"character": "ironclad"}}])
+    assert release.advance(*args, rounds=1, empty_windows=1) is None
+    assert calls == [6, 10]
+
+
+def test_perfect_ironclad_models_are_rechecked_together_only_on_new_starts(tmp_path):
+    root = tmp_path / "study"
+    history = []
+    older = [pair(19, False, True), pair(20, True, True)]
+    dev = {r["seed"]: {"source": {"seed": r["seed"], "index": r["index"]}} for r in older}
+    for i in range(5):
+        policy = ValueModel("ironclad", PRIOR, Search(width=4 + i, advice=5), {}).export()
+        folder = directory(root, i)
+        write(folder / "model.json", policy)
+        write(folder / "development.jsonl.gz", older)
+        result = {
+            "round": i,
+            "dev": summarize(older),
+            "model": digest(policy),
+            "development": digest(older),
+            "proposal": {"search": policy["search"], "penalty": 1, "focus": None},
+        }
+        write(folder / "result.json", result)
+        history.append(result)
+    assert cohorts.development_trial("ironclad", dev, history[:-1]) is None
+    assert cohorts.development_trial("ironclad", dev, history[:-1] + [history[0]]) is None
+    different = dict(history[0], dev=summarize([pair(19, False, True), pair(20, False, False)]))
+    assert cohorts.development_trial("ironclad", dev, [different, *history[1:]]) is None
+    assert cohorts.development_trial("ironclad", {**dev, "99": {}}, history) is None
+
+    new = pair(23, False, True)
+    incumbent = {r["seed"]: r["arms"][0] for r in (*older, new)}
+    played = []
+
+    class Inline:
+        def map(self, function, jobs):
+            for source, models in jobs:
+                assert function is trials.battles.compare
+                assert source == dev["23"]["source"] and len(models) == 1
+                width = models[0]["search"]["width"]
+                played.append(width)
+                yield dict(new, arms=[new["arms"][int(width == 6)]])
+
+    for i in range(5):
+        proposal = cohorts.development_trial("ironclad", dev, history)
+        assert proposal["parent"] == i and proposal["saturation"]["position"] == i
+        assert not trials.learns_actions(proposal) and not proposal["seeds"]
+        if i == 0:
+            assert proposal["extend_dev"] == panels.plan("ironclad", "dev", 2)
+            dev["23"] = {"source": {"seed": "23", "index": 23}}
+        else:
+            assert "extend_dev" not in proposal
+        with pytest.raises(ValueError, match="teacher"):
+            trials.no_new_examples(proposal, [{}])
+        result = trials.run_trial(
+            root, Inline(), {}, dev, "ironclad", history, [], proposal, incumbent
+        )
+        assert result["model"] == history[i]["model"]
+        assert result["extended_from"] == i and result["fit_seconds"] == 0
+        assert result["dev"]["entrances"] == 3
+        assert trials.review(root, history, result)["net"] == result["incremental_kills"]
+        history.append(result)
+        if i < 4:
+            assert release.selection(tmp_path, history, 0, None, 1, {}) is None
+
+    assert played == [4, 5, 6, 7, 8]
+    assert cohorts.development_trial("ironclad", dev, history) is None
+    assert release.next_target(root, 5, 1) == 11
+    assert release.selection(tmp_path, history, 5, None, 2, {}) is None
+    chosen = release.selection(tmp_path, history, 0, None, 1, {})
+    assert chosen["candidate"] == 7 and chosen["dev"]["net"] == 2
+    # One earlier policy is already the default. Its original study covered
+    # only two entrances, so this comparison must use its expanded record.
+    assert release.selection(tmp_path, history, 1, 0, 2, {})["dev"]["net"] == 1
+    with pytest.raises(ValueError, match="Missing expanded"):
+        release.development(tmp_path, 7, 4, through=8)
+    path = directory(root, 5) / "development.jsonl.gz"
+    write(path, [pair(19, False, False), *read(path)[1:]])
+    with pytest.raises(ValueError, match="prefix"):
+        release.selection(tmp_path, history, 1, 0, 2, {})
+
+
 def test_sparse_development_extension_preserves_previous_scores_and_training(tmp_path):
     root = tmp_path / "study"
     record = ValueModel("silent", PRIOR, Search(advice=7.0), {}).export()
@@ -632,6 +829,61 @@ def test_sparse_development_extension_preserves_previous_scores_and_training(tmp
     assert release.selection(tmp_path, history, 5, None, 2, {}) is None
 
 
+def test_sparse_development_retry_needs_new_teacher_examples_and_training_cohorts():
+    dev = dict.fromkeys(range(6))
+    history = [
+        {
+            "round": i,
+            "dev": summarize([pair(1, False, False)]),
+            "proposal": {"search": {}, "penalty": 1.0, "focus": None},
+        }
+        for i in range(7)
+    ]
+    history[0]["double_changes"] = 1
+    history[1]["proposal"]["extend_dev"] = panels.plan("silent", "dev", 2)
+    history[2]["proposal"]["supply"] = {}
+    history[3]["new_pairs"] = 2
+    assert cohorts.development_trial("silent", dev, history) is None
+    history[4]["proposal"]["supply"] = {}
+    assert cohorts.development_trial("silent", dev, history[:-1]) is None
+    assert cohorts.development_trial("silent", dev, history)["parent"] == 3
+    history[3]["new_pairs"] = 0
+    assert cohorts.development_trial("silent", dev, history) is None
+    history[5]["single_changes"] = 1
+    proposal = cohorts.development_trial("silent", dev, history)
+    assert proposal["parent"] == 5
+    assert proposal["evidence"]["supplies"] == [2, 4]
+    assert proposal["evidence"]["new_examples"] == [5]
+    assert proposal["extend_dev"] == panels.plan("silent", "dev", 3)
+    history[6]["dev"] = summarize([pair(1, True, False)])
+    assert cohorts.development_trial("silent", dev, history) is None
+    latest = {"round": 7, "proposal": proposal, "dev": summarize([pair(1, False, False)])}
+    latest["dev"]["candidate"]["nodes"] *= 10
+    assert trials.leader([*history, latest]) is latest
+
+
+def test_broaden_accumulates_entrances_and_checks_every_earlier_start(tmp_path, monkeypatch):
+    first, second, third = (panels.plan("defect", "dev", i) for i in (1, 2, 3))
+    history = [{"round": 0, "proposal": {"extend_dev": second}}]
+    initial = {"11": {}}
+    dev = {**initial, "22": {}}
+    groups = {first["master"]: [11, 12], second["master"]: [22, 23], third["master"]: [33, 34]}
+    monkeypatch.setattr(panels, "seeds", lambda spec: groups.get(spec["master"], []))
+    monkeypatch.setattr(panels, "check_reserved", lambda _: None)
+    source = {"seed": "33"}
+    monkeypatch.setattr(panels, "inspect", lambda path, spec: ([source], {"n": 2}))
+    write(tmp_path / "extra-dev/cohort.json", {"n": 2})
+    write(tmp_path / "extra-dev/reference.jsonl.gz", [{"source": source, "reference": {}}])
+    args = (tmp_path, None, {}, initial, dev, history)
+    with pytest.raises(ValueError, match="Different development extension"):
+        cohorts.broaden(*args, second)
+    assert list(cohorts.broaden(*args, third)) == ["11", "22", "33"]
+    assert list(dev) == ["11", "22"]
+    groups[third["master"]][-1] = 23
+    with pytest.raises(ValueError, match="Repeated game seed"):
+        cohorts.broaden(*args, third)
+
+
 def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
     root = tmp_path / "local"
@@ -660,6 +912,56 @@ def test_published_checkpoint_resumes_without_private_worker_caches(tmp_path, mo
     write(published / "study/rounds/000/model.json", {"weights": "changed"})
     with pytest.raises(ValueError, match="manifest"):
         ledger.restore(tmp_path / "third", "watcher")
+
+
+def test_record_resumes_interrupted_publication_only_for_identical_evidence(tmp_path, monkeypatch):
+    monkeypatch.setattr(ledger, "RECORDS", tmp_path / "records")
+    root, published = tmp_path / "source", ledger.RECORDS / "watcher"
+    write(root / "study/experiment.json", {"character": "watcher"})
+    for i in range(2):
+        folder = directory(root / "study", i)
+        for name in ("proposal", "model", "lesson", "result"):
+            write(folder / f"{name}.json", {"trial": i})
+        for name in ("teacher", "development"):
+            write(folder / f"{name}.jsonl.gz", [{"seed": "5"}])
+        write(root / "campaign.json", {"character": "watcher"})
+        write(root / f"cycles/{i + 1:03}/selection.json", {"through": i + 1})
+        write(
+            root / f"cycles/{i + 1:03}/decision.json",
+            {"validation": digest(None), "final": digest(None)},
+        )
+        write(
+            root / "registry.json",
+            {"character": "watcher", "cycle": i + 1, "completed_rounds": i + 1},
+        )
+        if i == 0:
+            ledger.export(root, "watcher")
+    with monkeypatch.context() as patch:
+
+        def interrupt(path, data):
+            if path.name == "manifest.json":
+                raise InterruptedError
+            write(path, data)
+
+        patch.setattr(ledger, "write", interrupt)
+        with pytest.raises(InterruptedError):
+            ledger.export(root, "watcher")
+    assert read(published / "registry.json")["cycle"] == 2
+    with pytest.raises(ValueError, match="manifest"):
+        ledger.restore(tmp_path / "new", "watcher")
+    write(folder / "model.json", {"trial": 42})
+    with pytest.raises(ValueError, match="manifest"):
+        ledger.export(root, "watcher")
+    write(folder / "model.json", {"trial": 1})
+    old = directory(published / "study", 0) / "model.json"
+    write(old, {"changed": True})
+    with pytest.raises(ValueError, match="manifest"):
+        ledger.export(root, "watcher")
+    write(old, {"trial": 0})
+    ledger.export(root, "watcher")
+    assert not (root / "publication.json").exists()
+    ledger.restore(tmp_path / "new", "watcher")
+    assert ledger.manifest(tmp_path / "new") == ledger.manifest(root)
 
 
 def test_pending_record_retains_development_without_declaring_a_promotion(tmp_path, monkeypatch):
@@ -803,7 +1105,7 @@ def test_untrained_extension_reuses_only_the_exact_development_prefix(tmp_path, 
             assert jobs == [(cases[1], [policy])]
             return iter(rows[1:])
 
-    monkeypatch.setattr(controls, "ProcessPoolExecutor", Inline)
+    monkeypatch.setattr(controls.battles, "executor", Inline)
     assert controls.sample(dest, policy, cases, 1, previous=1) == rows
     matched, report = controls.check(dest, frozen, cases, pairs, None)
     assert matched == pairs

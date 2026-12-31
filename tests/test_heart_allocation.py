@@ -82,6 +82,10 @@ def test_extension_charges_only_the_new_starts_and_decisions(tmp_path):
     assert second["candidate_nodes"] == 1000 and second["candidate_calls"] == 45
     assert second["development_extension_seconds"] == 20
     assert second["seconds"] == 30 and second["gain_per_start_hour"] == 0.3
+    extended = extra.parent / "result.json"
+    write(extended, dict(read(extended), proposal={"saturation": {"position": 0}}))
+    rechecked = allocation.feedback(tmp_path, "ironclad", 2)
+    assert rechecked["seconds"] == 30 and rechecked["additional_kills"] == 0
     assert third["seconds"] == 30 and "development_extension_seconds" not in third
     path = tmp_path / "study/rounds/002/result.json"
     unchanged = {"round": 1, "entrances": 1, "calls": 50, "nodes": 1500, "inference_seconds": 17}
@@ -171,12 +175,30 @@ def test_all_character_seed_check_ignores_evaluation_bit_and_does_not_open_resul
     ):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_text("unopened")
-    assert streams.check({"ironclad": root}, 1) == {
+    expected = {
         "train": 148 + 3 * 128,
-        "dev": 128,
+        "dev": 2 * 128,
         "validation": 2 * 256,
         "final": 2 * 1024,
     }
+    assert streams.check({"ironclad": root}, 1) == expected
+    extension = root / "study/rounds/010/extra-dev/plan.json"
+    extension.parent.mkdir(parents=True)
+    extension.write_text("unopened")
+    assert streams.check({"ironclad": root}, 1) == expected
+
+
+def test_multiple_development_streams_are_checked_before_the_next_cycle(tmp_path, monkeypatch):
+    for attempt in (13, 19):
+        path = tmp_path / f"study/rounds/{attempt:03d}/extra-dev/plan.json"
+        path.parent.mkdir(parents=True)
+        path.write_text("unopened")
+    monkeypatch.setattr(streams.panels, "seeds", lambda spec: [spec["master"]])
+    monkeypatch.setattr(streams.cohorts, "saved", lambda _: [])
+    groups = list(streams.groups({"defect": tmp_path}, 3))
+    assert [seeds[0] for role, seeds in groups if role == "dev"] == [
+        streams.panels.plan("defect", "dev", i)["master"] for i in range(1, 5)
+    ]
 
 
 def test_all_resumes_only_missing_controls_even_after_last_decision(tmp_path, monkeypatch):

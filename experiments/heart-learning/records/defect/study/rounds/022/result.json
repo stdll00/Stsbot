@@ -1,0 +1,90 @@
+{
+  "dev": {
+    "boss_hp_change": -93.0,
+    "candidate": {
+      "calls": 291,
+      "fallback": 0,
+      "inference_seconds": 123.055763,
+      "kills": 2,
+      "losses": {
+        "finish": 1,
+        "middle": 1,
+        "opening": 8
+      },
+      "nodes": 476334,
+      "per_entrance": 0.16666666666666666,
+      "per_start": null,
+      "turn4": 4
+    },
+    "common_turn4": 3,
+    "entrances": 12,
+    "gained": 2,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 2,
+    "p": 0.5,
+    "player_hp_change": -3.3333333333333335,
+    "starts": null
+  },
+  "development": "7d5b10110f68b6767bab25331be29dd94fc2da05ad1a7205cc051f2a23c43ba1",
+  "development_seconds": 126.555215,
+  "discoveries": 0,
+  "fit_seconds": 0.002849,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "b96e2aa804af5ed335e2574cde43f27d540cd065df199fc89bbeda0132453cd9",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "endings": true,
+    "evidence": {
+      "leader": {
+        "middle_deaths": 1,
+        "turn4": 4
+      },
+      "specialist": {
+        "middle_deaths": 0,
+        "turn4": 3
+      }
+    },
+    "fixed_state_weights": true,
+    "focus": null,
+    "middle_round": 21,
+    "parent": 12,
+    "penalty": 1.0,
+    "question": "Can a middle-turn specialist preserve the leader's opening and finish?",
+    "search": {
+      "advice": 32.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": []
+  },
+  "reason": "development gain only",
+  "round": 22,
+  "search_seconds": 0.042271,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "fixed_state_weights": true,
+    "pairs": 0
+  }
+}

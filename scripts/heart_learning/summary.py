@@ -1,9 +1,13 @@
 """Human-scale summaries derived only from audited comparisons and training records."""
 
+from collections import Counter
+
 from scripts.watcher_fresh import PLAN
 
+from . import controls
 from .files import read
 from .ledger import progress
+from .metrics import summarize
 from .trials import directory
 
 
@@ -61,6 +65,29 @@ def outcomes(report, *, development_starts=None):
     return summary
 
 
+def final_overlap(pairs, predictions, starts):
+    """Account for every final start once, after the optional control has completed."""
+    matched = controls.match(predictions, pairs)
+    names = ("incumbent", "untrained", "candidate")
+    counts = Counter()
+    direct = []
+    for row, other in zip(pairs, matched, strict=True):
+        left, right = row["arms"]
+        middle = other["arms"][0]
+        arms = (left, middle, right)
+        winners = [name for name, arm in zip(names, arms, strict=True) if arm["stats"]["win"]]
+        counts["+".join(winners) or "none"] += 1
+        direct.append(dict(row, arms=[left, middle]))
+    comparison = summarize(direct, starts=starts)
+    return {
+        "not_reached": starts - len(pairs),
+        "winners_at_heart": dict(counts),
+        "untrained_vs_incumbent": {
+            key: comparison[key] for key in ("gained", "lost", "net", "p", "delta_pp", "ci95_pp")
+        },
+    }
+
+
 def collected(folder):
     """Keep historical battles and newly generated starts out of each other's denominators."""
     cohort = read(folder / "cohort.json")
@@ -103,7 +130,14 @@ def refill(folder):
         **({"worker_seconds": cost["worker_seconds"]} if "worker_seconds" in cost else {}),
         **{
             key: cost[key]
-            for key in ("training_route", "forecasts", "forecast_samples", "simulated_steps")
+            for key in (
+                "training_route",
+                "forecasts",
+                "forecast_samples",
+                "simulated_steps",
+                "reviews",
+                "changed_actions",
+            )
             if key in cost
         },
     }
@@ -227,9 +261,10 @@ def study(root, through, development_starts=None):
                 "fit_seconds": result["fit_seconds"],
                 **{
                     name: result["training"][name]
-                    for name in ("regularization", "turn_comparison")
+                    for name in ("regularization", "turn_comparison", "limit_comparison")
                     if name in result["training"]
                 },
+                **({"resampling": result["resampling"]} if "resampling" in result else {}),
                 "development_seconds": result["development_seconds"],
                 "development": outcomes(result["dev"], development_starts=development_starts),
                 "lesson": read(folder / "lesson.json"),
@@ -292,6 +327,16 @@ def report(root):
             "development": outcomes(frozen["dev"], development_starts=starts),
             "untrained_controls": {},
         }
+        if (folder / "public-check.json").is_file():
+            check = read(folder / "public-check.json")
+            release["public_check"] = {
+                "positions": len(check["positions"]),
+                "seconds": check["seconds"],
+                **{
+                    key: sum(r[key] for r in check["positions"])
+                    for key in ("calls", "nodes", "fallbacks")
+                },
+            }
         retention = folder / "interventions" / "retention.jsonl.gz"
         if retention.exists():
             experiments = read(retention)
@@ -329,5 +374,11 @@ def report(root):
                 release["untrained_controls"][split] = outcomes(
                     read(control), development_starts=starts if split == "development" else None
                 )
+        if release["decision"] and "final" in release["untrained_controls"]:
+            release["final_overlap"] = final_overlap(
+                read(folder / "final/pairs.jsonl.gz"),
+                read(folder / "controls/final/predictions.jsonl.gz"),
+                frozen["plans"]["final"]["n"],
+            )
         result["releases"].append(release)
     return result

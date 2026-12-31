@@ -24,6 +24,8 @@ def groups(roots, through):
         else:
             if character == "silent":
                 yield "prior_training", routes.draft_starts()
+                yield "prior_training", routes.boss_starts()
+                yield "pilot", routes.deck_pilot()
             yield "train", [row["seed"] for row in cohorts.saved(character)]
             yield "train", panels.seeds(panels.plan(character, "train"))
             yield "dev", panels.seeds(panels.plan(character, "dev"))
@@ -34,10 +36,13 @@ def groups(roots, through):
         # tail of that stream cannot later be opened as a different split.
         for i in range(2, max(last, 1 + extra) + 1):
             yield "train", panels.seeds(panels.plan(character, "train", i))
-        if any(root.glob("study/rounds/*/extra-dev/plan.json")) or (
-            last >= 3 and character in ("silent", "defect")
+        extensions = sum(1 for _ in root.glob("study/rounds/*/extra-dev/plan.json"))
+        if (last >= 3 and character in ("silent", "defect")) or (
+            character == "ironclad" and not extensions
         ):
-            yield "dev", panels.seeds(panels.plan(character, "dev", 2))
+            extensions += 1  # Also check the next prospective development stream.
+        for i in range(2, 2 + extensions):
+            yield "dev", panels.seeds(panels.plan(character, "dev", i))
         for i in range(1, last + 1):
             for role in ("validation", "final"):
                 yield role, panels.seeds(panels.plan(character, role, i))

@@ -1,11 +1,24 @@
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from scripts.heart_learning import audit, battles, cohorts, controls, interventions, teacher, trials
+from scripts.heart_learning import (
+    archive,
+    audit,
+    battles,
+    cohorts,
+    controls,
+    interventions,
+    limits,
+    public_check,
+    release,
+    teacher,
+    trials,
+)
 from scripts.heart_learning.files import read, write
 from scripts.heart_learning.fit import encode, fit, matrix
 from scripts.heart_learning.metrics import exact, gate, relative_to, summarize
@@ -16,12 +29,14 @@ from scripts.heart_learning.research import (
     leader,
     learning_parent,
     lesson,
+    limit_trial,
     middle_policy,
     preserve_survival,
     propose,
     public_comparison,
     restrict_actions,
     sparse_recovery,
+    stalled_search,
     verdict,
     warning_target,
     widen_on_warning,
@@ -132,10 +147,10 @@ def test_ironclad_overflow_keeps_the_game_and_uses_the_underlying_policy(monkeyp
     monkeypatch.setattr(battles, "battles", player, raising=False)
     observed = []
 
-    def checked(raw):
+    def checked(raw, *, limits=False):
         assert not raw["scalars"][:, player.s["obs_overflow"]].any()
         observed.append(len(raw["scalars"]))
-        return features(raw)
+        return features(raw, limits=limits)
 
     monkeypatch.setattr(teacher, "features", checked)
     teacher.inspect_line(entry, moves, False)
@@ -523,9 +538,11 @@ def test_follow_up_keeps_both_substitutions_and_checks_the_intervening_policy(mo
         n = 3 + int(bool(state.moves and state.moves[0])) - len(state.moves)
         return {"moves": [0] * n, "stats": {"calls": n, "nodes": 0, "seconds": 0}}
 
+    winning = [1, 0, 0, 1]
+
     def replay(game, entry, moves, label):
         assert len(moves) == 3 + moves[0]
-        return moves == [1, 0, 0, 1], {}
+        return moves == winning, {}
 
     player = SimpleNamespace(game=None, entrance=lambda source: (Position(), []), play=play)
     monkeypatch.setattr(battles, "battles", player, raising=False)
@@ -562,6 +579,74 @@ def test_follow_up_keeps_both_substitutions_and_checks_the_intervening_policy(mo
     first["moves"][2] = 1
     with pytest.raises(ValueError, match="continuations"):
         audit.check_sweep((case, row, 8, True, previous))
+    first["moves"][2] = 0
+    winning[:] = [1, 0, 1, 0]
+    exhausted = trials.sweep((case, 1, previous))
+    assert exhausted["double"] is None
+    assert [a["step"] for a in exhausted["attempts"]] == [4]
+    continued = trials.sweep((case, 1, previous, exhausted))
+    assert continued["double"]["moves"] == winning
+    assert continued["followup"]["skipped"] == 1
+    assert [a["step"] for a in continued["attempts"]] == [3]
+    assert audit.check_sweep((case, continued, 1, True, previous, exhausted)) == 1
+    with pytest.raises(ValueError, match="exhausted"):
+        trials.sweep((case, 1, previous, dict(exhausted, wins={"recorded": winning})))
+    exhausted["attempts"][0]["action"] = 0
+    with pytest.raises(ValueError, match="Previously tested"):
+        audit.check_sweep((case, continued, 1, True, previous, exhausted))
+
+
+def test_earlier_second_change_uses_new_failure_evidence_once(tmp_path):
+    from scripts.heart_learning.files import digest
+
+    history = []
+    for i, hp in enumerate((76, 405, 413, 567)):
+        first = {"seed": str(i), "attempts": []}
+        trial = {
+            "seed": str(i),
+            "attempts": [{"step": 3}],
+            "followup": {"step": 1, "boss_before_last": hp},
+            "double": None,
+            "substitution_limit": 1,
+        }
+        rows = [trial]
+        if i == 0:
+            rows.append(dict(trial, seed="won", double={"win": 1}))
+        for follow, examples in enumerate(([first], rows)):
+            index = len(history)
+            folder = trials.directory(tmp_path, index)
+            write(folder / "teacher.jsonl.gz", examples)
+            history.append(
+                {
+                    "round": index,
+                    "teacher": digest(examples),
+                    "proposal": {
+                        "search": {},
+                        "focus": None,
+                        "penalty": 1,
+                        **({"follow_round": index - 1} if follow else {}),
+                    },
+                    "double_changes": int(index == 1),
+                    "substitutions": 1,
+                    "dev": {
+                        "net": 0,
+                        "candidate": {"kills": 0, "nodes": 20},
+                        "incumbent": {"kills": 0},
+                    },
+                }
+            )
+    assert trials.earlier_substitutions(tmp_path, history[:-1], "silent") is None
+    assert trials.earlier_substitutions(tmp_path, history, "watcher") is None
+    proposal = trials.earlier_substitutions(tmp_path, history, "silent")
+    assert proposal["seeds"] == ["0"]
+    assert proposal["follow_round"] == 0 and proposal["continue_sweep"] == 1
+    assert proposal["evidence"]["stalled"] == [3, 5, 7]
+    old, tried = trials.prior_probes(tmp_path, proposal)["0"]
+    assert old["attempts"] == [] and tried["attempts"] == [{"step": 3}]
+    repeated = dict(history[-1], round=8, proposal=proposal)
+    assert trials.earlier_substitutions(tmp_path, [*history, repeated], "silent") is None
+    history[1]["double_changes"] = 0
+    assert trials.earlier_substitutions(tmp_path, history, "silent") is None
 
 
 def test_frozen_model_is_invariant_to_hidden_shuffles_at_the_six_interventions():
@@ -639,6 +724,18 @@ def case():
         "wins": {"resources": victory},
         "losses": [reference["continued"]],
     }
+
+
+def test_single_worker_uses_current_process_and_reproduces_recorded_public_play(case):
+    import os
+
+    with battles.executor(1, "watcher") as pool:
+        assert pool.submit(os.getpid).result() == os.getpid()
+        (result,) = pool.map(battles.compare, [(case["source"], [None])])
+    assert result["seed"] == case["source"]["seed"]
+    assert result["arms"][0]["moves"] == case["reference"]["moves"]
+    assert not result["arms"][0]["stats"]["win"]
+    assert not battles.battles.game.env.pool_live
 
 
 def test_replay_labels_and_fit_a_real_watcher_loss(case):
@@ -831,6 +928,108 @@ def test_turn_weights_match_training_at_public_children_and_reset_in_control(cas
         actions.append(LearnedBeam(player.game, model).choose())
         assert not player.game.env.pool_live
     assert len(set(actions)) == 1 and actions[0] is not None
+
+
+def test_public_margins_use_existing_training_pairs_and_live_observations(case):
+    from stsbot.a20.heart_limits import SCALES, margins
+
+    row = encode(teacher.archive_example(case))
+    ending = teacher.ending_pairs((case["source"], row))
+    record = limits.contrasts((case["source"], row, ending))
+    rows = limits.attach([row], [ending], [record])
+    search = Search(width=3, samples=2)
+    model, report = fit(rows, "watcher", search, turns=True, limits=True)
+    assert report["pairs"] == len(row["pairs"]) + len(ending["pairs"])
+    assert np.any(model.limit_weights)
+    saved = model.export()
+    assert saved["version"] == 5 and ValueModel.load(saved).export() == saved
+    assert fit([], "watcher", search, parent=model, fixed=True)[0].export() == saved
+    control = ValueModel.load(controls.untrained(saved))
+    np.testing.assert_array_equal(control.limit_weights, np.zeros(len(SCALES)))
+    with pytest.raises(ValueError, match="Unknown Heart"):
+        ValueModel.load(dict(saved, turn_weights=None))
+    with pytest.raises(ValueError, match="Unknown Heart"):
+        ValueModel.load(dict(saved, limit_weights={"seed": 1}))
+    with pytest.raises(ValueError, match="Invalid public margin"):
+        ValueModel.load(dict(saved, limit_weights={"margin": np.nan}))
+    with pytest.raises(ValueError, match="turn-dependent Watcher"):
+        fit(rows, "watcher", search, limits=True)
+    with pytest.raises(ValueError, match="Misaligned"):
+        limits.attach([row], [ending], [dict(record, starts=[])])
+    changed = deepcopy(row)
+    changed["pairs"][0][1][0][1] += 1
+    with pytest.raises(ValueError, match="Different public state"):
+        limits.contrasts((case["source"], changed, ending))
+
+    player = battles.battles
+    entry, _ = player.entrance(case["source"])
+    obs = entry.observation()
+    values = LearnedBeam(player.game, model)._values(obs)
+    base = LearnedBeam(player.game, replace(model, limit_weights=None))._values(obs)
+    delta = margins(obs) @ model.limit_weights * search.blend
+    for i in range(2):
+        np.testing.assert_allclose(values[i] - base[i], delta, atol=1e-9)
+    np.testing.assert_array_equal(values[2], base[2])
+    np.testing.assert_array_equal(features(obs, limits=True)[:, -len(SCALES) :], margins(obs))
+    actions = []
+    for seed in (14, 29, 45):
+        state = entry.copy()
+        state.determinize(seed)
+        restore(player.game, state)
+        actions.append(LearnedBeam(player.game, model).choose())
+        assert not player.game.env.pool_live
+    assert len(set(actions)) == 1 and actions[0] is not None
+
+
+def test_margins_ignore_hidden_cards_and_unavailable_intents(case):
+    from stsbot.a20.heart_limits import margins
+
+    entry, _ = battles.battles.entrance(case["source"])
+    obs = {k: np.repeat(v, 3, axis=0) for k, v in entry.observation().items()}
+    state = obs["scalars"]
+    state[:, [17, 31]] = 0
+    state[1, 17] = state[2, 31] = 1
+    state[:, 67] = 0
+    before = margins(obs)
+    obs["cards"][:, 10:] = 1
+    np.testing.assert_array_equal(margins(obs), before)
+    state[:, 67] = 999
+    after = margins(obs)
+    assert after[0, 0] and not before[0, 0]
+    np.testing.assert_array_equal(after[1:], before[1:])
+    assert not after[1:, :5].any()
+
+
+def test_margin_proposal_requires_both_roles_and_every_fold():
+    from stsbot.a20.heart_limits import SCALES
+
+    rows = [
+        {
+            "seed": str(seed),
+            "pairs": [[3, [[0, sign]]]],
+            "ending": sign == 1,
+            "margins": [[1.0, *([0.0] * (len(SCALES) - 1))]],
+        }
+        for seed in range(10)
+        for sign in (-1, 1)
+    ]
+    search = Search(width=3, samples=2)
+    model, stats = fit(rows, "watcher", search, turns=True, study_limits=True)
+    assert model.limit_weights is None
+    comparison = stats["limit_comparison"]
+    assert comparison["fights"] == 10 and comparison["pairs"] == 20
+    proposal = {"turns": True, "study_limits": True, "penalty": 1, "search": search.export()}
+    history = [{"round": 25, "proposal": proposal, "training": stats}]
+    choice = limit_trial(history)
+    assert choice["parent"] == 25 and choice["turns"] and choice["limits"]
+    assert choice["search"] == proposal["search"] and choice["penalty"] == 1
+    assert limit_trial(history + [{"proposal": choice}]) is None
+    after = comparison["after"]
+    for key in ("starts", "endings", "accuracy", "fold_losses"):
+        old = after[key]
+        after[key] = 0 if key == "accuracy" else comparison["before"][key]
+        assert limit_trial(history) is None
+        after[key] = old
 
 
 def test_within_turn_weights_apply_only_during_expansion(case):
@@ -1189,6 +1388,41 @@ def test_runic_dome_never_triggers_the_wrath_budget_on_a_recorded_loss(case):
         assert not beam.wide_calls and not game.env.pool_live
 
 
+def test_dome_actions_match_even_when_end_turn_would_take_different_damage(case):
+    from scripts.heart_learning.archive import development
+    from stsbot.a20.tactics import VERB
+
+    folder = FROZEN / "study/rounds/006"
+    seed = "12010444241784733847"
+    pair = next(r for r in read(folder / "development.jsonl.gz") if r["seed"] == seed)
+    entry, _ = battles.battles.entrance(development()[seed]["source"])
+    state = teacher.branch(entry, pair["arms"][1]["moves"], 5)
+    obs = state.observation()
+    assert obs["scalars"][0, 17] and obs["scalars"][0, 9] == 2
+    end = int(np.flatnonzero(VERB == "END_TURN")[0])
+    assert obs["mask"][0, end]
+    game = battles.battles.game
+    model = ValueModel.load(read(folder / "model.json"))
+    choices = {}
+    for key in range(1234, 1258):
+        other = state.copy()
+        other.determinize(key)
+        before = other.observation()
+        np.testing.assert_array_equal(features(before, limits=True), features(obs, limits=True))
+        np.testing.assert_array_equal(before["mask"], obs["mask"])
+        # The reported damage bound is the same. Actual damage after ending
+        # the turn can still differ because the enemy intent is hidden.
+        witness = other.copy()
+        assert not witness.step(end)
+        hp = int(witness.observation()["scalars"][0, 4])
+        if hp not in choices:
+            restore(game, other)
+            choices[hp] = LearnedBeam(game, model).choose()
+    assert len(choices) > 1
+    assert set(choices.values()) == {pair["arms"][1]["moves"][5]}
+    assert not game.env.pool_live
+
+
 def test_widening_requires_concentrated_losses_and_is_tried_once():
     parent = {
         "round": 6,
@@ -1238,6 +1472,105 @@ def test_frozen_state_and_action_comparisons_follow_the_development_history():
     )
     efficient = propose({}, results, set(), 5)
     assert efficient["parent"] == 6 and efficient["search"]["samples"] == 3
+
+
+def test_repeated_pressure_losses_keep_the_collection_but_isolate_the_fit():
+    history = [read(FROZEN / f"study/rounds/{i:03d}/result.json") for i in range(19)]
+    base = history[17]["proposal"]
+    search = dict(base["search"], pressure=0.5)
+    assert not stalled_search(history[:-1], base, "middle", search)
+    assert not stalled_search(history, base, "middle", dict(search, samples=7))
+    assert not stalled_search(history, base, "middle", base["search"])
+    for change in ({"discoveries": 0}, {"incremental_kills": 1}):
+        assert not stalled_search(
+            [*history[:-1], dict(history[-1], **change)], base, "middle", search
+        )
+    used = {s for r in history for s in r["proposal"]["seeds"]}
+    proposal = propose(archive.training(), history, used, 64)
+    assert proposal["discovery_phase"] == "middle" and proposal["parent"] == 17
+    assert proposal["seeds"] and not used.intersection(proposal["seeds"])
+    assert all(proposal[key] == base[key] for key in ("focus", "search", "penalty", "endings"))
+    assert proposal["evidence"] == {
+        "rounds": [10, 15, 18],
+        "development_deltas": [-1, -5, -4],
+        "discoveries": 18,
+        "search_change": {"pressure": [0.3, 0.5]},
+    }
+    assert trials.no_new_examples(proposal, [{"labels": []}])
+    assert not trials.no_new_examples(proposal, [{"labels": [{"turn": 4}]}])
+
+
+def test_audit_reuses_one_entrance_but_checks_each_distinct_public_record(monkeypatch):
+    battles.setup()
+    player = battles.battles
+    entrance = player.entrance
+    replay = release.replay
+    starts, checks = [], []
+
+    def observed(source):
+        starts.append(source["seed"])
+        return entrance(source)
+
+    def checked(*args, **kwargs):
+        checks.append(args[2])
+        return replay(*args, **kwargs)
+
+    monkeypatch.setattr(player, "entrance", observed)
+    monkeypatch.setattr(release, "replay", checked)
+    pairs = [read(FROZEN / f"study/rounds/{i:03d}/development.jsonl.gz")[0] for i in (0, 1)]
+    seed = pairs[0]["seed"]
+    source = archive.development()[seed]["source"]
+    assert audit.check_history((source, [*pairs, pairs[0]])) == seed
+    assert starts == [seed]
+    assert len(checks) == 3
+    damaged = deepcopy(pairs[0])
+    damaged["arms"][1]["stats"]["end_hp"] += 1
+    with pytest.raises(ValueError, match="outcomes differ"):
+        audit.check_history((source, [pairs[0], damaged]))
+    with pytest.raises(ValueError, match="mismatched Heart pair"):
+        audit.check_history((source, [pairs[0], dict(pairs[0], index=-1)]))
+
+
+def test_sample_prioritizes_changed_moves_without_reading_outcomes(monkeypatch):
+    cases = [{"seed": str(i), "index": i} for i in range(3)]
+    pairs = [dict(case, arms=[{"moves": [1, 2]}, {"moves": [1, 2]}]) for case in cases]
+    pairs[1]["arms"][1]["moves"] = [1, 3, 4]
+    monkeypatch.setattr(public_check, "LIMIT", 2)
+    sample = public_check.positions(cases, pairs)
+    assert sample[0] == (cases[1], [1, 3, 4], 1)
+    assert sample[1][2] == 0
+    assert sample == public_check.positions(cases[::-1], pairs[::-1])
+    with pytest.raises(ValueError, match="Different development source"):
+        public_check.positions(cases[::-1], pairs)
+    with pytest.raises(ValueError, match="No development positions"):
+        public_check.positions([], [])
+    pairs[0]["arms"][1]["moves"].append(3)
+    with pytest.raises(ValueError, match="Different endings"):
+        public_check.positions(cases, pairs)
+
+
+def test_live_check_rejects_a_changed_decision_in_a_resampled_world(tmp_path, monkeypatch):
+    monkeypatch.setattr(public_check, "LIMIT", 1)
+    dev = archive.development()
+    frozen = read(FROZEN / "cycles/001/selection.json")
+    result = public_check.ensure(FROZEN, tmp_path, dev, frozen)
+    assert len(result["positions"]) == 1
+    assert result["positions"][0]["calls"] == 4
+    assert public_check.ensure(FROZEN, tmp_path, dev, frozen) == result
+    with pytest.raises(ValueError, match="public check binding"):
+        public_check.verify(FROZEN, tmp_path, dev, dict(frozen, attempt=42))
+    calls = []
+    original = public_check.HeartPlayer.__call__
+
+    def different_after_resampling(self, obs, screen):
+        action = original(self, obs, screen)
+        calls.append(action)
+        return action if len(calls) == 1 else action + 1
+
+    monkeypatch.setattr(public_check.HeartPlayer, "__call__", different_after_resampling)
+    with pytest.raises(ValueError, match="Live decision changed"):
+        public_check.verify(FROZEN, tmp_path, dev, frozen, reinfer=True)
+    assert len(calls) == 2
 
 
 @pytest.mark.parametrize("action", [False, True])

@@ -4,6 +4,8 @@ import hashlib
 import time
 from collections import Counter
 from concurrent.futures import as_completed
+from functools import partial
+from math import isfinite
 from pathlib import Path
 
 import torch
@@ -12,10 +14,11 @@ from sts_env import EVAL_BIT, eval_seed, train_seed
 from scripts.model_versions import MODELS
 from scripts.seed_audit import RESERVED, read_rows
 from scripts.watcher_fresh import PLAN, block_tag, check_terminal, generate, save
-from scripts.watcher_fresh_battles import entrances
+from scripts.watcher_fresh_battles import check_start, entrances
 from stsbot.a20 import heart
 
 from . import battles, routes
+from .batch import BatchProgress
 from .files import digest, read, write
 from .trials import commit
 
@@ -102,6 +105,8 @@ def check_splits(
         # Include every earlier start, not just those that reached the Heart.
         if character == "silent":
             reserve(seen, routes.draft_starts())
+            reserve(seen, routes.boss_starts())
+            reserve(seen, routes.deck_pilot())
         for split, present in (("train", training), ("dev", development)):
             group = seeds(plan(character, split))
             if split == "train":
@@ -166,31 +171,78 @@ def ironclad(spec, group, start):
         yield row
 
 
-def generate_block(job):
+def independent_starts(spec, group, start, path):
+    """Ironclad starts are independent. Checkpoint each completed game in the worker."""
+    binding = digest([spec, start, group])
+    rows, spent = [], 0.0
+    if path.is_file():
+        header, *rows = read(path)
+        spent = header["seconds"]
+        if (
+            header["binding"] != binding
+            or header["rows"] != digest(rows)
+            or not isfinite(spent)
+            or spent < 0
+            or len(rows) > len(group)
+        ):
+            raise ValueError("Different independent start checkpoint")
+        for i, row in enumerate(rows):
+            check_start(group[i], row, start + i)
+    if len(rows) < len(group):
+        began = time.perf_counter()
+        for row in ironclad(spec, group[len(rows) :], start + len(rows)):
+            if len(rows) == len(group):
+                raise ValueError("Unexpected independent Neow start")
+            check_start(group[len(rows)], row, start + len(rows))
+            rows.append(row)
+            header = {
+                "binding": binding,
+                "rows": digest(rows),
+                "seconds": spent + (time.perf_counter() - began),
+            }
+            write(path, [header, *rows])
+        spent += time.perf_counter() - began
+    if len(rows) != len(group):
+        raise ValueError("Incomplete Neow block")
+    return start, rows, spent
+
+
+def generate_block(job, *, cache=None):
     spec, device, start, group = job
     begin = time.perf_counter()
     character = spec["character"]
-    if "training_route" in spec:
+    route = spec.get("training_route")
+    progress = None
+    if route == "combined":
         rows = routes.collect(spec, group, start)
     elif character == "ironclad":
+        if cache is not None:
+            return independent_starts(spec, group, start, cache / f"{start:06d}.jsonl.gz")
         rows = ironclad(spec, group, start)
     else:
+        guards = {"protect": routes.DefectGuard, "deck": routes.SilentDeckGuard}
+        extra = {"training_guard": guards[route]} if route in guards else {}
+        if cache is not None:
+            progress = BatchProgress(cache / f"{start:06d}.jsonl.gz", spec, device, start, group)
+            extra["progress"] = progress
         rows = generate(
-            spec, device, group, start, character=character, model_path=MODELS[character]
+            spec, device, group, start, character=character, model_path=MODELS[character], **extra
         )
     rows = sorted(rows, key=lambda r: r["index"])
     if [r["index"] for r in rows] != list(range(start, start + len(group))):
         raise ValueError("Incomplete Neow block")
-    return start, rows, time.perf_counter() - begin
+    resumed = progress.previous if progress is not None else 0
+    return start, rows, resumed + (time.perf_counter() - begin)
 
 
-def produce(jobs, pool):
+def produce(jobs, pool, *, cache=None):
+    run_block = partial(generate_block, cache=cache)
     if pool is None:
-        yield from map(generate_block, jobs)
+        yield from map(run_block, jobs)
         return
     # Each CPU worker retains the planned block shape and thread count.
     # Save finished blocks immediately even when an earlier game takes longer.
-    pending = [pool.submit(generate_block, job) for job in jobs]
+    pending = [pool.submit(run_block, job) for job in jobs]
     try:
         for future in as_completed(pending):
             yield future.result()
@@ -201,7 +253,7 @@ def produce(jobs, pool):
 
 def stage(folder, spec, device, *, pool=None):
     """Save complete unselected batches without opening them for comparison."""
-    if spec["character"] == "ironclad" or "training_route" in spec:
+    if spec["character"] == "ironclad" or spec.get("training_route") == "combined":
         device = "cpu"
     else:
         # GPU batches have a fixed shape and must not share a device across workers.
@@ -227,14 +279,21 @@ def stage(folder, spec, device, *, pool=None):
         completed = spec["n"] - sum(len(job[-1]) for job in jobs)
         worker_seconds = previous.get("worker_seconds", previous["seconds"])
         begin = time.perf_counter()
-        for start, rows, cost in produce(jobs, pool):
+        batched = spec["character"] != "ironclad" and spec.get("training_route") != "combined"
+        checkpoints = cache / ("live" if batched else "independent")
+        for start, rows, cost in produce(jobs, pool, cache=checkpoints):
             save(rows, paths[start])
             worker_seconds += cost
-            elapsed = previous["seconds"] + (time.perf_counter() - begin)
+            # A serial network batch carries elapsed time from interrupted
+            # segments. Independent CPU games can overlap in wall time.
+            elapsed = (
+                worker_seconds if batched else previous["seconds"] + (time.perf_counter() - begin)
+            )
             totals = {"seconds": elapsed}
-            if spec["character"] == "ironclad" or "training_route" in spec:
+            if spec["character"] == "ironclad" or spec.get("training_route") == "combined":
                 totals["worker_seconds"] = worker_seconds
             write(timing, totals)
+            (checkpoints / f"{start:06d}.jsonl.gz").unlink(missing_ok=True)
             completed += len(rows)
             print(spec["split"], completed, "/", spec["n"], flush=True)
         save((r for path in paths.values() for r in read_rows(path)), destination)
@@ -258,12 +317,25 @@ def inspect(folder, spec):
     cases = list(entrances(destination, seeds(spec), 0))
     levels = Counter()
     calls = 0
-    route = "training_route" in spec
-    forecasts = samples = simulated = 0
+    route = spec.get("training_route")
+    forecasts = samples = simulated = reviews = changed = 0
     for row in read_rows(destination):
         levels[row["floor"]] += 1
         calls += row["steps"]
-        if route:
+        if route in ("protect", "deck"):
+            if (
+                not 0 <= row.get("changed_actions", -1) <= row.get("reviews", -1) <= row["steps"]
+                or row.get("simulated_steps", -1) < 0
+                or (row["simulated_steps"] and not row["reviews"])
+                or (route == "deck" and row["simulated_steps"] != 0)
+                or (route == "protect" and row["changed_actions"] and not row["simulated_steps"])
+                or (route == "protect" and row["reviews"] and row["floor"] < min(routes.FLOORS))
+            ):
+                raise ValueError("Incomplete training rescue costs")
+            reviews += row["reviews"]
+            changed += row["changed_actions"]
+            simulated += row["simulated_steps"]
+        elif route == "combined":
             boundary = row["index"] % spec["block"] == 0
             if (
                 boundary != ("block_simulated_steps" in row)
@@ -290,7 +362,14 @@ def inspect(folder, spec):
         },
         "sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
     }
-    if route:
+    if route in ("protect", "deck"):
+        stats.update(
+            training_route=route,
+            reviews=reviews,
+            changed_actions=changed,
+            simulated_steps=simulated,
+        )
+    elif route == "combined":
         stats.update(
             training_route=spec["training_route"],
             forecasts=forecasts,

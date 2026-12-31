@@ -1,0 +1,88 @@
+{
+  "dev": {
+    "boss_hp_change": -41.0,
+    "candidate": {
+      "calls": 202,
+      "fallback": 0,
+      "inference_seconds": 53.012491,
+      "kills": 0,
+      "losses": {
+        "finish": 2,
+        "opening": 4
+      },
+      "nodes": 1207327,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 2
+    },
+    "common_turn4": 2,
+    "entrances": 6,
+    "gained": 0,
+    "incumbent": {
+      "calls": 254,
+      "fallback": 0,
+      "inference_seconds": 1.56961,
+      "kills": 0,
+      "losses": {
+        "finish": 2,
+        "middle": 1,
+        "opening": 3
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 3
+    },
+    "lost": 0,
+    "net": 0,
+    "p": 1.0,
+    "player_hp_change": -6.0,
+    "starts": null
+  },
+  "development": "89e8ff286d6a1897e4134a7dcd1e7f703034f90969ea7c524cae5ce5e626bd60",
+  "development_seconds": 53.541553,
+  "discoveries": 0,
+  "fit_seconds": 2.451793,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "fca8792a16dbf998d1403ccc6b705652734ad9ad7d4234c16086c9721432ad83",
+  "new_pairs": 0,
+  "offline_nodes": 17489,
+  "proposal": {
+    "back": 2,
+    "focus": "opening",
+    "parent": 13,
+    "penalty": 3.0,
+    "priorities": {
+      "opening": 0.014545
+    },
+    "question": "Will more public shuffles avoid early lethal lines?",
+    "search": {
+      "blend": 0.5,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.25,
+      "samples": 9,
+      "width": 12
+    },
+    "seeds": [
+      "6990109866809363106",
+      "3523279412523933817",
+      "7011615417217000581"
+    ],
+    "width": 48
+  },
+  "reason": "fewer fights survived the first attack cycle",
+  "round": 16,
+  "search_seconds": 3.837716,
+  "single_changes": 0,
+  "teacher": "c9e5d0917b0b5506c6ac93c8b5c776fd606620a946bbb48c98ed2af242010ddf",
+  "training": {
+    "features": 50,
+    "fights": 2,
+    "initial_loss": 1.326089,
+    "loss": 1.29756,
+    "pair_accuracy": 0.927711,
+    "pairs": 18
+  }
+}

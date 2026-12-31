@@ -1,0 +1,18 @@
+{
+  "calls": 5686946,
+  "changed_actions": 128,
+  "n": 16384,
+  "reached": {
+    "17": 14293,
+    "34": 1954,
+    "50": 288,
+    "51": 72,
+    "55": 15,
+    "56": 6
+  },
+  "reviews": 5212,
+  "seconds": 1436.7987834000014,
+  "sha256": "9fc2cd905f751221816aa04bae12dff2a49292cff43a6fc49921fccc0a4e02bc",
+  "simulated_steps": 2427683,
+  "training_route": "protect"
+}

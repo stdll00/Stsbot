@@ -1,0 +1,51 @@
+{
+  "endings": true,
+  "evidence": {
+    "after": {
+      "accuracy": 0.78392,
+      "endings": 0.1526,
+      "fold_losses": [
+        0.39419,
+        0.39986,
+        0.50114,
+        0.48408,
+        0.42916
+      ],
+      "loss": 0.44137,
+      "starts": 0.53974
+    },
+    "before": {
+      "accuracy": 0.781798,
+      "endings": 0.16861,
+      "fold_losses": [
+        0.39999,
+        0.40572,
+        0.51013,
+        0.49383,
+        0.43083
+      ],
+      "loss": 0.44778,
+      "starts": 0.54289
+    },
+    "fights": 282,
+    "pairs": 7055,
+    "penalty": 0.03
+  },
+  "focus": null,
+  "limits": true,
+  "parent": 25,
+  "penalty": 0.03,
+  "question": "Can visible damage limits and survival margins improve Heart kills?",
+  "search": {
+    "blend": 0.5,
+    "depth": 14,
+    "horizon": 3,
+    "pressure": 0.3,
+    "samples": 5,
+    "spread": true,
+    "width": 24,
+    "wrath_width": 48
+  },
+  "seeds": [],
+  "turns": true
+}

@@ -1,0 +1,32 @@
+{
+  "back": 2,
+  "focus": "finish",
+  "parent": 5,
+  "penalty": 3.0,
+  "priorities": {
+    "finish": 0.304348,
+    "middle": 0.285714,
+    "opening": 0.105263
+  },
+  "question": "Does planning through the next attack cycle close late fights?",
+  "search": {
+    "assist": "preserve",
+    "blend": 0.5,
+    "depth": 16,
+    "horizon": 3,
+    "pressure": 0.4,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": [
+    "13770612972768850509",
+    "18339408609593225470",
+    "12685818588767876086",
+    "13607418530200414535",
+    "15069643058838763364",
+    "11039326963561724308",
+    "16491746029307626342",
+    "16723823330949306703"
+  ],
+  "width": 72
+}

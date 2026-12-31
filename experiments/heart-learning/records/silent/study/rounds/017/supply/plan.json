@@ -1,0 +1,33 @@
+{
+  "ascension": 20,
+  "block": 512,
+  "character": "silent",
+  "device": "cpu",
+  "draft": "fe83e8b59177131eccae2bf937bf4feb4adb917cbc5e3d3e3fcf66bcc13a95d7",
+  "master": "2563282098519684488",
+  "model": "engines.npz + combined",
+  "model_sha256": "c9eb4a56307e283c442b40efa7ceb980f71f5dd51200f6f6452ec70ac712412f",
+  "n": 8192,
+  "route_evidence": [
+    {
+      "entrances": 3,
+      "matched": 0,
+      "route": "keys",
+      "seconds": 3841.478468,
+      "starts": 65536
+    },
+    {
+      "entrances": 5,
+      "matched": 0,
+      "route": "combined",
+      "seconds": 1602.658005,
+      "starts": 8192
+    }
+  ],
+  "seed_stream": "train",
+  "split": "train",
+  "threads": 2,
+  "training_route": "combined",
+  "trials": 4,
+  "width": 192
+}

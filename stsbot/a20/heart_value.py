@@ -7,6 +7,8 @@ import numpy as np
 from .characters import PROFILES
 from .heart_action import advise, preference
 from .heart_beam import HEART, PLAYER, HeartBeam, SpreadBeam, hand_buckets
+from .heart_limits import SCALES as LIMITS
+from .heart_limits import margins
 from .review import V
 from .spear import SpearSearch
 
@@ -107,14 +109,14 @@ def components(obs):
     return dense, sparse
 
 
-def features(obs):
+def features(obs, *, limits=False):
     dense, sparse = components(obs)
     result = np.zeros((len(dense), len(FEATURES)))
     result[:, :POWER] = dense
     rows = np.arange(len(dense))[:, None]
     for ids, amounts in sparse:
         np.add.at(result, (rows, ids), amounts)
-    return result
+    return np.column_stack((result, margins(obs))) if limits else result
 
 
 def score(obs, weights):
@@ -214,6 +216,7 @@ class ValueModel:
     middle: "ValueModel | None" = None
     partial: np.ndarray | None = None
     turn_weights: np.ndarray | None = None
+    limit_weights: np.ndarray | None = None
 
     def __post_init__(self):
         if self.character not in PROFILES:
@@ -231,6 +234,13 @@ class ValueModel:
             or not np.isfinite(self.turn_weights).all()
         ):
             raise ValueError("Invalid turn-dependent Heart weights")
+        if self.limit_weights is not None and (
+            self.character != "watcher"
+            or self.turn_weights is None
+            or self.limit_weights.shape != (len(LIMITS),)
+            or not np.isfinite(self.limit_weights).all()
+        ):
+            raise ValueError("Invalid public margin weights")
         if (self.actions is not None) != bool(self.search.advice) or (
             self.actions and not np.isfinite(list(self.actions.values())).all()
         ):
@@ -250,9 +260,10 @@ class ValueModel:
             return {k: float(v) for k, v in zip(FEATURES, weights, strict=True) if v}
 
         turns = self.turn_weights
+        limits = self.limit_weights
         version = 3 if self.partial is not None else 2 if self.middle else 1
         return {
-            "version": 4 if turns is not None else version,
+            "version": 5 if limits is not None else 4 if turns is not None else version,
             "character": self.character,
             "search": self.search.export(),
             "weights": sparse(self.weights),
@@ -260,6 +271,11 @@ class ValueModel:
             **(
                 {"turn_weights": {k: float(v) for k, v in zip(SCALARS, turns, strict=True) if v}}
                 if turns is not None
+                else {}
+            ),
+            **(
+                {"limit_weights": {k: float(v) for k, v in zip(LIMITS, limits, strict=True) if v}}
+                if limits is not None
                 else {}
             ),
             **({"actions": self.actions} if self.actions is not None else {}),
@@ -271,12 +287,14 @@ class ValueModel:
         middle = record.get("middle")
         partial = record.get("partial")
         turns = record.get("turn_weights")
+        limits = record.get("limit_weights")
         version = 3 if partial is not None else 2 if middle is not None else 1
         if (
-            record["version"] != (4 if turns is not None else version)
+            record["version"] != (5 if limits is not None else 4 if turns is not None else version)
             or not record["weights"].keys() <= set(FEATURES)
             or (partial is not None and not partial.keys() <= set(FEATURES))
             or (turns is not None and (partial is not None or not turns.keys() <= set(SCALARS)))
+            or (limits is not None and (turns is None or not limits.keys() <= set(LIMITS)))
             or (middle is not None and middle.get("middle") is not None)
         ):
             raise ValueError("Unknown Heart model format")
@@ -292,6 +310,9 @@ class ValueModel:
             else None,
             np.array([turns.get(k, 0) for k in SCALARS], dtype=float)
             if turns is not None
+            else None,
+            np.array([limits.get(k, 0) for k in LIMITS], dtype=float)
+            if limits is not None
             else None,
         )
 
@@ -404,6 +425,8 @@ class LearnedBeam(HeartBeam):
         value = _score(parts, self.model.weights)
         if self.model.turn_weights is not None:
             value += turn_position(state[:, 9]) * (parts[0] @ self.model.turn_weights)
+        if self.model.limit_weights is not None:
+            value += margins(out) @ self.model.limit_weights
         boundary = value + 0.62 * incoming - 9 * state[:, 7] - 2 * state[:, 12]
         # Only live children compete for the within-turn beam. The decision
         # being the last one in a real combat is never a runtime input.

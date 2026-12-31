@@ -1,7 +1,6 @@
 """Read-only replay of the evidence behind development and release decisions."""
 
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -9,7 +8,20 @@ from scripts.verify_watcher_lines import replay
 from scripts.watcher_misses import first_difference
 from stsbot.a20.heart_value import ValueModel
 
-from . import battles, cohorts, controls, interventions, panels, release, stances, teacher, trials
+from . import (
+    battles,
+    cohorts,
+    controls,
+    interventions,
+    limits,
+    panels,
+    public_check,
+    release,
+    robustness,
+    stances,
+    teacher,
+    trials,
+)
 from .files import digest, read, serialize
 from .fit import encode, fit
 from .metrics import summarize
@@ -114,11 +126,10 @@ def check_sweep(job):
     case, row, limit, reinfer, *previous = job
     player = battles.battles
     entry, _ = player.entrance(case["source"])
-    first, origin = teacher.followup(entry, case, previous[0]) if previous else (None, None)
+    first, origin, options = teacher.sweep_options(entry, case, limit, previous)
     original = case["reference"]["moves"]
     loss = first["moves"] if first else original
     attempts = row["attempts"]
-    options = teacher.substitutions(entry, case, limit, first)
     success = row["double"] if first else row["single"]
     if (
         row["substitution_limit"] != limit
@@ -198,6 +209,21 @@ def check_comparison(job):
     return check_battle((source, pair, models))
 
 
+def check_history(job):
+    source, pairs = job
+    release.replay_comparisons(battles.battles, source, pairs)
+    return source["seed"]
+
+
+def replay_history(pool, dev, pending):
+    """Share only the common prefix within an audit. Keep native episodes local."""
+    jobs = [(dev[seed]["source"], pairs) for seed, pairs in pending.items()]
+    if list(pool.map(check_history, jobs)) != list(pending):
+        raise ValueError("Different development comparison")
+    print("verified development replays", sum(map(len, pending.values())), flush=True)
+    pending.clear()
+
+
 def audit_study(pool, root, train, dev, character, reinfer):
     manifest = read(root / "experiment.json")
     if (
@@ -211,6 +237,10 @@ def audit_study(pool, root, train, dev, character, reinfer):
     initial = train
     original_dev = dev
     train = dict(initial)
+    pending = {}
+    verified_endings = []
+    verified_limits = []
+    through = 0
     while (folder := trials.directory(root, len(history))).joinpath("result.json").is_file():
         result = read(folder / "result.json")
         proposal = trials.next_experiment(
@@ -230,7 +260,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
             )
         if "extend_dev" in proposal:
             dev = cohorts.broaden(
-                folder, pool, initial, original_dev, history, proposal["extend_dev"]
+                folder, pool, initial, original_dev, dev, history, proposal["extend_dev"]
             )
         record = read(folder / "model.json")
         rows = read(folder / "teacher.jsonl.gz")
@@ -289,13 +319,39 @@ def audit_study(pool, root, train, dev, character, reinfer):
         evidence.extend(rows)
         endings = []
         if trials.learns_endings(proposal):
-            endings = list(pool.map(teacher.ending_pairs, teacher.ending_jobs(train, evidence)))
+            # Evidence only grows. Recreate each contrast once from the
+            # source, and check every cumulative file against those results.
+            jobs = teacher.ending_jobs(train, evidence[through:])
+            verified_endings.extend(pool.map(teacher.ending_pairs, jobs))
+            through = len(evidence)
+            endings = verified_endings
             if (
                 endings != read(folder / "endings.jsonl.gz")
                 or result["endings"] != digest(endings)
                 or result["ending_pairs"] != sum(len(r["pairs"]) for r in endings)
             ):
                 raise ValueError("Different last-decision observations")
+        inputs = evidence + endings
+        if trials.learns_limits(proposal):
+            jobs = limits.jobs(train, evidence, endings)
+            verified_limits.extend(pool.map(limits.contrasts, jobs[len(verified_limits) :]))
+            if verified_limits != read(folder / "limits.jsonl.gz") or result["limits"] != digest(
+                verified_limits
+            ):
+                raise ValueError("Different public margins in training")
+            inputs = limits.attach(evidence, endings, verified_limits)
+        elif "limits" in result:
+            raise ValueError("Unexpected public margins")
+        resampling = None
+        source = proposal.get("resample_from")
+        if source == len(history):
+            inputs, resampling = robustness.assess(
+                root, train, source, pool, inputs, proposal, verify=True, reinfer=reinfer
+            )
+        elif source is not None and not proposal.get("fixed_state_weights"):
+            inputs = robustness.inherit(root, source, inputs)
+        if result.get("resampling") != resampling:
+            raise ValueError("Different training resampling result")
         saved = ValueModel.load(record)
         parent = None
         if history:
@@ -312,12 +368,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
                     raise ValueError("Different paired training fights")
             if limit := proposal.get("substitution_limit"):
                 previous = trials.prior_probes(root, proposal)
-                checks = [
-                    (train[r["seed"]], r, limit, reinfer, previous[r["seed"]])
-                    if previous
-                    else (train[r["seed"]], r, limit, reinfer)
-                    for r in rows
-                ]
+                checks = [(train[r["seed"]], r, limit, reinfer, *previous[r["seed"]]) for r in rows]
                 if sum(pool.map(check_sweep, checks)) != result["substitutions"]:
                     raise ValueError("Different number of baseline substitutions")
                 policy = None
@@ -344,7 +395,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
                     or result["choice_stats"] != teacher.choice_stats(choices)
                 ):
                     raise ValueError("Different action transfer at the training forks")
-        if trials.no_new_examples(proposal, rows):
+        if trials.no_new_examples(proposal, rows, resampling):
             learned, stats = parent, {"unchanged": True, "pairs": 0}
             parent_pairs = read(trials.directory(root, proposal["parent"]) / "development.jsonl.gz")
             if (
@@ -358,7 +409,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
         else:
             split = proposal.get("split_values") and trials.learns_endings(proposal)
             learned, stats = fit(
-                evidence if split else evidence + endings,
+                evidence if split else inputs,
                 character,
                 saved.search,
                 focus=proposal["focus"],
@@ -370,6 +421,8 @@ def audit_study(pool, root, train, dev, character, reinfer):
                 partial_rows=endings if split else None,
                 study_penalty=proposal.get("study_penalty", False),
                 turns=proposal.get("turns", False),
+                study_limits=proposal.get("study_limits", False),
+                limits=proposal.get("limits", False),
             )
         if (
             not np.allclose(learned.weights, saved.weights, atol=1e-5)
@@ -383,6 +436,12 @@ def audit_study(pool, root, train, dev, character, reinfer):
             or stats["pairs"] != result["training"]["pairs"]
             or stats.get("regularization") != result["training"].get("regularization")
             or stats.get("turn_comparison") != result["training"].get("turn_comparison")
+            or stats.get("limit_comparison") != result["training"].get("limit_comparison")
+            or (learned.limit_weights is None) != (saved.limit_weights is None)
+            or (
+                learned.limit_weights is not None
+                and not np.allclose(learned.limit_weights, saved.limit_weights, atol=1e-5)
+            )
             or (learned.turn_weights is None) != (saved.turn_weights is None)
             or (
                 learned.turn_weights is not None
@@ -404,14 +463,19 @@ def audit_study(pool, root, train, dev, character, reinfer):
             )
         ):
             raise ValueError("Cannot reproduce the trained model")
-        models = [None, record] if reinfer else None
-        jobs = [(dev[r["seed"]]["source"], r, models) for r in pairs]
-        if list(pool.map(check_battle, jobs)) != list(dev):
-            raise ValueError("Different development comparison")
+        if reinfer:
+            jobs = [(dev[r["seed"]]["source"], r, [None, record]) for r in pairs]
+            if list(pool.map(check_battle, jobs)) != list(dev):
+                raise ValueError("Different development comparison")
+        else:
+            for pair in pairs:
+                pending.setdefault(pair["seed"], []).append(pair)
         used.update(proposal["seeds"])
         history.append(result)
+        if pending and len(history) % 32 == 0:
+            replay_history(pool, dev, pending)
         print(
-            "verified round",
+            "checked round",
             result["round"],
             result["labels"],
             "labels",
@@ -419,6 +483,8 @@ def audit_study(pool, root, train, dev, character, reinfer):
             "pairs",
             flush=True,
         )
+    if pending:
+        replay_history(pool, dev, pending)
     initial_searches = [(case, reinfer) for case in train.values() if "search" in case]
     if initial_searches:
         successes = sum(pool.map(check_harvest, initial_searches))
@@ -429,7 +495,7 @@ def audit_study(pool, root, train, dev, character, reinfer):
 
 
 def verify(root, character, train, dev, workers, *, reinfer=False):
-    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+    with battles.executor(workers, character) as pool:
         history = audit_study(pool, root / "study", train, dev, character, reinfer)
         registry = read(root / "registry.json") if (root / "registry.json").is_file() else None
         completed = registry["cycle"] if registry else 0
@@ -453,6 +519,8 @@ def verify(root, character, train, dev, workers, *, reinfer=False):
             )
             if selection != frozen:
                 raise ValueError("Unexpected candidate selection")
+            if (folder / "public-check.json").is_file():
+                public_check.verify(root, folder, dev, frozen, reinfer=reinfer)
             if attempt <= completed:
                 decision = release.checked_decision(root, folder, attempt, specs, active)
                 active, through = decision["active"], decision["through"]

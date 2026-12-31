@@ -1,0 +1,140 @@
+{
+  "actions": "06e8e347b78179e808e4cc9a08f828693e64b984b13b9ce02afe40fbb80326bb",
+  "choice_seconds": 160.796433,
+  "choice_stats": {
+    "candidate": {
+      "never_scored": 31,
+      "never_survived": 63,
+      "nodes": 1435822,
+      "preferred_alternative": 119,
+      "took_alternative": 16
+    },
+    "examples": 148,
+    "parent": {
+      "never_scored": 43,
+      "never_survived": 73,
+      "nodes": 1419889,
+      "preferred_alternative": 0,
+      "took_alternative": 16
+    }
+  },
+  "choices": "fae70c88562fc151ceb0186e067cb0fc9be14b5c6511a0582c262b7a545b9f99",
+  "dev": {
+    "boss_hp_change": -10.934131736526947,
+    "candidate": {
+      "calls": 9801,
+      "fallback": 0,
+      "inference_seconds": 5774.365094,
+      "kills": 27,
+      "losses": {
+        "finish": 30,
+        "middle": 137,
+        "opening": 178
+      },
+      "nodes": 79778892,
+      "per_entrance": 0.07258064516129033,
+      "per_start": null,
+      "reserved": 36373,
+      "turn4": 194,
+      "wide_calls": 1869
+    },
+    "common_turn4": 167,
+    "entrances": 372,
+    "gained": 17,
+    "incumbent": {
+      "calls": 9097,
+      "fallback": 0,
+      "inference_seconds": null,
+      "kills": 15,
+      "losses": {
+        "finish": 32,
+        "middle": 135,
+        "opening": 190
+      },
+      "nodes": 14833374,
+      "per_entrance": 0.04032258064516129,
+      "per_start": null,
+      "turn4": 182
+    },
+    "lost": 5,
+    "net": 12,
+    "p": 0.01690053939819336,
+    "player_hp_change": 0.0,
+    "starts": null
+  },
+  "development": "8ff6297e167d1ff5312a21be32d1d218cd3ca5fa60e75eca5f10eb2906c488d2",
+  "development_seconds": 5806.698393,
+  "discoveries": 0,
+  "fit_seconds": 0.037775,
+  "incremental_kills": -3,
+  "labels": 131,
+  "model": "50b58995de7b461831997b813797be4e275349569563a37a7c7c6eeb0f673f34",
+  "new_pairs": 562,
+  "offline_nodes": 0,
+  "proposal": {
+    "certify": true,
+    "endings": true,
+    "evidence": {
+      "archived_substitutions": 131,
+      "development_change": -1,
+      "preferred": 15,
+      "round": 16,
+      "taken": 7
+    },
+    "fixed_state_weights": true,
+    "focus": null,
+    "parent": 17,
+    "penalty": 1.0,
+    "question": "Can learned preferences keep useful openings in search without overriding the final choice?",
+    "search": {
+      "advice": 32.0,
+      "blend": 0.5,
+      "depth": 14,
+      "horizon": 3,
+      "pressure": 0.3,
+      "reserve": true,
+      "samples": 5,
+      "spread": true,
+      "width": 24,
+      "wrath_width": 48
+    },
+    "seeds": [
+      "7902074621318225599",
+      "117314634581096997",
+      "5427037173755867477",
+      "6976835985045142377",
+      "9146242301329427537",
+      "8258858059920753877",
+      "5969056645905401039",
+      "8519391634300372379",
+      "69862199694312317",
+      "8426400405750249419",
+      "557296498453418979",
+      "5902725818896155219",
+      "1124779559745199698",
+      "5238161514815389819",
+      "7065110904832394758",
+      "16571009774443861744",
+      "9886459722494012913",
+      "13527708560477848034"
+    ],
+    "verified_actions": true
+  },
+  "reason": "development gain only",
+  "rechecked": 131,
+  "round": 21,
+  "search_seconds": 337.430384,
+  "single_changes": 0,
+  "teacher": "4e6b46d91fe5c9edc6a339cf36212e6d4ccd2c215fba8eb46a147378a127ccb8",
+  "training": {
+    "actions": {
+      "features": 364,
+      "fights": 33,
+      "initial_loss": 22.873857,
+      "loss": 16.722015,
+      "pairs": 148
+    },
+    "fixed_state_weights": true,
+    "pairs": 0
+  }
+}

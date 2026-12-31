@@ -1,0 +1,23 @@
+{
+  "additional_fights": 18,
+  "additional_nodes": -874414,
+  "against_round": 17,
+  "boss_hp_change": -2.8978494623655915,
+  "common_turn4": 186,
+  "extra_nodes_per_kill": null,
+  "gained": 6,
+  "loss_change": {
+    "finish": 1,
+    "middle": 3,
+    "opening": -1
+  },
+  "lost": 9,
+  "net": -3,
+  "new_state_pairs": 562,
+  "outcome": "regressions offset recovered wins",
+  "player_hp_change": -0.34946236559139787,
+  "question": "Can learned preferences keep useful openings in search without overriding the final choice?",
+  "round": 21,
+  "single_changes": 0,
+  "turn4_change": 1
+}

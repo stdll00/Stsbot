@@ -1,0 +1,62 @@
+{
+  "boss_hp_change": -10.927113702623906,
+  "candidate": {
+    "calls": 38473,
+    "fallback": 0,
+    "inference_seconds": 20550.608584,
+    "kills": 117,
+    "losses": {
+      "finish": 110,
+      "middle": 555,
+      "opening": 680
+    },
+    "nodes": 274302079,
+    "per_entrance": 0.08002735978112176,
+    "per_start": 0.0002231597900390625,
+    "turn4": 782
+  },
+  "ci95_pp": [
+    0.0034332275390625,
+    0.01087188720703125
+  ],
+  "cohort": {
+    "calls": 198642259,
+    "n": 524288,
+    "reached": {
+      "17": 449048,
+      "34": 168855,
+      "50": 54634,
+      "51": 13579,
+      "55": 2697,
+      "56": 1462
+    },
+    "seconds": 26347.34799680044,
+    "sha256": "dad97be270b995c28653917fb6b7377a7c8d4cda083289b332dc4c0a44aa621f"
+  },
+  "common_turn4": 686,
+  "delta_pp": 0.00705718994140625,
+  "entrances": 1462,
+  "gained": 67,
+  "incumbent": {
+    "calls": 35481,
+    "fallback": 0,
+    "inference_seconds": 4234.935588,
+    "kills": 80,
+    "losses": {
+      "finish": 118,
+      "middle": 539,
+      "opening": 725
+    },
+    "nodes": 57275686,
+    "per_entrance": 0.05471956224350205,
+    "per_start": 0.000152587890625,
+    "turn4": 737
+  },
+  "lost": 30,
+  "net": 37,
+  "p": 0.00021890976301036625,
+  "pairs": "6ac23bc916c53dc06e74b813905f859c681597353fd26011e178e57157e113f1",
+  "player_hp_change": 1.4198250728862973,
+  "starts": 524288,
+  "wall_seconds": 8485.096466
+}

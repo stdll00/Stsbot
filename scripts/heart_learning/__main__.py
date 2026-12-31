@@ -145,8 +145,10 @@ def execute(args, parser):
 
         if args.action == "record":
             audit.verify(root, character, train, dev, args.workers, reinfer=args.reinfer)
-            ledger.export(root, character)
-            write(ledger.RECORDS / character / "summary.json", summary.report(root))
+            with release.single_writer(release.CLAIMS / character / "publication"):
+                report = summary.report(root)
+                ledger.export(root, character)
+                write(ledger.RECORDS / character / "summary.json", report)
         elif args.action == "control":
             control(args.cycles)
         elif args.action == "develop":

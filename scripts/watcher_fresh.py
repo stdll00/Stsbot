@@ -45,17 +45,28 @@ def check_terminal(reached, floor, outcome, killed):
 
 
 @torch.inference_mode()
-def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
-    """No search or selection on this panel. Keep full sequences for every Heart entrance."""
+def generate(
+    plan,
+    device,
+    seeds,
+    start,
+    *,
+    character=HERO,
+    model_path=MODEL,
+    training_guard=None,
+    progress=None,
+):
+    """Keep every start. Only dedicated training streams may add turn search."""
+    if training_guard and (plan.get("split") != "train" or plan.get("seed_stream") != "train"):
+        raise ValueError("A training guard cannot modify an evaluation stream")
     size = len(seeds)
     width = min(size, plan["width"])
     game = Runs(width, 2026, seeds[:width], character=character, threads=plan["threads"])
-    for i in range(width):
-        game.env.set_seed_queue(i, seeds[i + width :: width])
     model = Student.load(model_path, character).to(device)
     model.eval()
     encode = model.encoder(game.schema)
     guard = KeyGuard(game.schema)
+    extra = training_guard(game) if training_guard else None
     floor = game.schema.col("scalars", "floor")
 
     def infer(view):
@@ -69,6 +80,13 @@ def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
     reached = np.zeros(width, dtype=bool)
     moves = np.empty((width, CONFIG["decision_cap"]), dtype=np.int32)
     n = 0
+    if progress is not None:
+        for row in progress.restore(game, positions, lengths, moves, reached, extra):
+            n += 1
+            yield row
+    for i, pos in enumerate(positions):
+        if pos < size:
+            game.env.set_seed_queue(i, seeds[pos + width :: width])
     while (active := positions < size).any():
         obs = game.observe()
         reached |= obs["scalars"][:, floor] == 56
@@ -76,6 +94,8 @@ def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
         view = obs if active.all() else {k: v[active] for k, v in obs.items()}
         actions[active] = infer(view)
         guard.correct(obs, active, actions, infer)
+        if extra is not None:
+            extra.correct(obs, active, actions)
         moves[active, lengths[active]] = actions[active]
         lengths += active
         done = game.step(actions)["terminated"] > 0
@@ -94,6 +114,10 @@ def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
             elif result["outcome"] == "VICTORY":
                 # Retain the non-Heart victory for an independent replay of the distinction.
                 row["act3"] = moves[i, : lengths[i]].tolist()
+            if extra is not None:
+                row.update(extra.cost(i))
+            if progress is not None:
+                progress.finished.append(row)
             yield row
             n += 1
             positions[i] += width
@@ -104,6 +128,8 @@ def generate(plan, device, seeds, start, *, character=HERO, model_path=MODEL):
             current = game.env.episode_seeds()
             if any(int(current[j]) != seeds[positions[j]] for j in queued):
                 raise ValueError("Seed drift in engine queue")
+        if progress is not None:
+            progress.checkpoint(game, positions, lengths, moves, reached, extra)
     if n != size:
         raise ValueError("Incomplete cohort")
 

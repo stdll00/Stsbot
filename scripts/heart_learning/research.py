@@ -14,10 +14,10 @@ PHASES = ("opening", "middle", "finish")
 
 def leader(history):
     """More Heart kills first. Break ties by the cheaper public policy."""
-    # Before a development extension all policies had zero wins. Those shorter
-    # comparisons cannot compete on cost or qualify for later promotion.
-    for i, trial in enumerate(history):
-        if "extend_dev" in trial.get("proposal", {}):
+    # Shorter comparisons preceding a development extension cannot compete
+    # with policies assessed on the full set of starts.
+    for i in reversed(range(len(history))):
+        if "extend_dev" in history[i].get("proposal", {}):
             history = history[i:]
             break
     return max(
@@ -82,7 +82,11 @@ def lesson(comparison, previous, result):
     before, after = comparison["incumbent"], comparison["candidate"]
     delta = comparison["net"]
     nodes = after["nodes"] - before["nodes"]
-    if result["proposal"].get("empty_supply"):
+    if "resampling" in result and not result["resampling"]["comparison"]["improves"]:
+        outcome = "resampled labels failed the grouped training comparison"
+    elif "saturation" in result["proposal"]:
+        outcome = "unchanged model on the expanded development cohort"
+    elif result["proposal"].get("empty_supply"):
         outcome = "no paired wins or unexplored losses in the training refill"
     elif result.get("reused_from") is not None:
         outcome = "identical policy, reused existing comparison"
@@ -198,8 +202,15 @@ def confirmed_preference(train, history, batch):
 
 def inherited(proposal):
     return {
-        name: True
-        for name in ("endings", "verified_actions", "split_values", "turns")
+        name: proposal[name]
+        for name in (
+            "endings",
+            "verified_actions",
+            "split_values",
+            "turns",
+            "limits",
+            "resample_from",
+        )
         if proposal.get(name)
     }
 
@@ -509,7 +520,61 @@ def turn_trial(history):
         "focus": None,
         "endings": True,
         "turns": True,
+        "study_limits": True,
         "evidence": {"source": source["round"], **comparison},
+        "penalty": prior["penalty"],
+        "search": prior["search"],
+        "seeds": [],
+    }
+
+
+def limit_trial(history):
+    """Ask for a public trial only if both kinds of training labels benefit."""
+    if not history or not history[-1]["proposal"].get("study_limits"):
+        return None
+    parent = history[-1]
+    comparison = parent["training"]["limit_comparison"]
+    before, after = comparison["before"], comparison["after"]
+    if not improves_folds(before, after) or any(
+        after[name] >= before[name] for name in ("starts", "endings")
+    ):
+        return None
+    return {
+        "question": "Can visible damage limits and survival margins improve Heart kills?",
+        "parent": parent["round"],
+        "focus": None,
+        "endings": True,
+        "turns": True,
+        "limits": True,
+        "evidence": comparison,
+        "penalty": parent["proposal"]["penalty"],
+        "search": parent["proposal"]["search"],
+        "seeds": [],
+    }
+
+
+def resampling_trial(history):
+    """Test draw dependence once after the turn and public margin comparisons."""
+    if (
+        not history
+        or not any(history[-1]["proposal"].get(k) for k in ("limits", "study_limits"))
+        or any("resample_from" in r["proposal"] for r in history)
+    ):
+        return None
+    parent = learning_parent(history)
+    prior = parent["proposal"]
+    if not prior.get("turns") or prior.get("focus") or prior["search"].get("advice"):
+        return None
+    edits = sum(r.get("single_changes", 0) + r.get("rechecked", 0) for r in history)
+    if edits < 5 or not any(r.get("rechecked") for r in history):
+        return None
+    return {
+        "question": "Do single-action wins under resampled hidden draws transfer to other fights?",
+        "parent": parent["round"],
+        "focus": None,
+        **inherited(prior),
+        "resample_from": len(history),
+        "evidence": {"recorded_rescues": edits},
         "penalty": prior["penalty"],
         "search": prior["search"],
         "seeds": [],
@@ -744,6 +809,45 @@ def extend_survivors(parent, extended):
     }
 
 
+def stalled_search(history, parent, area, search):
+    """Separate collecting more labels from repeating an unsuccessful search change."""
+    trials = [
+        row
+        for row in history
+        if "priorities" in row["proposal"]
+        and row["proposal"]["focus"] == area
+        and "discovery_phase" not in row["proposal"]
+    ][-3:]
+    if len(trials) < 3 or "middle_round" in parent:
+        return None
+
+    def changes(before, after):
+        return {
+            key: [before.get(key), after.get(key)]
+            for key in sorted(before.keys() | after.keys())
+            if before.get(key) != after.get(key)
+        }
+
+    delta = changes(parent["search"], search)
+    if not delta:
+        return None
+    for row in trials:
+        p = row["proposal"]
+        previous = history[p["parent"]]["proposal"]["search"]
+        if (
+            row["incremental_kills"] >= 0
+            or not row["discoveries"]
+            or changes(previous, p["search"]) != delta
+        ):
+            return None
+    return {
+        "search_change": delta,
+        "rounds": [row["round"] for row in trials],
+        "development_deltas": [row["incremental_kills"] for row in trials],
+        "discoveries": sum(row["discoveries"] for row in trials),
+    }
+
+
 def propose(train, history, used, batch, *, character="watcher"):
     """Prioritize recoverable losses. Never read validation/final cases here."""
     if not history:
@@ -765,6 +869,8 @@ def propose(train, history, used, batch, *, character="watcher"):
         or (reserve_openings(train, history) if character == "watcher" else None)
         or (regularization_trial(history) if character == "watcher" else None)
         or (turn_trial(history) if character == "watcher" else None)
+        or (limit_trial(history) if character == "watcher" else None)
+        or (resampling_trial(history) if character == "watcher" else None)
     )
     if comparison:
         if character == "ironclad":
@@ -781,6 +887,14 @@ def propose(train, history, used, batch, *, character="watcher"):
         stats = case["reference"]["stats"]
         if seed not in used and not stats["win"] and case["status"] != "death":
             available[phase(stats["end_turn"])].append(seed)
+
+    def previous_trials(area):
+        return [
+            r
+            for r in history
+            if r["proposal"].get("discovery_phase", r["proposal"]["focus"]) == area
+        ]
+
     priorities = {}
     for area in PHASES:
         if not available[area]:
@@ -794,7 +908,7 @@ def propose(train, history, used, batch, *, character="watcher"):
             priority *= 2
         if area == "opening" and dev["candidate"]["turn4"] < dev["incumbent"]["turn4"]:
             priority *= 2
-        previous = [r for r in history if r["proposal"]["focus"] == area]
+        previous = previous_trials(area)
         for r in previous:
             cost = r["dev"]["candidate"]["nodes"] / max(1, r["dev"]["incumbent"]["nodes"])
             gain = max(0, r["incremental_kills"])
@@ -804,7 +918,7 @@ def propose(train, history, used, batch, *, character="watcher"):
     if not priorities:
         return None
     area = max(priorities, key=priorities.get)
-    previous = [r for r in history if r["proposal"]["focus"] == area]
+    previous = previous_trials(area)
     count = len(previous)
     # Change one source of uncertainty first. Further attempts need different
     # entrances and a larger sample, longer horizon or different regularization.
@@ -845,7 +959,7 @@ def propose(train, history, used, batch, *, character="watcher"):
     limit = max(1, round(batch * multiplier))
     # Do not rank by seed value or by the discovered winner of a dev battle.
     seeds = sorted(available[area], key=lambda s: digest(["train", s]))[:limit]
-    return {
+    proposal = {
         "question": question,
         "focus": area,
         **inherited(best["proposal"]),
@@ -857,3 +971,16 @@ def propose(train, history, used, batch, *, character="watcher"):
         "width": 48 if multiplier < 1 else 72 if multiplier == 1 else 96,
         "seeds": seeds,
     }
+    base = best["proposal"]
+    if character == "watcher" and (
+        stalled := stalled_search(history, base, area, proposal["search"])
+    ):
+        proposal.update(
+            question="Can new counterfactuals help with the leader's search and fit settings?",
+            discovery_phase=area,
+            evidence=stalled,
+            focus=base["focus"],
+            search=base["search"],
+            penalty=base["penalty"],
+        )
+    return proposal

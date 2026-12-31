@@ -1,0 +1,47 @@
+{
+  "boss_hp_change": -5.083333333333333,
+  "candidate": {
+    "assist_calls": 330,
+    "calls": 8273,
+    "failure_checks": 142,
+    "fallback": 3,
+    "inference_seconds": 451.2726,
+    "kills": 121,
+    "losses": {},
+    "nodes": 2301593,
+    "overflow_calls": 3,
+    "per_entrance": 1.0,
+    "per_start": null,
+    "preserved": 64,
+    "turn4": 121
+  },
+  "common_turn4": 120,
+  "entrances": 121,
+  "gained": 2,
+  "incumbent": {
+    "assist_calls": 331,
+    "calls": 8153,
+    "failure_checks": 181,
+    "fallback": 1,
+    "inference_seconds": 394.242915,
+    "kills": 119,
+    "losses": {
+      "finish": 1,
+      "opening": 1
+    },
+    "nodes": 1784183,
+    "overflow_calls": 1,
+    "per_entrance": 0.9834710743801653,
+    "per_start": null,
+    "preserved": 62,
+    "turn4": 120
+  },
+  "lost": 0,
+  "net": 2,
+  "p": 0.5,
+  "pairs": "ea248afd3a7259cb2cf80264128910783c541a2405eac6d8790a299161a0fc4b",
+  "player_hp_change": 2.8583333333333334,
+  "selection": "798ea0e2b65a446322b7388f2ffde66b812a586e7d59cfd52e305435116c77bb",
+  "starts": null,
+  "wall_seconds": 205.948958
+}

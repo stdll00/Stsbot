@@ -1,0 +1,49 @@
+{
+  "certify": true,
+  "endings": true,
+  "evidence": {
+    "archived_substitutions": 131,
+    "development_change": -1,
+    "preferred": 15,
+    "round": 16,
+    "taken": 7
+  },
+  "fixed_state_weights": true,
+  "focus": null,
+  "parent": 17,
+  "penalty": 1.0,
+  "question": "Can learned preferences keep useful openings in search without overriding the final choice?",
+  "search": {
+    "advice": 32.0,
+    "blend": 0.5,
+    "depth": 14,
+    "horizon": 3,
+    "pressure": 0.3,
+    "reserve": true,
+    "samples": 5,
+    "spread": true,
+    "width": 24,
+    "wrath_width": 48
+  },
+  "seeds": [
+    "7902074621318225599",
+    "117314634581096997",
+    "5427037173755867477",
+    "6976835985045142377",
+    "9146242301329427537",
+    "8258858059920753877",
+    "5969056645905401039",
+    "8519391634300372379",
+    "69862199694312317",
+    "8426400405750249419",
+    "557296498453418979",
+    "5902725818896155219",
+    "1124779559745199698",
+    "5238161514815389819",
+    "7065110904832394758",
+    "16571009774443861744",
+    "9886459722494012913",
+    "13527708560477848034"
+  ],
+  "verified_actions": true
+}

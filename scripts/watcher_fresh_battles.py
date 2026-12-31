@@ -35,29 +35,37 @@ def cohort(path, plan):
     yield from entrances(path, seeds_for(plan), 0)
 
 
+def check_start(seed, row, index):
+    if not {"index", "steps", "floor", "outcome"} <= row.keys():
+        raise ValueError("Incomplete Neow start")
+    if row["index"] != index or row["steps"] < 1:
+        raise ValueError("Missing or out-of-order Neow start")
+    if not 0 <= row["floor"] <= 57 or row["outcome"] not in (
+        "DEATH",
+        "VICTORY",
+        "STALLED",
+        "TURN_CAP",
+        "DECISION_CAP",
+    ):
+        raise ValueError("Invalid terminal outcome")
+    if (row["floor"] >= 56) != ("baseline" in row) or ("seed" in row) != ("baseline" in row):
+        raise ValueError("Inconsistent cohort membership")
+    check_terminal("baseline" in row, row["floor"], row["outcome"], row["floor"] == 57)
+    if row["floor"] == 52 and row["outcome"] == "VICTORY":
+        if len(row.get("act3", [])) != row["steps"]:
+            raise ValueError("Missing Act III actions")
+    elif "act3" in row:
+        raise ValueError("Incorrect Act III record")
+    if row["floor"] >= 56 and (
+        row.get("seed") != str(seed) or len(row.get("baseline", [])) != row["steps"]
+    ):
+        raise ValueError("Different Heart source")
+
+
 def entrances(path, seeds, start):
     for i, (seed, row) in enumerate(zip(seeds, read_rows(path), strict=True), start):
-        if row["index"] != i or row["steps"] < 1:
-            raise ValueError("Missing or out-of-order Neow start")
-        if not 0 <= row["floor"] <= 57 or row["outcome"] not in (
-            "DEATH",
-            "VICTORY",
-            "STALLED",
-            "TURN_CAP",
-            "DECISION_CAP",
-        ):
-            raise ValueError("Invalid terminal outcome")
-        if (row["floor"] >= 56) != ("baseline" in row) or ("seed" in row) != ("baseline" in row):
-            raise ValueError("Inconsistent cohort membership")
-        check_terminal("baseline" in row, row["floor"], row["outcome"], row["floor"] == 57)
-        if row["floor"] == 52 and row["outcome"] == "VICTORY":
-            if len(row.get("act3", [])) != row["steps"]:
-                raise ValueError("Missing Act III actions")
-        elif "act3" in row:
-            raise ValueError("Incorrect Act III record")
+        check_start(seed, row, i)
         if row["floor"] >= 56:
-            if row.get("seed") != str(seed) or len(row.get("baseline", [])) != row["steps"]:
-                raise ValueError("Different Heart source")
             yield row
 
 

@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": 13412336,
+  "against_round": 17,
+  "boss_hp_change": 28.094972067039105,
+  "common_turn4": 179,
+  "extra_nodes_per_kill": 6706168.0,
+  "gained": 15,
+  "loss_change": {
+    "finish": 1,
+    "middle": 7,
+    "opening": -10
+  },
+  "lost": 13,
+  "net": 2,
+  "new_state_pairs": 0,
+  "outcome": "more development kills",
+  "player_hp_change": 0.8659217877094972,
+  "question": "Can the same state features improve Heart kills when their weights vary with the public turn?",
+  "round": 25,
+  "single_changes": 0,
+  "turn4_change": 10
+}

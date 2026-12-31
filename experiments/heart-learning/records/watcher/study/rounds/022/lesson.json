@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": 1875001,
+  "against_round": 17,
+  "boss_hp_change": 0.8297872340425532,
+  "common_turn4": 188,
+  "extra_nodes_per_kill": null,
+  "gained": 5,
+  "loss_change": {
+    "finish": 4,
+    "middle": 5,
+    "opening": -5
+  },
+  "lost": 9,
+  "net": -4,
+  "new_state_pairs": 0,
+  "outcome": "regressions offset recovered wins",
+  "player_hp_change": 0.3404255319148936,
+  "question": "Do the newly certified paths improve the public state evaluation?",
+  "round": 22,
+  "single_changes": 0,
+  "turn4_change": 5
+}

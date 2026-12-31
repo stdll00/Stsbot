@@ -1,0 +1,34 @@
+{
+  "ascension": 20,
+  "block": 8192,
+  "character": "defect",
+  "device": "cuda",
+  "master": "2384711363975840388",
+  "model": "keyed.npz + KeyGuard",
+  "model_sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078",
+  "n": 65536,
+  "route_evidence": [
+    {
+      "bosses": 1415,
+      "entrances": 17,
+      "matched": 2,
+      "route": "keys",
+      "seconds": 6704.580015,
+      "shield": 54,
+      "starts": 65536
+    },
+    {
+      "bosses": 288,
+      "entrances": 6,
+      "matched": 0,
+      "route": "protect",
+      "seconds": 1441.627976,
+      "shield": 15,
+      "starts": 16384
+    }
+  ],
+  "seed_stream": "train",
+  "split": "train",
+  "threads": 3,
+  "width": 384
+}

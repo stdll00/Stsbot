@@ -1,0 +1,142 @@
+{
+  "actions": "6328e8d97667f17cb190db0c556bcc92401658a0b665440a1c8ecee21fe80474",
+  "choice_seconds": 0.003717,
+  "choice_stats": {
+    "candidate": {
+      "nodes": 0,
+      "preferred_alternative": 0,
+      "took_alternative": 0
+    },
+    "examples": 0,
+    "parent": {
+      "nodes": 0,
+      "preferred_alternative": 0,
+      "took_alternative": 0
+    }
+  },
+  "choices": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "dev": {
+    "boss_hp_change": -93.0,
+    "candidate": {
+      "calls": 275,
+      "fallback": 0,
+      "inference_seconds": 33.252309,
+      "kills": 2,
+      "losses": {
+        "finish": 1,
+        "middle": 1,
+        "opening": 8
+      },
+      "nodes": 428625,
+      "per_entrance": 0.16666666666666666,
+      "per_start": null,
+      "turn4": 4
+    },
+    "common_turn4": 3,
+    "entrances": 12,
+    "gained": 2,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 2,
+    "p": 0.5,
+    "player_hp_change": -3.3333333333333335,
+    "starts": null
+  },
+  "development": "6050063aa48318aee864dbddbd88b509b53d36d471602f7d14773a815e4cfeb0",
+  "development_seconds": 0.011048,
+  "discoveries": 0,
+  "ending_pairs": 7,
+  "endings": "f48c989b0962a15e3e119176be34c70fe8957cbec73149ed4a62f0c335343b7b",
+  "fit_seconds": 0.0,
+  "incremental_kills": 0,
+  "labels": 0,
+  "model": "d12fbac1f5821342f3e2498a25a42df1a9cc17365af173b8906a35b1f57919ed",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "endings": true,
+    "evidence": {
+      "earlier_sweeps": 6,
+      "paired_fights": 4
+    },
+    "focus": null,
+    "fresh_sweep": true,
+    "parent": 12,
+    "penalty": 1.0,
+    "question": "Do untested late substitutions add wins after a training refill?",
+    "search": {
+      "advice": 32.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "7463267305974932532"
+    ],
+    "substitution_limit": 96,
+    "supply": {
+      "ascension": 20,
+      "block": 8192,
+      "character": "defect",
+      "device": "cuda",
+      "master": "2569169161527659460",
+      "model": "keyed.npz + KeyGuard + public turn rescue",
+      "model_sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078",
+      "n": 16384,
+      "protection": {
+        "depth": 16,
+        "floors": [
+          50,
+          51,
+          55
+        ],
+        "samples": 3,
+        "width": 6
+      },
+      "route_evidence": [
+        {
+          "bosses": 1415,
+          "entrances": 17,
+          "matched": 2,
+          "route": "keys",
+          "seconds": 6704.580015,
+          "shield": 54,
+          "starts": 65536
+        }
+      ],
+      "seed_stream": "train",
+      "split": "train",
+      "threads": 3,
+      "training_route": "protect",
+      "width": 384
+    }
+  },
+  "reason": "development gain only",
+  "reused_from": 12,
+  "round": 16,
+  "search_seconds": 14.621134,
+  "single_changes": 0,
+  "substitutions": 96,
+  "teacher": "5f1d62eb02564b33643c12f9dac62d6a22c4948168eea2e65322e112be184575",
+  "training": {
+    "pairs": 0,
+    "unchanged": true
+  }
+}

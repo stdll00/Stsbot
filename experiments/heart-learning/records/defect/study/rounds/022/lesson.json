@@ -1,0 +1,23 @@
+{
+  "additional_fights": 0,
+  "additional_nodes": 47709,
+  "against_round": 12,
+  "boss_hp_change": 0.0,
+  "common_turn4": 4,
+  "extra_nodes_per_kill": null,
+  "gained": 0,
+  "loss_change": {
+    "finish": 0,
+    "middle": 0,
+    "opening": 0
+  },
+  "lost": 0,
+  "net": 0,
+  "new_state_pairs": 0,
+  "outcome": "no additional Heart kills",
+  "player_hp_change": 0.0,
+  "question": "Can a middle-turn specialist preserve the leader's opening and finish?",
+  "round": 22,
+  "single_changes": 0,
+  "turn4_change": 0
+}

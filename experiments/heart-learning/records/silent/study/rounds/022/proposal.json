@@ -1,0 +1,31 @@
+{
+  "continue_sweep": 10,
+  "evidence": {
+    "boss_before_last": 76,
+    "previous_step": 48,
+    "stalled": [
+      15,
+      18,
+      21
+    ],
+    "success": 10
+  },
+  "focus": null,
+  "follow_round": 9,
+  "parent": 13,
+  "penalty": 1.0,
+  "question": "Can untried earlier second changes finish the closest surviving training line?",
+  "search": {
+    "advice": 32.0,
+    "blend": 0.5,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.65,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": [
+    "4269025551792080405"
+  ],
+  "substitution_limit": 96
+}

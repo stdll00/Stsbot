@@ -1,0 +1,56 @@
+{
+  "bootstrap": true,
+  "endings": true,
+  "focus": null,
+  "parent": 12,
+  "penalty": 1.0,
+  "question": "Can new unfiltered training starts improve the leading public policy?",
+  "search": {
+    "advice": 32.0,
+    "blend": 1.0,
+    "depth": 12,
+    "horizon": 2,
+    "pressure": 0.0,
+    "samples": 3,
+    "width": 12
+  },
+  "seeds": [
+    "4845234569555500445",
+    "7977451838800291171",
+    "2871258239136386206"
+  ],
+  "supply": {
+    "ascension": 20,
+    "block": 8192,
+    "character": "defect",
+    "device": "cuda",
+    "master": "2384711363975840388",
+    "model": "keyed.npz + KeyGuard",
+    "model_sha256": "2a55797846c3623242d105adca46f8477fe1fe0d3add0de30822c5c46f608078",
+    "n": 65536,
+    "route_evidence": [
+      {
+        "bosses": 1415,
+        "entrances": 17,
+        "matched": 2,
+        "route": "keys",
+        "seconds": 6704.580015,
+        "shield": 54,
+        "starts": 65536
+      },
+      {
+        "bosses": 288,
+        "entrances": 6,
+        "matched": 0,
+        "route": "protect",
+        "seconds": 1441.627976,
+        "shield": 15,
+        "starts": 16384
+      }
+    ],
+    "seed_stream": "train",
+    "split": "train",
+    "threads": 3,
+    "width": 384
+  }
+}

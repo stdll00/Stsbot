@@ -1,0 +1,110 @@
+{
+  "actions": "dd89c411a6238cd5740dd6bf0d75d1861984534a0db319ecd1c168920ccd14d7",
+  "dev": {
+    "boss_hp_change": -141.66666666666666,
+    "candidate": {
+      "calls": 279,
+      "fallback": 0,
+      "inference_seconds": 107.84652,
+      "kills": 2,
+      "losses": {
+        "finish": 1,
+        "opening": 9
+      },
+      "nodes": 430332,
+      "per_entrance": 0.16666666666666666,
+      "per_start": null,
+      "turn4": 3
+    },
+    "common_turn4": 3,
+    "entrances": 12,
+    "gained": 2,
+    "incumbent": {
+      "calls": 245,
+      "fallback": 0,
+      "inference_seconds": 1.408041,
+      "kills": 0,
+      "losses": {
+        "finish": 1,
+        "middle": 3,
+        "opening": 8
+      },
+      "nodes": 0,
+      "per_entrance": 0.0,
+      "per_start": null,
+      "turn4": 4
+    },
+    "lost": 0,
+    "net": 2,
+    "p": 0.5,
+    "player_hp_change": -10.0,
+    "starts": null
+  },
+  "development": "eadbe791f3410215006e530cd99dae9125fdb1116e920b50a34a447f2e10480f",
+  "development_seconds": 111.102537,
+  "discoveries": 2,
+  "double_changes": 2,
+  "ending_pairs": 17,
+  "endings": "f3b0cfccb2c2415ed511cdf6b70d0dd217d82454c35d1037a9b56590a917c8e4",
+  "fit_seconds": 0.03107,
+  "incremental_kills": 0,
+  "labels": 4,
+  "model": "b817601e581f7263d716ab3ea221d84c0233ef481336dd9f32f0b0d94a91fffb",
+  "new_pairs": 8,
+  "offline_nodes": 0,
+  "proposal": {
+    "endings": true,
+    "evidence": {
+      "extended_losses": {
+        "2871258239136386206": 31,
+        "4002368319954021972": 1,
+        "5626857524423705058": 6,
+        "7030796315833569303": 2,
+        "7871739483825740139": 7
+      }
+    },
+    "focus": null,
+    "follow_round": 20,
+    "parent": 20,
+    "penalty": 1.0,
+    "question": "Can another change convert the longer baseline continuations into kills?",
+    "search": {
+      "advice": 32.0,
+      "blend": 1.0,
+      "depth": 12,
+      "horizon": 2,
+      "pressure": 0.0,
+      "samples": 3,
+      "width": 12
+    },
+    "seeds": [
+      "7871739483825740139",
+      "7030796315833569303",
+      "5626857524423705058",
+      "4002368319954021972",
+      "2871258239136386206"
+    ],
+    "substitution_limit": 96
+  },
+  "reason": "development gain only",
+  "round": 21,
+  "search_seconds": 73.341756,
+  "single_changes": 0,
+  "substitutions": 259,
+  "teacher": "695061c488de96556a0eebbdb12481ec56d1d7891df9af23e3f0dcaf9f79e194",
+  "training": {
+    "actions": {
+      "features": 109,
+      "fights": 8,
+      "initial_loss": 4.305461,
+      "loss": 4.085465,
+      "pairs": 18
+    },
+    "features": 79,
+    "fights": 8,
+    "initial_loss": 4.199312,
+    "loss": 4.181861,
+    "pair_accuracy": 0.822569,
+    "pairs": 58
+  }
+}

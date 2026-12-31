@@ -1,7 +1,6 @@
 """Extend the Watcher experiment to characters without a large witness catalog."""
 
 import json
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from scripts.seed_audit import read_rows
@@ -86,24 +85,107 @@ def extensions(history):
     return [r["proposal"]["extend_dev"] for r in history if "extend_dev" in r["proposal"]]
 
 
-def development_trial(character, dev, history):
-    """If no policy has won, broaden a sparse comparison without opening a holdout."""
-    if character not in ("silent", "defect") or len(dev) >= 8 or extensions(history):
+def development_cases(root, candidate, dev):
+    """Read exactly the development encounters available to a given trial."""
+    cases = [r["source"] for r in dev.values()]
+    for i in range(candidate + 1):
+        trial = trials.directory(root / "study", i)
+        proposal = read(trial / "proposal.json")
+        if "extend_dev" in proposal:
+            path = trial / "extra-dev"
+            extra, costs = panels.inspect(path, proposal["extend_dev"])
+            if read(path / "cohort.json") != costs:
+                raise ValueError("Different development extension")
+            cases.extend(extra)
+    trial = trials.directory(root / "study", candidate)
+    return cases, read(trial / "development.jsonl.gz")
+
+
+def saturated_trial(dev, history):
+    """Break a ceiling tie on one more fixed block, without consulting releases."""
+    if not history:
         return None
-    refill = next((r for r in history if "supply" in r["proposal"]), None)
-    if not refill or len(history) < refill["round"] + 5:
+    check = history[-1]["proposal"].get("saturation")
+    if check:
+        position = check["position"] + 1
+        if position == len(check["rounds"]):
+            return None
+        check = dict(check, position=position)
+    else:
+        if extensions(history):
+            return None
+        # A previously promoted model must also have had a positive development
+        # gain. Cover every such model so a future comparison has the same starts
+        # on both sides, without looking up which candidate passed a holdout.
+        contenders = {}
+        for row in history:
+            if row["dev"]["net"] > 0:
+                contenders.setdefault(row["model"], row)
+        if len(contenders) != 5:
+            return None
+        tied = sorted(contenders.values(), key=lambda r: r["dev"]["candidate"]["nodes"])
+        if any(
+            r["dev"]["entrances"] != len(dev) or r["dev"]["candidate"]["kills"] != len(dev)
+            for r in tied
+        ):
+            return None
+        check = {
+            "rounds": [r["round"] for r in tied],
+            "position": 0,
+            "entrances": len(dev),
+            "reference_kills": tied[0]["dev"]["incumbent"]["kills"],
+        }
+    parent = check["rounds"][check["position"]]
+    original = history[parent]["proposal"]
+    return {
+        "question": "Can new development starts distinguish perfect Heart records?",
+        "saturation": check,
+        **({"extend_dev": panels.plan("ironclad", "dev", 2)} if check["position"] == 0 else {}),
+        "parent": parent,
+        **inherited(original),
+        "focus": original["focus"],
+        "search": original["search"],
+        "penalty": original["penalty"],
+        "fixed_state_weights": True,
+        "seeds": [],
+    }
+
+
+def development_trial(character, dev, history):
+    """Broaden a comparison with little information, without opening a holdout."""
+    if character == "ironclad":
+        return saturated_trial(dev, history)
+    if character not in ("silent", "defect") or len(dev) >= 8:
         return None
     if any(r["dev"][arm]["kills"] for r in history for arm in ("incumbent", "candidate")):
         return None
-    discoveries = [
-        r for r in history[refill["round"] :] if r.get("single_changes") or r.get("double_changes")
-    ]
+    previous = [r for r in history if "extend_dev" in r["proposal"]]
+    start = previous[-1]["round"] + 1 if previous else 0
+    refills = [r for r in history[start:] if "supply" in r["proposal"]]
+    if not refills or len(history) < refills[0]["round"] + 5:
+        return None
+    recent = history[refills[0]["round"] :]
+    discoveries = [r for r in recent if r.get("single_changes") or r.get("double_changes")]
+    evidence = {"entrances": len(dev), "comparisons": len(history), "kills": 0}
+    if previous:
+        # More zeroes alone do not warrant another 65,536 games. Require new
+        # winning examples and two fresh training cohorts since the last test.
+        if len(refills) < 2:
+            return None
+        discoveries = discoveries or [r for r in recent if r.get("new_pairs")]
+        if not discoveries:
+            return None
+        evidence.update(
+            after_extension=previous[-1]["round"],
+            supplies=[r["round"] for r in refills],
+            new_examples=[r["round"] for r in discoveries],
+        )
     parent = learning_parent(discoveries or history)
     base = parent["proposal"]
     return {
         "question": "Can more unselected development starts distinguish policies with no kills?",
-        "evidence": {"entrances": len(dev), "comparisons": len(history), "kills": 0},
-        "extend_dev": panels.plan(character, "dev", 2),
+        "evidence": evidence,
+        "extend_dev": panels.plan(character, "dev", len(previous) + 2),
         "parent": parent["round"],
         "focus": base["focus"],
         "search": base["search"],
@@ -113,13 +195,19 @@ def development_trial(character, dev, history):
     }
 
 
-def broaden(folder, pool, initial, dev, history, spec, *, device=None, plans=()):
+def broaden(folder, pool, initial, original_dev, dev, history, spec, *, device=None, plans=()):
     """Freeze one extra development cohort and evaluate only its public control."""
     character = spec["character"]
-    if spec != panels.plan(character, "dev", 2) or extensions(history):
+    previous = extensions(history)
+    if spec != panels.plan(character, "dev", len(previous) + 2):
         raise ValueError("Different development extension")
     panels.check_splits(
-        character, initial, dev, plans, additions=additions(history), extensions=[spec]
+        character,
+        initial,
+        original_dev,
+        plans,
+        additions=additions(history),
+        extensions=[*previous, spec],
     )
     path = folder / "extra-dev"
     target = path / "reference.jsonl.gz"
@@ -219,7 +307,7 @@ def load(root, character, workers, device, *, readonly=False):
     panels.check_reserved(seen)
     panels.reserve(seen, (s["seed"] for s in history))
     result = []
-    with ProcessPoolExecutor(workers, initializer=battles.setup, initargs=(character,)) as pool:
+    with battles.executor(workers, character) as pool:
         for split, operation in (("train", harvest), ("dev", reference)):
             spec = specs[split]
             folder = root / split

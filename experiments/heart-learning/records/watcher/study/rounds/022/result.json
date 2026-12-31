@@ -1,0 +1,208 @@
+{
+  "dev": {
+    "boss_hp_change": -9.382352941176471,
+    "candidate": {
+      "calls": 10023,
+      "fallback": 0,
+      "inference_seconds": 5550.224817,
+      "kills": 26,
+      "losses": {
+        "finish": 33,
+        "middle": 139,
+        "opening": 174
+      },
+      "nodes": 82528307,
+      "per_entrance": 0.06989247311827956,
+      "per_start": null,
+      "turn4": 198,
+      "wide_calls": 1891
+    },
+    "common_turn4": 170,
+    "entrances": 372,
+    "gained": 19,
+    "incumbent": {
+      "calls": 9097,
+      "fallback": 0,
+      "inference_seconds": null,
+      "kills": 15,
+      "losses": {
+        "finish": 32,
+        "middle": 135,
+        "opening": 190
+      },
+      "nodes": 14833374,
+      "per_entrance": 0.04032258064516129,
+      "per_start": null,
+      "turn4": 182
+    },
+    "lost": 8,
+    "net": 11,
+    "p": 0.052238985896110535,
+    "player_hp_change": 0.7411764705882353,
+    "starts": null
+  },
+  "development": "484199471cfb5a474c767236a5c50c2ba3e678e4efffb7a44d3a21d9732a32e0",
+  "development_seconds": 3656.688486,
+  "discoveries": 0,
+  "ending_pairs": 1517,
+  "endings": "13cce502028f41de8e5a7fa194fbe1b1e84a581c1ccaa06c09b77df7c91f4779",
+  "fit_seconds": 18.48076,
+  "incremental_kills": -4,
+  "labels": 0,
+  "model": "a21d692e9b41df30bfa3c07061bab4d3f381419d94c23f2431e44d5a94574e62",
+  "new_pairs": 0,
+  "offline_nodes": 0,
+  "proposal": {
+    "endings": true,
+    "evidence": {
+      "pairs": 562,
+      "verified": 131
+    },
+    "focus": null,
+    "parent": 17,
+    "penalty": 1.0,
+    "question": "Do the newly certified paths improve the public state evaluation?",
+    "search": {
+      "blend": 0.5,
+      "depth": 14,
+      "horizon": 3,
+      "pressure": 0.3,
+      "samples": 5,
+      "spread": true,
+      "width": 24,
+      "wrath_width": 48
+    },
+    "seeds": [],
+    "study_penalty": true
+  },
+  "reason": "development gain only",
+  "round": 22,
+  "search_seconds": 6.972534,
+  "single_changes": 0,
+  "teacher": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "training": {
+    "features": 218,
+    "fights": 282,
+    "initial_loss": 135.70336,
+    "loss": 135.654731,
+    "pair_accuracy": 0.78931,
+    "pairs": 7055,
+    "regularization": {
+      "choices": [
+        {
+          "accuracy": 0.772156,
+          "fold_losses": [
+            0.42258,
+            0.40923,
+            0.5385,
+            0.51306,
+            0.44167
+          ],
+          "loss": 0.46466,
+          "penalty": 0.01
+        },
+        {
+          "accuracy": 0.780542,
+          "fold_losses": [
+            0.41659,
+            0.40985,
+            0.52453,
+            0.4945,
+            0.43534
+          ],
+          "loss": 0.45586,
+          "penalty": 0.03
+        },
+        {
+          "accuracy": 0.777469,
+          "fold_losses": [
+            0.42178,
+            0.41461,
+            0.51967,
+            0.49029,
+            0.43524
+          ],
+          "loss": 0.45604,
+          "penalty": 0.1
+        },
+        {
+          "accuracy": 0.77594,
+          "fold_losses": [
+            0.43536,
+            0.42142,
+            0.52559,
+            0.49447,
+            0.44186
+          ],
+          "loss": 0.46349,
+          "penalty": 0.3
+        },
+        {
+          "accuracy": 0.770956,
+          "fold_losses": [
+            0.46056,
+            0.43381,
+            0.54487,
+            0.50214,
+            0.45919
+          ],
+          "loss": 0.47988,
+          "penalty": 1.0
+        },
+        {
+          "accuracy": 0.755625,
+          "fold_losses": [
+            0.49308,
+            0.45276,
+            0.57225,
+            0.51019,
+            0.48453
+          ],
+          "loss": 0.50235,
+          "penalty": 3.0
+        },
+        {
+          "accuracy": 0.720193,
+          "fold_losses": [
+            0.53401,
+            0.4815,
+            0.60606,
+            0.5209,
+            0.51757
+          ],
+          "loss": 0.53183,
+          "penalty": 10.0
+        }
+      ],
+      "fights": 282,
+      "folds": 5,
+      "pairs": 7055
+    },
+    "turn_comparison": {
+      "after": {
+        "accuracy": 0.781798,
+        "fold_losses": [
+          0.39999,
+          0.40572,
+          0.51013,
+          0.49383,
+          0.43083
+        ],
+        "loss": 0.44778,
+        "penalty": 0.03
+      },
+      "before": {
+        "accuracy": 0.780542,
+        "fold_losses": [
+          0.41659,
+          0.40985,
+          0.52453,
+          0.4945,
+          0.43534
+        ],
+        "loss": 0.45586,
+        "penalty": 0.03
+      }
+    }
+  }
+}
