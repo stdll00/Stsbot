@@ -155,7 +155,9 @@ def hash_index(i):
 class Cloner:
     def __init__(self, a):
         self.a, self.device = a, device_of(a.device)
-        self.rng = np.random.default_rng(a.seed + 7919 * a.member)
+        # A team member that is started again must not learn the same games again.
+        again = [int(time.time())] if a.team else []
+        self.rng = np.random.default_rng([a.seed, a.member, *again])
         torch.manual_seed(a.seed + a.member)
         env = make_env(1, 1, a.character, 1)
         self.net, self.tables = build(a.arch, env, fast16(self.device))
@@ -223,6 +225,7 @@ class Cloner:
             and self.decisions < a.decisions
             and (not a.hours or time.time() - begin < a.hours * 3600)
         ):
+            obs = moves = value = keep = None  # free the last block before the next one is built
             obs, moves, value, keep = self.games.block()
             for rows in np.array_split(
                 self.rng.permutation(keep), max(1, round(len(keep) / a.batch))

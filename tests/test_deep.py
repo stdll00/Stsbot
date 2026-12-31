@@ -156,6 +156,25 @@ def test_the_policy_move_stays_without_a_clear_gain():
     assert pick(values) == 2
 
 
+def test_late_worlds_are_used_from_the_first_act_3_boss_on(monkeypatch):
+    games, policy = fight("watcher", seeds=(3, 4, 5, 6))
+    obs = {k: v.copy() for k, v in games.observe().items()}
+    obs["scalars"][:, games.schema.col("scalars", "floor")] = (3, 33, 50, 56)
+    search = policy.deep
+    seen = {}
+
+    def note(_obs, slots, _options, worlds, _chosen):
+        seen.update(dict.fromkeys(map(int, slots), worlds))
+
+    monkeypatch.setattr(search, "_decide", note)
+    monkeypatch.setattr(search, "_options", lambda *_: np.array([0, 1]))
+    active, chosen = np.ones(4, bool), np.zeros(4, np.int64)
+    for late, expected in ((None, (8, 16)), ((32, 64), (32, 64))):
+        search.budget = Budget((4, 8), (8, 16), late_worlds=late)
+        search.apply(obs, active, chosen, None, None)
+        assert seen == {0: (4, 8), 1: (8, 16), 2: expected, 3: expected}
+
+
 def test_second_round_compares_the_best_moves_and_the_policy():
     games, policy = fight("watcher")
     search = policy.deep

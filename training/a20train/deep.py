@@ -13,6 +13,7 @@ import json
 import multiprocessing
 import os
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -29,10 +30,12 @@ from .common import fast16, likeliest, load_net, make_env, masked, summary, to_d
 from .evaluate import FINAL
 
 MODELS = Path(__file__).parents[2] / "models/a20"
+# Four times the worlds of other bosses: on 943 recorded entries of floor 50, the Heart was reached 121 times, not 83.
+LATE = {"watcher": (32, 64)}
 
 
 class Policy:
-    def __init__(self, checkpoint, games, raw=False, search=True):
+    def __init__(self, checkpoint, games, raw=False, search=True, late=None):
         character = games.character
         env = make_env(1, 1, character, 1)
         cpu = torch.device("cpu")
@@ -42,7 +45,10 @@ class Policy:
         self.net.eval()
         self.tables, self.games = with_mask(tables), games
         model = MODELS / character / "keyed.npz"
-        self.deep = DeepBattles(games, Student.load(model, character)) if search else None
+        self.deep = None
+        if search:
+            budget = replace(SETTINGS[character][0], late_worlds=late)
+            self.deep = DeepBattles(games, Student.load(model, character), budget)
 
     @torch.inference_mode()
     def actions(self, active):
@@ -67,11 +73,11 @@ def strategy(search):
 
 
 def play(task):
-    checkpoint, character, seed, indices, raw, search = task
+    checkpoint, character, seed, indices, raw, search, late = task
     torch.set_num_threads(1)
     seeds = [int(eval_seed(seed, i)) for i in indices]
     games = Runs(len(indices), seed, seeds, character)
-    policy = Policy(checkpoint, games, raw, search)
+    policy = Policy(checkpoint, games, raw, search, late)
     rows = [
         {
             "character": character,
@@ -110,8 +116,19 @@ def finished(path, same):
     for r in rows:
         for k, v in same.items():
             if r.get(k) != v:
-                raise SystemExit(f"{path} holds runs with {k} {r.get(k)}, not {v}")
+                hint = "; go on with --late same" if k == "late" and k not in r else ""
+                raise SystemExit(f"{path} holds runs with {k} {r.get(k)}, not {v}{hint}")
     return rows
+
+
+def counts(text):
+    """`32,64` as worlds per round. At least two in the first: a gain needs a standard error."""
+    if text in ("auto", "same"):
+        return None if text == "same" else text
+    worlds = tuple(map(int, text.split(",")))
+    if worlds[0] < 2 or min(worlds) < 1:
+        raise ValueError(text)
+    return worlds
 
 
 def main():
@@ -120,6 +137,13 @@ def main():
     p.add_argument("--character", choices=SETTINGS, default="watcher")
     p.add_argument("--raw", action="store_true", help="the newest weights, not their average")
     p.add_argument("--no-search", action="store_true", help="the network alone, for comparison")
+    p.add_argument(
+        "--late",
+        type=counts,
+        default="auto",
+        help="resampled worlds per round from floor 50 on, or `same` for as many as at other bosses "
+        "(default: 32,64 for the Watcher, `same` for others)",
+    )
     p.add_argument("--seed", type=int, default=88001)
     p.add_argument("--final", action="store_true", help=f"allow the reserved seed {FINAL}")
     p.add_argument("--start", type=int, default=0)
@@ -133,18 +157,21 @@ def main():
     if a.output.suffix == ".gz":
         raise SystemExit("Write plain JSON lines; compress the file when it is complete")
     a.output.parent.mkdir(parents=True, exist_ok=True)
+    late = LATE.get(a.character) if a.late == "auto" else a.late
+    late = None if a.no_search else late
     same = {
         "character": a.character,
         "strategy": strategy(not a.no_search),
         "seed": a.seed,
         "raw": a.raw,
+        "late": list(late) if late else None,
         "checkpoint_sha256": hashlib.sha256(Path(a.checkpoint).read_bytes()).hexdigest(),
     }
     rows = finished(a.output, same)
     have = {r["index"] for r in rows}
     left = [i for i in range(a.start, a.start + a.runs) if i not in have]
     tasks = [
-        (a.checkpoint, a.character, a.seed, left[k : k + a.batch], a.raw, not a.no_search)
+        (a.checkpoint, a.character, a.seed, left[k : k + a.batch], a.raw, not a.no_search, late)
         for k in range(0, len(left), a.batch)
     ]
     # Torch may hang in a forked process.

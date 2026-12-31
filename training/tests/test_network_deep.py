@@ -28,8 +28,8 @@ def checkpoint(tmp_path_factory):
 
 @here
 def test_fights_change_only_with_the_search(checkpoint):
-    alone = deep.play((checkpoint, "watcher", 5, [0, 1], False, False))
-    again = deep.play((checkpoint, "watcher", 5, [1], False, False))
+    alone = deep.play((checkpoint, "watcher", 5, [0, 1], False, False, None))
+    again = deep.play((checkpoint, "watcher", 5, [1], False, False, None))
     assert again[0]["actions"] == alone[1]["actions"]  # playing side by side changes nothing
     games = deep.Runs(2, 5, [r["game_seed"] for r in alone], "watcher")
     policy = deep.Policy(checkpoint, games)
@@ -76,6 +76,17 @@ def test_a_file_goes_on_only_with_the_same_setup(tmp_path):
         deep.finished(path, same | {"seed": 6})
 
 
+def test_worlds_from_floor_50(tmp_path):
+    assert deep.counts("32,64") == (32, 64) and deep.counts("same") is None
+    for bad in ("1", "0,8", "8,0", "x"):
+        with pytest.raises(ValueError):
+            deep.counts(bad)
+    path = tmp_path / "old.jsonl"
+    path.write_text('{"index": 0, "seed": 5}\n')
+    with pytest.raises(SystemExit, match="--late same"):
+        deep.finished(path, {"seed": 5, "late": [32, 64]})
+
+
 def test_the_final_seed_is_kept(monkeypatch, tmp_path):
     out = str(tmp_path / "x.jsonl")
     monkeypatch.setattr(sys, "argv", ["deep", "x.pt", "--seed", "88002", "--output", out])
@@ -86,4 +97,4 @@ def test_the_final_seed_is_kept(monkeypatch, tmp_path):
 @here
 def test_another_character_is_refused(checkpoint):
     with pytest.raises(SystemExit, match="plays watcher"):
-        deep.play((checkpoint, "defect", 5, [0], False, False))
+        deep.play((checkpoint, "defect", 5, [0], False, False, None))
