@@ -1,0 +1,73 @@
+index,step,floor,kind,prior,other,continuation,draws,target,original,changed,gained,lost,p
+77140,76,10,lost,SKIP,Poisoned Stab,actor,512,17,506,503,6,9,0.60723877
+77140,76,10,lost,SKIP,Poisoned Stab,actor,512,34,72,66,45,51,0.61006827
+77140,76,10,lost,SKIP,Poisoned Stab,actor,512,50,42,36,28,34,0.52577336
+77140,76,10,lost,SKIP,Poisoned Stab,actor,512,55,3,1,1,3,0.625
+77140,76,10,lost,SKIP,Poisoned Stab,actor,512,56,2,0,0,2,0.5
+77140,76,10,lost,SKIP,Poisoned Stab,actor,512,heart_killed,0,0,0,0,1.0
+77140,76,10,lost,SKIP,Poisoned Stab,best_second,512,17,512,512,0,0,1.0
+77140,76,10,lost,SKIP,Poisoned Stab,best_second,512,34,119,109,65,75,0.44698961
+77140,76,10,lost,SKIP,Poisoned Stab,best_second,512,50,63,58,42,47,0.67180865
+77140,76,10,lost,SKIP,Poisoned Stab,best_second,512,55,6,4,4,6,0.75390625
+77140,76,10,lost,SKIP,Poisoned Stab,best_second,512,56,2,1,1,2,1.0
+77140,76,10,lost,SKIP,Poisoned Stab,best_second,512,heart_killed,0,0,0,0,1.0
+144433,69,3,gained,Underhanded Strike,SKIP,actor,512,17,311,335,107,83,0.094938393
+144433,69,3,gained,Underhanded Strike,SKIP,actor,512,34,28,36,29,21,0.32223632
+144433,69,3,gained,Underhanded Strike,SKIP,actor,512,50,10,15,15,10,0.42435622
+144433,69,3,gained,Underhanded Strike,SKIP,actor,512,55,0,2,2,0,0.5
+144433,69,3,gained,Underhanded Strike,SKIP,actor,512,56,0,1,1,0,1.0
+144433,69,3,gained,Underhanded Strike,SKIP,actor,512,heart_killed,0,0,0,0,1.0
+144433,69,3,gained,Underhanded Strike,SKIP,best_second,512,17,402,410,67,59,0.53305275
+144433,69,3,gained,Underhanded Strike,SKIP,best_second,512,34,41,53,35,23,0.1480058
+144433,69,3,gained,Underhanded Strike,SKIP,best_second,512,50,16,21,15,10,0.42435622
+144433,69,3,gained,Underhanded Strike,SKIP,best_second,512,55,1,4,3,0,0.25
+144433,69,3,gained,Underhanded Strike,SKIP,best_second,512,56,1,1,0,0,1.0
+144433,69,3,gained,Underhanded Strike,SKIP,best_second,512,heart_killed,0,0,0,0,1.0
+144433,331,23,gained,SKIP,Prepared+,actor,512,17,512,512,0,0,1.0
+144433,331,23,gained,SKIP,Prepared+,actor,512,34,252,267,118,103,0.34634648
+144433,331,23,gained,SKIP,Prepared+,actor,512,50,79,79,52,52,1.0
+144433,331,23,gained,SKIP,Prepared+,actor,512,55,12,9,7,10,0.62905884
+144433,331,23,gained,SKIP,Prepared+,actor,512,56,7,7,5,5,1.0
+144433,331,23,gained,SKIP,Prepared+,actor,512,heart_killed,0,0,0,0,1.0
+144433,331,23,gained,SKIP,Prepared+,best_second,512,17,512,512,0,0,1.0
+144433,331,23,gained,SKIP,Prepared+,best_second,512,34,337,352,91,76,0.27861207
+144433,331,23,gained,SKIP,Prepared+,best_second,512,50,122,124,56,54,0.92409739
+144433,331,23,gained,SKIP,Prepared+,best_second,512,55,22,16,11,17,0.34492845
+144433,331,23,gained,SKIP,Prepared+,best_second,512,56,11,8,6,9,0.60723877
+144433,331,23,gained,SKIP,Prepared+,best_second,512,heart_killed,0,0,0,0,1.0
+200155,52,3,gained,Underhanded Strike,SKIP,actor,512,17,272,285,98,85,0.37509162
+200155,52,3,gained,Underhanded Strike,SKIP,actor,512,34,24,27,21,18,0.74925862
+200155,52,3,gained,Underhanded Strike,SKIP,actor,512,50,8,13,12,7,0.35928345
+200155,52,3,gained,Underhanded Strike,SKIP,actor,512,55,0,1,1,0,1.0
+200155,52,3,gained,Underhanded Strike,SKIP,actor,512,56,0,1,1,0,1.0
+200155,52,3,gained,Underhanded Strike,SKIP,actor,512,heart_killed,0,0,0,0,1.0
+200155,52,3,gained,Underhanded Strike,SKIP,best_second,512,17,359,376,81,64,0.18374624
+200155,52,3,gained,Underhanded Strike,SKIP,best_second,512,34,29,37,26,18,0.29121524
+200155,52,3,gained,Underhanded Strike,SKIP,best_second,512,50,11,19,16,8,0.15158963
+200155,52,3,gained,Underhanded Strike,SKIP,best_second,512,55,0,1,1,0,1.0
+200155,52,3,gained,Underhanded Strike,SKIP,best_second,512,56,0,1,1,0,1.0
+200155,52,3,gained,Underhanded Strike,SKIP,best_second,512,heart_killed,0,0,0,0,1.0
+200155,238,12,lost,SKIP,Quick Slash,actor,512,17,512,512,0,0,1.0
+200155,238,12,lost,SKIP,Quick Slash,actor,512,34,118,112,58,64,0.65095982
+200155,238,12,lost,SKIP,Quick Slash,actor,512,50,75,68,37,44,0.50523644
+200155,238,12,lost,SKIP,Quick Slash,actor,512,55,6,6,4,4,1.0
+200155,238,12,lost,SKIP,Quick Slash,actor,512,56,0,0,0,0,1.0
+200155,238,12,lost,SKIP,Quick Slash,actor,512,heart_killed,0,0,0,0,1.0
+200155,238,12,lost,SKIP,Quick Slash,best_second,512,17,512,512,0,0,1.0
+200155,238,12,lost,SKIP,Quick Slash,best_second,512,34,173,155,53,71,0.12651006
+200155,238,12,lost,SKIP,Quick Slash,best_second,512,50,118,102,40,56,0.1253457
+200155,238,12,lost,SKIP,Quick Slash,best_second,512,55,13,9,6,10,0.45449829
+200155,238,12,lost,SKIP,Quick Slash,best_second,512,56,3,0,0,3,0.25
+200155,238,12,lost,SKIP,Quick Slash,best_second,512,heart_killed,1,0,0,1,1.0
+213655,128,13,gained,SKIP,Flying Knee,actor,512,17,493,488,17,22,0.52239738
+213655,128,13,gained,SKIP,Flying Knee,actor,512,34,75,77,42,40,0.91215661
+213655,128,13,gained,SKIP,Flying Knee,actor,512,50,46,49,31,28,0.79484365
+213655,128,13,gained,SKIP,Flying Knee,actor,512,55,8,6,4,6,0.75390625
+213655,128,13,gained,SKIP,Flying Knee,actor,512,56,3,1,0,2,0.5
+213655,128,13,gained,SKIP,Flying Knee,actor,512,heart_killed,0,0,0,0,1.0
+213655,128,13,gained,SKIP,Flying Knee,best_second,512,17,496,489,14,21,0.31050466
+213655,128,13,gained,SKIP,Flying Knee,best_second,512,34,124,111,47,60,0.24589131
+213655,128,13,gained,SKIP,Flying Knee,best_second,512,50,68,65,31,34,0.804317
+213655,128,13,gained,SKIP,Flying Knee,best_second,512,55,11,9,6,8,0.79052734
+213655,128,13,gained,SKIP,Flying Knee,best_second,512,56,4,1,0,3,0.25
+213655,128,13,gained,SKIP,Flying Knee,best_second,512,heart_killed,0,0,0,0,1.0

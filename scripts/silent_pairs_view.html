@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2回のカード報酬と勝敗 | サイレント A20H</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3ef;color:#152d2b;font:16px/1.65 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:clamp(16px,4vw,44px)}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(23px,4vw,35px);line-height:1.4;letter-spacing:.02em}
+small,label,.muted{font-size:14px;color:#475e5c}
+header>small{display:block;color:#006454;font-weight:750;letter-spacing:.1em}
+header>p{max-width:50em;margin:12px 0 22px}
+nav,#paths,.results{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#linked{margin-top:14px;color:#064c40;max-width:100%}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #9aadaa;border-radius:7px;padding:10px;min-width:0}
+button:enabled,select{cursor:pointer}button:enabled:hover{background:#dbede6}
+button:disabled{opacity:.45}
+select{width:100%;color:#143633}
+label{font-weight:650}
+#controls{display:grid;grid-template-columns:auto 1fr auto;gap:6px}
+#first{margin:20px 0 12px;padding:15px 22px;background:#103c35;color:#fafffb;border-radius:12px}
+#first small{color:#ceebe2}
+#judgment{display:grid;grid-template-columns:minmax(190px,1fr) 1.5fr 1fr;align-items:center;gap:16px;margin:12px 0;background:#e4edf7;color:#123860;border:1px solid #b5cce6;border-radius:12px;padding:12px 18px}
+#judgment label,#judgment small{display:block;color:#274e78}
+#judgment strong{display:block;overflow-wrap:anywhere}
+#judgment select{color:#123860;padding:6px}
+article[data-pick]{position:relative;outline:2px solid #2867a3;outline-offset:2px}
+article .pick{position:absolute;top:-14px;left:8px;white-space:nowrap;color:white;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;background:#21598d}
+h2{font-size:21px} h3{font-size:18px}
+h2 span,.next span{display:inline-block}
+section{display:grid;grid-template-rows:auto auto 1fr auto;background:white;padding:20px;border-radius:12px;border:1px solid #d0dcd7;min-width:0}
+.next{margin:14px 0 24px;padding-top:12px;border-top:1px solid #d5dfdb}
+.results{gap:10px}
+article{border-radius:8px;background:#f0f2f3;padding:13px;overflow-wrap:anywhere}
+article b{display:block;margin-top:10px;line-height:1.4}
+article.win{background:#d6f5df;box-shadow:inset 0 0 0 2px #14744c;color:#075238}
+article.resume{background:#fff3d4;box-shadow:inset 0 0 0 2px #946321;color:#65420a}
+article.resume button{margin-top:10px;padding:6px 9px;font-size:14px}
+article:only-child{grid-column:1/-1}
+#sample{margin-top:18px;padding:18px;border:1px solid #cedbd6;background:#fff;border-radius:12px}
+#worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#worlds article{display:flex;flex-direction:column;gap:6px}
+#worlds article strong{color:#103c35}
+#worlds article ul{margin:0;padding-left:1.3em}
+#worldPick{width:auto;max-width:100%;margin-top:14px}
+#preview{padding:5px 0;margin:0 0 10px;color:#035944;font-size:14px;background:none;border:none;text-decoration:underline}
+table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px;overflow-wrap:anywhere;border-bottom:1px solid #dee5df}
+th:first-child{width:40%;text-align:left}tbody th{font-weight:500}
+th span+span::before{content:" ・ "}
+footer{margin-top:20px;font-size:14px;color:#435855}
+[hidden]{display:none!important}
+@media(max-width:730px){nav,#paths,#worlds{grid-template-columns:1fr}.next{min-height:0}
+ #judgment{grid-template-columns:1fr;gap:8px;padding:12px}
+ #sample{padding:12px}table{font-size:14px}th,td{padding:6px 2px}
+ th span{display:block}th span+span::before{content:none}
+ section{padding:14px}.results{gap:7px}article{padding:10px}#first{padding:14px}h2{font-size:18px}}
+</style>
+<main>
+<header>
+<small>サイレント　/　A20H　/　戦闘モデル固定</small>
+<h1>2回のカード報酬で変わる勝敗</h1>
+<p>同じシードで選択を変え、終局まで再生しました。2回目は各手順で実際に出た報酬です。心臓を倒せた手順を緑で示します。</p>
+<button type="button" id="preview" hidden></button>
+</header>
+<nav>
+<div><label for="game">シード</label><select id="game"></select></div>
+<div><label for="point">1回目の報酬　★ は撃破できる組み合わせあり</label>
+<div id="controls">
+<button type="button" aria-label="前の報酬" id="back">←</button><select id="point"></select>
+<button type="button" aria-label="次の報酬" id="forward">→</button>
+</div></div>
+</nav>
+<button type="button" id="linked" hidden></button>
+<div id="first" aria-live="polite"></div>
+<div id="judgment" hidden>
+  <div><label for="policy">公開情報での判断</label>
+  <select id="policy">
+    <option value="combined">従来の判断</option>
+    <option value="single">1回の変更で学習</option>
+    <option value="paired" selected>2回まで変更して学習</option>
+  </select></div>
+  <div aria-live="polite"><small>この2回だけ判断した場合</small><strong id="local"></strong><small id="localEnd"></small></div>
+  <div aria-live="polite"><small>ネオーから通してプレイ</small><strong id="liveEnd"></strong><small id="edits"></small></div>
+</div>
+<div id="paths"></div>
+<div id="sample" hidden></div>
+<footer>各場面で従来の選択と対案を比較します。通常は見送りが対案です。従来が見送りなら、既存の評価で最も高いカードを対案にします。ほかの行動は従来方式に任せました。勝てる組み合わせは終局を見た後に判明したもので、未知のシードでの勝率とは別に扱います。</footer>
+</main>
+<script type="application/json" id="cases">__CASES__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const cases=JSON.parse(el("cases").textContent);
+const game=el("game"), point=el("point");
+const label=card=>card==="SKIP"?"見送り":card;
+function add(parent,tag,text="",cls=""){
+  const node=document.createElement(tag);
+  node.className=cls;
+  node.textContent=text;
+  parent.append(node);
+  return node;
+}
+function paths(row,j){
+  const root=row.roots[j], follow=row.roots[j+1];
+  return [[follow?.first,row.base,follow?.single],[root.second,root.single,root.double]];
+}
+function offer(parent,tag,screen){
+  const list=add(parent,tag);
+  for(const card of screen.cards) add(list,"span",card+" ・ ");
+  add(list,"span","見送り");
+}
+function wins(row,j){
+  return paths(row,j).some(([,a,b])=>a.heart_killed||b?.heart_killed);
+}
+function resultText(result){
+  return result.heart_killed?"心臓撃破　残りHP "+result.hp:result.floor+"階で終了";
+}
+function judgment(row,j){
+  const root=row.roots[j], mode=el("policy").value;
+  el("judgment").hidden=!root||!row.plays;
+  if(!root||!row.plays)return;
+  const first=root.first, i=first.picks[mode];
+  const [second,a,b]=paths(row,j)[i], k=second?.picks[mode]??0;
+  const choices=[label(first.moves[i])];
+  if(second)choices.push(label(second.moves[k]));
+  el("local").textContent=choices.join(" → ");
+  el("localEnd").textContent=resultText(k?b:a);
+  const run=row.plays[mode];
+  el("liveEnd").textContent=resultText(run);
+  el("edits").textContent="全報酬での変更 "+run.edits+"回";
+  return [i,k];
+}
+function showWorlds(box,root){
+  const worlds=root.sample.worlds;
+  const names=root.first.moves.map(label);
+  const frequencies=names.map((_,side)=>{
+    const counts=new Map();
+    let reached=0;
+    for(const trial of worlds){
+      const offer=trial[side].offer;
+      if(!offer)continue;
+      reached++;
+      for(const card of new Set(offer.cards))counts.set(card,(counts.get(card)||0)+1);
+    }
+    const top=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5);
+    return {reached,top};
+  });
+  add(box,"h3","未来ごとの次の報酬");
+  const picker=add(box,"select");
+  picker.id="worldPick";
+  picker.setAttribute("aria-label","引き直した未来を選択");
+  for(const [i,world] of worlds.entries()){
+    const floors=world.map(x=>x.offer?x.offer.floor+"階":"なし");
+    picker.add(new Option("未来 "+(i+1)+"　"+floors.join(" / "),i));
+  }
+  const different=worlds.findIndex(([a,b])=>a.offer&&b.offer&&
+    (a.offer.floor!==b.offer.floor||a.offer.cards.join("|")!==b.offer.cards.join("|")));
+  if(different>=0)picker.selectedIndex=different;
+  const pair=add(box,"div");
+  pair.id="worlds";
+  pair.setAttribute("aria-live","polite");
+  const end=floor=>floor===57?"心臓撃破":floor+"階で終了";
+  picker.onchange=()=>{
+    pair.replaceChildren();
+    for(const [i,side] of worlds[picker.selectedIndex].entries()){
+      const panel=add(pair,"article");
+      add(panel,"strong","1回目　"+names[i]);
+      const next=side.offer;
+      if(next){
+        add(panel,"small",next.floor+"階の報酬");
+        add(panel,"p",next.cards.join(" ・ ")+" ・ 見送り");
+        const list=add(panel,"ul");
+        for(const [j,pick] of [next.prior,next.other].entries())
+          add(list,"li",label(pick)+" → "+end(side.floors[j]));
+      }else{
+        add(panel,"p","次の報酬なし　"+end(side.floors[0]));
+      }
+      const {reached,top}=frequencies[i];
+      add(panel,"b","全"+worlds.length+"通り中、次の報酬あり "+reached+"回");
+      if(top.length)add(panel,"small","よく出たカード　"+top.map(([card,n])=>card+" "+n+"回").join("、"));
+    }
+  };
+  picker.onchange();
+}
+function sensitivity(root){
+  const box=el("sample"), sample=root?.sample;
+  box.replaceChildren();
+  box.hidden=!sample;
+  if(!sample)return;
+  add(box,"h2","同じ局面から別の未来を "+sample.draws+" 通り試すと");
+  add(box,"p","今見えている情報はそのままに、隠れた情報を毎回引き直します。両方の手を同じ乱数状態から始め、到達・撃破できた回数を比べました。");
+  if(sample.worlds)showWorlds(box,root);
+  const table=add(box,"table"), head=add(add(table,"thead"),"tr");
+  for(const title of ["次の報酬の選び方",...root.first.moves.map(label)])add(head,"th",title);
+  const body=add(table,"tbody");
+  const targets=[["56","心臓到達"],["heart_killed","撃破"]];
+  if(sample.stage)targets.unshift([sample.stage,sample.stage+"階到達"]);
+  for(const [key,title] of [["actor","従来の手"],["best_second","事後に選択"]]){
+    for(const [target,text] of targets){
+      const tr=add(body,"tr");
+      const th=add(tr,"th");
+      add(th,"span",title);
+      add(th,"span",text);
+      for(const n of sample[key+"_"+target]) add(tr,"td",n);
+    }
+  }
+  add(box,"small","「事後に選択」では次の報酬で両方の手を試し、結果が良かった方を数えています。この局面まで到達した場合に限った比較です。");
+}
+function display(){
+  const row=cases[game.selectedIndex], j=point.selectedIndex, root=row.roots[j];
+  el("back").disabled=j<=0;
+  el("forward").disabled=j<0||j===row.roots.length-1;
+  const head=el("first"), body=el("paths");
+  head.replaceChildren(); body.replaceChildren();
+  sensitivity(root);
+  const chosen=judgment(row,j);
+  if(!root){add(head,"p","このランには比較できるカード報酬がありません。");return}
+  const first=root.first;
+  history.replaceState(null,"","#"+row.seed+"/"+first.step+(row.retry?"/retry":""));
+  if(row.retry) add(head,"p","初回の探索で心臓に届いた手順から、第3幕の報酬を再比較");
+  add(head,"small",first.floor+"階　HP "+first.hp+"　デッキ "+first.size+"枚　"+first.step+"手後");
+  offer(head,"h2",first);
+  const endings=paths(row,j).flatMap(([,a,b])=>b?[a,b]:[a]);
+  const count=endings.filter(v=>v.heart_killed).length;
+  add(head,"small","変更前　"+(row.base.heart_killed?"心臓撃破":row.base.floor+"階で終了")+"　／　"+endings.length+"通り中 "+count+"通りで撃破");
+  for(const [i,[second,a,b]] of paths(row,j).entries()){
+    const branch=add(body,"section");
+    add(branch,"small",i?"1回目に対案を選ぶ":"1回目に従来の手を選ぶ");
+    add(branch,"h2",label(first.moves[i]));
+    const next=add(branch,"div","","next");
+    if(second){
+      add(next,"small","次の報酬　"+second.floor+"階　/　HP "+second.hp+"　/　デッキ "+second.size+"枚");
+      offer(next,"p",second);
+    }else add(next,"p","次の比較対象となる報酬が出る前に終局");
+    const results=add(branch,"div","","results");
+    for(const [k,end] of (second?[a,b]:[a]).entries()){
+      const card=add(results,"article","",end.heart_killed?"win":"");
+      if(chosen&&chosen[0]===i&&chosen[1]===k){
+        card.dataset.pick="yes";
+        add(card,"div","この局面で選ぶ手","pick");
+      }
+      if(second){
+        add(card,"small",k?"2回目の対案":"2回目の従来の手");
+        add(card,"h3",label(second.moves[k]));
+      }
+      add(card,"b",end.heart_killed?"心臓撃破":end.floor+"階で終了");
+      add(card,"span",end.heart_killed?"残りHP "+end.hp:end.last_encounter);
+      if(i===1&&k===root.resume){
+        card.className="resume";
+        add(card,"button","この手順で第3幕へ →").onclick=()=>{
+          el("linked").click();
+          el("first").scrollIntoView();
+        };
+      }
+    }
+  }
+}
+function openCase(step){
+  const row=cases[game.selectedIndex];
+  const linked=el("linked");
+  const other=cases.findIndex(r=>r.seed===row.seed&&r.retry!==row.retry);
+  linked.hidden=other<0;
+  if(other>=0){
+    const start=(row.retry?cases[other]:row).roots.find(r=>r.resume!==undefined);
+    const sequence=[start.first.floor+"階 "+label(start.first.moves[1])];
+    if(start.second)sequence.push(start.second.floor+"階 "+label(start.second.moves[start.resume]));
+    linked.textContent=(row.retry?"← 初回に戻る　":"第3幕を再探索　")+sequence.join(" → ");
+  }
+  linked.onclick=()=>{game.selectedIndex=other;openCase()};
+  point.replaceChildren();
+  for(const [j,r] of row.roots.entries()){
+    const text=(wins(row,j)?"★ ":"")+r.first.floor+"階　"+r.first.moves.map(label).join(" / ");
+    point.add(new Option(text,j));
+  }
+  const focus=Number.isInteger(step)?step:(row.retry?null:row.initial);
+  const position=row.roots.findIndex(r=>Number.isInteger(focus)?r.first.step===focus:r.sample);
+  const win=row.roots.findIndex((r,j)=>wins(row,j));
+  point.selectedIndex=position<0?Math.max(win,0):position;
+  point.disabled=!row.roots.length;
+  display();
+}
+for(const [i,row] of cases.entries()){
+  const suffix=row.public_case==="gained"?"　本評価・新たな勝ち":row.public_case==="lost"?"　本評価・失った勝ち":row.retry?"　再探索":Number.isInteger(row.initial)?"　初回":"";
+  game.add(new Option(row.seed+suffix,i));
+  const preview=row.roots.find(r=>r.sample?.worlds);
+  if(preview){
+    const button=el("preview");
+    button.textContent=preview.first.floor+"階から引き直した"+preview.sample.draws+"通りの未来で、次の報酬を比べる ↓";
+    button.hidden=false;
+    button.onclick=()=>{
+      game.selectedIndex=i;openCase(preview.first.step);
+      el("sample").scrollIntoView({block:"start"});
+    };
+  }
+}
+const [seed,t,pass]=location.hash.slice(1).split("/");
+game.selectedIndex=Math.max(cases.findIndex(row=>seed?row.seed===seed&&row.retry===(pass==="retry"):row.public_case==="gained"),0);
+openCase(Number(t));
+game.onchange=()=>openCase();
+point.onchange=display;
+el("policy").onchange=display;
+el("back").onclick=()=>{point.selectedIndex--;display()};
+el("forward").onclick=()=>{point.selectedIndex++;display()};
+</script>
+</html>

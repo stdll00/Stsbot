@@ -1,0 +1,57 @@
+{
+  "train_seed": 918540,
+  "search": {
+    "starts": 32768,
+    "offers": 274954,
+    "trajectories": 546678,
+    "grid_leaves": 1031052,
+    "single_wins": 12,
+    "second_offers": 238956,
+    "double_wins": 4,
+    "full_grids": 229581,
+    "changed_offer": 6985,
+    "only_one_followup": 21982,
+    "reversed_first": 10792,
+    "reversed_same_offer": 10476
+  },
+  "best_per_seed": {
+    "combined": {
+      "17": 13780,
+      "33": 4856,
+      "34": 1464,
+      "50": 703,
+      "51": 219,
+      "55": 53,
+      "56": 16,
+      "heart_killed": 0
+    },
+    "one_edit": {
+      "17": 21594,
+      "33": 12199,
+      "34": 5536,
+      "50": 3067,
+      "51": 1192,
+      "55": 333,
+      "56": 113,
+      "heart_killed": 7
+    },
+    "up_to_two_edits": {
+      "17": 22978,
+      "33": 13833,
+      "34": 6685,
+      "50": 3785,
+      "51": 1549,
+      "55": 457,
+      "56": 157,
+      "heart_killed": 7
+    }
+  },
+  "retry": {
+    "starts": 135,
+    "two_edits_to_heart": 44,
+    "wins": 8,
+    "needed_two_more_edits": 2,
+    "offers": 789,
+    "extra_trajectories": 1431
+  }
+}

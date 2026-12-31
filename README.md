@@ -42,6 +42,17 @@ python -m scripts.silent_forecast heart --game 4RW3ZZQK0ZKQN
 python -m scripts.silent_forecast guarded --game 51WGFLTPAWLD2
 ```
 
+## サイレントで次のカード報酬まで選び直す
+
+[連続するカード報酬の実験](experiments/silent-pairs/README.md)では、取得と見送りの両方から次の報酬まで進み、そこで再び選んで終局を比べる。戦闘を既存モデルに固定し、学んだ判断を公開情報だけで使うと、未選別の262,144ランで50階到達は5,554件から5,901件に増えた。**心臓撃破は新規1勝・喪失1勝で両方とも6勝**だった。[比較画面](experiments/silent-pairs/search/index.html#4GIBUS1MTJAW8/128)で、13階に Flying Knee を取って勝った例と、10階に Poisoned Stab を取って勝ちを失った例をたどれる。既定の方策は維持した。
+
+```sh
+python -m scripts.silent_pairs --game 2YQN4WG9KC3WH --sample-floor 24 --draws 64 --output-dir runs/pairs
+python -m scripts.silent_pairs --game 2B8WI9GC8RM5U --retry --output-dir runs/pairs
+python -m scripts.silent_pairs_play compare --game 4GIBUS1MTJAW8 --explain
+python -m scripts.silent_pairs_play paired --data experiments/silent-pairs/development/fold-3 --game K5D4MWZMJM6I --explain
+```
+
 ## サイレントの重要な判断だけを Astra に任せる
 
 [途中から再開できる実験用コマンドと判断記録](experiments/silent-copilot/README.md)を追加した。通常の手は既存モデルと先読みで進め、致死の恐れやデッキの軸を決める場面で停止する。A12・A17・A20 の計6ランでは、選択肢が複数ある2,139手のうち1,973手（92.24%）を自動化した。同じシードで比べた心臓撃破は、全自動と Astra 併用のどちらも0/6だった。
