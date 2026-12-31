@@ -1,0 +1,101 @@
+{
+  "train_seeds": "train_seed(8611, 0, i)",
+  "collections": [
+    {
+      "start": 0,
+      "episodes": 256,
+      "heart_killed": 232,
+      "choices": 496731,
+      "seconds": 648,
+      "player": "teacher"
+    },
+    {
+      "start": 1000,
+      "episodes": 256,
+      "heart_killed": 241,
+      "choices": 483730,
+      "seconds": 609,
+      "player": "after collection 1"
+    },
+    {
+      "start": 2000,
+      "episodes": 256,
+      "heart_killed": 231,
+      "choices": 471468,
+      "seconds": 605,
+      "player": "after collection 2"
+    }
+  ],
+  "shapes_after_collection_1": [
+    {
+      "rank": 48,
+      "groups": 1,
+      "parameters": 28672,
+      "validation": [
+        {
+          "agreement": 0.91262,
+          "score_lost": 0.00414
+        }
+      ]
+    },
+    {
+      "rank": 48,
+      "groups": 3,
+      "parameters": 77824,
+      "validation": [
+        {
+          "agreement": 0.92716,
+          "score_lost": 0.00239
+        }
+      ]
+    },
+    {
+      "rank": 96,
+      "groups": 3,
+      "parameters": 151552,
+      "validation": [
+        {
+          "agreement": 0.94078,
+          "score_lost": 0.00168
+        }
+      ]
+    }
+  ],
+  "after_collection_2": [
+    {
+      "agreement": 0.98202,
+      "score_lost": 0.00023
+    },
+    {
+      "agreement": 0.98372,
+      "score_lost": 0.0002
+    }
+  ],
+  "final": {
+    "parameters": 151552,
+    "choices": 1355342,
+    "data": [
+      "r0",
+      "r1",
+      "r2"
+    ],
+    "rank": 96,
+    "groups": 3,
+    "epochs": 10,
+    "squared": 0.1,
+    "validation": [
+      {
+        "agreement": 0.98769,
+        "score_lost": 0.00011
+      },
+      {
+        "agreement": 0.98849,
+        "score_lost": 0.0001
+      },
+      {
+        "agreement": 0.98851,
+        "score_lost": 0.00011
+      }
+    ]
+  }
+}

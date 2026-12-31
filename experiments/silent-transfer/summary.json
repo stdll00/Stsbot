@@ -1,0 +1,39 @@
+{
+  "master": 973101,
+  "model": {
+    "models/silent_sbc3/agent.json": "ac574829bdc46829b1ee85ba9943eb89bf110d6b77ccc26c08b3cfdb4433f527",
+    "models/silent_sbc3/agent.npz": "f1fc254fc5dea5a76925233bb1c2cfaed9dd326388321e3b142f6fc6f6ebca5e",
+    "python/sts_bridge/net.py": "40e8fe6463216deca0f2ba72c46ab44dbc96040c8c27be17ce1309a729c087e1"
+  },
+  "head": "64a0c1c0fa9b51f57385c3b7e2fb839381c5b957af899905caa9cdb814c00eb1",
+  "versus_teacher": {
+    "gained": 39,
+    "lost": 40,
+    "difference": -0.000977,
+    "interval95": [
+      -0.017997,
+      0.016044
+    ]
+  },
+  "starts": 1024,
+  "heart_killed": 938,
+  "rate": 0.916016,
+  "wilson95": [
+    0.897433,
+    0.931488
+  ],
+  "reached": {
+    "17": 990,
+    "33": 970,
+    "34": 955,
+    "50": 950,
+    "51": 947,
+    "55": 945,
+    "56": 943
+  },
+  "outcomes": {
+    "DEATH": 86,
+    "VICTORY": 938
+  },
+  "decisions": 1984354
+}

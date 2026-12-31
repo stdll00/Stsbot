@@ -1,0 +1,29 @@
+{
+  "master": 973101,
+  "model": {
+    "models/silent_sbc3/agent.json": "ac574829bdc46829b1ee85ba9943eb89bf110d6b77ccc26c08b3cfdb4433f527",
+    "models/silent_sbc3/agent.npz": "f1fc254fc5dea5a76925233bb1c2cfaed9dd326388321e3b142f6fc6f6ebca5e",
+    "python/sts_bridge/net.py": "40e8fe6463216deca0f2ba72c46ab44dbc96040c8c27be17ce1309a729c087e1"
+  },
+  "starts": 1024,
+  "heart_killed": 939,
+  "rate": 0.916992,
+  "wilson95": [
+    0.898495,
+    0.932372
+  ],
+  "reached": {
+    "17": 984,
+    "33": 971,
+    "34": 966,
+    "50": 961,
+    "51": 958,
+    "55": 954,
+    "56": 954
+  },
+  "outcomes": {
+    "DEATH": 85,
+    "VICTORY": 939
+  },
+  "decisions": 2005041
+}
