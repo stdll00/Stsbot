@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from sts_env import replay_episodes, replay_games
+from sts_env._native import EnvEpisode
 
 from .common import CHARACTERS, env_config, make_env
 
@@ -77,6 +78,7 @@ class Store:
         self.size = size
         self.items = {f: [] for f in FLOORS}
         self.ready = {}
+        self.decks = None
         if path:
             with gzip.open(path, "rt", encoding="utf8") as f:
                 record = json.load(f)
@@ -84,6 +86,16 @@ class Store:
                 raise SystemExit(f"{path} holds starts of {record['character']}")
             for f, rows in record["starts"].items():
                 self.items[int(f)] = rows[-size:]
+
+    def deck_starts(self, path):
+        """Also start from an engine scenario file: boss states and Act 4 entries with given decks."""
+        sts = {k: v for k, v in self.config["sts"].items() if k != "neow_ascension"}
+        sts.update(sampler="file", scenarios=str(path), scenario_pick="seed", neow_fraction=0.0)
+        self.decks = {**self.config, "sts": sts}
+        self.draw_deck(np.random.default_rng(0))  # a bad file should fail now, not in an hour
+
+    def draw_deck(self, rng):
+        return EnvEpisode(self.decks, int(rng.integers(1 << 62)))
 
     def counts(self):
         return {f: len(v) for f, v in self.items.items()}

@@ -50,6 +50,8 @@ $e = "experiments"
 & $py -m a20train.snapshots $e\defect-endgame\after20.jsonl.gz $e\defect-endgame\before20.jsonl.gz $e\defect-endgame\dev20.jsonl.gz $e\defect-endgame\parents.jsonl.gz $e\defect-heart\after20.jsonl.gz --output runs\full\starts.json.gz
 ```
 
+決まったデッキでの練習も足せる。`--decks` にエンジンのシナリオ(JSON Lines)を渡すと、練習の半分をその状態から始める。`act` が4の行は、第4幕の入口の休憩所(`room` は `rest`、`floor` は53)から始まる。人間の勝者のデッキで作ったファイルは、出典の扱いを決めていないためリポジトリには入れていない。
+
 ## 3. 学習する
 
 ```powershell

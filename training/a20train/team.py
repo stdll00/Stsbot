@@ -19,6 +19,7 @@ LIVE = (
     "lr",
     "entropy",
     "practice",
+    "deck_share",
     "epochs",
     "target_kl",
     "clip",

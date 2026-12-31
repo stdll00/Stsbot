@@ -4,6 +4,7 @@ import argparse
 import copy
 import json
 import os
+import shutil
 import signal
 import time
 from collections import deque
@@ -131,6 +132,10 @@ class Trainer:
         self.store = Store(
             args.character, starts if args.resume and starts.exists() else args.starts
         )
+        if args.decks:
+            local = self.dir / "decks.jsonl"  # read again for every game: keep it on this machine
+            shutil.copyfile(args.decks, local)
+            self.store.deck_starts(local.resolve())
         self.reward = Rewards(self.schema, args)
         n = args.envs
         self.ring = self.env.alloc_ring(T=args.steps + 1)
@@ -138,11 +143,12 @@ class Trainer:
         self.practice = np.zeros(
             n, int
         )  # the floor a practice game started on, 0 for a run from Neow
+        self.label = [""] * n
         self.actions = [[] for _ in range(n)]
         self.seeds = np.array(self.env.episode_seeds(), dtype=np.uint64)
         self.stored = [set() for _ in range(n)]
         self.runs = deque(maxlen=2000)
-        self.drills = {f: deque(maxlen=500) for f in FLOORS}
+        self.drills = {}
         self.fresh, self.fresh_drills = [], []
         self.errors = 0
         self.team_round = 0
@@ -183,10 +189,16 @@ class Trainer:
         self.actions[i] = []
         self.stored[i] = set()
         if (self.practice > 0).sum() < self.a.practice * self.a.envs:
-            drawn = self.store.draw(self.rng, WEIGHTS)
-            if drawn:
-                self.practice[i], episode = drawn
-                self.put(i, episode, slot)
+            given = self.store.decks and self.rng.random() < self.a.deck_share
+            if given:
+                self.put(i, self.store.draw_deck(self.rng), slot)
+                self.practice[i] = self.ring["scalars"][slot, i, self.reward.floor]
+            else:
+                drawn = self.store.draw(self.rng, WEIGHTS)
+                if drawn:
+                    self.practice[i], episode = drawn
+                    self.put(i, episode, slot)
+            self.label[i] = f"{'deck' if given else ''}{self.practice[i]}"
 
     def remember(self, slot):
         """Keep the first fight decision on late floors of runs from Neow as new practice starts."""
@@ -248,12 +260,11 @@ class Trainer:
                         int(stats[i, self.reward.heart]),
                     )
                     if self.practice[i]:
-                        won = (
-                            floor > self.practice[i]
-                            or stats[i, self.reward.outcome] == self.reward.victory
-                        )
-                        self.drills[self.practice[i]].append(bool(won))
-                        self.fresh_drills.append((self.practice[i], bool(won)))
+                        # From the rest site that opens Act 4, the first hurdle is Shield and Spear.
+                        past = 55 if self.practice[i] == 53 else self.practice[i]
+                        won = floor > past or stats[i, self.reward.outcome] == self.reward.victory
+                        self.drills.setdefault(self.label[i], deque(maxlen=500)).append(bool(won))
+                        self.fresh_drills.append((self.label[i], bool(won), heart))
                     else:
                         self.runs.append({"floor": floor, "heart_killed": heart})
                         self.fresh.append(self.runs[-1])
@@ -376,9 +387,10 @@ class Trainer:
         if self.fresh:
             neow["floors"] = sum(r["floor"] for r in self.fresh)
         practice = {}
-        for f, won in self.fresh_drills:
+        for f, won, heart in self.fresh_drills:
             practice[f"{f}_n"] = practice.get(f"{f}_n", 0) + 1
             practice[f"{f}_won"] = practice.get(f"{f}_won", 0) + int(won)
+            practice[f"{f}_heart"] = practice.get(f"{f}_heart", 0) + int(heart > 0)
         self.fresh, self.fresh_drills = [], []
         return {
             "neow": neow,
@@ -432,7 +444,7 @@ class Trainer:
                 "learn": round(t2 - t1, 2),
                 **{k: round(v, 5) if isinstance(v, float) else v for k, v in info.items()},
                 "errors": self.errors, "starts": self.store.counts(),
-                "practice": {f: [len(q), round(sum(q) / len(q), 3)] for f, q in self.drills.items() if q},
+                "practice": {f: [len(q), round(sum(q) / len(q), 3)] for f, q in sorted(self.drills.items())},
             }  # fmt: skip
             if self.runs:
                 row["neow"] = summary(list(self.runs))
@@ -475,6 +487,12 @@ def parser():
     )
     p.add_argument("--starts", type=Path, help="practice starts written by a20train.snapshots")
     p.add_argument("--practice", type=float, default=0.25, help="share of the games started late")
+    p.add_argument(
+        "--decks", type=Path, help="engine scenarios to practise too, e.g. with winners' decks"
+    )
+    p.add_argument(
+        "--deck-share", type=float, default=0.5, help="with --decks: their share of the practice"
+    )
     p.add_argument("--decisions", type=int, default=200_000_000)
     p.add_argument(
         "--hours", type=float, default=0, help="stop, saved, after this long (0: no limit)"
