@@ -93,6 +93,21 @@ python -m a20train.team 共有フォルダ --arch t256 --init silent_sbc3
 python -m a20train.train --team 共有フォルダ --member 0 --arch t256 --init silent_sbc3 --starts starts.json.gz --resume --output runs/member0
 ```
 
+## 先読みの対戦を手本にして始める
+
+ゼロからの学習の代わりに、`stsbot` の深い先読みが打った手をまねるところから始められる。公開モデルが知らないウォッチャー向け。先読みは1手ごとに何十回も戦闘を進めるので遅いが、手本にすれば、ネットワークは先読みなしで近い手を選べるようになる。
+
+手本は[深い先読み](https://github.com/stdll00/stsbot/pull/42)の記録をそのまま使う。評価用のシードと混ざらないよう、専用のシードで作る。
+
+```
+python -m scripts.deep_battles play --character watcher --side deep --seed 770033 --episodes 6144 --workers 4 --output runs/teacher/deep.jsonl
+python -m a20train.clone runs/teacher --pattern "*.jsonl" --arch t128 --character watcher --output runs/full/clone.pt
+```
+
+記録された手と、そのランが最後に得た報酬の合計の両方を学ぶ。記録は学習の前にエンジンで再生して、盤面を作り直す。1手でも合わなければ止まる。4%のランは学習に使わず、過学習を確かめるために残す。
+
+書き出したファイルは `a20train.evaluate` でそのまま評価できる。`--team` の共有フォルダに `global.pt` として置くと、そこから自分のランでの学習が始まる。
+
 ## 報酬
 
 | 内容 | 値 |
