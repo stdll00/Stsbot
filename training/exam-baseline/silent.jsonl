@@ -1,0 +1,1018 @@
+{"floor": 16, "index": 0, "game_seed": "10862991773557258305", "step": 107, "boss": "Hexaghost", "hp": 58, "turns": 7, "potions": 2, "won": true, "hp_left": 29, "outcome": "WON"}
+{"floor": 16, "index": 1, "game_seed": "12787381581114703707", "step": 105, "boss": "The Guardian", "hp": 68, "turns": 12, "potions": 0, "won": true, "hp_left": 46, "outcome": "WON"}
+{"floor": 16, "index": 2, "game_seed": "9946303164102292813", "step": 176, "boss": "The Guardian", "hp": 60, "turns": 11, "potions": 1, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 16, "index": 3, "game_seed": "11482057547070473817", "step": 113, "boss": "Hexaghost", "hp": 65, "turns": 8, "potions": 2, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 16, "index": 4, "game_seed": "15368838968218493533", "step": 158, "boss": "Hexaghost", "hp": 71, "turns": 9, "potions": 1, "won": true, "hp_left": 24, "outcome": "WON"}
+{"floor": 16, "index": 5, "game_seed": "18178578739534007305", "step": 134, "boss": "The Guardian", "hp": 75, "turns": 9, "potions": 1, "won": true, "hp_left": 18, "outcome": "WON"}
+{"floor": 16, "index": 6, "game_seed": "17155604583607813261", "step": 163, "boss": "Hexaghost", "hp": 60, "turns": 7, "potions": 1, "won": true, "hp_left": 26, "outcome": "WON"}
+{"floor": 16, "index": 7, "game_seed": "11397629402301671185", "step": 127, "boss": "Slime Boss", "hp": 62, "turns": 10, "potions": 1, "won": true, "hp_left": 46, "outcome": "WON"}
+{"floor": 16, "index": 8, "game_seed": "15843834758166596200", "step": 145, "boss": "Slime Boss", "hp": 78, "turns": 7, "potions": 1, "won": true, "hp_left": 62, "outcome": "WON"}
+{"floor": 16, "index": 9, "game_seed": "16740866356406663179", "step": 137, "boss": "Slime Boss", "hp": 36, "turns": 7, "potions": 1, "won": true, "hp_left": 22, "outcome": "WON"}
+{"floor": 16, "index": 10, "game_seed": "16120458229639596026", "step": 95, "boss": "Slime Boss", "hp": 71, "turns": 9, "potions": 2, "won": true, "hp_left": 68, "outcome": "WON"}
+{"floor": 16, "index": 11, "game_seed": "14329861606779458381", "step": 150, "boss": "The Guardian", "hp": 71, "turns": 11, "potions": 2, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 16, "index": 12, "game_seed": "12811349293509053904", "step": 126, "boss": "The Guardian", "hp": 71, "turns": 11, "potions": 1, "won": true, "hp_left": 54, "outcome": "WON"}
+{"floor": 16, "index": 13, "game_seed": "16087407143331130530", "step": 131, "boss": "Slime Boss", "hp": 64, "turns": 9, "potions": 2, "won": true, "hp_left": 5, "outcome": "WON"}
+{"floor": 16, "index": 14, "game_seed": "16346668913355591400", "step": 106, "boss": "Hexaghost", "hp": 71, "turns": 12, "potions": 2, "won": true, "hp_left": 3, "outcome": "WON"}
+{"floor": 16, "index": 15, "game_seed": "13891386728873689563", "step": 169, "boss": "Hexaghost", "hp": 48, "turns": 7, "potions": 2, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 16, "index": 16, "game_seed": "10152005465309393125", "step": 152, "boss": "The Guardian", "hp": 52, "turns": 7, "potions": 2, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 16, "index": 17, "game_seed": "15761975724525697847", "step": 159, "boss": "The Guardian", "hp": 78, "turns": 7, "potions": 1, "won": true, "hp_left": 49, "outcome": "WON"}
+{"floor": 16, "index": 18, "game_seed": "12077093355906512387", "step": 139, "boss": "The Guardian", "hp": 32, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 19, "game_seed": "9879612195619514444", "step": 182, "boss": "Slime Boss", "hp": 68, "turns": 8, "potions": 2, "won": true, "hp_left": 18, "outcome": "WON"}
+{"floor": 16, "index": 20, "game_seed": "13558887833218317267", "step": 119, "boss": "Hexaghost", "hp": 85, "turns": 9, "potions": 2, "won": true, "hp_left": 25, "outcome": "WON"}
+{"floor": 16, "index": 21, "game_seed": "11043037276377980327", "step": 165, "boss": "Slime Boss", "hp": 71, "turns": 9, "potions": 1, "won": true, "hp_left": 61, "outcome": "WON"}
+{"floor": 16, "index": 22, "game_seed": "11976839939715465184", "step": 174, "boss": "Hexaghost", "hp": 43, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 23, "game_seed": "11124898339812469534", "step": 145, "boss": "Slime Boss", "hp": 63, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 24, "game_seed": "12870918154805948429", "step": 127, "boss": "The Guardian", "hp": 48, "turns": 11, "potions": 2, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 16, "index": 25, "game_seed": "11923463338054126522", "step": 134, "boss": "Hexaghost", "hp": 77, "turns": 8, "potions": 1, "won": true, "hp_left": 20, "outcome": "WON"}
+{"floor": 16, "index": 26, "game_seed": "14820138765893123964", "step": 168, "boss": "Hexaghost", "hp": 85, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 27, "game_seed": "15460048095702309953", "step": 141, "boss": "Slime Boss", "hp": 56, "turns": 9, "potions": 2, "won": true, "hp_left": 33, "outcome": "WON"}
+{"floor": 16, "index": 28, "game_seed": "11382059077602490935", "step": 174, "boss": "Hexaghost", "hp": 64, "turns": 9, "potions": 1, "won": true, "hp_left": 24, "outcome": "WON"}
+{"floor": 16, "index": 29, "game_seed": "11146074619547106469", "step": 146, "boss": "The Guardian", "hp": 68, "turns": 13, "potions": 2, "won": true, "hp_left": 24, "outcome": "WON"}
+{"floor": 16, "index": 30, "game_seed": "14504540185713722698", "step": 152, "boss": "Hexaghost", "hp": 70, "turns": 8, "potions": 2, "won": true, "hp_left": 26, "outcome": "WON"}
+{"floor": 16, "index": 31, "game_seed": "15893781149865106078", "step": 85, "boss": "Hexaghost", "hp": 48, "turns": 12, "potions": 1, "won": true, "hp_left": 17, "outcome": "WON"}
+{"floor": 16, "index": 32, "game_seed": "15093288715095351543", "step": 116, "boss": "The Guardian", "hp": 53, "turns": 13, "potions": 1, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 16, "index": 33, "game_seed": "10534550264337744581", "step": 155, "boss": "The Guardian", "hp": 59, "turns": 13, "potions": 2, "won": true, "hp_left": 31, "outcome": "WON"}
+{"floor": 16, "index": 34, "game_seed": "10196013543063192088", "step": 152, "boss": "Hexaghost", "hp": 50, "turns": 6, "potions": 2, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 16, "index": 35, "game_seed": "9790105293458970246", "step": 157, "boss": "Hexaghost", "hp": 54, "turns": 9, "potions": 2, "won": true, "hp_left": 37, "outcome": "WON"}
+{"floor": 16, "index": 36, "game_seed": "15301879839713814686", "step": 148, "boss": "The Guardian", "hp": 53, "turns": 11, "potions": 1, "won": true, "hp_left": 7, "outcome": "WON"}
+{"floor": 16, "index": 37, "game_seed": "11043046118989561676", "step": 135, "boss": "Slime Boss", "hp": 63, "turns": 6, "potions": 1, "won": true, "hp_left": 43, "outcome": "WON"}
+{"floor": 16, "index": 38, "game_seed": "12654765658677516184", "step": 152, "boss": "Hexaghost", "hp": 84, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 39, "game_seed": "11215023704366896827", "step": 184, "boss": "Slime Boss", "hp": 67, "turns": 9, "potions": 0, "won": true, "hp_left": 28, "outcome": "WON"}
+{"floor": 16, "index": 40, "game_seed": "11362256452839306831", "step": 117, "boss": "Hexaghost", "hp": 53, "turns": 6, "potions": 1, "won": true, "hp_left": 28, "outcome": "WON"}
+{"floor": 16, "index": 41, "game_seed": "16283120304738042237", "step": 136, "boss": "Hexaghost", "hp": 49, "turns": 8, "potions": 2, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 16, "index": 42, "game_seed": "15638060549323264989", "step": 159, "boss": "Slime Boss", "hp": 71, "turns": 8, "potions": 2, "won": true, "hp_left": 46, "outcome": "WON"}
+{"floor": 16, "index": 43, "game_seed": "16436892971474855523", "step": 143, "boss": "Slime Boss", "hp": 50, "turns": 4, "potions": 2, "won": true, "hp_left": 50, "outcome": "WON"}
+{"floor": 16, "index": 44, "game_seed": "9438796499651741006", "step": 159, "boss": "The Guardian", "hp": 78, "turns": 15, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 45, "game_seed": "12397663538190317600", "step": 154, "boss": "The Guardian", "hp": 81, "turns": 15, "potions": 1, "won": true, "hp_left": 42, "outcome": "WON"}
+{"floor": 16, "index": 46, "game_seed": "17932553614398192522", "step": 152, "boss": "The Guardian", "hp": 54, "turns": 10, "potions": 1, "won": true, "hp_left": 44, "outcome": "WON"}
+{"floor": 16, "index": 47, "game_seed": "13061613186994896922", "step": 161, "boss": "Hexaghost", "hp": 85, "turns": 11, "potions": 2, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 16, "index": 48, "game_seed": "15986131989636658860", "step": 211, "boss": "The Guardian", "hp": 65, "turns": 16, "potions": 1, "won": true, "hp_left": 22, "outcome": "WON"}
+{"floor": 16, "index": 49, "game_seed": "16889757721690620500", "step": 139, "boss": "Slime Boss", "hp": 60, "turns": 10, "potions": 1, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 16, "index": 50, "game_seed": "9339557417514808084", "step": 167, "boss": "The Guardian", "hp": 67, "turns": 16, "potions": 2, "won": true, "hp_left": 53, "outcome": "WON"}
+{"floor": 16, "index": 51, "game_seed": "9523919892113520552", "step": 142, "boss": "Slime Boss", "hp": 49, "turns": 7, "potions": 1, "won": true, "hp_left": 24, "outcome": "WON"}
+{"floor": 16, "index": 52, "game_seed": "12695788173555012948", "step": 138, "boss": "The Guardian", "hp": 67, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 53, "game_seed": "15517231365491527267", "step": 172, "boss": "The Guardian", "hp": 42, "turns": 13, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 54, "game_seed": "12509341783059230794", "step": 122, "boss": "The Guardian", "hp": 71, "turns": 16, "potions": 1, "won": true, "hp_left": 37, "outcome": "WON"}
+{"floor": 16, "index": 55, "game_seed": "9237938908442732877", "step": 163, "boss": "Slime Boss", "hp": 81, "turns": 9, "potions": 2, "won": true, "hp_left": 44, "outcome": "WON"}
+{"floor": 16, "index": 56, "game_seed": "13077697967818885179", "step": 188, "boss": "The Guardian", "hp": 52, "turns": 17, "potions": 1, "won": true, "hp_left": 17, "outcome": "WON"}
+{"floor": 16, "index": 57, "game_seed": "10588638746292342526", "step": 158, "boss": "The Guardian", "hp": 69, "turns": 9, "potions": 2, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 16, "index": 58, "game_seed": "13906768648093989616", "step": 139, "boss": "Slime Boss", "hp": 33, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 59, "game_seed": "17362645413020860006", "step": 150, "boss": "The Guardian", "hp": 60, "turns": 10, "potions": 0, "won": true, "hp_left": 23, "outcome": "WON"}
+{"floor": 16, "index": 60, "game_seed": "15248984893831482397", "step": 116, "boss": "Hexaghost", "hp": 51, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 61, "game_seed": "12201519818798289938", "step": 132, "boss": "The Guardian", "hp": 62, "turns": 9, "potions": 2, "won": true, "hp_left": 34, "outcome": "WON"}
+{"floor": 16, "index": 62, "game_seed": "12278696015050484801", "step": 144, "boss": "Hexaghost", "hp": 84, "turns": 10, "potions": 2, "won": true, "hp_left": 9, "outcome": "WON"}
+{"floor": 16, "index": 63, "game_seed": "12455086476074645168", "step": 147, "boss": "The Guardian", "hp": 64, "turns": 12, "potions": 1, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 16, "index": 64, "game_seed": "9624355780621855655", "step": 98, "boss": "The Guardian", "hp": 56, "turns": 9, "potions": 1, "won": true, "hp_left": 32, "outcome": "WON"}
+{"floor": 16, "index": 65, "game_seed": "18300761766099627327", "step": 124, "boss": "Hexaghost", "hp": 64, "turns": 8, "potions": 2, "won": true, "hp_left": 17, "outcome": "WON"}
+{"floor": 16, "index": 66, "game_seed": "17870186921007909879", "step": 96, "boss": "Hexaghost", "hp": 68, "turns": 10, "potions": 1, "won": true, "hp_left": 29, "outcome": "WON"}
+{"floor": 16, "index": 67, "game_seed": "16470776614440651578", "step": 159, "boss": "Hexaghost", "hp": 61, "turns": 9, "potions": 1, "won": true, "hp_left": 7, "outcome": "WON"}
+{"floor": 16, "index": 68, "game_seed": "10319662194388081656", "step": 194, "boss": "The Guardian", "hp": 55, "turns": 14, "potions": 1, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 16, "index": 69, "game_seed": "15615171892416023147", "step": 148, "boss": "Slime Boss", "hp": 45, "turns": 11, "potions": 2, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 16, "index": 70, "game_seed": "13114802052698715712", "step": 167, "boss": "Slime Boss", "hp": 83, "turns": 13, "potions": 1, "won": true, "hp_left": 37, "outcome": "WON"}
+{"floor": 16, "index": 71, "game_seed": "11053216215431443610", "step": 142, "boss": "The Guardian", "hp": 65, "turns": 14, "potions": 1, "won": true, "hp_left": 45, "outcome": "WON"}
+{"floor": 16, "index": 72, "game_seed": "10006150981937336245", "step": 186, "boss": "Slime Boss", "hp": 71, "turns": 7, "potions": 2, "won": true, "hp_left": 71, "outcome": "WON"}
+{"floor": 16, "index": 73, "game_seed": "17161696604693227817", "step": 116, "boss": "The Guardian", "hp": 70, "turns": 13, "potions": 0, "won": true, "hp_left": 9, "outcome": "WON"}
+{"floor": 16, "index": 74, "game_seed": "17797333592904994305", "step": 153, "boss": "The Guardian", "hp": 64, "turns": 10, "potions": 1, "won": true, "hp_left": 48, "outcome": "WON"}
+{"floor": 16, "index": 75, "game_seed": "14952754305310271272", "step": 165, "boss": "The Guardian", "hp": 55, "turns": 17, "potions": 1, "won": true, "hp_left": 40, "outcome": "WON"}
+{"floor": 16, "index": 76, "game_seed": "16680270712789862009", "step": 150, "boss": "The Guardian", "hp": 68, "turns": 11, "potions": 1, "won": true, "hp_left": 46, "outcome": "WON"}
+{"floor": 16, "index": 77, "game_seed": "9998552834175306734", "step": 129, "boss": "Hexaghost", "hp": 57, "turns": 9, "potions": 2, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 16, "index": 78, "game_seed": "14171169125765231312", "step": 148, "boss": "Slime Boss", "hp": 75, "turns": 11, "potions": 1, "won": true, "hp_left": 24, "outcome": "WON"}
+{"floor": 16, "index": 79, "game_seed": "13269857813685607282", "step": 142, "boss": "Slime Boss", "hp": 68, "turns": 8, "potions": 2, "won": true, "hp_left": 49, "outcome": "WON"}
+{"floor": 16, "index": 80, "game_seed": "17991186784328241607", "step": 104, "boss": "Hexaghost", "hp": 65, "turns": 10, "potions": 0, "won": true, "hp_left": 31, "outcome": "WON"}
+{"floor": 16, "index": 81, "game_seed": "15253636170592439352", "step": 148, "boss": "Slime Boss", "hp": 63, "turns": 6, "potions": 1, "won": true, "hp_left": 56, "outcome": "WON"}
+{"floor": 16, "index": 82, "game_seed": "12969961264901848216", "step": 146, "boss": "Hexaghost", "hp": 49, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 83, "game_seed": "15021377374452308270", "step": 123, "boss": "The Guardian", "hp": 55, "turns": 12, "potions": 1, "won": true, "hp_left": 22, "outcome": "WON"}
+{"floor": 16, "index": 84, "game_seed": "11383921120890548227", "step": 145, "boss": "The Guardian", "hp": 47, "turns": 10, "potions": 1, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 16, "index": 85, "game_seed": "16394748411967566528", "step": 147, "boss": "Hexaghost", "hp": 61, "turns": 7, "potions": 0, "won": true, "hp_left": 38, "outcome": "WON"}
+{"floor": 16, "index": 86, "game_seed": "9474999657841723338", "step": 139, "boss": "Hexaghost", "hp": 71, "turns": 8, "potions": 2, "won": true, "hp_left": 49, "outcome": "WON"}
+{"floor": 16, "index": 87, "game_seed": "9566957806208240894", "step": 145, "boss": "Slime Boss", "hp": 56, "turns": 7, "potions": 1, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 16, "index": 88, "game_seed": "9890570808401590879", "step": 150, "boss": "Slime Boss", "hp": 70, "turns": 8, "potions": 1, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 16, "index": 89, "game_seed": "15955828243657533326", "step": 114, "boss": "The Guardian", "hp": 67, "turns": 14, "potions": 1, "won": true, "hp_left": 10, "outcome": "WON"}
+{"floor": 16, "index": 90, "game_seed": "15350033247045154733", "step": 178, "boss": "Hexaghost", "hp": 71, "turns": 11, "potions": 1, "won": true, "hp_left": 20, "outcome": "WON"}
+{"floor": 16, "index": 91, "game_seed": "9641181386142682526", "step": 97, "boss": "The Guardian", "hp": 71, "turns": 9, "potions": 3, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 16, "index": 92, "game_seed": "13403041788653397707", "step": 145, "boss": "The Guardian", "hp": 53, "turns": 13, "potions": 1, "won": true, "hp_left": 17, "outcome": "WON"}
+{"floor": 16, "index": 93, "game_seed": "14915315199292044628", "step": 124, "boss": "Slime Boss", "hp": 64, "turns": 7, "potions": 1, "won": true, "hp_left": 61, "outcome": "WON"}
+{"floor": 16, "index": 94, "game_seed": "9489615997190367486", "step": 152, "boss": "Hexaghost", "hp": 70, "turns": 4, "potions": 1, "won": true, "hp_left": 33, "outcome": "WON"}
+{"floor": 16, "index": 95, "game_seed": "9284980423680800814", "step": 181, "boss": "Hexaghost", "hp": 59, "turns": 8, "potions": 2, "won": true, "hp_left": 43, "outcome": "WON"}
+{"floor": 16, "index": 96, "game_seed": "10969454021009824959", "step": 175, "boss": "The Guardian", "hp": 48, "turns": 8, "potions": 1, "won": true, "hp_left": 26, "outcome": "WON"}
+{"floor": 16, "index": 97, "game_seed": "11429430137777815728", "step": 161, "boss": "Hexaghost", "hp": 58, "turns": 6, "potions": 2, "won": true, "hp_left": 40, "outcome": "WON"}
+{"floor": 16, "index": 98, "game_seed": "13768827986350596462", "step": 155, "boss": "The Guardian", "hp": 57, "turns": 10, "potions": 1, "won": true, "hp_left": 4, "outcome": "WON"}
+{"floor": 16, "index": 99, "game_seed": "9874975341939003476", "step": 154, "boss": "Slime Boss", "hp": 67, "turns": 7, "potions": 2, "won": true, "hp_left": 52, "outcome": "WON"}
+{"floor": 16, "index": 100, "game_seed": "11142204134694910510", "step": 100, "boss": "The Guardian", "hp": 45, "turns": 11, "potions": 1, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 16, "index": 101, "game_seed": "17102537393254296340", "step": 186, "boss": "Slime Boss", "hp": 40, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 102, "game_seed": "11967325409088580679", "step": 160, "boss": "The Guardian", "hp": 78, "turns": 10, "potions": 1, "won": true, "hp_left": 76, "outcome": "WON"}
+{"floor": 16, "index": 103, "game_seed": "17765459820965807482", "step": 133, "boss": "Slime Boss", "hp": 67, "turns": 6, "potions": 0, "won": true, "hp_left": 67, "outcome": "WON"}
+{"floor": 16, "index": 104, "game_seed": "9950914492246640802", "step": 129, "boss": "The Guardian", "hp": 78, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 105, "game_seed": "15946076221562583969", "step": 134, "boss": "Slime Boss", "hp": 71, "turns": 7, "potions": 2, "won": true, "hp_left": 45, "outcome": "WON"}
+{"floor": 16, "index": 106, "game_seed": "15807645267187353201", "step": 117, "boss": "The Guardian", "hp": 65, "turns": 9, "potions": 2, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 16, "index": 107, "game_seed": "16273431129060172826", "step": 147, "boss": "The Guardian", "hp": 61, "turns": 10, "potions": 1, "won": true, "hp_left": 5, "outcome": "WON"}
+{"floor": 16, "index": 108, "game_seed": "12927886963101392623", "step": 147, "boss": "Slime Boss", "hp": 70, "turns": 8, "potions": 1, "won": true, "hp_left": 29, "outcome": "WON"}
+{"floor": 16, "index": 109, "game_seed": "12460684394359472570", "step": 142, "boss": "The Guardian", "hp": 40, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 110, "game_seed": "15522909410669606308", "step": 150, "boss": "Hexaghost", "hp": 71, "turns": 9, "potions": 1, "won": true, "hp_left": 33, "outcome": "WON"}
+{"floor": 16, "index": 111, "game_seed": "10112104012006184419", "step": 127, "boss": "The Guardian", "hp": 65, "turns": 12, "potions": 2, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 16, "index": 112, "game_seed": "12525251541576607937", "step": 169, "boss": "The Guardian", "hp": 85, "turns": 12, "potions": 1, "won": true, "hp_left": 42, "outcome": "WON"}
+{"floor": 16, "index": 113, "game_seed": "16026318809063523054", "step": 161, "boss": "The Guardian", "hp": 45, "turns": 14, "potions": 0, "won": true, "hp_left": 7, "outcome": "WON"}
+{"floor": 16, "index": 114, "game_seed": "14124791426523641066", "step": 120, "boss": "Slime Boss", "hp": 67, "turns": 7, "potions": 1, "won": true, "hp_left": 52, "outcome": "WON"}
+{"floor": 16, "index": 115, "game_seed": "17928574542916420657", "step": 125, "boss": "Slime Boss", "hp": 68, "turns": 9, "potions": 2, "won": true, "hp_left": 26, "outcome": "WON"}
+{"floor": 16, "index": 116, "game_seed": "14068761572276805621", "step": 139, "boss": "Hexaghost", "hp": 71, "turns": 9, "potions": 2, "won": true, "hp_left": 55, "outcome": "WON"}
+{"floor": 16, "index": 117, "game_seed": "16888042994619993727", "step": 139, "boss": "Slime Boss", "hp": 63, "turns": 10, "potions": 2, "won": true, "hp_left": 5, "outcome": "WON"}
+{"floor": 16, "index": 118, "game_seed": "18217596476774093225", "step": 170, "boss": "Hexaghost", "hp": 70, "turns": 11, "potions": 2, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 16, "index": 119, "game_seed": "12934811984467307143", "step": 158, "boss": "Hexaghost", "hp": 60, "turns": 10, "potions": 1, "won": true, "hp_left": 9, "outcome": "WON"}
+{"floor": 16, "index": 120, "game_seed": "10147015419665767326", "step": 104, "boss": "Slime Boss", "hp": 61, "turns": 6, "potions": 1, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 16, "index": 121, "game_seed": "15329686137431793013", "step": 171, "boss": "Hexaghost", "hp": 66, "turns": 7, "potions": 2, "won": true, "hp_left": 40, "outcome": "WON"}
+{"floor": 16, "index": 122, "game_seed": "12358405521357460181", "step": 149, "boss": "Slime Boss", "hp": 65, "turns": 11, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 123, "game_seed": "14788265266906767188", "step": 150, "boss": "The Guardian", "hp": 63, "turns": 12, "potions": 1, "won": true, "hp_left": 43, "outcome": "WON"}
+{"floor": 16, "index": 124, "game_seed": "12520023912392859520", "step": 153, "boss": "Slime Boss", "hp": 63, "turns": 8, "potions": 1, "won": true, "hp_left": 43, "outcome": "WON"}
+{"floor": 16, "index": 125, "game_seed": "16004430252991583330", "step": 159, "boss": "Hexaghost", "hp": 83, "turns": 9, "potions": 1, "won": true, "hp_left": 28, "outcome": "WON"}
+{"floor": 16, "index": 126, "game_seed": "14938992864810421238", "step": 183, "boss": "The Guardian", "hp": 67, "turns": 13, "potions": 1, "won": true, "hp_left": 23, "outcome": "WON"}
+{"floor": 16, "index": 127, "game_seed": "15494441793343672363", "step": 110, "boss": "The Guardian", "hp": 71, "turns": 11, "potions": 1, "won": true, "hp_left": 17, "outcome": "WON"}
+{"floor": 16, "index": 128, "game_seed": "15339794607339142237", "step": 132, "boss": "Slime Boss", "hp": 71, "turns": 8, "potions": 3, "won": true, "hp_left": 58, "outcome": "WON"}
+{"floor": 16, "index": 129, "game_seed": "9558549889007641417", "step": 131, "boss": "Hexaghost", "hp": 61, "turns": 9, "potions": 2, "won": true, "hp_left": 45, "outcome": "WON"}
+{"floor": 16, "index": 130, "game_seed": "15893596574842900348", "step": 149, "boss": "The Guardian", "hp": 58, "turns": 11, "potions": 3, "won": true, "hp_left": 40, "outcome": "WON"}
+{"floor": 16, "index": 131, "game_seed": "15600914870861944834", "step": 184, "boss": "The Guardian", "hp": 59, "turns": 14, "potions": 2, "won": true, "hp_left": 59, "outcome": "WON"}
+{"floor": 16, "index": 132, "game_seed": "15155447562822185990", "step": 166, "boss": "Hexaghost", "hp": 49, "turns": 6, "potions": 2, "won": true, "hp_left": 31, "outcome": "WON"}
+{"floor": 16, "index": 133, "game_seed": "13658036419492816944", "step": 178, "boss": "Hexaghost", "hp": 79, "turns": 9, "potions": 1, "won": true, "hp_left": 25, "outcome": "WON"}
+{"floor": 16, "index": 134, "game_seed": "13397426170218957376", "step": 120, "boss": "The Guardian", "hp": 78, "turns": 9, "potions": 1, "won": true, "hp_left": 33, "outcome": "WON"}
+{"floor": 16, "index": 135, "game_seed": "13888194551228521905", "step": 136, "boss": "Hexaghost", "hp": 52, "turns": 11, "potions": 0, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 16, "index": 136, "game_seed": "16676771873835752529", "step": 140, "boss": "The Guardian", "hp": 68, "turns": 10, "potions": 2, "won": true, "hp_left": 15, "outcome": "WON"}
+{"floor": 16, "index": 137, "game_seed": "15962730541951147689", "step": 143, "boss": "Hexaghost", "hp": 78, "turns": 7, "potions": 2, "won": true, "hp_left": 42, "outcome": "WON"}
+{"floor": 16, "index": 138, "game_seed": "16728124196246415711", "step": 158, "boss": "Hexaghost", "hp": 63, "turns": 9, "potions": 1, "won": true, "hp_left": 18, "outcome": "WON"}
+{"floor": 16, "index": 139, "game_seed": "16490142123516711290", "step": 173, "boss": "Slime Boss", "hp": 31, "turns": 10, "potions": 0, "won": true, "hp_left": 18, "outcome": "WON"}
+{"floor": 16, "index": 140, "game_seed": "11906054693810205826", "step": 159, "boss": "The Guardian", "hp": 65, "turns": 15, "potions": 0, "won": true, "hp_left": 38, "outcome": "WON"}
+{"floor": 16, "index": 141, "game_seed": "12805472098847844027", "step": 140, "boss": "Slime Boss", "hp": 65, "turns": 8, "potions": 1, "won": true, "hp_left": 65, "outcome": "WON"}
+{"floor": 16, "index": 142, "game_seed": "13796344483636524915", "step": 129, "boss": "The Guardian", "hp": 63, "turns": 13, "potions": 2, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 16, "index": 143, "game_seed": "10027488392173239611", "step": 116, "boss": "The Guardian", "hp": 71, "turns": 8, "potions": 2, "won": true, "hp_left": 61, "outcome": "WON"}
+{"floor": 16, "index": 144, "game_seed": "9799740546625226457", "step": 140, "boss": "Slime Boss", "hp": 78, "turns": 7, "potions": 1, "won": true, "hp_left": 73, "outcome": "WON"}
+{"floor": 16, "index": 145, "game_seed": "12936111292536601392", "step": 159, "boss": "The Guardian", "hp": 71, "turns": 13, "potions": 2, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 16, "index": 146, "game_seed": "14215149449424450834", "step": 173, "boss": "Hexaghost", "hp": 78, "turns": 8, "potions": 0, "won": true, "hp_left": 28, "outcome": "WON"}
+{"floor": 16, "index": 147, "game_seed": "13914196160535314510", "step": 192, "boss": "Hexaghost", "hp": 74, "turns": 7, "potions": 2, "won": true, "hp_left": 60, "outcome": "WON"}
+{"floor": 16, "index": 148, "game_seed": "10321402231455712847", "step": 136, "boss": "Hexaghost", "hp": 54, "turns": 7, "potions": 1, "won": true, "hp_left": 18, "outcome": "WON"}
+{"floor": 16, "index": 149, "game_seed": "14213485179097866435", "step": 149, "boss": "Slime Boss", "hp": 85, "turns": 8, "potions": 1, "won": true, "hp_left": 54, "outcome": "WON"}
+{"floor": 16, "index": 150, "game_seed": "11481687722011614335", "step": 136, "boss": "Slime Boss", "hp": 71, "turns": 11, "potions": 1, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 16, "index": 151, "game_seed": "16795325382449935785", "step": 116, "boss": "The Guardian", "hp": 71, "turns": 17, "potions": 1, "won": true, "hp_left": 7, "outcome": "WON"}
+{"floor": 16, "index": 152, "game_seed": "15621377893802739903", "step": 174, "boss": "Slime Boss", "hp": 58, "turns": 7, "potions": 2, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 16, "index": 153, "game_seed": "13427544648830030701", "step": 114, "boss": "Hexaghost", "hp": 70, "turns": 11, "potions": 2, "won": true, "hp_left": 13, "outcome": "WON"}
+{"floor": 16, "index": 154, "game_seed": "11311519674433016324", "step": 126, "boss": "Hexaghost", "hp": 68, "turns": 8, "potions": 1, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 16, "index": 155, "game_seed": "11572585565455435277", "step": 121, "boss": "Slime Boss", "hp": 56, "turns": 6, "potions": 1, "won": true, "hp_left": 38, "outcome": "WON"}
+{"floor": 16, "index": 156, "game_seed": "13111437754588572504", "step": 167, "boss": "Hexaghost", "hp": 61, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 157, "game_seed": "12831959462035765159", "step": 111, "boss": "Slime Boss", "hp": 43, "turns": 5, "potions": 2, "won": true, "hp_left": 25, "outcome": "WON"}
+{"floor": 16, "index": 158, "game_seed": "10659603696909552830", "step": 128, "boss": "Hexaghost", "hp": 57, "turns": 7, "potions": 2, "won": true, "hp_left": 37, "outcome": "WON"}
+{"floor": 16, "index": 159, "game_seed": "17977204191723672646", "step": 148, "boss": "The Guardian", "hp": 54, "turns": 13, "potions": 1, "won": true, "hp_left": 57, "outcome": "WON"}
+{"floor": 16, "index": 160, "game_seed": "10979672801118932396", "step": 158, "boss": "The Guardian", "hp": 63, "turns": 9, "potions": 1, "won": true, "hp_left": 53, "outcome": "WON"}
+{"floor": 16, "index": 161, "game_seed": "16226738961067747803", "step": 146, "boss": "Slime Boss", "hp": 63, "turns": 6, "potions": 1, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 16, "index": 162, "game_seed": "13772497167256735096", "step": 138, "boss": "Hexaghost", "hp": 77, "turns": 9, "potions": 2, "won": true, "hp_left": 20, "outcome": "WON"}
+{"floor": 16, "index": 163, "game_seed": "14716058659347814170", "step": 142, "boss": "Slime Boss", "hp": 78, "turns": 9, "potions": 1, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 16, "index": 164, "game_seed": "17632302561246263664", "step": 156, "boss": "Slime Boss", "hp": 66, "turns": 9, "potions": 2, "won": true, "hp_left": 50, "outcome": "WON"}
+{"floor": 16, "index": 165, "game_seed": "17959744664160318214", "step": 135, "boss": "Hexaghost", "hp": 71, "turns": 9, "potions": 1, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 16, "index": 166, "game_seed": "16707859499460311880", "step": 116, "boss": "The Guardian", "hp": 54, "turns": 16, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 167, "game_seed": "14322473402617798230", "step": 158, "boss": "Slime Boss", "hp": 41, "turns": 8, "potions": 2, "won": true, "hp_left": 3, "outcome": "WON"}
+{"floor": 16, "index": 168, "game_seed": "12716708497716180635", "step": 152, "boss": "Hexaghost", "hp": 61, "turns": 8, "potions": 1, "won": true, "hp_left": 23, "outcome": "WON"}
+{"floor": 16, "index": 169, "game_seed": "11135317755610275367", "step": 144, "boss": "Slime Boss", "hp": 58, "turns": 9, "potions": 1, "won": true, "hp_left": 23, "outcome": "WON"}
+{"floor": 16, "index": 170, "game_seed": "9833476485697494864", "step": 161, "boss": "Slime Boss", "hp": 64, "turns": 4, "potions": 2, "won": true, "hp_left": 64, "outcome": "WON"}
+{"floor": 16, "index": 171, "game_seed": "17268186623761647252", "step": 157, "boss": "The Guardian", "hp": 57, "turns": 13, "potions": 0, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 16, "index": 172, "game_seed": "18041718722864591907", "step": 175, "boss": "Hexaghost", "hp": 58, "turns": 8, "potions": 1, "won": true, "hp_left": 18, "outcome": "WON"}
+{"floor": 16, "index": 173, "game_seed": "13916921873474561805", "step": 145, "boss": "The Guardian", "hp": 76, "turns": 8, "potions": 1, "won": true, "hp_left": 65, "outcome": "WON"}
+{"floor": 16, "index": 174, "game_seed": "11758714245801258380", "step": 178, "boss": "Hexaghost", "hp": 76, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 175, "game_seed": "13426550804249633724", "step": 110, "boss": "Slime Boss", "hp": 65, "turns": 5, "potions": 1, "won": true, "hp_left": 35, "outcome": "WON"}
+{"floor": 16, "index": 176, "game_seed": "14483584209679316231", "step": 150, "boss": "The Guardian", "hp": 62, "turns": 8, "potions": 2, "won": true, "hp_left": 22, "outcome": "WON"}
+{"floor": 16, "index": 177, "game_seed": "17128765922821856488", "step": 154, "boss": "The Guardian", "hp": 43, "turns": 12, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 178, "game_seed": "13055518248508978112", "step": 143, "boss": "The Guardian", "hp": 69, "turns": 10, "potions": 2, "won": true, "hp_left": 33, "outcome": "WON"}
+{"floor": 16, "index": 179, "game_seed": "10276820508478911525", "step": 162, "boss": "The Guardian", "hp": 74, "turns": 12, "potions": 1, "won": true, "hp_left": 36, "outcome": "WON"}
+{"floor": 16, "index": 180, "game_seed": "16657428276238663745", "step": 138, "boss": "Slime Boss", "hp": 71, "turns": 8, "potions": 2, "won": true, "hp_left": 62, "outcome": "WON"}
+{"floor": 16, "index": 181, "game_seed": "15011304317822379176", "step": 164, "boss": "Slime Boss", "hp": 89, "turns": 10, "potions": 1, "won": true, "hp_left": 45, "outcome": "WON"}
+{"floor": 16, "index": 182, "game_seed": "11196920425196457625", "step": 106, "boss": "Hexaghost", "hp": 47, "turns": 6, "potions": 0, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 16, "index": 183, "game_seed": "12062703691665096321", "step": 146, "boss": "Slime Boss", "hp": 58, "turns": 9, "potions": 0, "won": true, "hp_left": 32, "outcome": "WON"}
+{"floor": 16, "index": 184, "game_seed": "15569764709618076648", "step": 149, "boss": "Slime Boss", "hp": 71, "turns": 7, "potions": 2, "won": true, "hp_left": 42, "outcome": "WON"}
+{"floor": 16, "index": 185, "game_seed": "10980106015814044059", "step": 125, "boss": "Slime Boss", "hp": 83, "turns": 8, "potions": 1, "won": true, "hp_left": 57, "outcome": "WON"}
+{"floor": 16, "index": 186, "game_seed": "17751889477288499160", "step": 152, "boss": "The Guardian", "hp": 83, "turns": 10, "potions": 2, "won": true, "hp_left": 77, "outcome": "WON"}
+{"floor": 16, "index": 187, "game_seed": "11834153849144122889", "step": 178, "boss": "The Guardian", "hp": 61, "turns": 12, "potions": 1, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 16, "index": 188, "game_seed": "17606988659260031324", "step": 138, "boss": "The Guardian", "hp": 74, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 189, "game_seed": "12052958864335979077", "step": 155, "boss": "Hexaghost", "hp": 71, "turns": 5, "potions": 2, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 16, "index": 190, "game_seed": "18424750340511747106", "step": 140, "boss": "The Guardian", "hp": 57, "turns": 14, "potions": 0, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 16, "index": 191, "game_seed": "11240429718907404771", "step": 135, "boss": "The Guardian", "hp": 67, "turns": 10, "potions": 1, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 16, "index": 192, "game_seed": "15896965714889150943", "step": 155, "boss": "Hexaghost", "hp": 29, "turns": 6, "potions": 2, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 16, "index": 193, "game_seed": "17381944013380997683", "step": 151, "boss": "Hexaghost", "hp": 71, "turns": 10, "potions": 2, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 16, "index": 194, "game_seed": "11247578991999422862", "step": 154, "boss": "Slime Boss", "hp": 71, "turns": 9, "potions": 2, "won": true, "hp_left": 60, "outcome": "WON"}
+{"floor": 16, "index": 195, "game_seed": "18164010561017054238", "step": 127, "boss": "Hexaghost", "hp": 78, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 196, "game_seed": "10826253526188854517", "step": 137, "boss": "Hexaghost", "hp": 64, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 197, "game_seed": "18402727323500576274", "step": 144, "boss": "Slime Boss", "hp": 60, "turns": 10, "potions": 0, "won": true, "hp_left": 42, "outcome": "WON"}
+{"floor": 16, "index": 198, "game_seed": "14821045480337411624", "step": 123, "boss": "The Guardian", "hp": 61, "turns": 9, "potions": 1, "won": true, "hp_left": 37, "outcome": "WON"}
+{"floor": 16, "index": 199, "game_seed": "9913680735333692794", "step": 112, "boss": "Hexaghost", "hp": 64, "turns": 9, "potions": 2, "won": true, "hp_left": 45, "outcome": "WON"}
+{"floor": 16, "index": 200, "game_seed": "11713111643478614146", "step": 171, "boss": "Hexaghost", "hp": 69, "turns": 10, "potions": 1, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 16, "index": 201, "game_seed": "16134568107800842891", "step": 135, "boss": "Hexaghost", "hp": 41, "turns": 6, "potions": 1, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 16, "index": 202, "game_seed": "16278591833828158877", "step": 155, "boss": "The Guardian", "hp": 80, "turns": 12, "potions": 1, "won": true, "hp_left": 72, "outcome": "WON"}
+{"floor": 16, "index": 203, "game_seed": "12849754487241216498", "step": 146, "boss": "Hexaghost", "hp": 41, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 204, "game_seed": "10273771192512869638", "step": 123, "boss": "Slime Boss", "hp": 71, "turns": 12, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 205, "game_seed": "16821369164330543621", "step": 151, "boss": "The Guardian", "hp": 66, "turns": 12, "potions": 2, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 16, "index": 206, "game_seed": "15226929785108498382", "step": 110, "boss": "Hexaghost", "hp": 54, "turns": 7, "potions": 1, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 16, "index": 207, "game_seed": "13898103013690705512", "step": 139, "boss": "The Guardian", "hp": 71, "turns": 12, "potions": 1, "won": true, "hp_left": 37, "outcome": "WON"}
+{"floor": 16, "index": 208, "game_seed": "18036795016043224418", "step": 167, "boss": "The Guardian", "hp": 64, "turns": 12, "potions": 2, "won": true, "hp_left": 57, "outcome": "WON"}
+{"floor": 16, "index": 209, "game_seed": "9982359880428724013", "step": 177, "boss": "The Guardian", "hp": 71, "turns": 18, "potions": 2, "won": true, "hp_left": 17, "outcome": "WON"}
+{"floor": 16, "index": 210, "game_seed": "14600970089657057311", "step": 151, "boss": "Hexaghost", "hp": 62, "turns": 8, "potions": 1, "won": true, "hp_left": 23, "outcome": "WON"}
+{"floor": 16, "index": 211, "game_seed": "15450007200263869289", "step": 153, "boss": "Hexaghost", "hp": 61, "turns": 9, "potions": 1, "won": true, "hp_left": 43, "outcome": "WON"}
+{"floor": 16, "index": 212, "game_seed": "13909368643239257657", "step": 150, "boss": "Slime Boss", "hp": 48, "turns": 7, "potions": 0, "won": true, "hp_left": 43, "outcome": "WON"}
+{"floor": 16, "index": 213, "game_seed": "13395970009939965161", "step": 126, "boss": "Slime Boss", "hp": 77, "turns": 8, "potions": 2, "won": true, "hp_left": 49, "outcome": "WON"}
+{"floor": 16, "index": 214, "game_seed": "15144826177522926044", "step": 141, "boss": "Hexaghost", "hp": 63, "turns": 8, "potions": 0, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 16, "index": 215, "game_seed": "10746683098741039231", "step": 176, "boss": "Slime Boss", "hp": 41, "turns": 7, "potions": 0, "won": true, "hp_left": 24, "outcome": "WON"}
+{"floor": 16, "index": 216, "game_seed": "17448652775673608318", "step": 135, "boss": "Hexaghost", "hp": 65, "turns": 9, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 217, "game_seed": "12561762233359417040", "step": 225, "boss": "Hexaghost", "hp": 71, "turns": 9, "potions": 1, "won": true, "hp_left": 54, "outcome": "WON"}
+{"floor": 16, "index": 218, "game_seed": "18321685947905859227", "step": 110, "boss": "The Guardian", "hp": 67, "turns": 9, "potions": 1, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 16, "index": 219, "game_seed": "10142401314892285056", "step": 138, "boss": "The Guardian", "hp": 67, "turns": 11, "potions": 0, "won": true, "hp_left": 16, "outcome": "WON"}
+{"floor": 16, "index": 220, "game_seed": "14854531655565393104", "step": 141, "boss": "The Guardian", "hp": 69, "turns": 11, "potions": 1, "won": true, "hp_left": 28, "outcome": "WON"}
+{"floor": 16, "index": 221, "game_seed": "15899274913269217271", "step": 156, "boss": "Slime Boss", "hp": 71, "turns": 8, "potions": 2, "won": true, "hp_left": 69, "outcome": "WON"}
+{"floor": 16, "index": 222, "game_seed": "16955240915098536788", "step": 100, "boss": "Slime Boss", "hp": 62, "turns": 5, "potions": 2, "won": true, "hp_left": 62, "outcome": "WON"}
+{"floor": 16, "index": 223, "game_seed": "16599245390935780124", "step": 156, "boss": "The Guardian", "hp": 75, "turns": 12, "potions": 1, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 16, "index": 224, "game_seed": "17816081172723186241", "step": 136, "boss": "The Guardian", "hp": 69, "turns": 12, "potions": 0, "won": true, "hp_left": 3, "outcome": "WON"}
+{"floor": 16, "index": 225, "game_seed": "16195946738768989721", "step": 129, "boss": "Hexaghost", "hp": 65, "turns": 7, "potions": 1, "won": true, "hp_left": 34, "outcome": "WON"}
+{"floor": 16, "index": 226, "game_seed": "16281268127333904863", "step": 110, "boss": "The Guardian", "hp": 71, "turns": 9, "potions": 1, "won": true, "hp_left": 40, "outcome": "WON"}
+{"floor": 16, "index": 227, "game_seed": "10930854896556748258", "step": 151, "boss": "The Guardian", "hp": 70, "turns": 11, "potions": 2, "won": true, "hp_left": 59, "outcome": "WON"}
+{"floor": 16, "index": 228, "game_seed": "15073481943235497582", "step": 156, "boss": "Hexaghost", "hp": 32, "turns": 9, "potions": 2, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 16, "index": 229, "game_seed": "18284628385694016708", "step": 120, "boss": "The Guardian", "hp": 71, "turns": 12, "potions": 0, "won": true, "hp_left": 61, "outcome": "WON"}
+{"floor": 16, "index": 230, "game_seed": "11383816068627750630", "step": 125, "boss": "The Guardian", "hp": 81, "turns": 13, "potions": 1, "won": true, "hp_left": 71, "outcome": "WON"}
+{"floor": 16, "index": 231, "game_seed": "16777590178647794487", "step": 171, "boss": "The Guardian", "hp": 80, "turns": 12, "potions": 0, "won": true, "hp_left": 7, "outcome": "WON"}
+{"floor": 16, "index": 232, "game_seed": "14391283028690418475", "step": 158, "boss": "The Guardian", "hp": 51, "turns": 12, "potions": 2, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 16, "index": 233, "game_seed": "10897426213435943062", "step": 103, "boss": "The Guardian", "hp": 66, "turns": 14, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 234, "game_seed": "13100906188141423487", "step": 130, "boss": "Slime Boss", "hp": 65, "turns": 10, "potions": 2, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 16, "index": 235, "game_seed": "17794675901682769177", "step": 167, "boss": "Slime Boss", "hp": 71, "turns": 8, "potions": 1, "won": true, "hp_left": 57, "outcome": "WON"}
+{"floor": 16, "index": 236, "game_seed": "10161497675034580918", "step": 119, "boss": "The Guardian", "hp": 71, "turns": 13, "potions": 0, "won": true, "hp_left": 56, "outcome": "WON"}
+{"floor": 16, "index": 237, "game_seed": "18119973209045914555", "step": 150, "boss": "The Guardian", "hp": 49, "turns": 13, "potions": 1, "won": true, "hp_left": 16, "outcome": "WON"}
+{"floor": 16, "index": 238, "game_seed": "18433380617817844998", "step": 120, "boss": "Slime Boss", "hp": 62, "turns": 8, "potions": 2, "won": true, "hp_left": 43, "outcome": "WON"}
+{"floor": 16, "index": 239, "game_seed": "13221393981140983696", "step": 169, "boss": "The Guardian", "hp": 59, "turns": 14, "potions": 0, "won": true, "hp_left": 16, "outcome": "WON"}
+{"floor": 16, "index": 240, "game_seed": "9660956237391572849", "step": 168, "boss": "Slime Boss", "hp": 71, "turns": 8, "potions": 2, "won": true, "hp_left": 52, "outcome": "WON"}
+{"floor": 16, "index": 241, "game_seed": "11508924538697106419", "step": 150, "boss": "Slime Boss", "hp": 59, "turns": 12, "potions": 1, "won": true, "hp_left": 1, "outcome": "WON"}
+{"floor": 16, "index": 242, "game_seed": "9910018929038147827", "step": 152, "boss": "The Guardian", "hp": 55, "turns": 11, "potions": 0, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 16, "index": 243, "game_seed": "10775970227027182814", "step": 175, "boss": "Hexaghost", "hp": 62, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 244, "game_seed": "9848815093776015082", "step": 130, "boss": "Slime Boss", "hp": 67, "turns": 10, "potions": 0, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 16, "index": 245, "game_seed": "14338651414215323894", "step": 115, "boss": "Hexaghost", "hp": 60, "turns": 7, "potions": 2, "won": true, "hp_left": 20, "outcome": "WON"}
+{"floor": 16, "index": 246, "game_seed": "12541621258523506380", "step": 215, "boss": "The Guardian", "hp": 62, "turns": 12, "potions": 1, "won": true, "hp_left": 38, "outcome": "WON"}
+{"floor": 16, "index": 247, "game_seed": "10384911961017788433", "step": 160, "boss": "The Guardian", "hp": 50, "turns": 11, "potions": 0, "won": true, "hp_left": 32, "outcome": "WON"}
+{"floor": 16, "index": 248, "game_seed": "12967322773788137512", "step": 123, "boss": "Hexaghost", "hp": 75, "turns": 3, "potions": 1, "won": true, "hp_left": 34, "outcome": "WON"}
+{"floor": 16, "index": 249, "game_seed": "10762897537632294605", "step": 161, "boss": "Slime Boss", "hp": 71, "turns": 11, "potions": 1, "won": true, "hp_left": 54, "outcome": "WON"}
+{"floor": 16, "index": 250, "game_seed": "16731877603036806823", "step": 169, "boss": "Hexaghost", "hp": 59, "turns": 10, "potions": 2, "won": true, "hp_left": 7, "outcome": "WON"}
+{"floor": 16, "index": 251, "game_seed": "13116834768207671162", "step": 149, "boss": "Slime Boss", "hp": 57, "turns": 7, "potions": 1, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 16, "index": 252, "game_seed": "10056131545463044323", "step": 144, "boss": "The Guardian", "hp": 62, "turns": 12, "potions": 0, "won": true, "hp_left": 50, "outcome": "WON"}
+{"floor": 16, "index": 253, "game_seed": "16170134173028639575", "step": 121, "boss": "Hexaghost", "hp": 67, "turns": 8, "potions": 2, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 16, "index": 254, "game_seed": "14040945009020941596", "step": 126, "boss": "Slime Boss", "hp": 55, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 255, "game_seed": "12176988902024516416", "step": 136, "boss": "Slime Boss", "hp": 71, "turns": 8, "potions": 3, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 16, "index": 256, "game_seed": "17544073637291126403", "step": 150, "boss": "The Guardian", "hp": 68, "turns": 12, "potions": 2, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 16, "index": 257, "game_seed": "10070584156161870197", "step": 134, "boss": "Hexaghost", "hp": 89, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 258, "game_seed": "9554945461601563977", "step": 173, "boss": "Slime Boss", "hp": 26, "turns": 9, "potions": 1, "won": true, "hp_left": 5, "outcome": "WON"}
+{"floor": 16, "index": 259, "game_seed": "9789913041476188726", "step": 163, "boss": "The Guardian", "hp": 43, "turns": 16, "potions": 1, "won": true, "hp_left": 11, "outcome": "WON"}
+{"floor": 16, "index": 260, "game_seed": "9351206602641711939", "step": 121, "boss": "Slime Boss", "hp": 50, "turns": 6, "potions": 2, "won": true, "hp_left": 52, "outcome": "WON"}
+{"floor": 16, "index": 261, "game_seed": "16450927617004683772", "step": 98, "boss": "Hexaghost", "hp": 71, "turns": 6, "potions": 2, "won": true, "hp_left": 29, "outcome": "WON"}
+{"floor": 16, "index": 262, "game_seed": "14891988474006538682", "step": 123, "boss": "Slime Boss", "hp": 30, "turns": 8, "potions": 2, "won": true, "hp_left": 26, "outcome": "WON"}
+{"floor": 16, "index": 263, "game_seed": "16819287712640245953", "step": 160, "boss": "Slime Boss", "hp": 62, "turns": 5, "potions": 1, "won": true, "hp_left": 62, "outcome": "WON"}
+{"floor": 16, "index": 264, "game_seed": "10569994107646463405", "step": 159, "boss": "The Guardian", "hp": 51, "turns": 14, "potions": 0, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 16, "index": 265, "game_seed": "10002727766976819305", "step": 137, "boss": "The Guardian", "hp": 59, "turns": 10, "potions": 1, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 16, "index": 266, "game_seed": "16277372624942299534", "step": 143, "boss": "The Guardian", "hp": 78, "turns": 18, "potions": 2, "won": true, "hp_left": 38, "outcome": "WON"}
+{"floor": 16, "index": 267, "game_seed": "15942112942270256973", "step": 139, "boss": "Slime Boss", "hp": 77, "turns": 5, "potions": 1, "won": true, "hp_left": 77, "outcome": "WON"}
+{"floor": 16, "index": 268, "game_seed": "10601442493902546693", "step": 151, "boss": "Slime Boss", "hp": 77, "turns": 8, "potions": 2, "won": true, "hp_left": 36, "outcome": "WON"}
+{"floor": 16, "index": 269, "game_seed": "16946417223917020508", "step": 155, "boss": "Hexaghost", "hp": 61, "turns": 8, "potions": 1, "won": true, "hp_left": 44, "outcome": "WON"}
+{"floor": 16, "index": 270, "game_seed": "15747694385468765779", "step": 183, "boss": "Slime Boss", "hp": 70, "turns": 8, "potions": 1, "won": true, "hp_left": 63, "outcome": "WON"}
+{"floor": 16, "index": 271, "game_seed": "11759637067824244630", "step": 149, "boss": "The Guardian", "hp": 62, "turns": 9, "potions": 1, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 16, "index": 272, "game_seed": "13624397220078851904", "step": 137, "boss": "The Guardian", "hp": 78, "turns": 12, "potions": 1, "won": true, "hp_left": 53, "outcome": "WON"}
+{"floor": 16, "index": 273, "game_seed": "9836177077812550878", "step": 139, "boss": "The Guardian", "hp": 49, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 274, "game_seed": "16368909005807507105", "step": 156, "boss": "Slime Boss", "hp": 44, "turns": 5, "potions": 2, "won": true, "hp_left": 46, "outcome": "WON"}
+{"floor": 16, "index": 275, "game_seed": "16394034816114292463", "step": 133, "boss": "The Guardian", "hp": 67, "turns": 13, "potions": 0, "won": true, "hp_left": 54, "outcome": "WON"}
+{"floor": 16, "index": 276, "game_seed": "14869618200147923035", "step": 156, "boss": "The Guardian", "hp": 36, "turns": 12, "potions": 1, "won": true, "hp_left": 45, "outcome": "WON"}
+{"floor": 16, "index": 277, "game_seed": "12784059119821160252", "step": 171, "boss": "The Guardian", "hp": 58, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 278, "game_seed": "12449935806521264208", "step": 146, "boss": "The Guardian", "hp": 60, "turns": 11, "potions": 2, "won": true, "hp_left": 43, "outcome": "WON"}
+{"floor": 16, "index": 279, "game_seed": "17121631076780937332", "step": 120, "boss": "The Guardian", "hp": 71, "turns": 11, "potions": 1, "won": true, "hp_left": 28, "outcome": "WON"}
+{"floor": 16, "index": 280, "game_seed": "16155829010000705681", "step": 119, "boss": "The Guardian", "hp": 60, "turns": 9, "potions": 1, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 16, "index": 281, "game_seed": "17577068425190713061", "step": 138, "boss": "The Guardian", "hp": 65, "turns": 11, "potions": 1, "won": true, "hp_left": 53, "outcome": "WON"}
+{"floor": 16, "index": 282, "game_seed": "12929900063566873808", "step": 122, "boss": "The Guardian", "hp": 65, "turns": 10, "potions": 0, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 16, "index": 283, "game_seed": "14341541290888350833", "step": 155, "boss": "The Guardian", "hp": 59, "turns": 10, "potions": 2, "won": true, "hp_left": 36, "outcome": "WON"}
+{"floor": 16, "index": 284, "game_seed": "15619688251589050619", "step": 153, "boss": "Slime Boss", "hp": 64, "turns": 10, "potions": 1, "won": true, "hp_left": 49, "outcome": "WON"}
+{"floor": 16, "index": 285, "game_seed": "16717142146831732747", "step": 131, "boss": "Hexaghost", "hp": 58, "turns": 9, "potions": 1, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 16, "index": 286, "game_seed": "11202004593722626153", "step": 164, "boss": "Hexaghost", "hp": 73, "turns": 7, "potions": 2, "won": true, "hp_left": 45, "outcome": "WON"}
+{"floor": 16, "index": 287, "game_seed": "16250556637228230962", "step": 208, "boss": "Hexaghost", "hp": 71, "turns": 8, "potions": 1, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 16, "index": 288, "game_seed": "15560017114875994080", "step": 185, "boss": "The Guardian", "hp": 73, "turns": 12, "potions": 1, "won": true, "hp_left": 38, "outcome": "WON"}
+{"floor": 16, "index": 289, "game_seed": "17907214978088185552", "step": 171, "boss": "The Guardian", "hp": 78, "turns": 13, "potions": 1, "won": true, "hp_left": 20, "outcome": "WON"}
+{"floor": 16, "index": 290, "game_seed": "16757045825770442628", "step": 158, "boss": "Slime Boss", "hp": 66, "turns": 8, "potions": 4, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 16, "index": 291, "game_seed": "9961543725645052936", "step": 149, "boss": "The Guardian", "hp": 57, "turns": 9, "potions": 2, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 16, "index": 292, "game_seed": "14431575919281455866", "step": 114, "boss": "Hexaghost", "hp": 90, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 293, "game_seed": "15600940057541586113", "step": 141, "boss": "The Guardian", "hp": 64, "turns": 14, "potions": 1, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 16, "index": 294, "game_seed": "11375345808362299303", "step": 165, "boss": "Slime Boss", "hp": 42, "turns": 5, "potions": 1, "won": true, "hp_left": 42, "outcome": "WON"}
+{"floor": 16, "index": 295, "game_seed": "17776740786543362374", "step": 166, "boss": "Slime Boss", "hp": 78, "turns": 6, "potions": 1, "won": true, "hp_left": 44, "outcome": "WON"}
+{"floor": 16, "index": 296, "game_seed": "16388802117100390408", "step": 138, "boss": "Slime Boss", "hp": 51, "turns": 8, "potions": 2, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 16, "index": 297, "game_seed": "18066900583984883473", "step": 178, "boss": "Hexaghost", "hp": 54, "turns": 9, "potions": 1, "won": true, "hp_left": 35, "outcome": "WON"}
+{"floor": 16, "index": 298, "game_seed": "14147108089589579494", "step": 164, "boss": "Hexaghost", "hp": 68, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 16, "index": 299, "game_seed": "14543749918431462273", "step": 151, "boss": "The Guardian", "hp": 67, "turns": 12, "potions": 1, "won": true, "hp_left": 37, "outcome": "WON"}
+{"floor": 33, "index": 0, "game_seed": "14837259138895295173", "step": 360, "boss": "Collector", "hp": 73, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 1, "game_seed": "15577397524947242338", "step": 493, "boss": "Collector", "hp": 76, "turns": 12, "potions": 4, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 33, "index": 2, "game_seed": "10074142473880749864", "step": 319, "boss": "Automaton", "hp": 71, "turns": 8, "potions": 0, "won": true, "hp_left": 33, "outcome": "WON"}
+{"floor": 33, "index": 3, "game_seed": "16552594671266208542", "step": 394, "boss": "Collector", "hp": 71, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 4, "game_seed": "17965602618883269251", "step": 395, "boss": "Automaton", "hp": 58, "turns": 9, "potions": 1, "won": true, "hp_left": 2, "outcome": "WON"}
+{"floor": 33, "index": 5, "game_seed": "17071857052308487751", "step": 358, "boss": "Champ", "hp": 54, "turns": 9, "potions": 1, "won": true, "hp_left": 32, "outcome": "WON"}
+{"floor": 33, "index": 6, "game_seed": "9322263105443059358", "step": 262, "boss": "Automaton", "hp": 71, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 7, "game_seed": "16652731469461731203", "step": 396, "boss": "Collector", "hp": 85, "turns": 10, "potions": 2, "won": true, "hp_left": 25, "outcome": "WON"}
+{"floor": 33, "index": 8, "game_seed": "12601938112610744637", "step": 314, "boss": "Collector", "hp": 65, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 9, "game_seed": "10133333089639846599", "step": 396, "boss": "Champ", "hp": 85, "turns": 9, "potions": 1, "won": true, "hp_left": 75, "outcome": "WON"}
+{"floor": 33, "index": 10, "game_seed": "10159193300203548462", "step": 427, "boss": "Champ", "hp": 71, "turns": 12, "potions": 2, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 33, "index": 11, "game_seed": "11933046983416708985", "step": 482, "boss": "Automaton", "hp": 47, "turns": 16, "potions": 2, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 33, "index": 12, "game_seed": "16850530021108945337", "step": 414, "boss": "Automaton", "hp": 71, "turns": 8, "potions": 2, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 33, "index": 13, "game_seed": "14258471760297010180", "step": 368, "boss": "Collector", "hp": 67, "turns": 8, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 14, "game_seed": "14957076793551298063", "step": 386, "boss": "Champ", "hp": 76, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 15, "game_seed": "11536151828490542979", "step": 366, "boss": "Automaton", "hp": 44, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 16, "game_seed": "12322742826543308232", "step": 375, "boss": "Collector", "hp": 71, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 17, "game_seed": "12570776940395513186", "step": 334, "boss": "Automaton", "hp": 82, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 18, "game_seed": "15991025276858451191", "step": 298, "boss": "Champ", "hp": 78, "turns": 11, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 19, "game_seed": "17823112180587911531", "step": 360, "boss": "Champ", "hp": 71, "turns": 15, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 20, "game_seed": "15054107591825722073", "step": 388, "boss": "Collector", "hp": 27, "turns": 13, "potions": 2, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 33, "index": 21, "game_seed": "13607433451266287472", "step": 396, "boss": "Champ", "hp": 71, "turns": 12, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 22, "game_seed": "16925238744226683309", "step": 372, "boss": "Automaton", "hp": 52, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 23, "game_seed": "16986905806098240381", "step": 388, "boss": "Collector", "hp": 64, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 24, "game_seed": "16211214002228442812", "step": 274, "boss": "Collector", "hp": 71, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 25, "game_seed": "14446104159739193624", "step": 463, "boss": "Collector", "hp": 38, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 26, "game_seed": "13860143216823923743", "step": 279, "boss": "Champ", "hp": 68, "turns": 11, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 27, "game_seed": "12176988902024516416", "step": 375, "boss": "Collector", "hp": 71, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 28, "game_seed": "14014847939751020806", "step": 319, "boss": "Collector", "hp": 71, "turns": 11, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 29, "game_seed": "11593430323127315086", "step": 371, "boss": "Champ", "hp": 53, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 30, "game_seed": "15691470279948693942", "step": 309, "boss": "Champ", "hp": 76, "turns": 13, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 31, "game_seed": "14837114677562939890", "step": 318, "boss": "Automaton", "hp": 71, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 32, "game_seed": "14120559523932404397", "step": 434, "boss": "Collector", "hp": 79, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 33, "game_seed": "11883797189085584484", "step": 370, "boss": "Automaton", "hp": 44, "turns": 9, "potions": 2, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 33, "index": 34, "game_seed": "15054293499184359268", "step": 301, "boss": "Champ", "hp": 24, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 35, "game_seed": "9474999657841723338", "step": 390, "boss": "Collector", "hp": 71, "turns": 13, "potions": 2, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 33, "index": 36, "game_seed": "10266480866324841157", "step": 331, "boss": "Champ", "hp": 39, "turns": 12, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 37, "game_seed": "15539182897920624032", "step": 411, "boss": "Champ", "hp": 78, "turns": 19, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 38, "game_seed": "17515637104588007719", "step": 328, "boss": "Automaton", "hp": 60, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 39, "game_seed": "9524246000271388645", "step": 353, "boss": "Automaton", "hp": 64, "turns": 10, "potions": 2, "won": true, "hp_left": 5, "outcome": "WON"}
+{"floor": 33, "index": 40, "game_seed": "17674719174656891023", "step": 396, "boss": "Collector", "hp": 71, "turns": 8, "potions": 4, "won": true, "hp_left": 38, "outcome": "WON"}
+{"floor": 33, "index": 41, "game_seed": "14943449522708440415", "step": 382, "boss": "Champ", "hp": 46, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 42, "game_seed": "10722431625305778251", "step": 434, "boss": "Champ", "hp": 58, "turns": 13, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 43, "game_seed": "17425332468698583970", "step": 380, "boss": "Automaton", "hp": 50, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 44, "game_seed": "12530837477984271048", "step": 284, "boss": "Automaton", "hp": 68, "turns": 9, "potions": 0, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 33, "index": 45, "game_seed": "16277450029147254585", "step": 434, "boss": "Collector", "hp": 45, "turns": 13, "potions": 1, "won": true, "hp_left": 26, "outcome": "WON"}
+{"floor": 33, "index": 46, "game_seed": "10456030235103743829", "step": 359, "boss": "Champ", "hp": 57, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 47, "game_seed": "10179873840453384342", "step": 406, "boss": "Automaton", "hp": 83, "turns": 11, "potions": 1, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 33, "index": 48, "game_seed": "16626462141550725679", "step": 439, "boss": "Automaton", "hp": 45, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 49, "game_seed": "17705911270871114829", "step": 365, "boss": "Automaton", "hp": 57, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 50, "game_seed": "11327282495966914400", "step": 358, "boss": "Automaton", "hp": 58, "turns": 9, "potions": 4, "won": true, "hp_left": 20, "outcome": "WON"}
+{"floor": 33, "index": 51, "game_seed": "14914950373037557652", "step": 278, "boss": "Champ", "hp": 53, "turns": 13, "potions": 2, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 33, "index": 52, "game_seed": "11891909756175439352", "step": 383, "boss": "Automaton", "hp": 39, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 53, "game_seed": "10384911961017788433", "step": 359, "boss": "Collector", "hp": 71, "turns": 7, "potions": 2, "won": true, "hp_left": 15, "outcome": "WON"}
+{"floor": 33, "index": 54, "game_seed": "13949588190240111172", "step": 267, "boss": "Automaton", "hp": 50, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 55, "game_seed": "17445270994843441058", "step": 473, "boss": "Collector", "hp": 63, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 56, "game_seed": "17637862230118453912", "step": 372, "boss": "Champ", "hp": 74, "turns": 19, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 57, "game_seed": "12040837275148187302", "step": 424, "boss": "Collector", "hp": 43, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 58, "game_seed": "12336361182849270542", "step": 386, "boss": "Automaton", "hp": 85, "turns": 12, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 59, "game_seed": "12373327265421569928", "step": 402, "boss": "Collector", "hp": 71, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 60, "game_seed": "17120824596763392783", "step": 388, "boss": "Automaton", "hp": 60, "turns": 12, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 61, "game_seed": "14550437943623192204", "step": 317, "boss": "Collector", "hp": 78, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 62, "game_seed": "15469920827343318158", "step": 439, "boss": "Champ", "hp": 96, "turns": 14, "potions": 2, "won": true, "hp_left": 96, "outcome": "WON"}
+{"floor": 33, "index": 63, "game_seed": "17409274590185714288", "step": 349, "boss": "Collector", "hp": 57, "turns": 10, "potions": 2, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 33, "index": 64, "game_seed": "12818327320935852899", "step": 346, "boss": "Champ", "hp": 41, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 65, "game_seed": "13442753275440659939", "step": 459, "boss": "Automaton", "hp": 65, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 66, "game_seed": "15522909410669606308", "step": 335, "boss": "Champ", "hp": 73, "turns": 9, "potions": 1, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 33, "index": 67, "game_seed": "14792836963031576180", "step": 447, "boss": "Collector", "hp": 19, "turns": 12, "potions": 2, "won": true, "hp_left": 13, "outcome": "WON"}
+{"floor": 33, "index": 68, "game_seed": "10740625868371249841", "step": 426, "boss": "Champ", "hp": 30, "turns": 11, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 69, "game_seed": "13270620213498736383", "step": 381, "boss": "Champ", "hp": 71, "turns": 13, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 70, "game_seed": "12862954915284299938", "step": 484, "boss": "Automaton", "hp": 67, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 71, "game_seed": "13504360255754741694", "step": 298, "boss": "Collector", "hp": 84, "turns": 13, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 72, "game_seed": "17585333520014204250", "step": 462, "boss": "Champ", "hp": 71, "turns": 13, "potions": 0, "won": true, "hp_left": 40, "outcome": "WON"}
+{"floor": 33, "index": 73, "game_seed": "11469151817667253868", "step": 367, "boss": "Collector", "hp": 66, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 74, "game_seed": "13149296365734416487", "step": 392, "boss": "Automaton", "hp": 71, "turns": 11, "potions": 0, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 33, "index": 75, "game_seed": "10596270775016730983", "step": 474, "boss": "Automaton", "hp": 63, "turns": 12, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 76, "game_seed": "13300265159327448677", "step": 375, "boss": "Automaton", "hp": 58, "turns": 8, "potions": 2, "won": true, "hp_left": 29, "outcome": "WON"}
+{"floor": 33, "index": 77, "game_seed": "15781453265137289180", "step": 406, "boss": "Automaton", "hp": 39, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 78, "game_seed": "13915940228316860093", "step": 315, "boss": "Collector", "hp": 32, "turns": 12, "potions": 2, "won": true, "hp_left": 25, "outcome": "WON"}
+{"floor": 33, "index": 79, "game_seed": "11036233614140018351", "step": 298, "boss": "Champ", "hp": 63, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 80, "game_seed": "13702467362479027865", "step": 437, "boss": "Champ", "hp": 59, "turns": 18, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 81, "game_seed": "16848965195704228233", "step": 308, "boss": "Automaton", "hp": 79, "turns": 8, "potions": 1, "won": true, "hp_left": 60, "outcome": "WON"}
+{"floor": 33, "index": 82, "game_seed": "13758030203912690774", "step": 357, "boss": "Automaton", "hp": 71, "turns": 12, "potions": 2, "won": true, "hp_left": 3, "outcome": "WON"}
+{"floor": 33, "index": 83, "game_seed": "18155331639217325369", "step": 399, "boss": "Collector", "hp": 83, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 84, "game_seed": "14115569300979775590", "step": 351, "boss": "Automaton", "hp": 50, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 85, "game_seed": "17829445257660371343", "step": 352, "boss": "Collector", "hp": 65, "turns": 11, "potions": 2, "won": true, "hp_left": 15, "outcome": "WON"}
+{"floor": 33, "index": 86, "game_seed": "12565477346133963227", "step": 313, "boss": "Automaton", "hp": 69, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 87, "game_seed": "15337636655598031799", "step": 310, "boss": "Champ", "hp": 59, "turns": 15, "potions": 0, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 33, "index": 88, "game_seed": "14234732646492556148", "step": 378, "boss": "Automaton", "hp": 52, "turns": 10, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 89, "game_seed": "10102227107686081067", "step": 363, "boss": "Collector", "hp": 70, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 90, "game_seed": "12829263559264457099", "step": 328, "boss": "Automaton", "hp": 56, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 91, "game_seed": "18063725262649576421", "step": 351, "boss": "Collector", "hp": 54, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 92, "game_seed": "13838706032768268438", "step": 382, "boss": "Collector", "hp": 73, "turns": 9, "potions": 1, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 33, "index": 93, "game_seed": "16955240915098536788", "step": 309, "boss": "Collector", "hp": 71, "turns": 13, "potions": 1, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 33, "index": 94, "game_seed": "14395579307726509138", "step": 380, "boss": "Champ", "hp": 97, "turns": 16, "potions": 3, "won": true, "hp_left": 57, "outcome": "WON"}
+{"floor": 33, "index": 95, "game_seed": "17561962896465496795", "step": 378, "boss": "Collector", "hp": 77, "turns": 8, "potions": 2, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 33, "index": 96, "game_seed": "10011195553190534349", "step": 375, "boss": "Automaton", "hp": 67, "turns": 7, "potions": 2, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 33, "index": 97, "game_seed": "16361532545426394855", "step": 313, "boss": "Collector", "hp": 78, "turns": 7, "potions": 2, "won": true, "hp_left": 34, "outcome": "WON"}
+{"floor": 33, "index": 98, "game_seed": "11557458536247559611", "step": 361, "boss": "Champ", "hp": 71, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 99, "game_seed": "9535052833935099250", "step": 374, "boss": "Automaton", "hp": 38, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 100, "game_seed": "14758626793813263152", "step": 330, "boss": "Champ", "hp": 46, "turns": 12, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 101, "game_seed": "15096263310452526830", "step": 344, "boss": "Collector", "hp": 44, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 102, "game_seed": "9859365003716845101", "step": 323, "boss": "Collector", "hp": 36, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 103, "game_seed": "12825532414755899819", "step": 389, "boss": "Automaton", "hp": 65, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 104, "game_seed": "13711845571098833048", "step": 341, "boss": "Automaton", "hp": 88, "turns": 10, "potions": 2, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 33, "index": 105, "game_seed": "11493307238984968594", "step": 402, "boss": "Automaton", "hp": 92, "turns": 10, "potions": 2, "won": true, "hp_left": 25, "outcome": "WON"}
+{"floor": 33, "index": 106, "game_seed": "14672653290034038757", "step": 435, "boss": "Champ", "hp": 60, "turns": 13, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 107, "game_seed": "14530837385236803721", "step": 383, "boss": "Collector", "hp": 66, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 108, "game_seed": "10553039466354126261", "step": 292, "boss": "Champ", "hp": 46, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 109, "game_seed": "9731251497377329988", "step": 387, "boss": "Automaton", "hp": 22, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 110, "game_seed": "11202091184594933552", "step": 333, "boss": "Automaton", "hp": 63, "turns": 9, "potions": 2, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 33, "index": 111, "game_seed": "11789435485502047039", "step": 437, "boss": "Champ", "hp": 88, "turns": 21, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 112, "game_seed": "15518523309182724230", "step": 377, "boss": "Champ", "hp": 76, "turns": 11, "potions": 0, "won": true, "hp_left": 18, "outcome": "WON"}
+{"floor": 33, "index": 113, "game_seed": "17552433072489354685", "step": 322, "boss": "Automaton", "hp": 71, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 114, "game_seed": "11790408559449811095", "step": 318, "boss": "Automaton", "hp": 104, "turns": 9, "potions": 1, "won": true, "hp_left": 56, "outcome": "WON"}
+{"floor": 33, "index": 115, "game_seed": "10581456884833851496", "step": 371, "boss": "Collector", "hp": 88, "turns": 6, "potions": 2, "won": true, "hp_left": 44, "outcome": "WON"}
+{"floor": 33, "index": 116, "game_seed": "18072151482262796405", "step": 355, "boss": "Champ", "hp": 78, "turns": 6, "potions": 2, "won": true, "hp_left": 74, "outcome": "WON"}
+{"floor": 33, "index": 117, "game_seed": "12258568295423004207", "step": 330, "boss": "Automaton", "hp": 45, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 118, "game_seed": "15368125511767965851", "step": 323, "boss": "Collector", "hp": 55, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 119, "game_seed": "16788166711689644544", "step": 460, "boss": "Automaton", "hp": 50, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 120, "game_seed": "18094284859358267406", "step": 481, "boss": "Collector", "hp": 71, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 121, "game_seed": "17837677266264420571", "step": 388, "boss": "Champ", "hp": 63, "turns": 13, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 122, "game_seed": "15638060549323264989", "step": 324, "boss": "Automaton", "hp": 65, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 123, "game_seed": "15197544200316376543", "step": 274, "boss": "Collector", "hp": 67, "turns": 9, "potions": 2, "won": true, "hp_left": 23, "outcome": "WON"}
+{"floor": 33, "index": 124, "game_seed": "14068761572276805621", "step": 427, "boss": "Champ", "hp": 63, "turns": 12, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 125, "game_seed": "9373646231390326920", "step": 372, "boss": "Champ", "hp": 81, "turns": 11, "potions": 2, "won": true, "hp_left": 76, "outcome": "WON"}
+{"floor": 33, "index": 126, "game_seed": "14630436775895947649", "step": 417, "boss": "Automaton", "hp": 66, "turns": 10, "potions": 2, "won": true, "hp_left": 9, "outcome": "WON"}
+{"floor": 33, "index": 127, "game_seed": "17716441972107395121", "step": 343, "boss": "Champ", "hp": 71, "turns": 10, "potions": 1, "won": true, "hp_left": 55, "outcome": "WON"}
+{"floor": 33, "index": 128, "game_seed": "15583986118885047636", "step": 349, "boss": "Collector", "hp": 71, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 129, "game_seed": "14982869502774829944", "step": 327, "boss": "Collector", "hp": 37, "turns": 7, "potions": 0, "won": true, "hp_left": 1, "outcome": "WON"}
+{"floor": 33, "index": 130, "game_seed": "17166047411317684641", "step": 333, "boss": "Collector", "hp": 62, "turns": 6, "potions": 2, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 33, "index": 131, "game_seed": "12124838994537595092", "step": 321, "boss": "Collector", "hp": 58, "turns": 7, "potions": 2, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 33, "index": 132, "game_seed": "14440536606971360370", "step": 349, "boss": "Collector", "hp": 71, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 133, "game_seed": "13508645124608009704", "step": 327, "boss": "Champ", "hp": 63, "turns": 11, "potions": 1, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 33, "index": 134, "game_seed": "9348685285154904577", "step": 474, "boss": "Automaton", "hp": 67, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 135, "game_seed": "17644518289918473513", "step": 480, "boss": "Collector", "hp": 71, "turns": 12, "potions": 0, "won": true, "hp_left": 31, "outcome": "WON"}
+{"floor": 33, "index": 136, "game_seed": "11640087046273529140", "step": 409, "boss": "Champ", "hp": 58, "turns": 13, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 137, "game_seed": "11654550586044270258", "step": 333, "boss": "Automaton", "hp": 34, "turns": 7, "potions": 1, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 33, "index": 138, "game_seed": "13635882354116876354", "step": 498, "boss": "Automaton", "hp": 55, "turns": 12, "potions": 0, "won": true, "hp_left": 5, "outcome": "WON"}
+{"floor": 33, "index": 139, "game_seed": "13011014678573751562", "step": 299, "boss": "Collector", "hp": 78, "turns": 8, "potions": 1, "won": true, "hp_left": 13, "outcome": "WON"}
+{"floor": 33, "index": 140, "game_seed": "11434828766362676002", "step": 447, "boss": "Automaton", "hp": 65, "turns": 11, "potions": 2, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 33, "index": 141, "game_seed": "13036325061868036832", "step": 387, "boss": "Automaton", "hp": 69, "turns": 11, "potions": 2, "won": true, "hp_left": 13, "outcome": "WON"}
+{"floor": 33, "index": 142, "game_seed": "12347284536296288500", "step": 360, "boss": "Collector", "hp": 56, "turns": 13, "potions": 2, "won": true, "hp_left": 13, "outcome": "WON"}
+{"floor": 33, "index": 143, "game_seed": "13959794187706583884", "step": 489, "boss": "Champ", "hp": 61, "turns": 17, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 144, "game_seed": "10835455081389889350", "step": 426, "boss": "Collector", "hp": 29, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 145, "game_seed": "12352266390760006357", "step": 346, "boss": "Collector", "hp": 25, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 146, "game_seed": "17919674424774832326", "step": 412, "boss": "Automaton", "hp": 44, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 147, "game_seed": "10464127023006323384", "step": 372, "boss": "Collector", "hp": 80, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 148, "game_seed": "12399213093876443141", "step": 369, "boss": "Collector", "hp": 81, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 149, "game_seed": "9985533072239867551", "step": 421, "boss": "Champ", "hp": 76, "turns": 14, "potions": 0, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 33, "index": 150, "game_seed": "14339749959384741082", "step": 374, "boss": "Champ", "hp": 76, "turns": 12, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 151, "game_seed": "13756267718082244542", "step": 320, "boss": "Champ", "hp": 57, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 152, "game_seed": "11990861552176550713", "step": 369, "boss": "Automaton", "hp": 68, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 153, "game_seed": "14072594542049652489", "step": 467, "boss": "Collector", "hp": 69, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 154, "game_seed": "11649342465887063054", "step": 294, "boss": "Automaton", "hp": 75, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 155, "game_seed": "15803940767970790968", "step": 392, "boss": "Automaton", "hp": 71, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 156, "game_seed": "17683564647381010993", "step": 357, "boss": "Champ", "hp": 78, "turns": 15, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 157, "game_seed": "14212020447368607271", "step": 465, "boss": "Collector", "hp": 70, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 158, "game_seed": "9617704219733286680", "step": 341, "boss": "Champ", "hp": 76, "turns": 15, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 159, "game_seed": "15374243072251346630", "step": 389, "boss": "Champ", "hp": 71, "turns": 11, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 160, "game_seed": "15434487166459012203", "step": 410, "boss": "Automaton", "hp": 42, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 161, "game_seed": "17460308312595499936", "step": 403, "boss": "Collector", "hp": 24, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 162, "game_seed": "14411682090992497627", "step": 313, "boss": "Collector", "hp": 71, "turns": 7, "potions": 1, "won": true, "hp_left": 28, "outcome": "WON"}
+{"floor": 33, "index": 163, "game_seed": "14917452821422938972", "step": 305, "boss": "Champ", "hp": 78, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 164, "game_seed": "16621667842864222013", "step": 343, "boss": "Collector", "hp": 58, "turns": 11, "potions": 0, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 33, "index": 165, "game_seed": "14314067459261273797", "step": 346, "boss": "Automaton", "hp": 48, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 166, "game_seed": "14836001100583308114", "step": 296, "boss": "Automaton", "hp": 49, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 167, "game_seed": "16083912611411010592", "step": 381, "boss": "Collector", "hp": 75, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 168, "game_seed": "17303516462926086782", "step": 406, "boss": "Champ", "hp": 55, "turns": 11, "potions": 3, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 169, "game_seed": "16638655544547084308", "step": 356, "boss": "Champ", "hp": 65, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 170, "game_seed": "17377749953288832831", "step": 350, "boss": "Champ", "hp": 32, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 171, "game_seed": "14513408148019253885", "step": 417, "boss": "Collector", "hp": 78, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 172, "game_seed": "13680868460861583785", "step": 307, "boss": "Automaton", "hp": 71, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 173, "game_seed": "10587544015398305323", "step": 372, "boss": "Automaton", "hp": 70, "turns": 10, "potions": 2, "won": true, "hp_left": 13, "outcome": "WON"}
+{"floor": 33, "index": 174, "game_seed": "18157364205194616239", "step": 394, "boss": "Champ", "hp": 78, "turns": 14, "potions": 2, "won": true, "hp_left": 28, "outcome": "WON"}
+{"floor": 33, "index": 175, "game_seed": "14375019308635819714", "step": 374, "boss": "Automaton", "hp": 70, "turns": 10, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 176, "game_seed": "11577064364620519378", "step": 334, "boss": "Collector", "hp": 57, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 177, "game_seed": "10126739898829128028", "step": 468, "boss": "Automaton", "hp": 85, "turns": 12, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 178, "game_seed": "17252327084307810388", "step": 389, "boss": "Champ", "hp": 85, "turns": 14, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 179, "game_seed": "12238465900825010290", "step": 459, "boss": "Collector", "hp": 82, "turns": 12, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 180, "game_seed": "16369182404300703794", "step": 388, "boss": "Collector", "hp": 74, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 181, "game_seed": "10236002003616250891", "step": 273, "boss": "Champ", "hp": 76, "turns": 9, "potions": 2, "won": true, "hp_left": 59, "outcome": "WON"}
+{"floor": 33, "index": 182, "game_seed": "17213125944337855992", "step": 320, "boss": "Champ", "hp": 35, "turns": 3, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 183, "game_seed": "11150004894389979667", "step": 383, "boss": "Collector", "hp": 57, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 184, "game_seed": "10339139471795604209", "step": 357, "boss": "Automaton", "hp": 92, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 185, "game_seed": "17208017702968326402", "step": 423, "boss": "Collector", "hp": 61, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 186, "game_seed": "9766582809163537526", "step": 280, "boss": "Automaton", "hp": 65, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 187, "game_seed": "16191437814145970871", "step": 408, "boss": "Champ", "hp": 94, "turns": 13, "potions": 3, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 188, "game_seed": "13942870504413753205", "step": 338, "boss": "Automaton", "hp": 69, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 189, "game_seed": "15554716511425038054", "step": 348, "boss": "Champ", "hp": 56, "turns": 10, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 190, "game_seed": "9467007729339834228", "step": 366, "boss": "Automaton", "hp": 35, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 191, "game_seed": "18414193908859004827", "step": 355, "boss": "Collector", "hp": 51, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 192, "game_seed": "17229261777935169443", "step": 368, "boss": "Champ", "hp": 68, "turns": 11, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 193, "game_seed": "15932455322476288472", "step": 333, "boss": "Collector", "hp": 78, "turns": 7, "potions": 2, "won": true, "hp_left": 15, "outcome": "WON"}
+{"floor": 33, "index": 194, "game_seed": "9922594691351989981", "step": 271, "boss": "Automaton", "hp": 78, "turns": 10, "potions": 2, "won": true, "hp_left": 23, "outcome": "WON"}
+{"floor": 33, "index": 195, "game_seed": "16445604321001222710", "step": 384, "boss": "Automaton", "hp": 83, "turns": 11, "potions": 3, "won": true, "hp_left": 11, "outcome": "WON"}
+{"floor": 33, "index": 196, "game_seed": "17728301220181826616", "step": 366, "boss": "Champ", "hp": 54, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 197, "game_seed": "14633688416516477535", "step": 355, "boss": "Collector", "hp": 38, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 198, "game_seed": "17066781162345930554", "step": 263, "boss": "Champ", "hp": 59, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 199, "game_seed": "13563204670959339885", "step": 317, "boss": "Champ", "hp": 22, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 200, "game_seed": "13737951632053628161", "step": 333, "boss": "Champ", "hp": 92, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 201, "game_seed": "13576262632924917563", "step": 353, "boss": "Automaton", "hp": 22, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 202, "game_seed": "14236723841262425392", "step": 382, "boss": "Automaton", "hp": 71, "turns": 9, "potions": 1, "won": true, "hp_left": 10, "outcome": "WON"}
+{"floor": 33, "index": 203, "game_seed": "9630255727530975688", "step": 391, "boss": "Collector", "hp": 93, "turns": 7, "potions": 2, "won": true, "hp_left": 13, "outcome": "WON"}
+{"floor": 33, "index": 204, "game_seed": "11738162960037434228", "step": 349, "boss": "Collector", "hp": 44, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 205, "game_seed": "15112309155787422640", "step": 425, "boss": "Automaton", "hp": 75, "turns": 10, "potions": 2, "won": true, "hp_left": 25, "outcome": "WON"}
+{"floor": 33, "index": 206, "game_seed": "12938140782354028338", "step": 418, "boss": "Champ", "hp": 52, "turns": 14, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 207, "game_seed": "16065603814216875931", "step": 374, "boss": "Champ", "hp": 61, "turns": 13, "potions": 2, "won": true, "hp_left": 40, "outcome": "WON"}
+{"floor": 33, "index": 208, "game_seed": "14756699415474574918", "step": 256, "boss": "Automaton", "hp": 69, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 209, "game_seed": "12052958864335979077", "step": 402, "boss": "Automaton", "hp": 30, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 210, "game_seed": "13083176350210292668", "step": 343, "boss": "Champ", "hp": 92, "turns": 11, "potions": 2, "won": true, "hp_left": 47, "outcome": "WON"}
+{"floor": 33, "index": 211, "game_seed": "12570049153912715930", "step": 415, "boss": "Collector", "hp": 78, "turns": 13, "potions": 2, "won": true, "hp_left": 4, "outcome": "WON"}
+{"floor": 33, "index": 212, "game_seed": "13642682000873437490", "step": 432, "boss": "Champ", "hp": 72, "turns": 13, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 213, "game_seed": "12706836663031038402", "step": 414, "boss": "Automaton", "hp": 45, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 214, "game_seed": "16686498664348564835", "step": 336, "boss": "Collector", "hp": 66, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 215, "game_seed": "11552296488740051972", "step": 456, "boss": "Automaton", "hp": 73, "turns": 12, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 216, "game_seed": "14074356032596667384", "step": 462, "boss": "Champ", "hp": 71, "turns": 10, "potions": 2, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 33, "index": 217, "game_seed": "17863934573205893208", "step": 419, "boss": "Champ", "hp": 33, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 218, "game_seed": "14483584209679316231", "step": 356, "boss": "Automaton", "hp": 75, "turns": 7, "potions": 1, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 33, "index": 219, "game_seed": "15472944890980821332", "step": 379, "boss": "Collector", "hp": 83, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 220, "game_seed": "9973561111804414360", "step": 296, "boss": "Automaton", "hp": 47, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 221, "game_seed": "11247216253036710683", "step": 325, "boss": "Collector", "hp": 67, "turns": 12, "potions": 1, "won": true, "hp_left": 11, "outcome": "WON"}
+{"floor": 33, "index": 222, "game_seed": "9474423707968756116", "step": 336, "boss": "Collector", "hp": 53, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 223, "game_seed": "16879990919523240099", "step": 327, "boss": "Automaton", "hp": 71, "turns": 7, "potions": 1, "won": true, "hp_left": 33, "outcome": "WON"}
+{"floor": 33, "index": 224, "game_seed": "12150550310805461293", "step": 339, "boss": "Champ", "hp": 62, "turns": 15, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 225, "game_seed": "10424243230218872593", "step": 346, "boss": "Champ", "hp": 71, "turns": 12, "potions": 3, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 33, "index": 226, "game_seed": "16885697789018651734", "step": 327, "boss": "Collector", "hp": 57, "turns": 8, "potions": 2, "won": true, "hp_left": 24, "outcome": "WON"}
+{"floor": 33, "index": 227, "game_seed": "9848815093776015082", "step": 347, "boss": "Collector", "hp": 55, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 228, "game_seed": "11201257451188932218", "step": 392, "boss": "Champ", "hp": 62, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 229, "game_seed": "10307371588597598448", "step": 404, "boss": "Collector", "hp": 40, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 230, "game_seed": "16437441590249049036", "step": 346, "boss": "Champ", "hp": 71, "turns": 15, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 231, "game_seed": "16273431129060172826", "step": 415, "boss": "Collector", "hp": 69, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 232, "game_seed": "15419023301004929481", "step": 342, "boss": "Automaton", "hp": 71, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 233, "game_seed": "15900872195575936699", "step": 329, "boss": "Automaton", "hp": 38, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 234, "game_seed": "15549321242704201127", "step": 412, "boss": "Automaton", "hp": 67, "turns": 11, "potions": 2, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 33, "index": 235, "game_seed": "17000858394879210069", "step": 462, "boss": "Champ", "hp": 60, "turns": 11, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 236, "game_seed": "11699946809215564724", "step": 443, "boss": "Collector", "hp": 59, "turns": 14, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 237, "game_seed": "11858898442835421819", "step": 346, "boss": "Collector", "hp": 55, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 238, "game_seed": "11513024233421451280", "step": 338, "boss": "Collector", "hp": 66, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 239, "game_seed": "11782035429260044105", "step": 431, "boss": "Champ", "hp": 75, "turns": 13, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 240, "game_seed": "16173873260720585250", "step": 402, "boss": "Champ", "hp": 68, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 241, "game_seed": "15685203640304210461", "step": 343, "boss": "Automaton", "hp": 33, "turns": 11, "potions": 0, "won": true, "hp_left": 14, "outcome": "WON"}
+{"floor": 33, "index": 242, "game_seed": "10049907854568898007", "step": 400, "boss": "Automaton", "hp": 63, "turns": 8, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 243, "game_seed": "10599073448014775595", "step": 337, "boss": "Automaton", "hp": 84, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 244, "game_seed": "17840733210262779071", "step": 380, "boss": "Collector", "hp": 68, "turns": 8, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 245, "game_seed": "16746913512595118245", "step": 399, "boss": "Automaton", "hp": 30, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 246, "game_seed": "16742779632532314102", "step": 308, "boss": "Collector", "hp": 51, "turns": 8, "potions": 2, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 33, "index": 247, "game_seed": "11203847139302288234", "step": 363, "boss": "Champ", "hp": 60, "turns": 12, "potions": 0, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 33, "index": 248, "game_seed": "17797333592904994305", "step": 469, "boss": "Collector", "hp": 31, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 249, "game_seed": "15921578965228647864", "step": 527, "boss": "Champ", "hp": 78, "turns": 14, "potions": 2, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 33, "index": 250, "game_seed": "13934924982996738484", "step": 322, "boss": "Automaton", "hp": 79, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 251, "game_seed": "13591107674604675186", "step": 321, "boss": "Collector", "hp": 92, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 252, "game_seed": "12158506722021650287", "step": 289, "boss": "Collector", "hp": 76, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 253, "game_seed": "11079899237161530831", "step": 359, "boss": "Champ", "hp": 74, "turns": 11, "potions": 2, "won": true, "hp_left": 1, "outcome": "WON"}
+{"floor": 33, "index": 254, "game_seed": "9237803193728046688", "step": 321, "boss": "Collector", "hp": 51, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 255, "game_seed": "14198326431334941897", "step": 286, "boss": "Automaton", "hp": 58, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 256, "game_seed": "12278462732633187625", "step": 408, "boss": "Champ", "hp": 59, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 257, "game_seed": "15634557533021024267", "step": 363, "boss": "Automaton", "hp": 49, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 258, "game_seed": "17016095124448587296", "step": 364, "boss": "Collector", "hp": 67, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 259, "game_seed": "9468615354951414035", "step": 379, "boss": "Champ", "hp": 71, "turns": 12, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 260, "game_seed": "17358818411798634408", "step": 402, "boss": "Collector", "hp": 37, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 261, "game_seed": "13653589853603259646", "step": 342, "boss": "Collector", "hp": 76, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 262, "game_seed": "9429805412044058582", "step": 349, "boss": "Automaton", "hp": 68, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 263, "game_seed": "15247755568969399054", "step": 359, "boss": "Collector", "hp": 71, "turns": 15, "potions": 1, "won": true, "hp_left": 7, "outcome": "WON"}
+{"floor": 33, "index": 264, "game_seed": "10848426791293715609", "step": 333, "boss": "Collector", "hp": 36, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 265, "game_seed": "16991815905810748191", "step": 346, "boss": "Champ", "hp": 78, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 266, "game_seed": "13367914787215600389", "step": 363, "boss": "Collector", "hp": 71, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 267, "game_seed": "15435308551544178359", "step": 434, "boss": "Automaton", "hp": 45, "turns": 6, "potions": 3, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 268, "game_seed": "11205367836284236468", "step": 387, "boss": "Collector", "hp": 76, "turns": 13, "potions": 3, "won": true, "hp_left": 50, "outcome": "WON"}
+{"floor": 33, "index": 269, "game_seed": "17489099636758924652", "step": 352, "boss": "Collector", "hp": 5, "turns": 2, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 270, "game_seed": "11389278325042885133", "step": 320, "boss": "Collector", "hp": 43, "turns": 11, "potions": 1, "won": true, "hp_left": 32, "outcome": "WON"}
+{"floor": 33, "index": 271, "game_seed": "16742806113451559309", "step": 446, "boss": "Champ", "hp": 71, "turns": 9, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 272, "game_seed": "16661440084084917408", "step": 426, "boss": "Automaton", "hp": 89, "turns": 8, "potions": 2, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 33, "index": 273, "game_seed": "13548944734571662783", "step": 415, "boss": "Collector", "hp": 37, "turns": 10, "potions": 2, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 33, "index": 274, "game_seed": "16655719081525785764", "step": 314, "boss": "Collector", "hp": 69, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 275, "game_seed": "13731693948345080033", "step": 340, "boss": "Automaton", "hp": 52, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 276, "game_seed": "12588767212399696161", "step": 323, "boss": "Collector", "hp": 63, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 277, "game_seed": "14604412454235934590", "step": 298, "boss": "Champ", "hp": 67, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 278, "game_seed": "11735159402562101913", "step": 335, "boss": "Collector", "hp": 78, "turns": 11, "potions": 0, "won": true, "hp_left": 20, "outcome": "WON"}
+{"floor": 33, "index": 279, "game_seed": "14046802682592704773", "step": 383, "boss": "Champ", "hp": 78, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 280, "game_seed": "14021426655525348976", "step": 273, "boss": "Champ", "hp": 61, "turns": 10, "potions": 2, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 33, "index": 281, "game_seed": "17959744664160318214", "step": 329, "boss": "Champ", "hp": 78, "turns": 15, "potions": 2, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 33, "index": 282, "game_seed": "9982738938154402595", "step": 333, "boss": "Collector", "hp": 69, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 283, "game_seed": "9541949258283015801", "step": 371, "boss": "Automaton", "hp": 80, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 284, "game_seed": "17268732718617850366", "step": 291, "boss": "Champ", "hp": 55, "turns": 8, "potions": 1, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 33, "index": 285, "game_seed": "11683651768829250700", "step": 360, "boss": "Collector", "hp": 82, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 286, "game_seed": "17084090888927308683", "step": 317, "boss": "Champ", "hp": 66, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 287, "game_seed": "14377014930909072736", "step": 452, "boss": "Champ", "hp": 71, "turns": 16, "potions": 2, "won": true, "hp_left": 45, "outcome": "WON"}
+{"floor": 33, "index": 288, "game_seed": "10987886245585137202", "step": 361, "boss": "Champ", "hp": 67, "turns": 16, "potions": 1, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 33, "index": 289, "game_seed": "11616082770409948014", "step": 369, "boss": "Champ", "hp": 25, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 290, "game_seed": "11383921120890548227", "step": 495, "boss": "Automaton", "hp": 39, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 291, "game_seed": "18122242112648147186", "step": 414, "boss": "Collector", "hp": 59, "turns": 11, "potions": 2, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 33, "index": 292, "game_seed": "16008131916807119376", "step": 423, "boss": "Automaton", "hp": 59, "turns": 8, "potions": 2, "won": true, "hp_left": 11, "outcome": "WON"}
+{"floor": 33, "index": 293, "game_seed": "10083515432611449115", "step": 374, "boss": "Collector", "hp": 69, "turns": 14, "potions": 0, "won": true, "hp_left": 42, "outcome": "WON"}
+{"floor": 33, "index": 294, "game_seed": "11572585565455435277", "step": 269, "boss": "Automaton", "hp": 78, "turns": 10, "potions": 2, "won": true, "hp_left": 13, "outcome": "WON"}
+{"floor": 33, "index": 295, "game_seed": "11746855957577707703", "step": 504, "boss": "Collector", "hp": 57, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 296, "game_seed": "18001063556040937230", "step": 414, "boss": "Collector", "hp": 44, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 297, "game_seed": "9423514593844212350", "step": 374, "boss": "Automaton", "hp": 38, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 298, "game_seed": "9783259132968546480", "step": 310, "boss": "Champ", "hp": 40, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 33, "index": 299, "game_seed": "14687948840801841779", "step": 316, "boss": "Automaton", "hp": 54, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 0, "game_seed": "9912233596096148426", "step": 663, "boss": "Time Eater", "hp": 60, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 1, "game_seed": "17899487435223615796", "step": 739, "boss": "Time Eater", "hp": 45, "turns": 12, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 2, "game_seed": "18195111619544517780", "step": 657, "boss": "Awakened One", "hp": 68, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 3, "game_seed": "17372286395660647051", "step": 640, "boss": "Donu and Deca", "hp": 71, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 4, "game_seed": "17618805153663831817", "step": 650, "boss": "Donu and Deca", "hp": 44, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 5, "game_seed": "12478734271283472278", "step": 664, "boss": "Time Eater", "hp": 37, "turns": 10, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 6, "game_seed": "15518523309182724230", "step": 606, "boss": "Awakened One", "hp": 50, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 7, "game_seed": "10179873840453384342", "step": 704, "boss": "Awakened One", "hp": 2, "turns": 1, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 8, "game_seed": "10596270775016730983", "step": 781, "boss": "Donu and Deca", "hp": 42, "turns": 13, "potions": 0, "won": true, "hp_left": 4, "outcome": "WON"}
+{"floor": 50, "index": 9, "game_seed": "12292311553010558970", "step": 724, "boss": "Awakened One", "hp": 67, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 10, "game_seed": "13853979627853854426", "step": 643, "boss": "Donu and Deca", "hp": 78, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 11, "game_seed": "15440587224125075996", "step": 736, "boss": "Donu and Deca", "hp": 74, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 12, "game_seed": "11712831809678880507", "step": 819, "boss": "Time Eater", "hp": 38, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 13, "game_seed": "17921324544846495927", "step": 632, "boss": "Donu and Deca", "hp": 29, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 14, "game_seed": "16698622251462992317", "step": 764, "boss": "Donu and Deca", "hp": 7, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 15, "game_seed": "14064781148305927504", "step": 686, "boss": "Awakened One", "hp": 25, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 16, "game_seed": "10364745922399260502", "step": 572, "boss": "Awakened One", "hp": 39, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 17, "game_seed": "14426364557660528886", "step": 695, "boss": "Donu and Deca", "hp": 53, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 18, "game_seed": "15883976998069261339", "step": 512, "boss": "Time Eater", "hp": 54, "turns": 8, "potions": 1, "won": true, "hp_left": 37, "outcome": "WON"}
+{"floor": 50, "index": 19, "game_seed": "11342606717084167738", "step": 867, "boss": "Time Eater", "hp": 53, "turns": 13, "potions": 1, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 50, "index": 20, "game_seed": "18171221863021189223", "step": 838, "boss": "Awakened One", "hp": 68, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 21, "game_seed": "14538868883769226152", "step": 598, "boss": "Donu and Deca", "hp": 25, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 22, "game_seed": "11592381077751282811", "step": 800, "boss": "Time Eater", "hp": 9, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 23, "game_seed": "11176276890021038371", "step": 593, "boss": "Donu and Deca", "hp": 42, "turns": 9, "potions": 5, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 24, "game_seed": "17164644020078139350", "step": 692, "boss": "Awakened One", "hp": 74, "turns": 18, "potions": 2, "won": true, "hp_left": 4, "outcome": "WON"}
+{"floor": 50, "index": 25, "game_seed": "15960884420132486498", "step": 689, "boss": "Time Eater", "hp": 31, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 26, "game_seed": "9564302915325865249", "step": 616, "boss": "Awakened One", "hp": 61, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 27, "game_seed": "16498469761138356197", "step": 540, "boss": "Donu and Deca", "hp": 23, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 28, "game_seed": "16211580530740386516", "step": 616, "boss": "Time Eater", "hp": 42, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 29, "game_seed": "11477723516380256832", "step": 535, "boss": "Time Eater", "hp": 10, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 30, "game_seed": "9698758241496001128", "step": 536, "boss": "Donu and Deca", "hp": 27, "turns": 2, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 31, "game_seed": "14389961244823880066", "step": 715, "boss": "Time Eater", "hp": 33, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 32, "game_seed": "13070868059172935031", "step": 779, "boss": "Donu and Deca", "hp": 22, "turns": 4, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 33, "game_seed": "9520136114316242309", "step": 731, "boss": "Awakened One", "hp": 88, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 34, "game_seed": "9904138035845399454", "step": 682, "boss": "Awakened One", "hp": 17, "turns": 13, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 35, "game_seed": "15469920827343318158", "step": 762, "boss": "Awakened One", "hp": 16, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 36, "game_seed": "12784067045122796535", "step": 643, "boss": "Time Eater", "hp": 41, "turns": 8, "potions": 4, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 50, "index": 37, "game_seed": "9599251027226643344", "step": 748, "boss": "Time Eater", "hp": 12, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 38, "game_seed": "17334886823309730828", "step": 564, "boss": "Awakened One", "hp": 78, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 39, "game_seed": "15193499052169097291", "step": 862, "boss": "Time Eater", "hp": 71, "turns": 11, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 40, "game_seed": "10496261215432864686", "step": 773, "boss": "Awakened One", "hp": 29, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 41, "game_seed": "11305807395277649126", "step": 605, "boss": "Donu and Deca", "hp": 44, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 42, "game_seed": "13151510197835925034", "step": 654, "boss": "Donu and Deca", "hp": 7, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 43, "game_seed": "16598615068585140489", "step": 591, "boss": "Donu and Deca", "hp": 17, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 44, "game_seed": "17312384056423222664", "step": 656, "boss": "Donu and Deca", "hp": 39, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 45, "game_seed": "16261761279629779543", "step": 595, "boss": "Time Eater", "hp": 3, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 46, "game_seed": "11903420948572940350", "step": 739, "boss": "Donu and Deca", "hp": 57, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 47, "game_seed": "10748706374486767857", "step": 694, "boss": "Donu and Deca", "hp": 24, "turns": 13, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 48, "game_seed": "14338651414215323894", "step": 730, "boss": "Donu and Deca", "hp": 54, "turns": 10, "potions": 1, "won": true, "hp_left": 54, "outcome": "WON"}
+{"floor": 50, "index": 49, "game_seed": "11023412318548946013", "step": 603, "boss": "Time Eater", "hp": 51, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 50, "game_seed": "15056636921747257466", "step": 530, "boss": "Awakened One", "hp": 69, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 51, "game_seed": "12093384335174323719", "step": 721, "boss": "Donu and Deca", "hp": 58, "turns": 9, "potions": 1, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 50, "index": 52, "game_seed": "10246366152592037491", "step": 736, "boss": "Donu and Deca", "hp": 80, "turns": 8, "potions": 2, "won": true, "hp_left": 39, "outcome": "WON"}
+{"floor": 50, "index": 53, "game_seed": "15793617920209297797", "step": 833, "boss": "Time Eater", "hp": 77, "turns": 15, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 54, "game_seed": "15580289171107709663", "step": 877, "boss": "Donu and Deca", "hp": 53, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 55, "game_seed": "11724696883655904667", "step": 532, "boss": "Donu and Deca", "hp": 25, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 56, "game_seed": "17195687421724187894", "step": 635, "boss": "Time Eater", "hp": 59, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 57, "game_seed": "17930120810639529350", "step": 821, "boss": "Awakened One", "hp": 7, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 58, "game_seed": "17506952280699858606", "step": 693, "boss": "Donu and Deca", "hp": 14, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 59, "game_seed": "12924089056402603594", "step": 760, "boss": "Time Eater", "hp": 51, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 60, "game_seed": "9238273488795071274", "step": 732, "boss": "Time Eater", "hp": 76, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 61, "game_seed": "13914445099118627731", "step": 726, "boss": "Donu and Deca", "hp": 20, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 62, "game_seed": "14659005588234344545", "step": 656, "boss": "Time Eater", "hp": 58, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 63, "game_seed": "13959794187706583884", "step": 844, "boss": "Time Eater", "hp": 55, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 64, "game_seed": "10694247016935827673", "step": 856, "boss": "Time Eater", "hp": 53, "turns": 12, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 65, "game_seed": "14552849308347842819", "step": 553, "boss": "Awakened One", "hp": 38, "turns": 16, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 66, "game_seed": "11527353936840113785", "step": 590, "boss": "Time Eater", "hp": 71, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 67, "game_seed": "9505334996773843551", "step": 551, "boss": "Time Eater", "hp": 51, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 68, "game_seed": "12054567672695506827", "step": 823, "boss": "Time Eater", "hp": 16, "turns": 3, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 69, "game_seed": "16843343113517601513", "step": 741, "boss": "Awakened One", "hp": 108, "turns": 9, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 70, "game_seed": "13655713351908959030", "step": 675, "boss": "Time Eater", "hp": 22, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 71, "game_seed": "15501216656494181846", "step": 856, "boss": "Awakened One", "hp": 6, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 72, "game_seed": "12637672758532564167", "step": 631, "boss": "Donu and Deca", "hp": 69, "turns": 13, "potions": 1, "won": true, "hp_left": 10, "outcome": "WON"}
+{"floor": 50, "index": 73, "game_seed": "17218513601576315884", "step": 823, "boss": "Time Eater", "hp": 71, "turns": 14, "potions": 1, "won": true, "hp_left": 27, "outcome": "WON"}
+{"floor": 50, "index": 74, "game_seed": "16076827759451588613", "step": 563, "boss": "Time Eater", "hp": 78, "turns": 14, "potions": 0, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 50, "index": 75, "game_seed": "9802755554130094737", "step": 486, "boss": "Awakened One", "hp": 82, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 76, "game_seed": "16346889817782712226", "step": 706, "boss": "Donu and Deca", "hp": 88, "turns": 9, "potions": 2, "won": true, "hp_left": 10, "outcome": "WON"}
+{"floor": 50, "index": 77, "game_seed": "9328161099378420820", "step": 636, "boss": "Donu and Deca", "hp": 75, "turns": 8, "potions": 2, "won": true, "hp_left": 7, "outcome": "WON"}
+{"floor": 50, "index": 78, "game_seed": "13850356514707088935", "step": 529, "boss": "Time Eater", "hp": 49, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 79, "game_seed": "12378813676725862361", "step": 671, "boss": "Donu and Deca", "hp": 35, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 80, "game_seed": "11781220142676745093", "step": 620, "boss": "Time Eater", "hp": 57, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 81, "game_seed": "10281802697984613993", "step": 605, "boss": "Donu and Deca", "hp": 10, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 82, "game_seed": "11389278325042885133", "step": 672, "boss": "Time Eater", "hp": 78, "turns": 9, "potions": 1, "won": true, "hp_left": 48, "outcome": "WON"}
+{"floor": 50, "index": 83, "game_seed": "17009929558796923703", "step": 837, "boss": "Time Eater", "hp": 90, "turns": 13, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 84, "game_seed": "16729910873561919645", "step": 707, "boss": "Time Eater", "hp": 45, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 85, "game_seed": "11079899237161530831", "step": 632, "boss": "Donu and Deca", "hp": 3, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 86, "game_seed": "10583802161696249776", "step": 720, "boss": "Awakened One", "hp": 61, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 87, "game_seed": "9521986456720239512", "step": 603, "boss": "Time Eater", "hp": 78, "turns": 13, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 88, "game_seed": "12955508202767875361", "step": 589, "boss": "Awakened One", "hp": 71, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 89, "game_seed": "16795719286627311794", "step": 602, "boss": "Time Eater", "hp": 59, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 90, "game_seed": "16683180340088310091", "step": 814, "boss": "Awakened One", "hp": 69, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 91, "game_seed": "10416887577575908594", "step": 612, "boss": "Awakened One", "hp": 64, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 92, "game_seed": "11102033630182820346", "step": 597, "boss": "Donu and Deca", "hp": 31, "turns": 3, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 93, "game_seed": "10630213195295547452", "step": 671, "boss": "Donu and Deca", "hp": 26, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 94, "game_seed": "17130026991351710743", "step": 616, "boss": "Awakened One", "hp": 46, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 95, "game_seed": "12004612465223347699", "step": 498, "boss": "Time Eater", "hp": 115, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 96, "game_seed": "16478147804672336360", "step": 757, "boss": "Awakened One", "hp": 44, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 97, "game_seed": "16853565116674660666", "step": 770, "boss": "Awakened One", "hp": 24, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 98, "game_seed": "17048551614924563691", "step": 516, "boss": "Donu and Deca", "hp": 59, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 99, "game_seed": "14156478055930161355", "step": 477, "boss": "Awakened One", "hp": 13, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 100, "game_seed": "15870234725513321763", "step": 651, "boss": "Time Eater", "hp": 71, "turns": 12, "potions": 2, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 50, "index": 101, "game_seed": "15803940767970790968", "step": 647, "boss": "Time Eater", "hp": 35, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 102, "game_seed": "11649103575339936482", "step": 691, "boss": "Time Eater", "hp": 7, "turns": 2, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 103, "game_seed": "17002099363473550002", "step": 814, "boss": "Awakened One", "hp": 41, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 104, "game_seed": "14298417104322591722", "step": 506, "boss": "Time Eater", "hp": 71, "turns": 13, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 105, "game_seed": "12940569384122110214", "step": 644, "boss": "Time Eater", "hp": 50, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 106, "game_seed": "16512159008388631869", "step": 700, "boss": "Awakened One", "hp": 49, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 107, "game_seed": "16991815905810748191", "step": 669, "boss": "Awakened One", "hp": 67, "turns": 23, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 108, "game_seed": "10463699938191496240", "step": 629, "boss": "Donu and Deca", "hp": 64, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 109, "game_seed": "11250558687483364633", "step": 695, "boss": "Awakened One", "hp": 78, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 110, "game_seed": "15149406982414949803", "step": 725, "boss": "Awakened One", "hp": 64, "turns": 6, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 111, "game_seed": "16894072336106054189", "step": 585, "boss": "Time Eater", "hp": 47, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 112, "game_seed": "16672201346031036498", "step": 699, "boss": "Awakened One", "hp": 19, "turns": 3, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 113, "game_seed": "14283772475229092087", "step": 454, "boss": "Time Eater", "hp": 64, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 114, "game_seed": "14116032236227183496", "step": 709, "boss": "Awakened One", "hp": 64, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 115, "game_seed": "11733255893561611251", "step": 699, "boss": "Time Eater", "hp": 64, "turns": 14, "potions": 1, "won": true, "hp_left": 20, "outcome": "WON"}
+{"floor": 50, "index": 116, "game_seed": "15091464621826403379", "step": 628, "boss": "Awakened One", "hp": 12, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 117, "game_seed": "16167802000121776855", "step": 644, "boss": "Time Eater", "hp": 24, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 118, "game_seed": "12116386967119258565", "step": 853, "boss": "Donu and Deca", "hp": 28, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 119, "game_seed": "13926402368659801212", "step": 674, "boss": "Awakened One", "hp": 78, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 120, "game_seed": "14117945022609893408", "step": 894, "boss": "Awakened One", "hp": 54, "turns": 15, "potions": 1, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 50, "index": 121, "game_seed": "17986395949583538269", "step": 788, "boss": "Time Eater", "hp": 90, "turns": 13, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 122, "game_seed": "11613663881769223579", "step": 984, "boss": "Time Eater", "hp": 14, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 123, "game_seed": "16990691900813028253", "step": 557, "boss": "Donu and Deca", "hp": 71, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 124, "game_seed": "14299650877480291427", "step": 683, "boss": "Donu and Deca", "hp": 11, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 125, "game_seed": "18250584015896603690", "step": 680, "boss": "Donu and Deca", "hp": 78, "turns": 12, "potions": 1, "won": true, "hp_left": 30, "outcome": "WON"}
+{"floor": 50, "index": 126, "game_seed": "15179018546150102452", "step": 566, "boss": "Awakened One", "hp": 16, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 127, "game_seed": "17440797580485043183", "step": 634, "boss": "Time Eater", "hp": 1, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 128, "game_seed": "11052481163934558979", "step": 713, "boss": "Donu and Deca", "hp": 16, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 129, "game_seed": "11455878814659425765", "step": 719, "boss": "Time Eater", "hp": 55, "turns": 10, "potions": 1, "won": true, "hp_left": 29, "outcome": "WON"}
+{"floor": 50, "index": 130, "game_seed": "18195262368443660847", "step": 584, "boss": "Donu and Deca", "hp": 37, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 131, "game_seed": "11001741137928068365", "step": 735, "boss": "Time Eater", "hp": 24, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 132, "game_seed": "11623344812767789285", "step": 879, "boss": "Awakened One", "hp": 71, "turns": 3, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 133, "game_seed": "12936111292536601392", "step": 734, "boss": "Donu and Deca", "hp": 34, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 134, "game_seed": "13315359084870406957", "step": 622, "boss": "Awakened One", "hp": 27, "turns": 11, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 135, "game_seed": "16208039280373864499", "step": 677, "boss": "Time Eater", "hp": 69, "turns": 8, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 136, "game_seed": "10801449083183584916", "step": 560, "boss": "Donu and Deca", "hp": 33, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 137, "game_seed": "11219545651954683366", "step": 777, "boss": "Time Eater", "hp": 71, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 138, "game_seed": "10044791267387963031", "step": 604, "boss": "Donu and Deca", "hp": 30, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 139, "game_seed": "11868965386258802598", "step": 612, "boss": "Donu and Deca", "hp": 56, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 140, "game_seed": "15246597141251207309", "step": 535, "boss": "Donu and Deca", "hp": 16, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 141, "game_seed": "12851478475143224425", "step": 811, "boss": "Donu and Deca", "hp": 39, "turns": 9, "potions": 1, "won": true, "hp_left": 29, "outcome": "WON"}
+{"floor": 50, "index": 142, "game_seed": "14785394388648413715", "step": 562, "boss": "Donu and Deca", "hp": 78, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 143, "game_seed": "10491197862638512250", "step": 623, "boss": "Donu and Deca", "hp": 68, "turns": 10, "potions": 1, "won": true, "hp_left": 21, "outcome": "WON"}
+{"floor": 50, "index": 144, "game_seed": "14560905617267018441", "step": 611, "boss": "Donu and Deca", "hp": 27, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 145, "game_seed": "9617658235316967266", "step": 656, "boss": "Time Eater", "hp": 12, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 146, "game_seed": "12494234886703166213", "step": 771, "boss": "Donu and Deca", "hp": 26, "turns": 10, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 147, "game_seed": "13371162144891107907", "step": 720, "boss": "Awakened One", "hp": 23, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 148, "game_seed": "11043037276377980327", "step": 724, "boss": "Time Eater", "hp": 33, "turns": 9, "potions": 0, "won": true, "hp_left": 20, "outcome": "WON"}
+{"floor": 50, "index": 149, "game_seed": "10865068355963330865", "step": 640, "boss": "Awakened One", "hp": 2, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 150, "game_seed": "9474170167121732504", "step": 532, "boss": "Donu and Deca", "hp": 29, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 151, "game_seed": "17501682787678873287", "step": 664, "boss": "Donu and Deca", "hp": 78, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 152, "game_seed": "16316432219888706998", "step": 752, "boss": "Time Eater", "hp": 38, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 153, "game_seed": "18424750340511747106", "step": 527, "boss": "Time Eater", "hp": 6, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 154, "game_seed": "16920100875897952918", "step": 717, "boss": "Donu and Deca", "hp": 78, "turns": 8, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 155, "game_seed": "11341494569595228710", "step": 486, "boss": "Awakened One", "hp": 45, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 156, "game_seed": "13742235725274424441", "step": 447, "boss": "Time Eater", "hp": 35, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 157, "game_seed": "13293789671231553881", "step": 700, "boss": "Awakened One", "hp": 67, "turns": 14, "potions": 0, "won": true, "hp_left": 8, "outcome": "WON"}
+{"floor": 50, "index": 158, "game_seed": "13149296365734416487", "step": 699, "boss": "Awakened One", "hp": 71, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 159, "game_seed": "16731877603036806823", "step": 659, "boss": "Time Eater", "hp": 61, "turns": 9, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 160, "game_seed": "12011381196297929257", "step": 732, "boss": "Donu and Deca", "hp": 54, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 161, "game_seed": "13707203916266411843", "step": 756, "boss": "Awakened One", "hp": 54, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 162, "game_seed": "13823854339370905564", "step": 710, "boss": "Time Eater", "hp": 49, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 163, "game_seed": "12901130196913716390", "step": 662, "boss": "Awakened One", "hp": 7, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 164, "game_seed": "13641867595398048806", "step": 660, "boss": "Donu and Deca", "hp": 65, "turns": 8, "potions": 1, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 50, "index": 165, "game_seed": "16993441714720361569", "step": 549, "boss": "Donu and Deca", "hp": 71, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 166, "game_seed": "18078521328433180240", "step": 708, "boss": "Time Eater", "hp": 37, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 167, "game_seed": "17567468807279822369", "step": 721, "boss": "Donu and Deca", "hp": 47, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 168, "game_seed": "14435449653175519082", "step": 602, "boss": "Donu and Deca", "hp": 17, "turns": 12, "potions": 0, "won": true, "hp_left": 10, "outcome": "WON"}
+{"floor": 50, "index": 169, "game_seed": "17156683235136241327", "step": 645, "boss": "Time Eater", "hp": 38, "turns": 11, "potions": 1, "won": true, "hp_left": 11, "outcome": "WON"}
+{"floor": 50, "index": 170, "game_seed": "17884435118957416281", "step": 739, "boss": "Awakened One", "hp": 44, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 171, "game_seed": "11334340921026720718", "step": 458, "boss": "Awakened One", "hp": 46, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 172, "game_seed": "12479724030106404409", "step": 540, "boss": "Donu and Deca", "hp": 78, "turns": 9, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 173, "game_seed": "11869417239181299655", "step": 686, "boss": "Awakened One", "hp": 78, "turns": 12, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 174, "game_seed": "17149874223912796070", "step": 619, "boss": "Donu and Deca", "hp": 38, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 175, "game_seed": "10042608453652163820", "step": 637, "boss": "Awakened One", "hp": 28, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 176, "game_seed": "9375877223368719481", "step": 719, "boss": "Time Eater", "hp": 5, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 177, "game_seed": "9257482734844191818", "step": 721, "boss": "Donu and Deca", "hp": 11, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 178, "game_seed": "9958946003731517496", "step": 611, "boss": "Awakened One", "hp": 48, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 179, "game_seed": "13643703363766545543", "step": 510, "boss": "Awakened One", "hp": 57, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 180, "game_seed": "14251242106787019442", "step": 611, "boss": "Awakened One", "hp": 78, "turns": 10, "potions": 1, "won": true, "hp_left": 9, "outcome": "WON"}
+{"floor": 50, "index": 181, "game_seed": "18319622016599132064", "step": 474, "boss": "Donu and Deca", "hp": 46, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 182, "game_seed": "16819056617642062012", "step": 789, "boss": "Donu and Deca", "hp": 71, "turns": 17, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 183, "game_seed": "12248476158595867736", "step": 675, "boss": "Donu and Deca", "hp": 58, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 184, "game_seed": "10656256012727930531", "step": 570, "boss": "Awakened One", "hp": 12, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 185, "game_seed": "12424626102179217736", "step": 642, "boss": "Donu and Deca", "hp": 55, "turns": 7, "potions": 2, "won": true, "hp_left": 26, "outcome": "WON"}
+{"floor": 50, "index": 186, "game_seed": "10020198703367457203", "step": 823, "boss": "Donu and Deca", "hp": 64, "turns": 20, "potions": 1, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 50, "index": 187, "game_seed": "13286377834729583093", "step": 678, "boss": "Awakened One", "hp": 78, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 188, "game_seed": "14864571942653288595", "step": 730, "boss": "Awakened One", "hp": 31, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 189, "game_seed": "10709672682646936906", "step": 820, "boss": "Time Eater", "hp": 19, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 190, "game_seed": "16851031340380750732", "step": 447, "boss": "Awakened One", "hp": 71, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 191, "game_seed": "10310303622134626373", "step": 588, "boss": "Awakened One", "hp": 76, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 192, "game_seed": "11241419827320978874", "step": 819, "boss": "Donu and Deca", "hp": 84, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 193, "game_seed": "14852544061170108717", "step": 687, "boss": "Donu and Deca", "hp": 111, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 194, "game_seed": "16848965195704228233", "step": 679, "boss": "Donu and Deca", "hp": 41, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 195, "game_seed": "9767488641484700091", "step": 546, "boss": "Awakened One", "hp": 92, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 196, "game_seed": "18201063377137541884", "step": 701, "boss": "Awakened One", "hp": 39, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 197, "game_seed": "17183740754343367743", "step": 577, "boss": "Awakened One", "hp": 32, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 198, "game_seed": "15066022757459335321", "step": 565, "boss": "Donu and Deca", "hp": 15, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 199, "game_seed": "17695733025366647397", "step": 783, "boss": "Donu and Deca", "hp": 8, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 200, "game_seed": "16745283503212190093", "step": 588, "boss": "Awakened One", "hp": 15, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 201, "game_seed": "9360810330153903302", "step": 500, "boss": "Time Eater", "hp": 87, "turns": 10, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 202, "game_seed": "13074940936043308092", "step": 567, "boss": "Donu and Deca", "hp": 44, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 203, "game_seed": "14885987169518643711", "step": 579, "boss": "Donu and Deca", "hp": 69, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 204, "game_seed": "18290967956864797072", "step": 611, "boss": "Awakened One", "hp": 40, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 205, "game_seed": "14418173005106542516", "step": 756, "boss": "Time Eater", "hp": 70, "turns": 11, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 206, "game_seed": "13597200379521263766", "step": 622, "boss": "Time Eater", "hp": 75, "turns": 11, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 207, "game_seed": "13030045530171266193", "step": 528, "boss": "Donu and Deca", "hp": 40, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 208, "game_seed": "11514530139620102852", "step": 664, "boss": "Awakened One", "hp": 4, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 209, "game_seed": "15288186862120450526", "step": 534, "boss": "Time Eater", "hp": 54, "turns": 6, "potions": 0, "won": true, "hp_left": 23, "outcome": "WON"}
+{"floor": 50, "index": 210, "game_seed": "18186161616924670175", "step": 584, "boss": "Donu and Deca", "hp": 64, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 211, "game_seed": "12069692574323663592", "step": 755, "boss": "Time Eater", "hp": 57, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 212, "game_seed": "9617704219733286680", "step": 557, "boss": "Time Eater", "hp": 20, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 213, "game_seed": "10473708994905246049", "step": 797, "boss": "Time Eater", "hp": 88, "turns": 16, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 214, "game_seed": "15079495046593544654", "step": 754, "boss": "Time Eater", "hp": 77, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 215, "game_seed": "12890759070246079975", "step": 687, "boss": "Time Eater", "hp": 66, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 216, "game_seed": "15946290429616997257", "step": 813, "boss": "Awakened One", "hp": 78, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 217, "game_seed": "16797639280639420004", "step": 718, "boss": "Awakened One", "hp": 45, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 218, "game_seed": "15717106956740808464", "step": 605, "boss": "Donu and Deca", "hp": 84, "turns": 12, "potions": 2, "won": true, "hp_left": 58, "outcome": "WON"}
+{"floor": 50, "index": 219, "game_seed": "12530837477984271048", "step": 550, "boss": "Time Eater", "hp": 13, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 220, "game_seed": "16914888103148236031", "step": 555, "boss": "Donu and Deca", "hp": 29, "turns": 4, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 221, "game_seed": "10395810992687101486", "step": 657, "boss": "Awakened One", "hp": 73, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 222, "game_seed": "15003906986227155649", "step": 735, "boss": "Donu and Deca", "hp": 56, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 223, "game_seed": "10900809095604888341", "step": 775, "boss": "Donu and Deca", "hp": 20, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 224, "game_seed": "15600914870861944834", "step": 946, "boss": "Donu and Deca", "hp": 31, "turns": 13, "potions": 1, "won": true, "hp_left": 2, "outcome": "WON"}
+{"floor": 50, "index": 225, "game_seed": "9764262257409372060", "step": 638, "boss": "Time Eater", "hp": 58, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 226, "game_seed": "14146744124024459502", "step": 860, "boss": "Time Eater", "hp": 8, "turns": 1, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 227, "game_seed": "17642808444672512442", "step": 884, "boss": "Time Eater", "hp": 55, "turns": 14, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 228, "game_seed": "16379208433447119515", "step": 803, "boss": "Donu and Deca", "hp": 26, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 229, "game_seed": "17362645413020860006", "step": 833, "boss": "Donu and Deca", "hp": 28, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 230, "game_seed": "10958397717874209960", "step": 643, "boss": "Donu and Deca", "hp": 34, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 231, "game_seed": "14773226134112728952", "step": 718, "boss": "Awakened One", "hp": 72, "turns": 8, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 232, "game_seed": "10675901196033269184", "step": 510, "boss": "Donu and Deca", "hp": 71, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 233, "game_seed": "12157326915670504868", "step": 624, "boss": "Time Eater", "hp": 62, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 234, "game_seed": "17561962896465496795", "step": 617, "boss": "Awakened One", "hp": 50, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 235, "game_seed": "16970373363035103784", "step": 504, "boss": "Donu and Deca", "hp": 56, "turns": 9, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 236, "game_seed": "13479250400080107508", "step": 681, "boss": "Awakened One", "hp": 60, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 237, "game_seed": "14926955659893590207", "step": 662, "boss": "Time Eater", "hp": 58, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 238, "game_seed": "12541621258523506380", "step": 834, "boss": "Time Eater", "hp": 71, "turns": 11, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 239, "game_seed": "13412623173321797735", "step": 581, "boss": "Time Eater", "hp": 12, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 240, "game_seed": "13238295679808234817", "step": 782, "boss": "Donu and Deca", "hp": 121, "turns": 13, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 241, "game_seed": "12253225481110187171", "step": 633, "boss": "Time Eater", "hp": 25, "turns": 2, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 242, "game_seed": "10568169842540900353", "step": 744, "boss": "Awakened One", "hp": 85, "turns": 12, "potions": 4, "won": true, "hp_left": 22, "outcome": "WON"}
+{"floor": 50, "index": 243, "game_seed": "17216952645277664080", "step": 859, "boss": "Donu and Deca", "hp": 21, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 244, "game_seed": "14270326699000246431", "step": 595, "boss": "Time Eater", "hp": 16, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 245, "game_seed": "9281777842278328578", "step": 509, "boss": "Donu and Deca", "hp": 33, "turns": 3, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 246, "game_seed": "17220163405029354848", "step": 746, "boss": "Donu and Deca", "hp": 50, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 247, "game_seed": "10611557917439859192", "step": 791, "boss": "Time Eater", "hp": 71, "turns": 19, "potions": 2, "won": true, "hp_left": 12, "outcome": "WON"}
+{"floor": 50, "index": 248, "game_seed": "9566957806208240894", "step": 591, "boss": "Time Eater", "hp": 37, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 249, "game_seed": "12531355013892855173", "step": 710, "boss": "Donu and Deca", "hp": 22, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 250, "game_seed": "10922528626955373081", "step": 569, "boss": "Time Eater", "hp": 57, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 251, "game_seed": "14847748985888456152", "step": 645, "boss": "Donu and Deca", "hp": 36, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 252, "game_seed": "17120824596763392783", "step": 736, "boss": "Awakened One", "hp": 70, "turns": 9, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 253, "game_seed": "12506543133909343995", "step": 723, "boss": "Time Eater", "hp": 51, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 254, "game_seed": "12239927975360287934", "step": 585, "boss": "Awakened One", "hp": 75, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 255, "game_seed": "18082208278181301261", "step": 638, "boss": "Donu and Deca", "hp": 37, "turns": 7, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 256, "game_seed": "14062089114642530751", "step": 761, "boss": "Donu and Deca", "hp": 61, "turns": 15, "potions": 5, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 257, "game_seed": "18272093191168915822", "step": 875, "boss": "Awakened One", "hp": 55, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 258, "game_seed": "17625871854827579013", "step": 580, "boss": "Time Eater", "hp": 31, "turns": 12, "potions": 3, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 259, "game_seed": "13775114009019840657", "step": 779, "boss": "Donu and Deca", "hp": 75, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 260, "game_seed": "9653204825124615016", "step": 708, "boss": "Awakened One", "hp": 12, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 261, "game_seed": "16250556637228230962", "step": 761, "boss": "Awakened One", "hp": 55, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 262, "game_seed": "9982738938154402595", "step": 625, "boss": "Donu and Deca", "hp": 83, "turns": 7, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 263, "game_seed": "15089203372686570886", "step": 622, "boss": "Donu and Deca", "hp": 78, "turns": 15, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 264, "game_seed": "12070076040493279776", "step": 675, "boss": "Time Eater", "hp": 29, "turns": 9, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 265, "game_seed": "13634392078158943028", "step": 860, "boss": "Donu and Deca", "hp": 55, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 266, "game_seed": "13606328231727515434", "step": 548, "boss": "Donu and Deca", "hp": 26, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 267, "game_seed": "14934484729037572928", "step": 744, "boss": "Time Eater", "hp": 21, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 268, "game_seed": "15197504982244296220", "step": 645, "boss": "Awakened One", "hp": 59, "turns": 12, "potions": 1, "won": true, "hp_left": 6, "outcome": "WON"}
+{"floor": 50, "index": 269, "game_seed": "15936971758353447563", "step": 796, "boss": "Donu and Deca", "hp": 14, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 270, "game_seed": "11662555082502203012", "step": 746, "boss": "Time Eater", "hp": 73, "turns": 11, "potions": 2, "won": true, "hp_left": 18, "outcome": "WON"}
+{"floor": 50, "index": 271, "game_seed": "16626462141550725679", "step": 798, "boss": "Time Eater", "hp": 19, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 272, "game_seed": "12544066758435053585", "step": 604, "boss": "Awakened One", "hp": 32, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 273, "game_seed": "10070584156161870197", "step": 627, "boss": "Donu and Deca", "hp": 44, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 274, "game_seed": "17207044413006823118", "step": 667, "boss": "Donu and Deca", "hp": 50, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 275, "game_seed": "17932553614398192522", "step": 648, "boss": "Donu and Deca", "hp": 60, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 276, "game_seed": "9351206602641711939", "step": 535, "boss": "Awakened One", "hp": 58, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 277, "game_seed": "13288468401064691761", "step": 489, "boss": "Time Eater", "hp": 25, "turns": 4, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 278, "game_seed": "18260534176490253502", "step": 454, "boss": "Donu and Deca", "hp": 5, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 279, "game_seed": "12843032136648089877", "step": 529, "boss": "Donu and Deca", "hp": 58, "turns": 7, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 280, "game_seed": "15336177788254594483", "step": 620, "boss": "Time Eater", "hp": 30, "turns": 15, "potions": 1, "won": true, "hp_left": 3, "outcome": "WON"}
+{"floor": 50, "index": 281, "game_seed": "13367914787215600389", "step": 564, "boss": "Time Eater", "hp": 6, "turns": 1, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 282, "game_seed": "16419863807338793088", "step": 714, "boss": "Awakened One", "hp": 53, "turns": 8, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 283, "game_seed": "17943213451666104750", "step": 686, "boss": "Time Eater", "hp": 58, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 284, "game_seed": "18362697264452433977", "step": 671, "boss": "Time Eater", "hp": 37, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 285, "game_seed": "9535670031324280332", "step": 524, "boss": "Awakened One", "hp": 64, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 286, "game_seed": "16513588232851183024", "step": 611, "boss": "Awakened One", "hp": 57, "turns": 16, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 287, "game_seed": "14155297361412904349", "step": 693, "boss": "Awakened One", "hp": 54, "turns": 6, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 288, "game_seed": "11782016643249348137", "step": 741, "boss": "Donu and Deca", "hp": 9, "turns": 1, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 289, "game_seed": "14412450810661425446", "step": 625, "boss": "Awakened One", "hp": 7, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 290, "game_seed": "16572257850503902119", "step": 839, "boss": "Awakened One", "hp": 25, "turns": 3, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 291, "game_seed": "16147119882847096331", "step": 691, "boss": "Donu and Deca", "hp": 28, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 292, "game_seed": "15999283897751080372", "step": 895, "boss": "Donu and Deca", "hp": 12, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 293, "game_seed": "15200439628379376582", "step": 680, "boss": "Donu and Deca", "hp": 64, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 294, "game_seed": "13083176350210292668", "step": 626, "boss": "Time Eater", "hp": 36, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 295, "game_seed": "17665985452482660020", "step": 622, "boss": "Donu and Deca", "hp": 5, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 296, "game_seed": "17642192771260172138", "step": 671, "boss": "Time Eater", "hp": 52, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 297, "game_seed": "15247755568969399054", "step": 704, "boss": "Awakened One", "hp": 12, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 298, "game_seed": "9299522715612714024", "step": 666, "boss": "Donu and Deca", "hp": 33, "turns": 7, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 50, "index": 299, "game_seed": "9681650711337481977", "step": 728, "boss": "Time Eater", "hp": 69, "turns": 15, "potions": 1, "won": true, "hp_left": 10, "outcome": "WON"}
+{"floor": 51, "index": 0, "game_seed": "16819056617642062012", "step": 833, "boss": "Awakened One", "hp": 53, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 1, "game_seed": "15197504982244296220", "step": 710, "boss": "Donu and Deca", "hp": 54, "turns": 9, "potions": 0, "won": true, "hp_left": 51, "outcome": "WON"}
+{"floor": 51, "index": 2, "game_seed": "12544066758435053585", "step": 664, "boss": "Donu and Deca", "hp": 1, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 3, "game_seed": "15999283897751080372", "step": 953, "boss": "Time Eater", "hp": 4, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 4, "game_seed": "14847748985888456152", "step": 718, "boss": "Awakened One", "hp": 18, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 5, "game_seed": "14117945022609893408", "step": 995, "boss": "Donu and Deca", "hp": 16, "turns": 11, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 6, "game_seed": "17642808444672512442", "step": 966, "boss": "Donu and Deca", "hp": 51, "turns": 6, "potions": 0, "won": true, "hp_left": 41, "outcome": "WON"}
+{"floor": 51, "index": 7, "game_seed": "10463699938191496240", "step": 680, "boss": "Awakened One", "hp": 27, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 8, "game_seed": "10020198703367457203", "step": 906, "boss": "Awakened One", "hp": 31, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 9, "game_seed": "15717106956740808464", "step": 640, "boss": "Awakened One", "hp": 69, "turns": 7, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 10, "game_seed": "18082208278181301261", "step": 684, "boss": "Time Eater", "hp": 42, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 11, "game_seed": "17164644020078139350", "step": 779, "boss": "Donu and Deca", "hp": 40, "turns": 13, "potions": 0, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 51, "index": 12, "game_seed": "13597200379521263766", "step": 675, "boss": "Awakened One", "hp": 1, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 13, "game_seed": "14251242106787019442", "step": 686, "boss": "Time Eater", "hp": 12, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 14, "game_seed": "12424626102179217736", "step": 692, "boss": "Awakened One", "hp": 46, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 15, "game_seed": "16993441714720361569", "step": 584, "boss": "Time Eater", "hp": 70, "turns": 13, "potions": 0, "won": true, "hp_left": 26, "outcome": "WON"}
+{"floor": 51, "index": 16, "game_seed": "17312384056423222664", "step": 707, "boss": "Time Eater", "hp": 20, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 17, "game_seed": "16894072336106054189", "step": 651, "boss": "Donu and Deca", "hp": 25, "turns": 12, "potions": 0, "won": true, "hp_left": 25, "outcome": "WON"}
+{"floor": 51, "index": 18, "game_seed": "11662555082502203012", "step": 798, "boss": "Donu and Deca", "hp": 52, "turns": 12, "potions": 1, "won": true, "hp_left": 19, "outcome": "WON"}
+{"floor": 51, "index": 19, "game_seed": "9566957806208240894", "step": 625, "boss": "Awakened One", "hp": 6, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 20, "game_seed": "10568169842540900353", "step": 826, "boss": "Time Eater", "hp": 3, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 21, "game_seed": "13606328231727515434", "step": 580, "boss": "Awakened One", "hp": 5, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 22, "game_seed": "17220163405029354848", "step": 803, "boss": "Time Eater", "hp": 46, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 23, "game_seed": "10424357154583313377", "step": 766, "boss": "Time Eater", "hp": 14, "turns": 11, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 24, "game_seed": "15079495046593544654", "step": 813, "boss": "Donu and Deca", "hp": 25, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 25, "game_seed": "12541621258523506380", "step": 891, "boss": "Awakened One", "hp": 25, "turns": 3, "potions": 3, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 26, "game_seed": "16795719286627311794", "step": 663, "boss": "Awakened One", "hp": 6, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 27, "game_seed": "13742235725274424441", "step": 488, "boss": "Awakened One", "hp": 32, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 28, "game_seed": "12157326915670504868", "step": 704, "boss": "Awakened One", "hp": 7, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 29, "game_seed": "16419863807338793088", "step": 793, "boss": "Time Eater", "hp": 4, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 30, "game_seed": "12248476158595867736", "step": 772, "boss": "Awakened One", "hp": 21, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 31, "game_seed": "11250558687483364633", "step": 825, "boss": "Time Eater", "hp": 37, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 32, "game_seed": "11527353936840113785", "step": 644, "boss": "Donu and Deca", "hp": 9, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 33, "game_seed": "10044791267387963031", "step": 625, "boss": "Time Eater", "hp": 18, "turns": 7, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 34, "game_seed": "12004612465223347699", "step": 536, "boss": "Awakened One", "hp": 16, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 35, "game_seed": "13205502076233741186", "step": 841, "boss": "Time Eater", "hp": 11, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 36, "game_seed": "15580289171107709663", "step": 946, "boss": "Awakened One", "hp": 26, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 37, "game_seed": "12478734271283472278", "step": 727, "boss": "Awakened One", "hp": 37, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 38, "game_seed": "17716441972107395121", "step": 656, "boss": "Time Eater", "hp": 16, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 39, "game_seed": "10611557917439859192", "step": 878, "boss": "Donu and Deca", "hp": 71, "turns": 13, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 40, "game_seed": "17216952645277664080", "step": 930, "boss": "Awakened One", "hp": 14, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 41, "game_seed": "11043037276377980327", "step": 774, "boss": "Awakened One", "hp": 15, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 42, "game_seed": "10246366152592037491", "step": 786, "boss": "Time Eater", "hp": 49, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 43, "game_seed": "15200439628379376582", "step": 762, "boss": "Awakened One", "hp": 14, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 44, "game_seed": "11389278325042885133", "step": 752, "boss": "Donu and Deca", "hp": 78, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 45, "game_seed": "12479724030106404409", "step": 597, "boss": "Awakened One", "hp": 11, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 46, "game_seed": "11455878814659425765", "step": 776, "boss": "Awakened One", "hp": 52, "turns": 11, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 47, "game_seed": "9520136114316242309", "step": 813, "boss": "Donu and Deca", "hp": 14, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 48, "game_seed": "12093384335174323719", "step": 806, "boss": "Time Eater", "hp": 58, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 49, "game_seed": "14289167771988208819", "step": 890, "boss": "Awakened One", "hp": 43, "turns": 9, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 50, "game_seed": "16208039280373864499", "step": 750, "boss": "Donu and Deca", "hp": 5, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 51, "game_seed": "14338651414215323894", "step": 803, "boss": "Time Eater", "hp": 40, "turns": 13, "potions": 0, "won": true, "hp_left": 35, "outcome": "WON"}
+{"floor": 51, "index": 52, "game_seed": "14137628697251669333", "step": 875, "boss": "Donu and Deca", "hp": 2, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 53, "game_seed": "13293789671231553881", "step": 754, "boss": "Donu and Deca", "hp": 35, "turns": 14, "potions": 0, "won": true, "hp_left": 2, "outcome": "WON"}
+{"floor": 51, "index": 54, "game_seed": "17501682787678873287", "step": 718, "boss": "Awakened One", "hp": 73, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 55, "game_seed": "11623344812767789285", "step": 931, "boss": "Time Eater", "hp": 41, "turns": 11, "potions": 0, "won": true, "hp_left": 37, "outcome": "WON"}
+{"floor": 51, "index": 56, "game_seed": "9360810330153903302", "step": 572, "boss": "Awakened One", "hp": 21, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 57, "game_seed": "11733255893561611251", "step": 767, "boss": "Awakened One", "hp": 8, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 58, "game_seed": "16379208433447119515", "step": 847, "boss": "Time Eater", "hp": 23, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 59, "game_seed": "15793617920209297797", "step": 894, "boss": "Donu and Deca", "hp": 34, "turns": 13, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 60, "game_seed": "12116386967119258565", "step": 896, "boss": "Awakened One", "hp": 2, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 61, "game_seed": "14773226134112728952", "step": 823, "boss": "Time Eater", "hp": 38, "turns": 5, "potions": 3, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 62, "game_seed": "11868965386258802598", "step": 658, "boss": "Time Eater", "hp": 35, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 63, "game_seed": "12054567672695506827", "step": 883, "boss": "Awakened One", "hp": 1, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 64, "game_seed": "15946290429616997257", "step": 948, "boss": "Donu and Deca", "hp": 21, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 65, "game_seed": "17218513601576315884", "step": 874, "boss": "Donu and Deca", "hp": 46, "turns": 15, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 66, "game_seed": "12784067045122796535", "step": 695, "boss": "Awakened One", "hp": 13, "turns": 9, "potions": 3, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 67, "game_seed": "11241419827320978874", "step": 956, "boss": "Time Eater", "hp": 55, "turns": 6, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 68, "game_seed": "17120824596763392783", "step": 867, "boss": "Time Eater", "hp": 57, "turns": 13, "potions": 0, "won": true, "hp_left": 11, "outcome": "WON"}
+{"floor": 51, "index": 69, "game_seed": "12955508202767875361", "step": 653, "boss": "Time Eater", "hp": 3, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 70, "game_seed": "14062089114642530751", "step": 810, "boss": "Awakened One", "hp": 22, "turns": 13, "potions": 5, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 71, "game_seed": "15288186862120450526", "step": 567, "boss": "Awakened One", "hp": 12, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 72, "game_seed": "13641867595398048806", "step": 710, "boss": "Time Eater", "hp": 31, "turns": 17, "potions": 1, "won": true, "hp_left": 22, "outcome": "WON"}
+{"floor": 51, "index": 73, "game_seed": "15883976998069261339", "step": 548, "boss": "Awakened One", "hp": 46, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 74, "game_seed": "11052481163934558979", "step": 740, "boss": "Awakened One", "hp": 16, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 75, "game_seed": "15336177788254594483", "step": 667, "boss": "Awakened One", "hp": 29, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 76, "game_seed": "15933392299215382258", "step": 645, "boss": "Donu and Deca", "hp": 33, "turns": 4, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 77, "game_seed": "10491197862638512250", "step": 692, "boss": "Time Eater", "hp": 33, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 78, "game_seed": "18250584015896603690", "step": 739, "boss": "Awakened One", "hp": 53, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 79, "game_seed": "10209568981239980625", "step": 686, "boss": "Donu and Deca", "hp": 10, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 80, "game_seed": "15003906986227155649", "step": 782, "boss": "Time Eater", "hp": 11, "turns": 4, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 81, "game_seed": "16346889817782712226", "step": 756, "boss": "Awakened One", "hp": 20, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 82, "game_seed": "9564302915325865249", "step": 682, "boss": "Donu and Deca", "hp": 71, "turns": 13, "potions": 0, "won": true, "hp_left": 71, "outcome": "WON"}
+{"floor": 51, "index": 83, "game_seed": "16076827759451588613", "step": 620, "boss": "Awakened One", "hp": 60, "turns": 20, "potions": 0, "won": true, "hp_left": 3, "outcome": "WON"}
+{"floor": 51, "index": 84, "game_seed": "17156683235136241327", "step": 683, "boss": "Donu and Deca", "hp": 11, "turns": 5, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 51, "index": 85, "game_seed": "11341494569595228710", "step": 594, "boss": "Time Eater", "hp": 2, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 0, "game_seed": "15197504982244296220", "step": 763, "boss": "Shield and Spear", "hp": 23, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 1, "game_seed": "14289167771988208819", "step": 1003, "boss": "Shield and Spear", "hp": 17, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 2, "game_seed": "14773226134112728952", "step": 893, "boss": "Shield and Spear", "hp": 72, "turns": 5, "potions": 4, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 3, "game_seed": "14338651414215323894", "step": 875, "boss": "Shield and Spear", "hp": 14, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 4, "game_seed": "16894072336106054189", "step": 711, "boss": "Shield and Spear", "hp": 25, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 5, "game_seed": "12093384335174323719", "step": 862, "boss": "Shield and Spear", "hp": 92, "turns": 3, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 6, "game_seed": "14117945022609893408", "step": 1087, "boss": "Shield and Spear", "hp": 11, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 7, "game_seed": "17642808444672512442", "step": 1020, "boss": "Shield and Spear", "hp": 38, "turns": 7, "potions": 0, "won": true, "hp_left": 18, "outcome": "WON"}
+{"floor": 55, "index": 8, "game_seed": "11389278325042885133", "step": 817, "boss": "Shield and Spear", "hp": 78, "turns": 4, "potions": 2, "won": true, "hp_left": 25, "outcome": "WON"}
+{"floor": 55, "index": 9, "game_seed": "15946290429616997257", "step": 1034, "boss": "Shield and Spear", "hp": 7, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 10, "game_seed": "11623344812767789285", "step": 994, "boss": "Shield and Spear", "hp": 71, "turns": 5, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 11, "game_seed": "17218513601576315884", "step": 953, "boss": "Shield and Spear", "hp": 71, "turns": 4, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 12, "game_seed": "15717106956740808464", "step": 681, "boss": "Shield and Spear", "hp": 85, "turns": 6, "potions": 0, "won": true, "hp_left": 34, "outcome": "WON"}
+{"floor": 55, "index": 13, "game_seed": "9564302915325865249", "step": 732, "boss": "Shield and Spear", "hp": 71, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 14, "game_seed": "15933392299215382258", "step": 704, "boss": "Shield and Spear", "hp": 21, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 15, "game_seed": "17716441972107395121", "step": 724, "boss": "Shield and Spear", "hp": 6, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 16, "game_seed": "10424357154583313377", "step": 842, "boss": "Shield and Spear", "hp": 13, "turns": 2, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 17, "game_seed": "11868965386258802598", "step": 733, "boss": "Shield and Spear", "hp": 4, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 18, "game_seed": "16993441714720361569", "step": 640, "boss": "Shield and Spear", "hp": 70, "turns": 8, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 19, "game_seed": "12478734271283472278", "step": 836, "boss": "Shield and Spear", "hp": 7, "turns": 2, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 20, "game_seed": "9566957806208240894", "step": 707, "boss": "Shield and Spear", "hp": 1, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 21, "game_seed": "11662555082502203012", "step": 867, "boss": "Shield and Spear", "hp": 78, "turns": 6, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 22, "game_seed": "14062089114642530751", "step": 933, "boss": "Shield and Spear", "hp": 2, "turns": 1, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 55, "index": 23, "game_seed": "13641867595398048806", "step": 788, "boss": "Shield and Spear", "hp": 76, "turns": 4, "potions": 1, "won": true, "hp_left": 36, "outcome": "WON"}
+{"floor": 55, "index": 24, "game_seed": "17120824596763392783", "step": 934, "boss": "Shield and Spear", "hp": 71, "turns": 5, "potions": 2, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 56, "index": 0, "game_seed": "15717106956740808464", "step": 705, "boss": "The Heart", "hp": 43, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 56, "index": 1, "game_seed": "17642808444672512442", "step": 1073, "boss": "The Heart", "hp": 38, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 56, "index": 2, "game_seed": "14773226134112728952", "step": 961, "boss": "The Heart", "hp": 28, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 56, "index": 3, "game_seed": "16894072336106054189", "step": 752, "boss": "The Heart", "hp": 5, "turns": 2, "potions": 0, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 56, "index": 4, "game_seed": "13641867595398048806", "step": 818, "boss": "The Heart", "hp": 23, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 56, "index": 5, "game_seed": "13641867595398048806", "step": 816, "boss": "The Heart", "hp": 41, "turns": 2, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}
+{"floor": 56, "index": 6, "game_seed": "15717106956740808464", "step": 705, "boss": "The Heart", "hp": 40, "turns": 3, "potions": 1, "won": false, "hp_left": 0, "outcome": "DEATH"}

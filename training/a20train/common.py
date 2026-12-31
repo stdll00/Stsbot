@@ -1,0 +1,232 @@
+"""Paths, environment, networks, checkpoints. The character is a setting everywhere."""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+from sts_env import EVAL_BIT, VecEnv, eval_seed  # noqa: F401
+
+CHARACTERS = ("defect", "watcher", "silent", "ironclad")
+ENC = "meta=1,acts=1,final=1,paths=1,history=1,gold=1,route=1"
+# mlp: a stand-in for today's small networks. t128: about 3M weights. t256: the public networks' size.
+ARCHS = {
+    "mlp": {"model": "mlp", "hidden": 512},
+    "t128": {"model": "transformer", "d_model": 128, "layers": 4, "heads": 4},
+    "t256": {"model": "transformer", "d_model": 256, "layers": 8, "heads": 8},
+}
+
+
+def apotheosis():
+    """The checkout of StS-Apotheosis/Apotheosis at v2.0.0 (its MIT model code and public weights)."""
+    root = Path(os.environ.get("APOTHEOSIS", "Apotheosis")).resolve()
+    if not (root / "python/sts_train/models.py").is_file():
+        raise SystemExit(f"Set APOTHEOSIS to a checkout of Apotheosis v2.0.0 (looked in {root})")
+    if str(root / "python") not in sys.path:
+        sys.path.insert(0, str(root / "python"))
+    return root
+
+
+def env_config(character):
+    if character not in CHARACTERS:
+        raise SystemExit(f"Unknown character {character}")
+    return {
+        "illegal": "raise",
+        "stall_turns": 20,
+        "turn_stall_plays": 400,
+        "caps_lose": True,
+        "stall_best": True,
+        "revive_turn_cap": 50,
+        "invincible_turn_plays": 15,
+        "turn_card_plays": 70,
+        "decision_cap": 9600,
+        "turn_cap": 84,
+        "sts": {
+            "character": character,
+            "episode": "run",
+            "content": "masked:implemented",
+            "neow_ascension": 20,
+            "neow_fraction": 1.0,
+            "final_act": True,
+            "free_kill": True,
+            "gold_escrow": True,
+            "match_game_auto": True,
+            "auto_claim_potions": True,
+            "deck_select_no_potions": True,
+            "afterstate_nodes": True,
+            "discard_only_for_waiting_potion": True,
+            "run_ends_at_kill": True,
+            "secret_portal_decline": True,
+        },
+    }
+
+
+def make_env(n, seed, character, threads):
+    return VecEnv(n, num_threads=threads, seed=seed, config=env_config(character))
+
+
+def build(arch, env, amp=False):
+    apotheosis()
+    from sts_train.models import build_agent
+
+    args = dict(ARCHS[arch], value_heads="kind")
+    if args["model"] == "mlp":
+        args["tables"] = (
+            "scalars,cards,cards_b,hand_dmg,monsters,powers,potions,relics,orbs,intents,options,paths"
+        )
+    else:
+        args.update(policy_heads="kind3", stacks="one", enc=ENC, buckets=4, amp=amp)
+    return build_agent(args, env.schema(), env)
+
+
+def load_public(net, name):
+    """Start from a public v2.0.0 network. Values are relearned: ours has another reward."""
+    path = apotheosis() / "models" / name / "agent.npz"
+    with np.load(path, allow_pickle=False) as z:
+        state = net.state_dict()
+        for key in state:
+            if key.startswith("v."):
+                continue
+            if key not in z.files or tuple(z[key].shape) != tuple(state[key].shape):
+                raise SystemExit(f"{name} does not fit this architecture at {key}: use --arch t256")
+            state[key] = torch.from_numpy(z[key].copy())
+        net.load_state_dict(state)
+    with torch.no_grad():
+        net.v[-1].weight.mul_(0.1)
+        net.v[-1].bias.zero_()
+
+
+def save(path, record):
+    path = Path(path)
+    temp = path.with_suffix(".tmp")
+    torch.save(record, temp)
+    os.replace(temp, path)
+
+
+def load(path, device):
+    return torch.load(path, map_location=device, weights_only=True)
+
+
+def load_net(path, env, device, amp=False, raw=False):
+    record = load(path, device)
+    net, tables = build(record["args"]["arch"], env, amp)
+    net.load_state_dict(record["net" if raw else "ema"])
+    return net.to(device).eval(), tables, record
+
+
+def device_of(name):
+    if name == "auto":
+        name = "cuda" if torch.cuda.is_available() else "cpu"
+    if name == "cuda" and not torch.cuda.is_available():
+        raise SystemExit("This PyTorch sees no CUDA device")
+    if name == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True
+    return torch.device(name)
+
+
+def fast16(device):
+    """16-bit trunks where they are fast: CUDA, and CPUs with AMX."""
+    return device.type == "cuda" or torch.cpu._is_amx_tile_supported()
+
+
+def to_device(obs, tables, rows, device):
+    return {
+        k: torch.from_numpy(np.ascontiguousarray(obs[k][rows])).to(device, non_blocking=True)
+        for k in tables
+    }
+
+
+def with_mask(tables):
+    return list(dict.fromkeys(["scalars", "mask", *tables]))
+
+
+def masked(logits, mask):
+    return logits.float().masked_fill(mask == 0, -1e9)
+
+
+def likeliest(logits):
+    """The first of the best actions: equal cards tie, and rounding must not choose between them."""
+    return (logits >= logits.max(-1, keepdim=True).values - 1e-4).to(torch.uint8).argmax(-1)
+
+
+class Greedy:
+    """Whole runs from Neow on fixed seeds, the likeliest legal action every time."""
+
+    def __init__(self, net, tables, character, device, envs, threads):
+        self.net, self.tables, self.device = net, with_mask(tables), device
+        self.character, self.envs, self.threads = character, envs, threads
+
+    @torch.no_grad()
+    def play(self, seed, indices):
+        indices = list(indices)
+        n = min(self.envs, len(indices))
+        env = make_env(n, 1, self.character, self.threads)
+        schema = env.schema()
+        queues = [indices[i::n] for i in range(n)]
+        for i, q in enumerate(queues):
+            env.set_seed_queue(i, [int(eval_seed(seed, j)) for j in q])
+        ring, slot = env.alloc_ring(T=2), 0
+        env.reset()
+        left = np.array([len(q) for q in queues])
+        rows = []
+        stat = {
+            k: schema.col("ep_stats", k)
+            for k in ("act", "floor", "hp", "heart_killed", "decisions")
+        }
+        outcome = schema.col("ep_stats", "outcome")
+        keys = [schema.col("scalars", f"{c}_key") for c in ("ruby", "emerald", "sapphire")]
+        mode = self.net.training
+        self.net.eval()
+        while left.any():
+            obs = {k: ring[k][slot] for k in self.tables}
+            mask = obs["mask"]
+            actions = mask.argmax(1).astype(np.int32)
+            ask = np.flatnonzero((left > 0) & (mask.sum(1) > 1))
+            if len(ask):
+                x = to_device(obs, self.tables, ask, self.device)
+                actions[ask] = likeliest(masked(self.net(x)[0], x["mask"])).cpu().numpy()
+            held = obs["scalars"][:, keys].sum(1)
+            slot ^= 1
+            env.step(actions, out_slot=slot)
+            over = (ring["terminated"][slot] > 0) | (ring["truncated"][slot] > 0)
+            for i in np.flatnonzero(over & (left > 0)):
+                s = ring["ep_stats"][slot, i]
+                index = queues[i][len(queues[i]) - left[i]]
+                rows.append(
+                    dict(
+                        index=int(index),
+                        game_seed=str(int(eval_seed(seed, index))),
+                        **{k: int(s[c]) for k, c in stat.items()},
+                        keys=int(held[i]),
+                        outcome=schema.enums["outcome"][int(s[outcome])],
+                    )
+                )
+                left[i] -= 1
+        self.net.train(mode)
+        return sorted(rows, key=lambda r: r["index"])
+
+
+GOALS = {
+    "act2": 17,
+    "boss2": 33,
+    "act3": 34,
+    "boss3a": 50,
+    "boss3b": 51,
+    "act4": 55,
+    "heart_fight": 56,
+}
+
+
+def summary(rows):
+    out = {"runs": len(rows), "mean_floor": round(float(np.mean([r["floor"] for r in rows])), 2)}
+    out.update({k: sum(r["floor"] >= f for r in rows) for k, f in GOALS.items()})
+    out["hearts"] = sum(r["heart_killed"] for r in rows)
+    return out
+
+
+def dump(path, rows):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf8")
