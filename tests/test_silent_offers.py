@@ -224,7 +224,14 @@ def test_checked_labels_reject_bad_prefix_and_changed_rng(tmp_path):
 
 @pytest.mark.parametrize(
     ("kind", "seed"),
-    [("event", 681284), ("relic", 681284), ("rare", 681284), ("reward", 681286), ("neow", 681287)],
+    [
+        ("event", 681284),
+        ("relic", 681284),
+        ("rare", 681284),
+        ("reward", 681286),
+        ("neow", 681287),
+        ("upgrade", 681289),
+    ],
 )
 def test_archived_offer_tables_are_derived_from_matched_outcomes(kind, seed):
     root = Path("experiments/silent-wave/offers")
