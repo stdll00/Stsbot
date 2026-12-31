@@ -1,0 +1,160 @@
+{
+  "complete": false,
+  "pending": [
+    "1159291433924818037"
+  ],
+  "cases": [
+    {
+      "seed": "4148592569483255878",
+      "panel": "primary",
+      "stage": "guided",
+      "first": 105,
+      "pairs": 3751,
+      "wins": [],
+      "min_heart": {
+        "original": 678,
+        "one": 530,
+        "two": 427
+      },
+      "improving_pair": [
+        1,
+        121,
+        5,
+        30
+      ]
+    },
+    {
+      "seed": "3587742702504429697",
+      "panel": "primary",
+      "stage": "guided",
+      "first": 79,
+      "pairs": 2863,
+      "wins": [],
+      "min_heart": {
+        "original": 634,
+        "one": 416,
+        "two": 175
+      },
+      "improving_pair": [
+        1,
+        123,
+        2,
+        29
+      ]
+    },
+    {
+      "seed": "2722274416287761097",
+      "panel": "primary",
+      "stage": "guided",
+      "first": 96,
+      "pairs": 3082,
+      "wins": [],
+      "min_heart": {
+        "original": 520,
+        "one": 388,
+        "two": 381
+      },
+      "improving_pair": [
+        1,
+        1,
+        2,
+        16
+      ]
+    },
+    {
+      "seed": "6897901611945202558",
+      "panel": "primary",
+      "stage": "guided",
+      "first": 81,
+      "pairs": 3873,
+      "wins": [],
+      "min_heart": {
+        "original": 550,
+        "one": 219,
+        "two": 123
+      },
+      "improving_pair": [
+        10,
+        0,
+        24,
+        44
+      ]
+    },
+    {
+      "seed": "13749882379984267802",
+      "panel": "repeat",
+      "stage": "guided",
+      "first": 82,
+      "pairs": 2565,
+      "wins": [],
+      "min_heart": {
+        "original": 645,
+        "one": 548,
+        "two": 539
+      },
+      "improving_pair": [
+        3,
+        239,
+        6,
+        23
+      ]
+    },
+    {
+      "seed": "8560912904925896397",
+      "panel": "primary",
+      "stage": "resources",
+      "first": 163,
+      "pairs": 9131,
+      "wins": [],
+      "min_heart": {
+        "original": 260,
+        "one": 140,
+        "two": 21
+      },
+      "improving_pair": [
+        2,
+        30,
+        9,
+        36
+      ]
+    },
+    {
+      "seed": "7959190593377266078",
+      "panel": "primary",
+      "stage": "resources",
+      "first": 74,
+      "pairs": 2233,
+      "wins": [],
+      "min_heart": {
+        "original": 496,
+        "one": 469,
+        "two": 321
+      },
+      "improving_pair": [
+        1,
+        16,
+        6,
+        16
+      ]
+    },
+    {
+      "seed": "3229870395251916999",
+      "panel": "primary",
+      "stage": "resources",
+      "first": 90,
+      "pairs": 4234,
+      "wins": [],
+      "min_heart": {
+        "original": 690,
+        "one": 427,
+        "two": 355
+      },
+      "improving_pair": [
+        4,
+        36,
+        5,
+        123
+      ]
+    }
+  ]
+}
