@@ -107,6 +107,7 @@ def check_splits(
             reserve(seen, routes.draft_starts())
             reserve(seen, routes.boss_starts())
             reserve(seen, routes.deck_pilot())
+            reserve(seen, routes.prior_silent_panels())
         for split, present in (("train", training), ("dev", development)):
             group = seeds(plan(character, split))
             if split == "train":

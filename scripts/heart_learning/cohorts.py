@@ -101,8 +101,50 @@ def development_cases(root, candidate, dev):
     return cases, read(trial / "development.jsonl.gz")
 
 
-def saturated_trial(dev, history):
-    """Break a ceiling tie on one more fixed block, without consulting releases."""
+def saturation_group(character, dev, history):
+    """Fix a common comparison set without consulting releases or holdouts."""
+    if extensions(history) or len(history) < 5:
+        return None
+    # Every possible incumbent had a positive development gain. Recheck all
+    # such models, even below the tied leaders, without reading the registry.
+    contenders = {}
+    for row in history:
+        if row["dev"]["net"] > 0:
+            contenders.setdefault(row["model"], row)
+    if len(contenders) < 5:
+        return None
+    ordered = sorted(contenders.values(), key=lambda r: r["dev"]["candidate"]["nodes"])
+    if any(r["dev"]["entrances"] != len(dev) for r in ordered):
+        return None
+    check = {
+        "rounds": [r["round"] for r in ordered],
+        "position": 0,
+        "entrances": len(dev),
+        "reference_kills": ordered[0]["dev"]["incumbent"]["kills"],
+    }
+    if character == "ironclad":
+        if len(ordered) != 5 or any(r["dev"]["candidate"]["kills"] != len(dev) for r in ordered):
+            return None
+    elif character == "defect":
+        # A few wins can leave the same small development panel inconclusive
+        # even after both one- and two-action training rescues succeeded.
+        best = max(r["dev"]["candidate"]["kills"] for r in ordered)
+        tied = [r for r in ordered if r["dev"]["candidate"]["kills"] == best]
+        if (
+            len(dev) > 16
+            or len(tied) < 5
+            or not any(r.get("single_changes") for r in tied)
+            or not any(r.get("double_changes") for r in tied)
+        ):
+            return None
+        check.update(tied=[r["round"] for r in tied], kills=best)
+    else:
+        return None
+    return check
+
+
+def saturated_trial(dev, history, *, character="ironclad"):
+    """Break a tie on one more fixed block and finish that block as a unit."""
     if not history:
         return None
     check = history[-1]["proposal"].get("saturation")
@@ -112,35 +154,19 @@ def saturated_trial(dev, history):
             return None
         check = dict(check, position=position)
     else:
-        if extensions(history):
+        check = saturation_group(character, dev, history)
+        if not check:
             return None
-        # A previously promoted model must also have had a positive development
-        # gain. Cover every such model so a future comparison has the same starts
-        # on both sides, without looking up which candidate passed a holdout.
-        contenders = {}
-        for row in history:
-            if row["dev"]["net"] > 0:
-                contenders.setdefault(row["model"], row)
-        if len(contenders) != 5:
-            return None
-        tied = sorted(contenders.values(), key=lambda r: r["dev"]["candidate"]["nodes"])
-        if any(
-            r["dev"]["entrances"] != len(dev) or r["dev"]["candidate"]["kills"] != len(dev)
-            for r in tied
-        ):
-            return None
-        check = {
-            "rounds": [r["round"] for r in tied],
-            "position": 0,
-            "entrances": len(dev),
-            "reference_kills": tied[0]["dev"]["incumbent"]["kills"],
-        }
     parent = check["rounds"][check["position"]]
     original = history[parent]["proposal"]
     return {
-        "question": "Can new development starts distinguish perfect Heart records?",
+        "question": (
+            "Can new development starts distinguish perfect Heart records?"
+            if character == "ironclad"
+            else "Can more development starts separate Defect policies tied after new rescues?"
+        ),
         "saturation": check,
-        **({"extend_dev": panels.plan("ironclad", "dev", 2)} if check["position"] == 0 else {}),
+        **({"extend_dev": panels.plan(character, "dev", 2)} if check["position"] == 0 else {}),
         "parent": parent,
         **inherited(original),
         "focus": original["focus"],
@@ -153,8 +179,10 @@ def saturated_trial(dev, history):
 
 def development_trial(character, dev, history):
     """Broaden a comparison with little information, without opening a holdout."""
-    if character == "ironclad":
-        return saturated_trial(dev, history)
+    if character in ("ironclad", "defect"):
+        group = saturated_trial(dev, history, character=character)
+        if group or character == "ironclad":
+            return group
     if character not in ("silent", "defect") or len(dev) >= 8:
         return None
     if any(r["dev"][arm]["kills"] for r in history for arm in ("incumbent", "candidate")):

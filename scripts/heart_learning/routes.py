@@ -1,5 +1,6 @@
 """Compare training routes by matched Heart fights per hour on unfiltered starts."""
 
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -106,6 +107,13 @@ def boss_starts():
 def deck_pilot():
     """The historical deck comparison is ineligible for any learner split."""
     return [int(eval_seed(943273, i)) for i in range(4096)]
+
+
+@cache
+def prior_silent_panels():
+    """Reserve the five independent parent streams of the upstream Act IV policies."""
+    panels = ((918460, 32768), (918477, 32768), (918492, 32768), (965803, 16384), (965807, 32768))
+    return tuple(int(eval_seed(master, i)) for master, n in panels for i in range(n))
 
 
 def route_cost(folder, spec):

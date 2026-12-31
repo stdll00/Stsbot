@@ -8,7 +8,7 @@ import torch
 
 from stsbot.a20.heart_value import Search, ValueModel
 
-from . import battles, limits, robustness, stances, teacher
+from . import battles, limits, robustness, silent_teacher, stances, teacher
 from .files import Elapsed, digest, read, write
 from .fit import compare_targets, encode, fit
 from .metrics import relative_to, summarize
@@ -134,9 +134,24 @@ def choice_jobs(train, evidence, parent, candidate):
 
 def teacher_counts(rows):
     compared = [r for r in rows if r["method"] == "public comparison"]
+    experts = [r["expert"] for r in rows if r["method"] == "silent specialist"]
     return {
         "discoveries": sum(
-            r["method"] == "counterfactual" and "recorded" in r["wins"] for r in rows
+            r["method"] in ("counterfactual", "silent specialist") and "recorded" in r["wins"]
+            for r in rows
+        ),
+        **(
+            {
+                "silent_expert": {
+                    "wins": sum(r["win"] for r in experts),
+                    "checks": sum(r["checks"] for r in experts),
+                    "changes": sum(r["changes"] for r in experts),
+                    "simulated_calls": sum(r["simulated_calls"] for r in experts),
+                    "seconds": round(sum(r["seconds"] for r in experts), 6),
+                }
+            }
+            if experts
+            else {}
         ),
         "single_changes": sum(bool(r.get("single") and r["single"]["win"]) for r in rows),
         **(
@@ -304,6 +319,10 @@ def next_experiment(root, pool, train, dev, history, used, batch, character):
     extend = development_trial(character, dev, history)
     if extend:
         return extend
+    if character == "silent":
+        trial = silent_teacher.propose(train, history)
+        if trial:
+            return trial
     if history and history[-1]["proposal"].get("substitution_limit"):
         parent = history[-1]
         rows = read(directory(root, parent["round"]) / "teacher.jsonl.gz")
@@ -372,7 +391,7 @@ def no_new_examples(proposal, rows, resampling=None):
         if rows:
             raise ValueError("Unexpected evidence for an empty training refill")
         return True
-    follow = any(
+    follow = proposal.get("silent_expert") or any(
         key in proposal for key in ("follow_round", "fresh_sweep", "contrast", "discovery_phase")
     )
     return follow and not any(r["labels"] for r in rows)
@@ -489,6 +508,12 @@ def run_trial(
     source = proposal.get("resample_from")
     if source == index:
         robustness.collect(root, train, index, pool)
+    expert_cases = []
+    if proposal.get("silent_expert"):
+        if character != "silent":
+            raise ValueError("Unexpected Silent specialist trial")
+        expert_cases = [train[s] for s in proposal["seeds"]]
+        plans = cached(pool, silent_teacher.observe, expert_cases, folder / "specialist", group=1)
     parent = None
     search = Elapsed(folder / "search-time.json")
     labels = folder / "teacher.jsonl.gz"
@@ -497,6 +522,9 @@ def run_trial(
     if index == 0:
         jobs = [r for r in train.values() if r["wins"] and r["losses"]]
         operation = bootstrap
+    elif expert_cases:
+        jobs = list(zip(expert_cases, plans, strict=True))
+        operation = silent_teacher.teach
     elif proposal.get("bootstrap"):
         jobs = [train[s] for s in proposal["seeds"]]
         operation = bootstrap
@@ -553,6 +581,9 @@ def run_trial(
     search_seconds = search.checkpoint(done=True)
     if resampling:
         search_seconds += resampling["seconds"]
+    if expert_cases:
+        # Policy work is measured per fight, including completed blocks on resume.
+        search_seconds += sum(plan["seconds"] for plan in plans)
     if no_new_examples(proposal, rows, resampling):
         record, training, fit_seconds = parent, {"unchanged": True, "pairs": 0}, 0.0
         commit(folder / "model.json", record)
@@ -749,7 +780,8 @@ def run(
                     diagnosis_seconds=diagnosis_seconds,
                 )
             commit(folder / "lesson.json", review(root, history, result))
-            used.update(proposal["seeds"])
+            if not proposal.get("silent_expert"):
+                used.update(proposal["seeds"])
             history.append(result)
             print("result", index, result["reason"], result["dev"], flush=True)
     return history

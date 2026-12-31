@@ -18,6 +18,7 @@ from . import (
     public_check,
     release,
     robustness,
+    silent_teacher,
     stances,
     teacher,
     trials,
@@ -358,6 +359,11 @@ def audit_study(pool, root, train, dev, character, reinfer):
             data = read(trials.directory(root, proposal["parent"]) / "model.json")
             parent = ValueModel.load(data)
             policy = data
+            if proposal.get("silent_expert"):
+                checks = [(train[r["seed"]], r, reinfer) for r in rows]
+                if list(pool.map(silent_teacher.verify, checks)) != expected:
+                    raise ValueError("Different Silent specialist examples")
+                policy = None
             if "contrast" in proposal:
                 ref = proposal["contrast"]
                 earlier = trials.public_plays(root, ref["rounds"], ref["earlier"])
@@ -470,7 +476,8 @@ def audit_study(pool, root, train, dev, character, reinfer):
         else:
             for pair in pairs:
                 pending.setdefault(pair["seed"], []).append(pair)
-        used.update(proposal["seeds"])
+        if not proposal.get("silent_expert"):
+            used.update(proposal["seeds"])
         history.append(result)
         if pending and len(history) % 32 == 0:
             replay_history(pool, dev, pending)
