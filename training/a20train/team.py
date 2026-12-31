@@ -73,6 +73,14 @@ class Member:
             self.until = slot_end(self.slot)
         return True
 
+    def go_on(self, saved):
+        """After a restart within a round, keep the training of this round that is not sent yet."""
+        number, mine = saved.get("team", [-1, 0])
+        if number == self.round and mine:
+            self.t.net.load_state_dict(saved["net"])
+            self.t.ema.load_state_dict(saved["ema"])
+            self.mine = mine
+
     def after(self, rows, seconds):
         """After an update: is there time for another one in this slot?"""
         self.mine += rows

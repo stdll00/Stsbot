@@ -180,3 +180,24 @@ def test_leader_averages_by_decisions(tmp_path, monkeypatch):
     assert torch.allclose(g["net"]["w"], torch.full((2,), 3.25))
     assert torch.allclose(g["ema"]["w"], torch.full((2,), 1.625))
     assert g["net"]["n"] == 3 and g["until"] > clock[0] - 60
+
+
+@here
+def test_a_restarted_member_keeps_the_round_it_was_in(tmp_path):
+    first = Trainer(args(tmp_path / "first"))
+    net = first.net.state_dict()
+    root = tmp_path / "team"
+    root.mkdir()
+    until = team.time.time() + 900
+    about = {"arch": "mlp", "character": "defect"}
+    team.save(
+        root / "global.pt",
+        {"round": 3, "decisions": 50, "net": net, "ema": net, "args": about, "until": until},
+    )
+    more = ("--team", str(root), "--slot", "600")
+    t = Trainer(args(tmp_path / "m", *more))
+    t.run(2)
+    again = Trainer(args(tmp_path / "m", *more, "--resume"))
+    assert again.team.mine == t.team.mine > 0 and again.team.round == 3
+    assert all(torch.equal(a, b) for a, b in zip(t.net.parameters(), again.net.parameters()))
+    assert any(not torch.equal(again.net.state_dict()[k], v) for k, v in again.team.base.items())

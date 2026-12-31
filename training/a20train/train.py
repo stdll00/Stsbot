@@ -85,6 +85,18 @@ def advantages(rewards, done, real, values, last, gamma, lam):
     return adv
 
 
+def memory():
+    """Gigabytes this process holds, where the system says (Linux); else 0."""
+    try:
+        return (
+            int(Path("/proc/self/statm").read_text().split()[1])
+            * os.sysconf("SC_PAGE_SIZE")
+            / 2**30
+        )
+    except (OSError, AttributeError, ValueError):
+        return 0.0
+
+
 class Trainer:
     def __init__(self, args):
         self.a = args
@@ -114,6 +126,8 @@ class Trainer:
         self.net, self.tables = build(args.arch, self.env, amp)
         if args.init and not resumed:
             load_public(self.net, args.init)
+        if args.buckets and hasattr(self.net, "buckets"):
+            self.net.buckets = args.buckets
         self.net.to(self.device)
         self.keep = with_mask(self.tables)
         self.ema = copy.deepcopy(self.net).eval().requires_grad_(False)
@@ -154,6 +168,8 @@ class Trainer:
         self.played = False
         self.team_round = 0
         self.team = Member(self) if args.team else None
+        if self.team and resumed:
+            self.team.go_on(resumed)
         back = self.restore() if args.resume else set()
         for i in range(n):
             if i not in back:
@@ -365,6 +381,7 @@ class Trainer:
                 },
                 "decisions": self.decisions,
                 "updates": self.updates,
+                "team": [self.team.round, self.team.mine] if self.team else [-1, 0],
             },
         )
         if name == "last.pt":
@@ -468,6 +485,9 @@ class Trainer:
             if time.time() - saved > a.save_minutes * 60:
                 self.checkpoint()
                 saved = time.time()
+            if a.max_memory and memory() > a.max_memory:
+                print(f"Using {memory():.1f} GB: saved, start me again with --resume", flush=True)
+                break
             if self.stopping or (a.hours and time.time() - begin > a.hours * 3600):
                 break
         self.checkpoint()
@@ -505,6 +525,9 @@ def parser():
     p.add_argument(
         "--micro", type=int, default=1024, help="rows per pass: lower it when memory runs out"
     )
+    p.add_argument(
+        "--buckets", type=int, default=0, help="split passes by length: less padding (0: as built)"
+    )
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--lr", type=float, default=2.5e-4)
     p.add_argument("--gamma", type=float, default=0.9995)
@@ -538,6 +561,9 @@ def parser():
         type=int,
         default=1,
         help="with --init in a team: rounds that only fit values",
+    )
+    p.add_argument(
+        "--max-memory", type=float, default=0, help="save and end above this many GB (0: never)"
     )
     p.add_argument("--save-minutes", type=float, default=10)
     p.add_argument("--print-every", type=int, default=10)
