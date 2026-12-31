@@ -1,9 +1,10 @@
 import os
+from pathlib import Path
 
 import numpy as np
 import pytest
 import torch
-from a20train import team
+from a20train import common, team
 from a20train.common import (
     apotheosis,
     build,
@@ -14,7 +15,7 @@ from a20train.common import (
     to_device,
     with_mask,
 )
-from a20train.snapshots import first_steps
+from a20train.snapshots import Store, first_steps, write
 from a20train.train import CROSSED, Rewards, Trainer, advantages, parser, scaled
 
 here = pytest.mark.skipif(
@@ -268,3 +269,68 @@ def test_training_can_start_from_a_checkpoint_of_ours(tmp_path):
     assert not again.last["warmup"]
     with pytest.raises(SystemExit, match="--character defect"):
         Trainer(args(tmp_path / "c", "--init", path, "--character", "silent"))
+
+
+def recorded(path, floors, bit=1 << 63):
+    """A file of starts as a20train.snapshots writes them."""
+    write(path, "defect", {f: [[str(bit | i), [0] * (i + 1)] for i in range(4)] for f in floors})
+
+
+def test_own_starts_never_push_out_the_recorded_ones(tmp_path):
+    recorded(tmp_path / "given.gz", (33, 50))
+    store = Store("defect", tmp_path / "given.gz", size=3)
+    for i in range(10):
+        store.add(33, i, [0] * i)
+    assert store.counts()[33] == [4, 3] and store.counts()[50] == [4, 0]
+    assert [r[0] for r in store.own[33]] == ["7", "8", "9"]
+    rng = np.random.default_rng(0)
+    own = sum(len(store.pick(33, rng)[0]) < 5 for _ in range(1000))
+    assert 420 < own < 580
+    store.write(tmp_path / "saved.gz")
+    again = Store("defect", tmp_path / "given.gz", tmp_path / "saved.gz", size=3)
+    assert (again.given, again.own) == (store.given, store.own)
+
+
+def test_hopeless_starts_fade(tmp_path):
+    recorded(tmp_path / "given.gz", (33,))
+    store, rng = Store("defect", tmp_path / "given.gz"), np.random.default_rng(0)
+    open_fight = store.given[33][0]
+    for start in store.given[33]:
+        for i in range(40):
+            store.note(start, start is open_fight and i % 2)
+    drawn = [store.pick(33, rng) is open_fight for _ in range(1000)]
+    assert 650 < sum(drawn) < 900
+
+
+def test_a_file_from_before_the_two_were_kept_apart_is_sorted_out(tmp_path):
+    """Own starts had replaced recorded ones there: resuming with --starts brings those back."""
+    recorded(tmp_path / "given.gz", (33,))
+    recorded(tmp_path / "old.gz", (33,), bit=0)
+    store = Store("defect", tmp_path / "given.gz", tmp_path / "old.gz")
+    assert store.counts()[33] == [4, 4]
+
+
+def test_a_file_that_is_being_read_is_replaced_a_little_later(tmp_path, monkeypatch):
+    real, tries = os.replace, []
+
+    def busy(a, b):
+        tries.append(1)
+        if len(tries) < 3:
+            raise PermissionError
+        real(a, b)
+
+    monkeypatch.setattr(common.os, "replace", busy)
+    monkeypatch.setattr(common.time, "sleep", lambda _: None)
+    (tmp_path / "a").write_text("new")
+    common.replace(tmp_path / "a", tmp_path / "b")
+    assert (tmp_path / "b").read_text() == "new" and len(tries) == 3
+
+
+@here
+def test_practice_results_go_to_their_start(tmp_path):
+    path = Path(__file__).parents[1] / "exam-defect.json.gz"
+    t = Trainer(args(tmp_path, "--practice", "1", "--starts", str(path)))
+    t.run(8)
+    played = [r for f in t.store.given.values() for r in f if r[2]]
+    assert played and sum(r[2] for r in played) == sum(len(q) for q in t.drills.values())
+    assert sum(r[3] for r in played) == sum(sum(q) for q in t.drills.values())

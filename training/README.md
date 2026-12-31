@@ -46,9 +46,15 @@ $py = (Resolve-Path training\.venv\Scripts\python.exe)
 通しのランの4分の1を、記録済みのランのボス戦入口から始める。評価に使うランは除いてある。
 
 ```powershell
-$e = "experiments"
-& $py -m a20train.snapshots $e\defect-endgame\after20.jsonl.gz $e\defect-endgame\before20.jsonl.gz $e\defect-endgame\dev20.jsonl.gz $e\defect-endgame\parents.jsonl.gz $e\defect-heart\after20.jsonl.gz --output runs\full\starts.json.gz
+$g = "experiments\defect-endgame"
+$h = "experiments\defect-heart"
+$x = "experiments"
+& $py -m a20train.snapshots $g\heart.jsonl.gz $g\spire.jsonl.gz $g\relic-wins.jsonl.gz $g\training-win.jsonl.gz $h\ascent-act4.jsonl.gz $g\after20.jsonl.gz $g\before20.jsonl.gz $g\dev20.jsonl.gz $g\parents.jsonl.gz $h\after20.jsonl.gz $x\defect-beyond\after20.jsonl.gz $x\defect-beyond\before20.jsonl.gz $x\defect-city\shop20.jsonl.gz $x\defect-deck\scale20.jsonl.gz $x\defect-deck\base20.jsonl.gz --output runs\full\starts.json.gz
 ```
+
+16階と33階が各500、50階328、51階80、55階16、56階4と表示されればよい。56階が1以下だと、心臓戦の練習はほとんど勝てない。
+
+練習の開始点は2種類ある。ここで作った記録と、学習中のランが自力で着いたボス戦の入口(新しい順に500)。半分ずつ使う(`--own-share`)。以前は自力の入口が記録を押し出していた。同じネットワークでも、33階の勝率は記録の入口で約20%、自力で着いた入口で約6%。1,366万手の学習では、33階の練習が500戦1勝まで落ち、第3幕へ進むランも減った。今は記録を残し、勝ったり負けたりする入口ほど多く選ぶ。古い学習を `--starts` 付きで再開すると、押し出された記録も戻る。
 
 決まったデッキでの練習も足せる。`--decks` にエンジンのシナリオ(JSON Lines)を渡すと、練習の半分をその状態から始める。`act` が4の行は、第4幕の入口の休憩所(`room` は `rest`、`floor` は53)から始まる。人間の勝者のデッキで作ったファイルは、出典の扱いを決めていないためリポジトリには入れていない。
 
@@ -63,6 +69,8 @@ $e = "experiments"
 - 1つずつ動かす。止めたいときは Ctrl+C を1回。今の更新を終えて保存し、止まる。電源が落ちても10分ごとの保存が残る。同じコマンドで続きから始まる。進行中のランも復元する。
 - `--hours 12` を付けると、12時間で保存して終わる。
 - 途中経過は `log.jsonl` に残り、1,000万手ごとに256ランの評価が出る。
+- `log.jsonl` の `practice` は、階ごとの最近500戦の勝率。ランが終わってから数えるので、始めの数回の更新では勝ちが少なく出る。`33` が0.05を下回り続けたら、練習が役に立っていない。
+- `steps` は、1回の更新で重みを動かした回数。集めた手を2周使うと約16回(`rows` ÷ `--batch` × 2)。いつも数回で `stopped` になるなら、`--lr` が大きすぎる。
 - 1. で使った `--micro` をここでも使う。
 
 別の場所で学習した途中のモデルから始めるときは、`--init` にその `.pt` を渡す。構造とキャラクターが同じことを確かめ、値の予測も含めて引き継ぐ。
@@ -139,6 +147,7 @@ python -m a20train.train --arch t128 --character watcher --init runs/full/clone.
 ## 確かめたこと、まだのこと
 
 - 確認済み(Linux の CPU、PyTorch 2.16.0 と 2.11.0): 学習、保存、再開、評価、分担学習。公開モデルを読み込むと、公開元の実装と同じ評価値になる。`stsbot` のディフェクトの記録ランは同じ操作でそのまま再生できる。
-- **未確認:** CUDA での動作と速さ、12GB に収まる `--micro`、Windows での実行。まず 1. で確かめる。
+- 確認済み(Windows、RTX 4070、`--micro 512`): 学習、保存、途中の評価。`t256` は計測で毎秒2,127手、本番の学習で約1,100〜1,350手。GPU メモリは3.5GB。
+- **未確認:** `--micro 1024` での速さ、記録の開始点を残した学習が長い目で強くなるか。
 
 テストは `& $py -m pytest training\tests`(`pytest` は別に入れる)。
