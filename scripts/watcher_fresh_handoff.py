@@ -17,7 +17,7 @@ from scripts.watcher_proofs import save
 from scripts.watcher_resources import jobs as resource_jobs
 from scripts.watcher_witness import include_fresh_search
 
-STAGES = ("late", "revisit", "midturn", "guided", "resources")
+STAGES = ("late", "revisit", "midturn", "guided", "resources", "resources-wide")
 
 
 def jobs(root, panel):
@@ -53,8 +53,11 @@ def selected(root, stage):
             if not targets <= eligible:
                 raise ValueError("Already resolved guided entrance")
             eligible = targets
-        if stage == "resources":
-            targets = {source["seed"] for _, source, *_ in resource_jobs(True)}
+        if stage in ("resources", "resources-wide"):
+            targets = {
+                source["seed"]
+                for _, source, *_ in resource_jobs(True, wide=stage == "resources-wide")
+            }
             if not targets <= eligible:
                 raise ValueError("Already resolved resource entrance")
             eligible = targets

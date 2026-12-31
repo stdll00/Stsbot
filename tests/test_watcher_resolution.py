@@ -7,7 +7,7 @@ import pytest
 from scripts import verify_watcher_resolution as audit
 from scripts import watcher_resolution as search
 from scripts.verify_watcher_lines import records
-from scripts.watcher_witness import current_panel
+from scripts.watcher_witness import resolution_panel
 
 
 def example():
@@ -129,7 +129,7 @@ def test_frozen_trees_match_the_open_cohort_and_current_status(fresh, probed, se
     last = report["latest_decision_in_forced_losses"]
     assert sum(last.values()) == len(report["forced"]) == counts["death"]
     assert max(map(int, last)) == (4 if fresh else 5)
-    _, wins, states = current_panel(fresh)
+    _, wins, states = resolution_panel(fresh)
     actual = Counter(states.values())
     group = report["groups"]["all"]
     assert actual["win"] == len(wins) == group["win" if fresh else "wins"]

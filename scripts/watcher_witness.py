@@ -115,9 +115,18 @@ def guided_catalog(root=DATA):
     return with_interventions(wins, root / "guided-interventions.jsonl.gz")
 
 
-def catalog(root=DATA):
+def resources_catalog(root=DATA):
     wins = add_witnesses(guided_catalog(root), root, ("resources",))
     return with_interventions(wins, root / "resources-interventions.jsonl.gz")
+
+
+def add_wide_resources(wins, root):
+    wins = add_witnesses(wins, root, ("resources-wide",))
+    return with_interventions(wins, root / "resources-wide-interventions.jsonl.gz")
+
+
+def catalog(root=DATA):
+    return add_wide_resources(resources_catalog(root), root)
 
 
 def include_fresh_search(panel, root, method):
@@ -177,7 +186,7 @@ def show(source, paths, method):
         raise ValueError("Expected a verified victory")
 
 
-def current_panel(fresh=False):
+def resolution_panel(fresh=False):
     """Extend the resource search results, retaining every historical victory and forced loss."""
     from scripts.verify_watcher_resolution import cases
 
@@ -193,7 +202,7 @@ def current_panel(fresh=False):
     else:
         root = DATA
         entries = None
-        wins = catalog()
+        wins = resources_catalog()
         states = statuses(wins)
     rows = records(root / "resolution.jsonl.gz")
     if rows.keys() != {key for key, status in states.items() if status == "open"}:
@@ -204,6 +213,23 @@ def current_panel(fresh=False):
             wins[key] = {"resolution": row["tree"]["actions"]}
         if result in ("win", "death"):
             states[key] = result
+    return entries, wins, states
+
+
+def current_panel(fresh=False):
+    """Only unresolved battles can gain a first win after the larger trees."""
+    panel = resolution_panel(fresh)
+    if fresh:
+        from scripts.watcher_fresh import PLAN
+
+        return include_fresh_search(panel, PLAN.parent, "resources-wide")
+    entries, wins, states = panel
+    prior = set(wins)
+    add_wide_resources(wins, DATA)
+    for seed in wins.keys() - prior:
+        if states[seed] != "open":
+            raise ValueError("Already resolved resource entrance")
+        states[seed] = "win"
     return entries, wins, states
 
 

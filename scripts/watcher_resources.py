@@ -1,7 +1,10 @@
 """Search recorded Watcher near misses while keeping different resource trade-offs."""
 
 import argparse
+import hashlib
+import json
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +19,7 @@ from scripts.watcher_midturn import path_states
 from scripts.watcher_midturn_cap import capacity
 from scripts.watcher_proofs import save
 from scripts.watcher_recorded_lines import RecordedLines
+from scripts.watcher_resolution import store
 from scripts.watcher_tracking import hand_codes
 from stsbot.a20.rescue import INVINCIBLE
 from stsbot.a20.review import V, restore
@@ -33,12 +37,23 @@ PROFILES = (
 )
 BUFFS = [V["power"].index(name) for name in ("Strength", "Dexterity", "Plated Armor")]
 THRESHOLD = 100
+RETRY_HP = 150
 
 
-def jobs(fresh=False):
+def stage(wide):
+    return "resources-wide" if wide else "resources"
+
+
+def retry(wide, low, nearest):
+    """In the wider cohort, keep going only if either line has reached 150 HP."""
+    return not wide or min(low, nearest) <= RETRY_HP
+
+
+def jobs(fresh=False, *, wide=False):
     """Use the closest recorded unfinished path after all the guided retries."""
     root = PLAN.parent if fresh else DATA
     prior = records(root / "guided.jsonl.gz")
+    remaining = records(root / "resolution.jsonl.gz") if wide else {}
     for panel, source, path, low in prior_jobs(fresh):
         row = prior.pop(source["seed"])
         if row["panel"] != panel or row["low"] != low:
@@ -48,8 +63,13 @@ def jobs(fresh=False):
         for part in row["rounds"]:
             if "nearest" in part:
                 path, low = part["nearest"], part["improved"]
-        if low <= THRESHOLD:
-            yield panel, source, path, low
+        if (low > THRESHOLD) != wide:
+            continue
+        if wide:
+            tree = remaining[source["seed"]]["tree"]
+            if tree is not None and tree["status"] != "open":
+                raise ValueError("Already resolved resource entrance")
+        yield panel, source, path, low
     if prior:
         raise ValueError("Unmatched guided search")
 
@@ -189,7 +209,7 @@ class ResourceLines(DrawLines):
         return line[np.sort(np.argsort(rank, kind="stable")[:width])]
 
 
-def solve(job):
+def solve(job, *, wide=False):
     panel, source, path, low = job
     entry = study.entrance(source)
     states = path_states(entry, path, low)
@@ -205,25 +225,50 @@ def solve(job):
         row["attempts"].append([index, start, offset, beam.nodes, beam.last_turn, beam.nearest])
         if tail:
             moves = path[:offset] + tail
-            if not replay(study.game, entry, moves, "resources")[0]:
+            if not replay(study.game, entry, moves, stage(wide))[0]:
                 raise ValueError("Invalid resource victory")
             row["actions"] = moves
             break
         if beam.nearest < row.get("improved", low):
             row["nearest"] = path[:offset] + beam.near_path
             row["improved"] = beam.nearest
+        if index == 0 and not retry(wide, low, beam.nearest):
+            break
+    return row
+
+
+def run(job, *, wide=False, cache=None):
+    """Preserve finished battles across interruptions and check every reused line."""
+    if cache is None:
+        return solve(job, wide=wide)
+    key = json.dumps([job, stage(wide), TURNS, PROFILES, RETRY_HP], sort_keys=True).encode()
+    tag = hashlib.sha256(key).hexdigest()[:20]
+    dest = cache / f"{job[1]['seed']}-{tag}.json"
+    if dest.is_file():
+        from scripts.verify_watcher_resources import check
+
+        row = json.loads(dest.read_text(encoding="utf8"))
+        check(job, row, wide=wide)
+        return row
+    row = solve(job, wide=wide)
+    store(dest, row)
     return row
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--fresh", action="store_true")
+    p.add_argument("--wide", action="store_true", help="Search guided misses above 100 HP")
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--cache", type=Path, help="Resume from completed battles")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
-    dest = args.output or (ROOT if args.fresh else study.ROOT) / "resources.jsonl.gz"
+    dest = args.output or (ROOT if args.fresh else study.ROOT) / f"{stage(args.wide)}.jsonl.gz"
+    if args.cache:
+        args.cache.mkdir(parents=True, exist_ok=True)
+    work = partial(run, wide=args.wide, cache=args.cache)
     with ProcessPoolExecutor(args.workers, initializer=study.setup) as pool:
-        save(dest, pool.map(solve, jobs(args.fresh)))
+        save(dest, pool.map(work, jobs(args.fresh, wide=args.wide)))
 
 
 if __name__ == "__main__":
