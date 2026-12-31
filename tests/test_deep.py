@@ -9,6 +9,7 @@ import pytest
 import torch
 from sts_env import eval_seed
 
+from scripts import deep_battles
 from scripts.deep_battles import compare, report
 from stsbot.a20 import deep, heart
 from stsbot.a20.deep import Budget, DeepBattles, FightScore, GauntletScore
@@ -293,3 +294,22 @@ def test_report_counts_gains_and_losses_on_the_same_starts():
     del after[0]
     with pytest.raises(ValueError, match="different starts"):
         compare(before, after)
+
+
+def test_games_in_a_folder_go_on_where_they_stopped(tmp_path, monkeypatch):
+    played = []
+
+    def play(task):
+        played.append(task[3][0])
+        return [{"index": i} for i in task[3]]
+
+    monkeypatch.setattr(deep_battles, "play", play)
+    tasks = [("defect", "deep", 1, range(k, k + 4)) for k in (0, 4, 8)]
+    deep_battles.play_into(tmp_path, tasks[1])
+    for task in tasks:
+        deep_battles.play_into(tmp_path, task)
+    assert played == [4, 0, 8]
+    assert sorted(deep_battles.read(tmp_path)) == list(range(12))
+    (tmp_path / "STOP").touch()
+    assert deep_battles.play_into(tmp_path, ("defect", "deep", 1, range(12, 16))) == []
+    assert not (tmp_path / "000012.jsonl").exists()
