@@ -201,3 +201,17 @@ def test_a_restarted_member_keeps_the_round_it_was_in(tmp_path):
     assert again.team.mine == t.team.mine > 0 and again.team.round == 3
     assert all(torch.equal(a, b) for a, b in zip(t.net.parameters(), again.net.parameters()))
     assert any(not torch.equal(again.net.state_dict()[k], v) for k, v in again.team.base.items())
+
+
+@here
+def test_training_can_start_from_a_checkpoint_of_ours(tmp_path):
+    t = Trainer(args(tmp_path / "a"))
+    t.run(1)
+    path = str(tmp_path / "a/last.pt")
+    again = Trainer(args(tmp_path / "b", "--init", path))
+    assert again.decisions == 0
+    assert all(torch.equal(a, b) for a, b in zip(t.net.parameters(), again.net.parameters()))
+    again.run(1)
+    assert not again.last["warmup"]
+    with pytest.raises(SystemExit, match="--character defect"):
+        Trainer(args(tmp_path / "c", "--init", path, "--character", "silent"))

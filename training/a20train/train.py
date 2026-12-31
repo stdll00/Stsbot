@@ -125,7 +125,10 @@ class Trainer:
         amp = fast16(self.device)
         self.net, self.tables = build(args.arch, self.env, amp)
         if args.init and not resumed:
-            load_public(self.net, args.init)
+            if args.init.endswith(".pt"):
+                self.net.load_state_dict(self.known(args.init))
+            else:
+                load_public(self.net, args.init)
         if args.buckets and hasattr(self.net, "buckets"):
             self.net.buckets = args.buckets
         self.net.to(self.device)
@@ -174,6 +177,14 @@ class Trainer:
         for i in range(n):
             if i not in back:
                 self.start(i, 0)
+
+    def known(self, path):
+        """The weights of a checkpoint of ours, values included."""
+        record = load(path, "cpu")
+        for k in ("arch", "character"):
+            if record["args"][k] != getattr(self.a, k):
+                raise SystemExit(f"{path} was trained with --{k} {record['args'][k]}")
+        return record["net"]
 
     def restore(self):
         """Go on with the runs from Neow that were under way: restarting them all would hide late floors."""
@@ -304,8 +315,10 @@ class Trainer:
         act, logp, adv, returns = pick(act), pick(logp), pick(adv), pick(returns)
         choice = data["mask"].sum(1) > 1
         norm = (adv - adv[choice].mean()) / (adv[choice].std() + 1e-6)
-        warm = bool(a.init) and (
-            self.team_round < a.warm_rounds if a.team else self.updates < a.warmup
+        warm = (
+            bool(a.init)
+            and not a.init.endswith(".pt")
+            and (self.team_round < a.warm_rounds if a.team else self.updates < a.warmup)
         )
         for name, p in self.net.named_parameters():
             p.requires_grad_(name.startswith("v.") or not warm)
@@ -502,7 +515,9 @@ def parser():
     p.add_argument("--character", choices=CHARACTERS, default="defect")
     p.add_argument("--arch", choices=ARCHS, default="t128")
     p.add_argument(
-        "--init", default="", help="a public Apotheosis network, e.g. silent_sbc3 (t256 only)"
+        "--init",
+        default="",
+        help="a public Apotheosis network, e.g. silent_sbc3 (t256 only), or a checkpoint of ours (.pt)",
     )
     p.add_argument(
         "--warmup", type=int, default=20, help="with --init: updates that only fit values"
