@@ -72,11 +72,13 @@ node scripts/check_mobile.mjs
 
 PC では例として `uv run --locked python -m scripts.play_browser 3H74TA5CJIS4R --character defect --compare v1.2` を実行する。公開した旧版の比較を再現する場合は `--version` で比較先も指定する。
 
-## README の心臓撃破率バッジを更新する
+## README の心臓撃破率バッジ
 
-[バッジ](../README.md)には `web/versions.json` の `comparisons` から、各キャラの心臓撃破数（57階）をネオー開始の全ラン数（`count`）で割った値を表示する。4キャラを同じ版で比較するため、現在は v1.7 に固定している。別の版に切り替えるときは、4キャラ分の比較結果と実験記録をそろえ、[生成スクリプト](../scripts/heart_badges.py)の `VERSION` を変更する。
+[バッジ](../README.md)の画像はリポジトリに置かず、`master` への push のたびに Stsbot Pages が作り直して `badges/<キャラ>.svg` に配信する。数値は[生成スクリプト](../scripts/heart_badges.py)の `SOURCES` に指定した記録から、心臓撃破数とネオー開始の全ラン数を数える。配信には十数分かかり、GitHub の画像キャッシュでさらに数分遅れることがある。ビルドに失敗したときは直前のバッジが残る。
 
-`python -m scripts.heart_badges` で `docs/badges/` の SVG と README の該当部分を再生成する。CI では `tests/test_model_versions.py` が集計と表示の一致を検証する。
+各キャラの評価は版もシードも異なるので、バッジ同士の差をキャラの強さの比較には使わない。サイレントとディフェクト、ウォッチャーは PC での検証結果で、ブラウザ版や既定の方策の成績ではない。
+
+別の評価に切り替えるときは `SOURCES` の記録を変え、README のリンク先もその実験に合わせる。リンクの不一致は `tests/test_model_versions.py` が検出する。手元では `python -m scripts.heart_badges` で `runs/badges/` に出力して確認できる。
 
 ## PC での検証結果だけを追加する
 

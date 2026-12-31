@@ -78,7 +78,8 @@ jobs:
             if curl -fsSL --max-time 12 "${SITE%/}/?build=$GITHUB_SHA-$attempt" -o index.html &&
                grep -Fq "advisor.mjs?v=$GITHUB_SHA" index.html &&
                curl -fsSL --max-time 12 "${SITE%/}/versions.json?v=$GITHUB_SHA" -o versions.json &&
-               jq -e --arg sha "$GITHUB_SHA" '.revision == $sha' versions.json; then
+               jq -e --arg sha "$GITHUB_SHA" '.revision == $sha' versions.json &&
+               curl -fsSL --fail-early --max-time 12 "${SITE%/}/badges/{ironclad,silent,defect,watcher}.svg?v=$GITHUB_SHA" -o '#1.svg'; then
               echo "Verified $GITHUB_SHA at $SITE" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

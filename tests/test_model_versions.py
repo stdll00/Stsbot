@@ -710,33 +710,28 @@ def test_all_character_comparison_charts_match_the_release():
                 assert (before, after) == (metric["before"], metric["after"])
 
 
-def test_readme_heart_badges_match_the_release():
-    from scripts.heart_badges import render
+def test_heart_badges_count_every_recorded_start(tmp_path):
+    from scripts.heart_badges import HEROES, SOURCES, count, readme_link, write
 
-    block, images = render(check_versions()["comparisons"])
-    assert block in Path("README.md").read_text(encoding="utf8"), (
-        "Run python -m scripts.heart_badges"
-    )
-    assert len(images) == 4
-    for path, svg in images.items():
-        assert path.read_text(encoding="utf8") == svg, "Run python -m scripts.heart_badges"
+    assert SOURCES.keys() == HEROES.keys()
+    write(tmp_path)
+    readme = Path("README.md").read_text(encoding="utf8")
+    for hero, source in SOURCES.items():
+        wins, total = count(*source)
+        svg = (tmp_path / f"{hero}.svg").read_text(encoding="utf8")
+        assert f">{wins:,} / {total:,}</text>" in svg
+        assert readme_link(hero) in readme, f"Link the {hero} badge to its evaluation"
+    summary = json.loads(Path("experiments/silent-transfer/summary.json").read_text("utf8"))
+    assert count(*SOURCES["silent"]) == (summary["heart_killed"], summary["starts"])
 
 
-def test_heart_badge_counts_kills_over_all_starts_even_for_rare_wins():
-    from scripts.heart_badges import VERSION, badge
+def test_heart_badge_keeps_rare_wins_visible():
+    from scripts.heart_badges import badge
 
-    chart = {
-        "hero": "silent",
-        "versions": ["prior", VERSION],
-        "count": 200000,
-        "stages": [
-            {"floor": 56, "rows": [[17, 0, 0], [17, 0, 0]]},
-            {"floor": 57, "rows": [[0, 0, 0], [1, 1, 0]]},
-        ],
-    }
-    alt, svg = badge(chart)
-    assert alt == "サイレント 0.0005%（1 / 200,000）"
-    assert ">0.0005%</text>" in svg
+    assert ">0.0005%</text>" in badge("silent", 1, 200000)
+    assert ">0.2%</text>" in badge("watcher", 3, 1536)
+    assert ">91.6%</text>" in badge("silent", 938, 1024)
+    assert ">0%</text>" in badge("defect", 0, 1024)
 
 
 def test_watcher_replay_keeps_identical_card_copies_in_legal_order(tmp_path):

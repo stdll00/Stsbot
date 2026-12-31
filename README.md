@@ -1,13 +1,11 @@
 # Stsbot
 
-<!-- heart-badges -->
-**A20H 心臓撃破率**（撃破数 / ネオーからの全ラン数）・ [ブラウザ版 v1.7 の4キャラ比較](experiments/browser-v1.7/README.md)
+**A20H 心臓撃破率**（撃破数 / ネオーからの全ラン数。各バッジから評価の記録を開ける）
 
-[![アイアンクラッド 92.5%（925 / 1,000）](docs/badges/ironclad.svg)](experiments/browser-v1.7/README.md)
-[![サイレント 0%（0 / 200,000）](docs/badges/silent.svg)](experiments/browser-v1.7/README.md)
-[![ディフェクト 0%（0 / 3,072）](docs/badges/defect.svg)](experiments/browser-v1.7/README.md)
-[![ウォッチャー 0%（0 / 3,072）](docs/badges/watcher.svg)](experiments/browser-v1.7/README.md)
-<!-- /heart-badges -->
+[![アイアンクラッドの心臓撃破率](https://stdll00.github.io/Stsbot/badges/ironclad.svg)](experiments/browser-v1.7/README.md)
+[![サイレントの心臓撃破率](https://stdll00.github.io/Stsbot/badges/silent.svg)](experiments/silent-transfer/README.md)
+[![ディフェクトの心臓撃破率](https://stdll00.github.io/Stsbot/badges/defect.svg)](experiments/deep-battles/README.md)
+[![ウォッチャーの心臓撃破率](https://stdll00.github.io/Stsbot/badges/watcher.svg)](experiments/deep-battles/README.md)
 
 [AIの戦績](https://stdll00.github.io/Stsbot/) ・ [モデルの更新履歴](https://stdll00.github.io/Stsbot/#versions) ・ [新旧モデルを比較](https://stdll00.github.io/Stsbot/#compare) ・ [自動公開の手順](docs/model-versions-ja.md)
 

@@ -12,6 +12,7 @@ from sts_env import eval_seed, vocab_names
 from torch.nn import functional as F
 
 from scripts.combat_demo import export_battles
+from scripts.heart_badges import write as write_badges
 from scripts.model_versions import MODELS, check_versions
 from scripts.run_demo import export_run
 from scripts.seed_pages import build_engine, bundle_encoder
@@ -377,6 +378,7 @@ def main():
         "trials.json",
     ):
         copy_site_asset(Path("web") / name, OUT / name, os.getenv("GITHUB_SHA"))
+    write_badges(OUT / "badges")
     (OUT / ".nojekyll").touch()
     print("Built", OUT, len(vocab.bank), "vectors")
 
