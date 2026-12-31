@@ -1,0 +1,10 @@
+# Files (relative to the stsbot repo, at 33f3cfa) that the fixed boss-fight exam is drawn from. Do not practise on them.
+# Seeds: eval_seed(8201281, 0..3071), eval_seed(8201303, 0..1535), eval_seed(8201491, 0..4095): 8,704 games.
+experiments/defect-endgame/confirm-after20.jsonl.gz
+experiments/defect-endgame/confirm-before20.jsonl.gz
+experiments/defect-endgame/heldout-after20.jsonl.gz
+experiments/defect-endgame/heldout-before20.jsonl.gz
+experiments/defect-relics/before20.jsonl.gz
+experiments/defect-relics/changes20.jsonl.gz
+# Not used by the exam, but 171 of its 332 runs replay the same seeds. Leave out too (or skip runs by seed).
+experiments/defect-endgame/relic-changes.jsonl.gz
