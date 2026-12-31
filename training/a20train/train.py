@@ -151,6 +151,7 @@ class Trainer:
         self.drills = {}
         self.fresh, self.fresh_drills = [], []
         self.errors = 0
+        self.played = False
         self.team_round = 0
         self.team = Member(self) if args.team else None
         back = self.restore() if args.resume else set()
@@ -223,9 +224,10 @@ class Trainer:
         logp, values, rewards = (np.zeros((T, n), np.float32) for _ in range(3))
         done, real = np.zeros((T, n), bool), np.zeros((T, n), bool)
         self.net.eval()
-        if self.updates_here:
+        if self.played:  # the last states of the rollout before are the first of this one
             for k in ring:
                 ring[k][0] = ring[k][T]
+        self.played = True
         for t in range(T):
             self.remember(t)
             mask = ring["mask"][t]
