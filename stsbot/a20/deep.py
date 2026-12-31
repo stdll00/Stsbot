@@ -19,6 +19,7 @@ class Budget:
 
     worlds: tuple[int, ...]  # per round, each world is a new draw order
     boss_worlds: tuple[int, ...]
+    late_worlds: tuple[int, ...] | None = None  # from the first Act 3 boss on, else as other bosses
     options: int | None = None  # the student's best moves, or every legal move
     keep: int = 3  # options that enter the second round, besides the policy's move
     margin: float = 0.0  # smallest average gain that replaces the policy's move
@@ -140,10 +141,13 @@ class DeepBattles:
         fight = np.isin(state[:, self.s["decision_kind"]], self.kinds)
         fight &= state[:, self.s["turn"]] > 0
         slots = np.flatnonzero(active & fight & (obs["mask"].sum(1) > 1))
-        boss = np.isin(state[slots, self.s["floor"]], BOSS_FLOORS)
+        floor = state[slots, self.s["floor"]]
+        boss = np.isin(floor, BOSS_FLOORS)
+        late = boss & (floor >= 50) if self.budget.late_worlds else np.zeros(len(slots), bool)
         for group, worlds in (
             (slots[~boss], self.budget.worlds),
-            (slots[boss], self.budget.boss_worlds),
+            (slots[boss & ~late], self.budget.boss_worlds),
+            (slots[late], self.budget.late_worlds),
         ):
             options = [self._options(obs, i, chosen[i], choices, logits) for i in group]
             for part in _split([len(o) * max(worlds) for o in options]):
