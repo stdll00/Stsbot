@@ -108,7 +108,20 @@ python -m a20train.clone runs/teacher --pattern "*.jsonl" --arch t128 --characte
 
 記録された手と、そのランが最後に得た報酬の合計の両方を学ぶ。記録は学習の前にエンジンで再生して、盤面を作り直す。1手でも合わなければ止まる。4%のランは学習に使わず、過学習を確かめるために残す。
 
-書き出したファイルは `a20train.evaluate` でそのまま評価できる。`--team` の共有フォルダに `global.pt` として置くと、そこから自分のランでの学習が始まる。
+書き出したファイルは `a20train.evaluate` でそのまま評価できる。`--init` に渡すか、`--team` の共有フォルダに `global.pt` として置くと、そこから自分のランでの学習が始まる。
+
+手本から始めるときは、次の設定を付ける。付けずに続けると、500万手で元より大きく弱くなった。
+
+```
+python -m a20train.train --arch t128 --character watcher --init runs/full/clone.pt --anchor runs/full/clone.pt --sharpen 3.3 --scale-acts --lr 2e-5 --value-lr 3e-4 --entropy 0.002 --resume --output runs/full/watcher
+```
+
+| 設定 | 働き |
+|---|---|
+| `--sharpen` | 対局中の手の散らばりを抑える。手本を学んだだけでは迷いが大きく、そのまま対局すると第3幕進出が3分の1に落ちる |
+| `--anchor` | 出発点の打ち方から離れすぎないように引き戻す。最初の更新では評価だけを慣らす |
+| `--scale-acts` | 手の良し悪しの尺度を幕ごとにそろえる。後半の戦闘は報酬が大きく、前半の学習がその雑音に埋もれるため |
+| `--lr`、`--value-lr` | 打ち方は小さく、評価は大きく動かす |
 
 ## 報酬
 
