@@ -1,3 +1,5 @@
+import hashlib
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -231,13 +233,29 @@ def test_large_batches_are_split_without_dropping_decisions():
     assert deep._split([]) == []
 
 
-def test_deep_run_replays_from_its_actions():
+def test_deep_run_replays_from_its_actions(tmp_path):
     path = MODELS / "watcher/keyed.npz"
     heart._init(None, path, "watcher")
     # This short run ends in Act 1.
     record = heart._play((770032, 24, "watcher", "deep"))
     assert record["strategy"] == "deep" and record["floor"] == 12
-    assert heart.replay(record)["outcome"] == "DEATH"
+    record["model_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    saved = tmp_path / "run.jsonl"
+    saved.write_text(json.dumps(record))
+    heart.verify([saved], None, path, character="watcher")
+
+
+def test_recorded_watcher_heart_kills_replay_without_a_model():
+    records = heart.read_records(
+        [ROOT / "experiments/deep-battles/watcher-wins.jsonl"],
+        MODELS / "watcher/keyed.npz",
+        character="watcher",
+    )
+    assert [r["index"] for r in records] == [339, 434, 893]
+    for record in records:
+        result = heart.replay(record)
+        assert result["heart_killed"] == 1 and result["keys"] == 3
+        assert result["illegal_actions"] == 0 and result["last_encounter"] == "The Heart"
 
 
 @pytest.mark.parametrize("character", ["silent", "ironclad"])

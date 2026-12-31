@@ -99,6 +99,14 @@ uv run --locked python -m scripts.heart_learning develop --rounds 9
 
 通常幅で負けた新規357戦のうち、全手順での死亡が当時確認済みだった12戦を除き、[345戦で40,504通りの変更を試した](experiments/watcher-fresh/single.md)。**57戦で1手だけ変えて勝てた**。このうち[公開情報を使う別の3方策が勝てる手を提案した](experiments/watcher-fresh/advice.md)のは17戦。提案を採用するタイミングを決めて372戦で試すと、通常の15勝に対して10〜17勝だった。既定の方策は維持している。
 
+## 戦闘を最後まで先読みする
+
+`--strategy deep` を指定すると、ディフェクトとウォッチャーの戦闘で、候補の手をそれぞれ戦闘の終わりまで仮の山札で進めて比べる。同じ1,536シードの A20H で、[ウォッチャーの第3幕進出は477件から957件、心臓撃破は0件から3件](experiments/deep-battles/README.md)になった。撃破数の差は、この組の比較だけではまだ偶然の範囲に入る。既定ではオフ。
+
+```sh
+uv run --locked python -m stsbot.a20 heart --character watcher --strategy deep --seed 770032 --start 893
+```
+
 ## ディフェクトのデッキ構築とボス戦
 
 Python の `--strategy defect-act1` では、[第1幕ボスに合わせたデッキ構築](experiments/defect-act1/boss/README.md)と[撃破後のカード選択](experiments/defect-deck/README.md)に加え、鍵を取る経路と焚き火での判断を調整し、特定のボス戦で1ターン先を読む。[各難度1,024ランの比較](experiments/defect-beyond/README.md)では、A0 の第3幕突破が287件から423件に、A20 の第2幕ボス撃破が175件から214件に増えた。A20 の第3幕突破は2件のままだった。
