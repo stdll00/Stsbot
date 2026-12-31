@@ -4,8 +4,10 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import time
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -83,6 +85,20 @@ def play(task):
     return [dict(r, model_sha256=fingerprint, cpu_seconds=round(seconds, 2)) for r in rows]
 
 
+def play_into(folder, task):
+    """Play one batch into a file of its own, unless it is there or the folder holds a file STOP."""
+    path = folder / f"{task[3][0]:06d}.jsonl"
+    if path.exists() or (folder / "STOP").exists():
+        return []
+    rows = play(task)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(
+        "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows), encoding="utf8"
+    )
+    os.replace(temp, path)
+    return rows
+
+
 def read(path):
     """Accept shards of one side, in any order. Rows need index, game_seed, floor and Heart."""
     files = sorted(path.glob("*.jsonl*")) if path.is_dir() else [path]
@@ -140,7 +156,12 @@ def main():
     run.add_argument("--episodes", type=positive, default=64)
     run.add_argument("--batch", type=positive, default=4)
     run.add_argument("--workers", type=positive, default=1)
-    run.add_argument("--output", type=Path, required=True)
+    run.add_argument(
+        "--output",
+        type=Path,
+        required=True,
+        help="a new .jsonl or .jsonl.gz file, or a folder: one file per batch, and the same command goes on",
+    )
     show = commands.add_parser("report")
     show.add_argument("before", type=Path, help="JSONL file or folder of shards")
     show.add_argument("after", type=Path)
@@ -153,8 +174,16 @@ def main():
         (args.character, args.side, args.seed, indices[k : k + args.batch])
         for k in range(0, len(indices), args.batch)
     ]
-    args.output.parent.mkdir(parents=True, exist_ok=True)
     seconds = []
+    if not args.output.name.endswith((".jsonl", ".jsonl.gz")):
+        args.output.mkdir(parents=True, exist_ok=True)
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            for rows in pool.map(partial(play_into, args.output), tasks):
+                seconds += [r["cpu_seconds"] for r in rows]
+        there = sum((args.output / f"{t[3][0]:06d}.jsonl").exists() for t in tasks)
+        print(f"{there * args.batch} of {len(indices)} runs, {len(seconds)} of them new")
+        return
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     opened = gzip.open if args.output.suffix == ".gz" else open
     with (
         ProcessPoolExecutor(max_workers=args.workers) as pool,

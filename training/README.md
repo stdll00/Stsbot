@@ -118,6 +118,25 @@ python -m a20train.clone runs/teacher --pattern "*.jsonl" --arch t128 --characte
 
 書き出したファイルは `a20train.evaluate` でそのまま評価できる。`--init` に渡すか、`--team` の共有フォルダに `global.pt` として置くと、そこから自分のランでの学習が始まる。
 
+手本作りから評価までを、付きっきりにならずに進めるには `a20train.teach` を使う。リポジトリの直下で動かす。手本は `stsbot` 本体の環境で作るので、先に `uv sync --locked` を実行する。
+
+```
+python -m a20train.teach start runs/teacher
+python -m a20train.teach status runs/teacher
+python -m a20train.teach stop runs/teacher
+```
+
+- 裏で低い優先度で動き、始めたウィンドウを閉じても続く。再起動で止まったら、同じ `start` で続きから進む。
+- 既定はディフェクト6,144ラン、8並列。1コアで1ラン約41秒(Xeon 2.10GHz)。メモリは手本作りに約4.5GB。学習は1回に512手ずつで、GPU メモリは3. の `--micro 512` と同じくらい。
+- 1,024ランたまった時点で、小さく学習して512ランで評価する。第3幕へ進むのが10%未満なら `progress.log` に警告を残す。手本作りは続ける。
+- 最後に600万手を学習し、シード88001の1,024ランで今の方策と比べる。結果は `result.log`。そこで終わり、対戦学習は始めない。
+
+学習が伸びないときは、動かしたまま次で様子を見られる。練習の開始点の内訳、経過、GPU の計算が CPU と合うか、固定のボス戦の試験を出す。
+
+```
+python -m a20train.diagnose runs/full/silent
+```
+
 手本から始めるときは、次の設定を付ける。付けずに続けると、500万手で元より大きく弱くなった。
 
 ```
