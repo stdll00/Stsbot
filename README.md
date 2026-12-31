@@ -15,7 +15,7 @@
 
 初代 Slay the Spire の 4 キャラで学習・評価・対戦の再生ができる Python Bot。[Apotheosis v1.6.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v1.6.0) のシミュレーターと PyTorch を使う。ゲーム本体や GPU は不要。Steam 版の操作には未対応。[先行研究と設計の背景](docs/research-ja.md)も参照。
 
-[開発方針と次の課題](docs/strategy-ja.md)に、キャラごとの教師の選び方、採用した判断とその根拠、勝率の読み方、Act 3 の敗戦分析の進め方をまとめた。実行コマンドは[学習と検証の手順](docs/a20-ja.md)を参照。
+[試した実験の採否と、途中で止まっている実験](docs/experiment-outcomes-ja.md)を一覧にした。[開発方針と次の課題](docs/strategy-ja.md)に、キャラごとの教師の選び方、採用した判断とその根拠、勝率の読み方、Act 3 の敗戦分析の進め方をまとめた。実行コマンドは[学習と検証の手順](docs/a20-ja.md)を参照。
 
 ## サイレントで A20H の先読みを試す
 
