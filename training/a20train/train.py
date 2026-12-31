@@ -35,6 +35,7 @@ from .team import Member
 
 # What a run is paid for beyond its floors. The later the hurdle, the more it is worth.
 CROSSED = {17: 0.1, 34: 0.3, 51: 0.5, 52: 0.5, 56: 1.0}
+ACTS = (16, 33, 52)  # the last floors of the first three acts: Act 3 has two bosses at A20
 WEIGHTS = {16: 1, 33: 3, 50: 3, 51: 2, 55: 2, 56: 2}
 
 
@@ -97,6 +98,24 @@ def memory():
         return 0.0
 
 
+def scaled(adv, choice, floor=None):
+    """Advantages of the decisions with mean 0 and spread 1, over all of them or within each act.
+
+    The fights late in a run are paid ten times more than the first ones. On one scale for all,
+    what is learned about the early floors drowns in the noise of the late ones.
+    """
+    out = (adv - adv[choice].mean()) / (adv[choice].std() + 1e-6)
+    if floor is None:
+        return out
+    act = sum((floor > f).long() for f in ACTS)
+    for k in act.unique():
+        here = act == k
+        some = adv[here & choice]
+        if len(some) > 32:  # with fewer, their own scale is a guess: they keep the common one
+            out[here] = (adv[here] - some.mean()) / (some.std() + 1e-6)
+    return out
+
+
 class Trainer:
     def __init__(self, args):
         self.a = args
@@ -109,7 +128,8 @@ class Trainer:
             else None
         )
         if resumed:
-            for k in ("arch", "character", "init"):
+            resumed["args"].setdefault("sharpen", 1.0)
+            for k in ("arch", "character", "init", "sharpen"):
                 if resumed["args"][k] != getattr(args, k):
                     raise SystemExit(
                         f"--{k} differs from the run being resumed: {resumed['args'][k]}"
@@ -134,8 +154,19 @@ class Trainer:
         self.net.to(self.device)
         self.keep = with_mask(self.tables)
         self.ema = copy.deepcopy(self.net).eval().requires_grad_(False)
+        self.anchor = None
+        if args.anchor:
+            self.anchor = copy.deepcopy(self.net).eval().requires_grad_(False)
+            self.anchor.load_state_dict(self.known(args.anchor))
+        params = self.net.parameters()
+        if args.value_lr:  # the last layers of the value learn from much clearer targets
+            named = list(self.net.named_parameters())
+            params = [
+                {"params": [p for k, p in named if not k.startswith("v.")]},
+                {"params": [p for k, p in named if k.startswith("v.")]},
+            ]
         self.opt = torch.optim.AdamW(
-            self.net.parameters(),
+            params,
             lr=args.lr,
             eps=1e-5,
             weight_decay=0.01,
@@ -144,7 +175,10 @@ class Trainer:
         if resumed:
             self.net.load_state_dict(resumed["net"])
             self.ema.load_state_dict(resumed["ema"])
-            self.opt.load_state_dict(resumed["opt"])
+            if len(resumed["opt"]["param_groups"]) == len(self.opt.param_groups):
+                self.opt.load_state_dict(resumed["opt"])
+            else:
+                print("--value-lr was added or dropped: the optimizer starts afresh", flush=True)
         starts = self.dir / "starts.json.gz"
         self.store = Store(
             args.character, starts if args.resume and starts.exists() else args.starts
@@ -266,7 +300,7 @@ class Trainer:
             if len(rows):
                 x = to_device({k: ring[k][t] for k in self.keep}, self.keep, rows, self.device)
                 logits, v = self.net(x)
-                p = torch.log_softmax(masked(logits, x["mask"]), -1)
+                p = torch.log_softmax(masked(logits * a.sharpen, x["mask"]), -1)
                 u = torch.rand_like(p).clamp_(1e-9, 1 - 1e-7)
                 c = (p - torch.log(-torch.log(u))).argmax(-1)
                 choice[rows] = c.cpu().numpy()
@@ -314,17 +348,24 @@ class Trainer:
         pick = lambda v: torch.from_numpy(v.reshape(-1)[rows]).to(d)
         act, logp, adv, returns = pick(act), pick(logp), pick(adv), pick(returns)
         choice = data["mask"].sum(1) > 1
-        norm = (adv - adv[choice].mean()) / (adv[choice].std() + 1e-6)
-        warm = (
-            bool(a.init)
-            and not a.init.endswith(".pt")
-            and (self.team_round < a.warm_rounds if a.team else self.updates < a.warmup)
-        )
+        norm = scaled(adv, choice, data["scalars"][:, self.reward.floor] if a.scale_acts else None)
+        first = None
+        if self.anchor is not None:
+            with torch.no_grad():
+                first = torch.cat(
+                    [
+                        torch.log_softmax(masked(self.anchor(x)[0] * a.sharpen, x["mask"]), -1)
+                        for part in torch.arange(len(rows), device=d).split(a.micro)
+                        for x in [{k: v[part] for k, v in data.items()}]
+                    ]
+                )
+        taught = bool(a.anchor) or (bool(a.init) and not a.init.endswith(".pt"))
+        warm = taught and (self.team_round < a.warm_rounds if a.team else self.updates < a.warmup)
         for name, p in self.net.named_parameters():
             p.requires_grad_(name.startswith("v.") or not warm)
         done = min(1.0, self.decisions / a.decisions)
-        for g in self.opt.param_groups:
-            g["lr"] = a.lr * (1 - 0.9 * done) * min(1.0, (self.updates + 1) / 10)
+        for g, lr in zip(self.opt.param_groups, (a.lr, a.value_lr)):
+            g["lr"] = lr * (1 - 0.9 * done) * min(1.0, (self.updates + 1) / 10)
         self.net.train()
         sums, count, stop = torch.zeros(5, device=d), 0, False
         n = len(rows)
@@ -337,7 +378,7 @@ class Trainer:
                 for part in batch.split(a.micro):
                     obs = {k: v[part] for k, v in data.items()}
                     logits, v = self.net(obs)
-                    p = torch.log_softmax(masked(logits, obs["mask"]), -1)
+                    p = torch.log_softmax(masked(logits * a.sharpen, obs["mask"]), -1)
                     new = p.gather(1, act[part][:, None])[:, 0]
                     diff = new - logp[part]
                     ratio = diff.exp()
@@ -351,6 +392,11 @@ class Trainer:
                     loss = a.value_weight * v_loss
                     if not warm:
                         loss = loss - gain - a.entropy * entropy
+                        if first is not None:
+                            away = (first[part].exp() * (first[part] - p)).masked_fill(
+                                obs["mask"] == 0, 0
+                            )
+                            loss = loss + a.anchor_weight * away.sum(-1)
                     (loss.sum() / len(batch)).backward()
                     with torch.no_grad():
                         kl = (ratio - 1 - diff).sum()
@@ -520,7 +566,10 @@ def parser():
         help="a public Apotheosis network, e.g. silent_sbc3 (t256 only), or a checkpoint of ours (.pt)",
     )
     p.add_argument(
-        "--warmup", type=int, default=20, help="with --init: updates that only fit values"
+        "--warmup",
+        type=int,
+        default=20,
+        help="with --init or --anchor: updates that only fit values",
     )
     p.add_argument("--starts", type=Path, help="practice starts written by a20train.snapshots")
     p.add_argument("--practice", type=float, default=0.25, help="share of the games started late")
@@ -545,6 +594,18 @@ def parser():
     )
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--lr", type=float, default=2.5e-4)
+    p.add_argument(
+        "--sharpen",
+        type=float,
+        default=1.0,
+        help="play and learn with the scores times this; for a start that a20train.clone taught",
+    )
+    p.add_argument("--scale-acts", action="store_true", help="scale the advantages within each act")
+    p.add_argument("--anchor", default="", help="weights the policy is held close to")
+    p.add_argument("--anchor-weight", type=float, default=0.3, help="how strongly it is held")
+    p.add_argument(
+        "--value-lr", type=float, default=0, help="another learning rate for the value layers"
+    )
     p.add_argument("--gamma", type=float, default=0.9995)
     p.add_argument("--lam", type=float, default=0.95)
     p.add_argument("--clip", type=float, default=0.2)
@@ -575,7 +636,7 @@ def parser():
         "--warm-rounds",
         type=int,
         default=1,
-        help="with --init in a team: rounds that only fit values",
+        help="with --init or --anchor in a team: rounds that only fit values",
     )
     p.add_argument(
         "--max-memory", type=float, default=0, help="save and end above this many GB (0: never)"

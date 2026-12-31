@@ -23,6 +23,8 @@ LIVE = (
     "epochs",
     "target_kl",
     "clip",
+    "value_lr",
+    "anchor_weight",
 )  # settings.json may change these
 
 

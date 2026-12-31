@@ -15,7 +15,7 @@ from a20train.common import (
     with_mask,
 )
 from a20train.snapshots import first_steps
-from a20train.train import CROSSED, Rewards, Trainer, advantages, parser
+from a20train.train import CROSSED, Rewards, Trainer, advantages, parser, scaled
 
 here = pytest.mark.skipif(
     "APOTHEOSIS" not in os.environ, reason="needs a checkout of Apotheosis v2.0.0"
@@ -63,6 +63,20 @@ def test_forced_moves_do_not_change_advantages():
     assert np.allclose(short[2], 1 + gamma * 0.6 - 0.2)
     assert np.allclose(short[1], 4.5 - 0.7)  # nothing of the next game leaks into this one
     assert np.allclose(short[0], 3 + gamma * 0.7 - 0.3 + gamma * lam * short[1])
+
+
+def test_every_act_gets_its_own_scale():
+    rng = torch.Generator().manual_seed(1)
+    floor = torch.tensor([3.0, 16.0, 17.0, 51.0, 56.0]).repeat(200)
+    size = torch.tensor([0.01, 0.01, 0.1, 1.0, 5.0]).repeat(200)
+    adv, choice = size * torch.randn(1000, generator=rng) + 0.3, torch.ones(1000, dtype=bool)
+    whole, apart = scaled(adv, choice), scaled(adv, choice, floor)
+    assert whole.std() == pytest.approx(1, abs=1e-3) and whole[floor < 17].std() < 0.05
+    for act in (floor < 17, floor == 17, floor == 51, floor == 56):
+        assert apart[act].mean() == pytest.approx(0, abs=1e-3)
+        assert apart[act].std() == pytest.approx(1, abs=1e-3)
+    few = scaled(adv[:20], choice[:20], floor[:20])  # too few to know a scale for each act
+    assert torch.equal(few, scaled(adv[:20], choice[:20]))
 
 
 def test_first_steps_are_fights():
@@ -113,6 +127,45 @@ def test_resuming_goes_on_with_the_same_games(tmp_path):
     for a, b in zip(t.net.state_dict().values(), again.net.state_dict().values()):
         assert torch.equal(a, b)
     again.run(1)
+
+
+@here
+def test_settings_that_change_the_policy_are_checked_on_resuming(tmp_path):
+    first = Trainer(args(tmp_path, "--sharpen", "2"))
+    first.run(1)
+    first.checkpoint()
+    with pytest.raises(SystemExit):
+        Trainer(args(tmp_path, "--resume"))
+    more = ["--resume", "--sharpen", "2", "--value-lr", "1e-3"]  # one more group in the optimizer
+    again = Trainer(args(tmp_path, *more))
+    again.run(1)
+    assert again.updates == 2
+    with pytest.raises(SystemExit):
+        other = args(tmp_path / "b", "--anchor", str(tmp_path / "last.pt"))
+        other.character = "watcher"
+        Trainer(other)
+
+
+@here
+def test_the_anchor_holds_the_policy(tmp_path):
+    """The same games learned with and without the anchor: with it, the policy moves less."""
+    start = Trainer(args(tmp_path / "a", "--practice", "0"))
+    start.checkpoint("start.pt")
+    path, moved = str(tmp_path / "a" / "start.pt"), []
+    for weight in ("0", "300"):
+        more = ["--anchor", path, "--anchor-weight", weight, "--warmup", "1", "--value-lr", "1e-3"]
+        t = Trainer(args(tmp_path / weight, *more, "--lr", "3e-3", "--target-kl", "1000"))
+        t.net.load_state_dict(start.net.state_dict())
+        t.run(1)
+        old, new = start.net.state_dict(), t.net.state_dict()
+        assert all(k.startswith("v.") == (not torch.equal(old[k], new[k])) for k in old)
+        t.run(4)
+        obs = {k: v[0] for k, v in t.ring.items()}
+        x = to_device(obs, t.keep, np.arange(8), t.device)
+        with torch.no_grad():
+            p, q = (torch.log_softmax(masked(n(x)[0], x["mask"]), -1) for n in (start.net, t.net))
+        moved.append(float((p.exp() * (p - q)).masked_fill(x["mask"] == 0, 0).sum(-1).mean()))
+    assert moved[1] < 0.5 * moved[0]
 
 
 @here
