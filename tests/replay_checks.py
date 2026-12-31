@@ -31,9 +31,16 @@ def assert_identical_play(actual, record):
     # CPU kernels can break a tie between two identical cards differently.
     # Require identical observations up to hand order, and the same terminal result.
     assert heart.replay(actual) == heart.replay(record)
-    games = [Runs(1, record["seed"], [record["game_seed"]], record["character"]) for _ in range(2)]
+    assert_same_cards(
+        record["character"], record["game_seed"], actual["actions"], record["actions"]
+    )
+
+
+def assert_same_cards(character, game_seed, actions, recorded):
+    """Allow another copy of the same card, and nothing else, in two plays of one game."""
+    games = [Runs(1, 0, [game_seed], character) for _ in range(2)]
     pos = games[0].schema.col("cards", "pos")
-    for a, b in zip(actual["actions"], record["actions"], strict=True):
+    for a, b in zip(actions, recorded, strict=True):
         obs, other = (game.observe() for game in games)
         reordered = not np.array_equal(obs["cards"], other["cards"])
         if a != b or (reordered and VERB[a] in ("PLAY", "SELECT_CARD")):

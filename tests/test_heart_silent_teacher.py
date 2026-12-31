@@ -1,4 +1,5 @@
 import pytest
+from replay_checks import assert_same_cards
 
 from scripts.heart_learning import audit, battles, ledger, routes, silent_teacher, trials
 from scripts.heart_learning.files import read
@@ -55,6 +56,15 @@ def test_silent_specialist_discovers_a_replayable_win_on_a_training_loss():
     case = next(r for r in cases if r["source"]["seed"] == "166367031422886145")
     assert not case["wins"] and not case["reference"]["stats"]["win"]
     battles.setup("silent")
+    # The loss was recorded on another CPU, where a tie between two copies of Defend
+    # may break differently. Infer it here, and accept no other change.
+    control = battles.battles.play(battles.battles.entrance(case["source"])[0], None)
+    baseline, recorded = case["source"]["baseline"], case["reference"]["moves"]
+    before = baseline[: len(baseline) - len(recorded)]
+    assert baseline == before + recorded
+    assert_same_cards("silent", int(case["source"]["seed"]), before + control["moves"], baseline)
+    assert not control["stats"]["win"]
+    case["reference"] = control
     play = silent_teacher.observe(case)
     assert play["win"] and play["nodes"] > 0 and play["simulated_calls"] > 0
     row = silent_teacher.teach((case, play))
