@@ -137,6 +137,12 @@ python -m a20train.teach stop runs/teacher
 python -m a20train.diagnose runs/full/silent
 ```
 
+学習したネットワークに深い先読みを付けて、通しのランを対戦させるには `a20train.deep` を使う。ウォッチャーでは、この組み合わせが今のところ一番強い([結果](../experiments/watcher-network/README.md))。1ランあたりCPU 1コアで約1分。途中で止めても、同じコマンドで続きから進む。出力はそのまま次の手本になる。
+
+```
+python -m a20train.deep runs/full/clone.pt --character watcher --seed 770035 --runs 64 --output runs/full/deep.jsonl
+```
+
 手本から始めるときは、次の設定を付ける。付けずに続けると、500万手で元より大きく弱くなった。
 
 ```
