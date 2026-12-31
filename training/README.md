@@ -143,7 +143,20 @@ python -m a20train.diagnose runs/full/silent
 python -m a20train.deep models/a20/watcher/network.pt --character watcher --seed 770050 --runs 64 --output runs/full/deep.jsonl
 ```
 
-手本から始めるときは、次の設定を付ける。付けずに続けると、500万手で元より大きく弱くなった。
+手本を学んだネットワークを自分で対戦させて伸ばすところは、`a20train.grow` が付きっきりにならずに進める。ウォッチャー専用で、`models/a20/watcher/network.pt` から始める。
+
+```
+python -m a20train.grow start runs/grow --after runs/teacher
+python -m a20train.grow status runs/grow
+python -m a20train.grow stop runs/grow
+```
+
+- 2,000万手ごとにシード88001の1,024ランで評価し、一番良かった重みから離れすぎないように学ぶ。2回続けて伸びなければそこで終わる。最大2億手。
+- 元より良くなったら、最後に両方へ深い先読みを付け、未使用の同じ2,048開始で比べる。`progress.log` の最後の行が `DONE:` なら完了。
+- `--after` を付けると、そのフォルダの `a20train.teach` が終わるまで待つ。GPU の学習を2つ同時に動かさないため。
+- 再起動で止まったら、同じ `start` で続きから進む。やり直しになる学習は5分ぶんまで。
+
+自分で `a20train.train` を動かすときは、次の設定を付ける。付けずに続けると、500万手で元より大きく弱くなった。
 
 ```
 python -m a20train.train --arch t128 --character watcher --init runs/full/clone.pt --anchor runs/full/clone.pt --sharpen 3.3 --scale-acts --lr 2e-5 --value-lr 3e-4 --entropy 0.002 --resume --output runs/full/watcher
