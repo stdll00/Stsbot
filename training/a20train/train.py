@@ -85,6 +85,18 @@ def advantages(rewards, done, real, values, last, gamma, lam):
     return adv
 
 
+def memory():
+    """Gigabytes this process holds, where the system says (Linux); else 0."""
+    try:
+        return (
+            int(Path("/proc/self/statm").read_text().split()[1])
+            * os.sysconf("SC_PAGE_SIZE")
+            / 2**30
+        )
+    except (OSError, AttributeError, ValueError):
+        return 0.0
+
+
 class Trainer:
     def __init__(self, args):
         self.a = args
@@ -113,7 +125,12 @@ class Trainer:
         amp = fast16(self.device)
         self.net, self.tables = build(args.arch, self.env, amp)
         if args.init and not resumed:
-            load_public(self.net, args.init)
+            if args.init.endswith(".pt"):
+                self.net.load_state_dict(self.known(args.init))
+            else:
+                load_public(self.net, args.init)
+        if args.buckets and hasattr(self.net, "buckets"):
+            self.net.buckets = args.buckets
         self.net.to(self.device)
         self.keep = with_mask(self.tables)
         self.ema = copy.deepcopy(self.net).eval().requires_grad_(False)
@@ -154,10 +171,20 @@ class Trainer:
         self.played = False
         self.team_round = 0
         self.team = Member(self) if args.team else None
+        if self.team and resumed:
+            self.team.go_on(resumed)
         back = self.restore() if args.resume else set()
         for i in range(n):
             if i not in back:
                 self.start(i, 0)
+
+    def known(self, path):
+        """The weights of a checkpoint of ours, values included."""
+        record = load(path, "cpu")
+        for k in ("arch", "character"):
+            if record["args"][k] != getattr(self.a, k):
+                raise SystemExit(f"{path} was trained with --{k} {record['args'][k]}")
+        return record["net"]
 
     def restore(self):
         """Go on with the runs from Neow that were under way: restarting them all would hide late floors."""
@@ -288,8 +315,10 @@ class Trainer:
         act, logp, adv, returns = pick(act), pick(logp), pick(adv), pick(returns)
         choice = data["mask"].sum(1) > 1
         norm = (adv - adv[choice].mean()) / (adv[choice].std() + 1e-6)
-        warm = bool(a.init) and (
-            self.team_round < a.warm_rounds if a.team else self.updates < a.warmup
+        warm = (
+            bool(a.init)
+            and not a.init.endswith(".pt")
+            and (self.team_round < a.warm_rounds if a.team else self.updates < a.warmup)
         )
         for name, p in self.net.named_parameters():
             p.requires_grad_(name.startswith("v.") or not warm)
@@ -365,6 +394,7 @@ class Trainer:
                 },
                 "decisions": self.decisions,
                 "updates": self.updates,
+                "team": [self.team.round, self.team.mine] if self.team else [-1, 0],
             },
         )
         if name == "last.pt":
@@ -468,6 +498,9 @@ class Trainer:
             if time.time() - saved > a.save_minutes * 60:
                 self.checkpoint()
                 saved = time.time()
+            if a.max_memory and memory() > a.max_memory:
+                print(f"Using {memory():.1f} GB: saved, start me again with --resume", flush=True)
+                break
             if self.stopping or (a.hours and time.time() - begin > a.hours * 3600):
                 break
         self.checkpoint()
@@ -482,7 +515,9 @@ def parser():
     p.add_argument("--character", choices=CHARACTERS, default="defect")
     p.add_argument("--arch", choices=ARCHS, default="t128")
     p.add_argument(
-        "--init", default="", help="a public Apotheosis network, e.g. silent_sbc3 (t256 only)"
+        "--init",
+        default="",
+        help="a public Apotheosis network, e.g. silent_sbc3 (t256 only), or a checkpoint of ours (.pt)",
     )
     p.add_argument(
         "--warmup", type=int, default=20, help="with --init: updates that only fit values"
@@ -504,6 +539,9 @@ def parser():
     p.add_argument("--batch", type=int, default=8192)
     p.add_argument(
         "--micro", type=int, default=1024, help="rows per pass: lower it when memory runs out"
+    )
+    p.add_argument(
+        "--buckets", type=int, default=0, help="split passes by length: less padding (0: as built)"
     )
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--lr", type=float, default=2.5e-4)
@@ -538,6 +576,9 @@ def parser():
         type=int,
         default=1,
         help="with --init in a team: rounds that only fit values",
+    )
+    p.add_argument(
+        "--max-memory", type=float, default=0, help="save and end above this many GB (0: never)"
     )
     p.add_argument("--save-minutes", type=float, default=10)
     p.add_argument("--print-every", type=int, default=10)
