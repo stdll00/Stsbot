@@ -1,0 +1,182 @@
+import os
+
+import numpy as np
+import pytest
+import torch
+from a20train import team
+from a20train.common import (
+    apotheosis,
+    build,
+    likeliest,
+    load_public,
+    make_env,
+    masked,
+    to_device,
+    with_mask,
+)
+from a20train.snapshots import first_steps
+from a20train.train import CROSSED, Rewards, Trainer, advantages, parser
+
+here = pytest.mark.skipif(
+    "APOTHEOSIS" not in os.environ, reason="needs a checkout of Apotheosis v2.0.0"
+)
+
+
+def args(folder, *more):
+    return parser().parse_args(
+        [
+            "--arch",
+            "mlp",
+            "--envs",
+            "8",
+            "--steps",
+            "24",
+            "--batch",
+            "64",
+            "--device",
+            "cpu",
+            "--eval-every",
+            "0",
+        ]
+        + ["--output", str(folder), "--practice", "0", *more]
+    )
+
+
+def test_forced_moves_do_not_change_advantages():
+    """A game with forced moves is worth what the same game without them is."""
+    gamma, lam = 0.9, 0.8
+    rewards = np.array([[1.0], [2.0], [0.5], [4.0], [1.0]], np.float32)
+    done = np.array([[0], [0], [0], [1], [0]], bool)
+    real = np.array([[1], [0], [1], [0], [1]], bool)
+    values = np.array([[0.3], [9.0], [0.7], [9.0], [0.2]], np.float32)
+    got = advantages(rewards, done, real, values, np.array([0.6], np.float32), gamma, lam)
+    short = advantages(
+        np.array([[3.0], [4.5], [1.0]], np.float32),
+        np.array([[0], [1], [0]], bool),
+        np.ones((3, 1), bool),
+        np.array([[0.3], [0.7], [0.2]], np.float32),
+        np.array([0.6], np.float32),
+        gamma,
+        lam,
+    )
+    assert np.allclose(got[[0, 2, 4]], short)
+    assert np.allclose(short[2], 1 + gamma * 0.6 - 0.2)
+    assert np.allclose(short[1], 4.5 - 0.7)  # nothing of the next game leaks into this one
+    assert np.allclose(short[0], 3 + gamma * 0.7 - 0.3 + gamma * lam * short[1])
+
+
+def test_first_steps_are_fights():
+    floors, turns = np.array([15, 16, 16, 16, 17, 33, 33]), np.array([1, 0, 1, 2, 0, 0, 1])
+    assert first_steps(floors, turns) == {16: 2, 33: 6}
+
+
+def test_equal_actions_tie_to_the_first():
+    assert likeliest(torch.tensor([[0.0, 3.0, 3.00001], [1.0, 2.0, 2.1]])).tolist() == [1, 2]
+
+
+def test_rewards_of_a_run_add_up():
+    a = parser().parse_args([])
+    env = make_env(64, 5, "defect", 2)
+    schema, ring = env.schema(), env.alloc_ring(T=2)
+    env.reset()
+    pay, slot, rng = Rewards(schema, a), 0, np.random.default_rng(0)
+    total, start, ended = np.zeros(64), pay.potential(ring["scalars"][0]).copy(), 0
+    for _ in range(300):
+        mask = ring["mask"][slot]
+        action = (rng.random(mask.shape) * (mask > 0)).argmax(1).astype(np.int32)
+        before = ring["scalars"][slot].copy()
+        slot ^= 1
+        env.step(action, out_slot=slot)
+        done = ring["terminated"][slot] > 0
+        stats = ring["ep_stats"][slot]
+        total += pay(before, ring["scalars"][slot], done, stats)
+        for i in np.flatnonzero(done):
+            floor = stats[i, pay.end_floor]
+            keys = before[i, pay.keys].sum()
+            due = 0.02 * floor + sum(v for f, v in CROSSED.items() if floor >= f) + 0.05 * keys
+            assert total[i] == pytest.approx(due - start[i], abs=1e-4)
+            total[i], start[i] = 0, pay.potential(ring["scalars"][slot])[i]
+            ended += 1
+    assert ended > 50
+
+
+@here
+def test_resuming_goes_on_with_the_same_games(tmp_path):
+    t = Trainer(args(tmp_path))
+    t.run(4)
+    last = {k: v[t.a.steps].copy() for k, v in t.ring.items() if k in t.keep}
+    t.checkpoint()
+    again = Trainer(args(tmp_path, "--resume"))
+    assert (again.decisions, again.updates) == (t.decisions, t.updates)
+    for k, v in last.items():
+        assert np.array_equal(v, again.ring[k][0]), k
+    for a, b in zip(t.net.state_dict().values(), again.net.state_dict().values()):
+        assert torch.equal(a, b)
+    again.run(1)
+
+
+@here
+def test_public_network_plays_as_published():
+    from sts_bridge.net import Net
+
+    env = make_env(4, 3, "silent", 2)
+    net, tables = build("t256", env)
+    load_public(net.eval(), "silent_sbc3")
+    ref = Net.load(apotheosis() / "models/silent_sbc3", env.schema())
+    ring, slot = env.alloc_ring(T=2), 0
+    env.reset()
+    for _ in range(25):
+        obs = {k: ring[k][slot] for k in env.schema().obs_tables}
+        with torch.no_grad():
+            x = to_device(obs, with_mask(tables), np.arange(4), "cpu")
+            logits = masked(net(x)[0], x["mask"])
+        for i in range(4):
+            legal = obs["mask"][i] > 0
+            want = ref.logits({k: v[i] for k, v in obs.items()}, obs["mask"][i])
+            assert np.abs(want - logits[i].numpy())[legal].max() < 1e-3
+        slot ^= 1
+        env.step(likeliest(logits).numpy().astype(np.int32), out_slot=slot)
+
+
+@here
+def test_leader_averages_by_decisions(tmp_path, monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(team.time, "time", lambda: clock[0])
+    monkeypatch.setattr(team.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + max(s, 0.1)))
+    root = tmp_path / "team"
+    (root / "in").mkdir(parents=True)
+    zero = {"w": torch.zeros(2), "n": torch.tensor(3)}
+    team.save(
+        root / "global.pt",
+        {"round": 0, "decisions": 0, "net": zero, "ema": zero, "args": {}, "until": 1060.0},
+    )
+    report = {"neow": {"runs": 1}, "practice": {}, "entropy": 1.0, "kl": 0.0, "explained": 0.0}
+    for i, (move, n, r) in enumerate(
+        [(1.0, 100, 0), (4.0, 300, 0), (50.0, 100, -1)]
+    ):  # the last one is stale
+        row = {
+            "round": r,
+            "decisions": n,
+            "move": {"w": torch.full((2,), move).half()},
+            "runs": report,
+            "errors": 0,
+        }
+        team.save(root / "in" / f"m{i:03d}.pt", row)
+    options = {
+        "team": str(root),
+        "slot": 60,
+        "grace": 5,
+        "ema": 0.5,
+        "keep": 6,
+        "hours": 0.02,
+        "arch": "",
+        "character": "",
+        "init": "",
+        "local": "",
+    }
+    team.lead(type("A", (), options))
+    g = team.read(root / "global.pt")
+    assert g["round"] == 1 and g["decisions"] == 400
+    assert torch.allclose(g["net"]["w"], torch.full((2,), 3.25))
+    assert torch.allclose(g["ema"]["w"], torch.full((2,), 1.625))
+    assert g["net"]["n"] == 3 and g["until"] > clock[0] - 60

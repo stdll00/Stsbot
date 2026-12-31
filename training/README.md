@@ -1,0 +1,114 @@
+# ネットワーク全体の学習(A20H、ネオーから心臓まで)
+
+カード選択、道順、戦闘をひとつのネットワークで学習する PPO。[Apotheosis v2.0.0](https://github.com/StS-Apotheosis/Apotheosis/releases/tag/v2.0.0) のエンジン、入力表現、公開モデルを使う。キャラクターは `--character` で選ぶ(既定はディフェクト)。
+
+本体の `stsbot` はエンジン 1.6.0 に固定しているため、仮想環境を分ける。`stsbot` の動作には影響しない。
+
+## 何を比べるか
+
+| 名前 | ネットワーク | 出発点 |
+|---|---|---|
+| `mlp` | 小さい構造(785万) | ゼロから |
+| `t128` | Transformer(320万) | ゼロから |
+| `t256` | Transformer(1,325万) | サイレントの公開モデル |
+
+同じ時間、同じ対局数の両方で比べる。評価は補助も先読みも付けず、ネットワークが一番良いと思う手だけで行う。
+
+## 準備(Windows、PowerShell)
+
+リポジトリの直下で実行する。
+
+```powershell
+uv venv --python 3.12 training\.venv
+uv pip install --python training\.venv\Scripts\python.exe numpy==2.3.5 https://github.com/StS-Apotheosis/Apotheosis/releases/download/v2.0.0/self_sts_engine-2.0.0-cp311-abi3-win_amd64.whl
+uv pip install --python training\.venv\Scripts\python.exe torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+git clone --depth 1 --branch v2.0.0 https://github.com/StS-Apotheosis/Apotheosis ..\Apotheosis
+```
+
+新しい PowerShell を開くたびに、次の3行を実行する。
+
+```powershell
+$env:APOTHEOSIS = (Resolve-Path ..\Apotheosis)
+$env:PYTHONPATH = (Resolve-Path training)
+$py = (Resolve-Path training\.venv\Scripts\python.exe)
+```
+
+## 1. 速さを測る(約5分)
+
+```powershell
+& $py -m a20train.bench --device cuda --micro 512
+```
+
+毎秒の手数、GPU メモリ、2億手にかかる時間が構造ごとに出る。メモリ不足なら `--micro 256` にする。結果は変わらず、遅くなるだけ。
+
+## 2. 練習開始点を作る(約1分)
+
+通しのランの4分の1を、記録済みのランのボス戦入口から始める。評価に使うランは除いてある。
+
+```powershell
+$e = "experiments"
+& $py -m a20train.snapshots $e\defect-endgame\after20.jsonl.gz $e\defect-endgame\before20.jsonl.gz $e\defect-endgame\dev20.jsonl.gz $e\defect-endgame\parents.jsonl.gz $e\defect-heart\after20.jsonl.gz --output runs\full\starts.json.gz
+```
+
+決まったデッキでの練習も足せる。`--decks` にエンジンのシナリオ(JSON Lines)を渡すと、練習の半分をその状態から始める。`act` が4の行は、第4幕の入口の休憩所(`room` は `rest`、`floor` は53)から始まる。人間の勝者のデッキで作ったファイルは、出典の扱いを決めていないためリポジトリには入れていない。
+
+## 3. 学習する
+
+```powershell
+& $py -m a20train.train --arch t256 --init silent_sbc3 --starts runs\full\starts.json.gz --micro 512 --resume --output runs\full\silent
+& $py -m a20train.train --arch t128 --starts runs\full\starts.json.gz --resume --output runs\full\zero
+& $py -m a20train.train --arch mlp --starts runs\full\starts.json.gz --resume --output runs\full\small
+```
+
+- 1つずつ動かす。止めたいときは Ctrl+C を1回。今の更新を終えて保存し、止まる。電源が落ちても10分ごとの保存が残る。同じコマンドで続きから始まる。進行中のランも復元する。
+- `--hours 12` を付けると、12時間で保存して終わる。
+- 途中経過は `log.jsonl` に残り、1,000万手ごとに256ランの評価が出る。
+- 1. で使った `--micro` をここでも使う。
+
+## 4. 評価して比べる
+
+```powershell
+& $py -m a20train.evaluate runs\full\silent\last.pt --output runs\full\silent-88001.jsonl
+& $py -m a20train.compare training\baselines\stsbot-endgame-88001.jsonl runs\full\silent-88001.jsonl
+```
+
+シード88001は選ぶための1,024ラン。選び終えたら一度だけ、未使用のシードで確かめる。
+
+```powershell
+& $py -m a20train.evaluate runs\full\silent\last.pt --seed 88002 --runs 3072 --final --output runs\full\final.jsonl
+```
+
+ボス戦だけの試験は `a20train.fights`。同じ入口から1回ずつ戦わせ、ボスごとの勝ち数を比べる。
+
+```powershell
+& $py -m a20train.fights play training\exam-defect.json.gz --policy runs\full\silent\last.pt --output runs\full\silent-exam.jsonl
+```
+
+## 多数の CPU で1つのネットワークを学習する
+
+`a20train.team` は、共有フォルダを使って重みを平均する。各自が自分のランで学習し、決まった時刻に重みの変化を書き、0番が平均して次の重みを配る。途中の離脱や参加は自由。AMX を持つ CPU では4コア1台で、`t256` が毎秒約100手、`t128` が約160手だった。
+
+```
+python -m a20train.team 共有フォルダ --arch t256 --init silent_sbc3
+python -m a20train.train --team 共有フォルダ --member 0 --arch t256 --init silent_sbc3 --starts starts.json.gz --resume --output runs/member0
+```
+
+## 報酬
+
+| 内容 | 値 |
+|---|---:|
+| 1階進む | 0.02 |
+| 第1幕、第2幕のボス | 0.1、0.3 |
+| 第3幕のボス2体 | 各0.5 |
+| 盾と矛 | 1.0 |
+| 鍵1本 | 0.05 |
+| 心臓 | 3.0 |
+
+ほかに残り HP の割合の0.3倍を「状態の良さ」として加減する。合計は最後に打ち消し合うので、HP を貯めること自体は得にならない。
+
+## 確かめたこと、まだのこと
+
+- 確認済み(Linux の CPU、PyTorch 2.16.0 と 2.11.0): 学習、保存、再開、評価、分担学習。公開モデルを読み込むと、公開元の実装と同じ評価値になる。`stsbot` のディフェクトの記録ランは同じ操作でそのまま再生できる。
+- **未確認:** CUDA での動作と速さ、12GB に収まる `--micro`、Windows での実行。まず 1. で確かめる。
+
+テストは `& $py -m pytest training\tests`(`pytest` は別に入れる)。
