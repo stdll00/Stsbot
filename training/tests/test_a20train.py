@@ -67,16 +67,16 @@ def test_forced_moves_do_not_change_advantages():
 
 def test_every_act_gets_its_own_scale():
     rng = torch.Generator().manual_seed(1)
-    floor = torch.tensor([3.0, 16.0, 17.0, 40.0, 56.0]).repeat(200)
+    floor = torch.tensor([3.0, 16.0, 17.0, 51.0, 56.0]).repeat(200)
     size = torch.tensor([0.01, 0.01, 0.1, 1.0, 5.0]).repeat(200)
     adv, choice = size * torch.randn(1000, generator=rng) + 0.3, torch.ones(1000, dtype=bool)
     whole, apart = scaled(adv, choice), scaled(adv, choice, floor)
     assert whole.std() == pytest.approx(1, abs=1e-3) and whole[floor < 17].std() < 0.05
-    for act in (floor < 17, floor == 17, floor == 40, floor == 56):
+    for act in (floor < 17, floor == 17, floor == 51, floor == 56):
         assert apart[act].mean() == pytest.approx(0, abs=1e-3)
         assert apart[act].std() == pytest.approx(1, abs=1e-3)
-    few = scaled(adv[:20], choice[:20], floor[:20])  # too few to know the scale: not learned from
-    assert not few.any()
+    few = scaled(adv[:20], choice[:20], floor[:20])  # too few to know a scale for each act
+    assert torch.equal(few, scaled(adv[:20], choice[:20]))
 
 
 def test_first_steps_are_fights():
@@ -127,6 +127,23 @@ def test_resuming_goes_on_with_the_same_games(tmp_path):
     for a, b in zip(t.net.state_dict().values(), again.net.state_dict().values()):
         assert torch.equal(a, b)
     again.run(1)
+
+
+@here
+def test_settings_that_change_the_policy_are_checked_on_resuming(tmp_path):
+    first = Trainer(args(tmp_path, "--sharpen", "2"))
+    first.run(1)
+    first.checkpoint()
+    with pytest.raises(SystemExit):
+        Trainer(args(tmp_path, "--resume"))
+    more = ["--resume", "--sharpen", "2", "--value-lr", "1e-3"]  # one more group in the optimizer
+    again = Trainer(args(tmp_path, *more))
+    again.run(1)
+    assert again.updates == 2
+    with pytest.raises(SystemExit):
+        other = args(tmp_path / "b", "--anchor", str(tmp_path / "last.pt"))
+        other.character = "watcher"
+        Trainer(other)
 
 
 @here

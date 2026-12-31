@@ -35,7 +35,7 @@ from .team import Member
 
 # What a run is paid for beyond its floors. The later the hurdle, the more it is worth.
 CROSSED = {17: 0.1, 34: 0.3, 51: 0.5, 52: 0.5, 56: 1.0}
-ACTS = (16, 33, 50)  # the last floors of the first three acts
+ACTS = (16, 33, 52)  # the last floors of the first three acts: Act 3 has two bosses at A20
 WEIGHTS = {16: 1, 33: 3, 50: 3, 51: 2, 55: 2, 56: 2}
 
 
@@ -104,12 +104,14 @@ def scaled(adv, choice, floor=None):
     The fights late in a run are paid ten times more than the first ones. On one scale for all,
     what is learned about the early floors drowns in the noise of the late ones.
     """
-    act = torch.zeros_like(adv) if floor is None else 1 + sum((floor > f).float() for f in ACTS)
-    out = torch.zeros_like(adv)
+    out = (adv - adv[choice].mean()) / (adv[choice].std() + 1e-6)
+    if floor is None:
+        return out
+    act = sum((floor > f).long() for f in ACTS)
     for k in act.unique():
         here = act == k
         some = adv[here & choice]
-        if len(some) > 32:
+        if len(some) > 32:  # with fewer, their own scale is a guess: they keep the common one
             out[here] = (adv[here] - some.mean()) / (some.std() + 1e-6)
     return out
 
@@ -126,7 +128,8 @@ class Trainer:
             else None
         )
         if resumed:
-            for k in ("arch", "character", "init"):
+            resumed["args"].setdefault("sharpen", 1.0)
+            for k in ("arch", "character", "init", "sharpen"):
                 if resumed["args"][k] != getattr(args, k):
                     raise SystemExit(
                         f"--{k} differs from the run being resumed: {resumed['args'][k]}"
@@ -154,7 +157,7 @@ class Trainer:
         self.anchor = None
         if args.anchor:
             self.anchor = copy.deepcopy(self.net).eval().requires_grad_(False)
-            self.anchor.load_state_dict(load(args.anchor, self.device)["net"])
+            self.anchor.load_state_dict(self.known(args.anchor))
         params = self.net.parameters()
         if args.value_lr:  # the last layers of the value learn from much clearer targets
             named = list(self.net.named_parameters())
@@ -172,7 +175,10 @@ class Trainer:
         if resumed:
             self.net.load_state_dict(resumed["net"])
             self.ema.load_state_dict(resumed["ema"])
-            self.opt.load_state_dict(resumed["opt"])
+            if len(resumed["opt"]["param_groups"]) == len(self.opt.param_groups):
+                self.opt.load_state_dict(resumed["opt"])
+            else:
+                print("--value-lr was added or dropped: the optimizer starts afresh", flush=True)
         starts = self.dir / "starts.json.gz"
         self.store = Store(
             args.character, starts if args.resume and starts.exists() else args.starts
