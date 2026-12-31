@@ -71,10 +71,38 @@ def test_returns_add_up(records):
     assert len(moves) == len(games[0]["moves"])
     assert (obs["mask"][keep].sum(1) > 1).all()
     x = obs["scalars"]
-    value = rows.returns(x, games[0], gamma=1.0)
+    real = obs["mask"].sum(1) > 1
+    value = rows.returns(x, real, games[0], False, gamma=1.0)
     hp = 0.3 * x[0, schema.col("scalars", "hp")] / x[0, schema.col("scalars", "max_hp")]
     bosses = sum(v for f, v in clone.CROSSED.items() if games[0]["floor"] >= f)
     assert value[0] == pytest.approx(0.02 * games[0]["floor"] + bosses - hp, abs=1e-3)
+    victory = rows.returns(x, real, games[0], True, gamma=1.0)
+    assert victory[0] - value[0] == pytest.approx(clone.CROSSED[52], abs=1e-3)
+
+
+def test_returns_match_the_trainers_targets(records):
+    """With values that are right already, the trainer's targets are these returns."""
+    from types import SimpleNamespace
+
+    from a20train.train import Rewards, advantages
+
+    folder, games = records
+    schema = make_env(1, 1, "watcher", 1).schema()
+    rows = clone.Games([str(folder / "a.jsonl")], schema, ["scalars", "mask"], "watcher", None)
+    obs, moves, value, _ = rows.replay(games[1:2])
+    x, real = obs["scalars"], obs["mask"].sum(1) > 1
+    done = np.arange(len(moves)) == len(moves) - 1
+    stats = np.zeros_like(schema.alloc_ring(1, len(moves))["ep_stats"][0])
+    stats[-1, schema.col("ep_stats", "floor")] = games[1]["floor"]
+    weights = SimpleNamespace(
+        floor_weight=0.02, boss_weight=1.0, key_weight=0.05, heart_weight=3.0, hp_weight=0.3
+    )
+    r = Rewards(schema, weights)(x, np.concatenate([x[1:], x[:1]]), done, stats)
+    column = lambda v: v[:, None]
+    adv = advantages(
+        column(r), column(done), column(real), column(value), np.zeros(1, np.float32), 0.9995, 0.95
+    )
+    assert np.abs(adv[real]).max() < 1e-4
 
 
 def test_a_wrong_record_is_refused(records):
@@ -100,13 +128,26 @@ def test_held_out_runs_stay_out(records):
     assert seen == {g["index"] for g in games if clone.hash_index(g["index"]) >= 0.5}
 
 
+def test_nothing_to_learn_from_is_an_error(records):
+    folder, _ = records
+    schema = make_env(1, 1, "watcher", 1).schema()
+    rng = np.random.default_rng(1)
+    rows = clone.Games(
+        [str(folder / "a.jsonl")], schema, ["scalars", "mask"], "watcher", rng, held=1.1
+    )
+    with pytest.raises(SystemExit):
+        next(rows.stream)
+    assert len(rows.kept(3)) == 3
+
+
 @here
 def test_learns_the_moves_and_writes_a_team_start(records, tmp_path):
     folder, _ = records
-    out = tmp_path / "clone.pt"
+    out = tmp_path / "new" / "clone.pt"
     a = clone.parser().parse_args(
         [str(folder), "--pattern", "*.jsonl", "--arch", "mlp", "--device", "cpu", "--batch", "64"]
         + ["--decisions", "3000", "--lr", "1e-3", "--output", str(out)]
+        + ["--exam-every", "5"]
     )
     c = clone.Cloner(a)
     obs, moves, value, keep = c.games.replay(list(clone.read(folder / "a.jsonl"))[:4])

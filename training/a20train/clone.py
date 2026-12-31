@@ -10,6 +10,7 @@ import gzip
 import json
 import signal
 import time
+from itertools import islice
 from pathlib import Path
 
 import numpy as np
@@ -73,12 +74,21 @@ class Games:
 
     def records(self):
         while True:
+            found = False
             for f in self.rng.permutation(self.files):
                 rows = list(read(f))
                 for i in self.rng.permutation(len(rows)):
                     if hash_index(rows[i]["index"]) >= self.held:
+                        found = True
                         yield rows[i]
+            if not found:
+                raise SystemExit("No recorded runs to learn from")
             self.passes += 1
+
+    def kept(self, runs):
+        """Some of the runs that are never learned from."""
+        rows = (r for f in self.files for r in read(f) if hash_index(r["index"]) < self.held)
+        return list(islice(rows, runs))
 
     def replay(self, runs):
         moves = np.concatenate([np.asarray(r["moves"], np.int32) for r in runs])
@@ -88,28 +98,36 @@ class Games:
         if (out["status"] != 0).any():
             raise SystemExit("A record does not replay on this engine")
         value = np.zeros(len(moves), np.float32)
-        for r, a, b in zip(runs, ends, ends[1:]):
-            value[a:b] = self.returns(obs["scalars"][a:b], r)
-        keep = np.flatnonzero(obs["mask"].sum(1) > 1)
+        real = obs["mask"].sum(1) > 1
+        won = out["outcome"] == self.schema.enums["outcome"].index("VICTORY")
+        for r, w, a, b in zip(runs, won, ends, ends[1:]):
+            value[a:b] = self.returns(obs["scalars"][a:b], real[a:b], r, w)
+        keep = np.flatnonzero(real)
         return obs, moves, value, keep
 
     def returns(
         self,
         x,
+        real,
         run,
+        won,
         floor_weight=0.02,
         key_weight=0.05,
         heart_weight=3.0,
         hp_weight=0.3,
         gamma=0.9995,
     ):
-        """The rewards of a20train.train with its default weights, summed to the end of the run."""
+        """What a20train.train pays with its default weights, summed to the end of the run.
+
+        As there, only the decisions count for the discount, not the moves that were forced.
+        """
         f0 = x[:, self.c("floor")].astype(np.float32)
         f1 = np.append(f0[1:], np.float32(max(run["floor"], f0[-1])))
         r = floor_weight * (f1 - f0)
         for f, bonus in CROSSED.items():
             r += bonus * ((f0 < f) & (f1 >= f))
-        r[-1] += heart_weight * run["heart"]
+        # A victory without the keys ends on the last Act 3 floor: it did beat that boss.
+        r[-1] += CROSSED[52] * (won and f1[-1] < 52) + heart_weight * run["heart"]
         keys = (
             x[:, [self.c(f"{k}_key") for k in ("ruby", "emerald", "sapphire")]]
             .sum(1)
@@ -120,9 +138,10 @@ class Games:
             np.float32
         )
         r += np.append(psi[1:], np.float32(0)) - psi
-        total, out = 0.0, np.zeros_like(r)
+        total, later, out = 0.0, False, np.zeros_like(r)
         for t in reversed(range(len(r))):
-            total = out[t] = r[t] + gamma * total
+            total = out[t] = r[t] + (gamma if later else 1.0) * total
+            later = real[t]
         return out
 
     def block(self):
@@ -150,8 +169,10 @@ class Cloner:
             raise SystemExit("No records")
         mine = files[a.member % a.members :: a.members] or files
         self.games = Games(mine, env.schema(), self.keep, a.character, self.rng)
+        self.examined = None
         self.decisions = self.updates = self.errors = self.team_round = 0
-        self.last = {"entropy": 0, "kl": 0, "explained": 0}
+        self.last = {"entropy": 0.0, "kl": 0.0, "explained": 0.0}
+        Path(a.output).parent.mkdir(parents=True, exist_ok=True)
         self.opt = torch.optim.AdamW(self.net.parameters(), lr=a.lr, weight_decay=0.01, eps=1e-6)
         self.team = Member(self) if a.team else None
 
@@ -168,10 +189,35 @@ class Cloner:
         fit = torch.nn.functional.huber_loss(v.float(), target, reduction="none", delta=5.0)
         return ce, fit, (p.argmax(1) == y).float(), target
 
+    @torch.no_grad()
+    def exam(self, runs=24, rows=2048):
+        """How often the network picks the recorded move in runs it never learned from."""
+        if self.examined is None:
+            kept = self.games.kept(runs)
+            if not kept:
+                return None
+            obs, moves, value, keep = self.games.replay(kept)
+            keep = np.sort(self.rng.choice(keep, min(rows, len(keep)), replace=False))
+            obs = {k: v[keep] for k, v in obs.items()}
+            self.examined = obs, moves[keep], value[keep]
+        obs, moves, value = self.examined
+        self.net.eval()
+        hits = [
+            self.losses(obs, moves, value, b)[2]
+            for b in np.array_split(np.arange(len(moves)), max(1, len(moves) // 512))
+        ]
+        return float(torch.cat(hits).mean())
+
     def run(self):
         a, begin, t0, seen, stop = self.a, time.time(), time.time(), 0, []
-        signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
-        sums = np.zeros(3)
+
+        def end(number, _):  # finish this update, save, end; a second signal ends at once
+            stop.append(1)
+            signal.signal(number, signal.SIG_DFL)
+
+        signal.signal(signal.SIGTERM, end)
+        signal.signal(signal.SIGINT, end)
+        sums, saved, first = np.zeros(3), begin, self.updates
         while (
             not stop
             and self.decisions < a.decisions
@@ -200,13 +246,22 @@ class Cloner:
                 sums = 0.98 * sums + 0.02 * np.array(
                     [float(ce.detach().mean()), float(fit.detach().mean()), float(hit.mean())]
                 )
-                self.last = dict(zip(("entropy", "kl", "explained"), map(float, sums)))
+                mean = sums / (1 - 0.98 ** (self.updates - first))
+                self.last = dict(zip(("entropy", "kl", "explained"), map(float, mean)))
                 now = time.time()
                 if self.updates % a.print_every == 0:
                     print(
-                        f"{self.updates} {seen:,} {n / (now - t0):.0f}/s ce {sums[0]:.3f} value {sums[1]:.3f} same move {sums[2]:.3f} passes {self.games.passes}",
+                        f"{self.updates} {seen:,} {n / (now - t0):.0f}/s ce {mean[0]:.3f} value {mean[1]:.3f} "
+                        f"same move {mean[2]:.3f} passes {self.games.passes}",
                         flush=True,
                     )
+                if self.updates % a.exam_every == 0:
+                    score = self.exam()
+                    if score is not None:
+                        print(f"EXAM same move {score:.3f} in runs kept out", flush=True)
+                if time.time() - saved > a.save_minutes * 60:
+                    self.write(a.output)
+                    saved = time.time()
                 if self.team:
                     self.team.after(n, now - t0)
                 t0 = time.time()
@@ -251,6 +306,8 @@ def parser():
     p.add_argument("--margin", type=float, default=10)
     p.add_argument("--patience", type=float, default=120)
     p.add_argument("--print-every", type=int, default=50)
+    p.add_argument("--exam-every", type=int, default=1000)
+    p.add_argument("--save-minutes", type=float, default=10)
     p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     p.add_argument("--seed", type=int, default=1)
     return p
