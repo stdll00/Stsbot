@@ -514,7 +514,8 @@ class Trainer:
         saved = time.time()
         examined = self.decisions // a.eval_every if a.eval_every else 0
         begin = time.time()
-        while self.decisions < a.decisions and (stop is None or self.updates_here < stop):
+        goal = min(a.decisions, a.until or a.decisions)
+        while self.decisions < goal and (stop is None or self.updates_here < stop):
             t0 = time.time()
             batch = self.collect()
             t1 = time.time()
@@ -594,6 +595,12 @@ def parser():
         "--deck-share", type=float, default=0.5, help="with --decks: their share of the practice"
     )
     p.add_argument("--decisions", type=int, default=200_000_000)
+    p.add_argument(
+        "--until",
+        type=int,
+        default=0,
+        help="end, saved, at this many; --resume goes on (0: at --decisions)",
+    )
     p.add_argument(
         "--hours", type=float, default=0, help="stop, saved, after this long (0: no limit)"
     )

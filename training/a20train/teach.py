@@ -218,9 +218,9 @@ class Course:
             print(*log.read_text(encoding="utf8").splitlines()[-8:], sep="\n")
 
 
-def background(folder, arguments):
+def background(folder, arguments, module="a20train.teach"):
     """Start `run` as a process of its own, at low priority, that outlives this one."""
-    command = [sys.executable, "-m", "a20train.teach", "run", *arguments]
+    command = [sys.executable, "-m", module, "run", *arguments]
     with open(folder / "run.log", "a", encoding="utf8") as f:
         options = {"stdout": f, "stderr": subprocess.STDOUT, "stdin": subprocess.DEVNULL}
         if os.name != "nt":
