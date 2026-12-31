@@ -65,7 +65,25 @@ def test_the_file_goes_on_and_teaches(checkpoint, tmp_path, monkeypatch):
     games.replay(list(clone.read(out)))  # stops if a move does not replay
 
 
+def test_a_file_goes_on_only_with_the_same_setup(tmp_path):
+    path, same = tmp_path / "runs.jsonl", {"seed": 5, "checkpoint_sha256": "a"}
+    assert deep.finished(path, same) == []
+    whole = json.dumps({"index": 0, **same}) + "\n"
+    path.write_text(whole + '{"index": 1, "se')
+    assert [r["index"] for r in deep.finished(path, same)] == [0]
+    assert path.read_text() == whole
+    with pytest.raises(SystemExit, match="seed 5, not 6"):
+        deep.finished(path, same | {"seed": 6})
+
+
+def test_the_final_seed_is_kept(monkeypatch, tmp_path):
+    out = str(tmp_path / "x.jsonl")
+    monkeypatch.setattr(sys, "argv", ["deep", "x.pt", "--seed", "88002", "--output", out])
+    with pytest.raises(SystemExit, match="last check"):
+        deep.main()
+
+
 @here
 def test_another_character_is_refused(checkpoint):
-    with pytest.raises(SystemExit):
+    with pytest.raises(SystemExit, match="plays watcher"):
         deep.play((checkpoint, "defect", 5, [0], False, False))
