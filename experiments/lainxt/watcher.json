@@ -1,0 +1,37 @@
+{
+  "epoch": 17,
+  "validation_kl": 0.05268082022666931,
+  "screens": {
+    "CARD_REWARD": {
+      "training": 12046,
+      "validation": 1716,
+      "agree": 1532,
+      "confident": 1227,
+      "confident_agree": 1198
+    },
+    "CAMPFIRE": {
+      "training": 3795,
+      "validation": 564,
+      "agree": 524,
+      "confident": 346,
+      "confident_agree": 346
+    },
+    "BOSS_RELIC": {
+      "training": 1036,
+      "validation": 152,
+      "agree": 139,
+      "confident": 101,
+      "confident_agree": 101
+    }
+  },
+  "character": "watcher",
+  "base": "models/a20/watcher/keyed.npz",
+  "teacher": "c25978835646cac78e90f2fd0860b827a90444dd",
+  "train_runs": 896,
+  "validation_runs": 128,
+  "margin": [
+    0.45,
+    0.45,
+    0.45
+  ]
+}
