@@ -101,7 +101,7 @@ uv run --locked python -m scripts.heart_learning develop --rounds 9
 
 ## 戦闘を最後まで先読みする
 
-`--strategy deep` を指定すると、ディフェクトとウォッチャーの戦闘で、候補の手をそれぞれ戦闘の終わりまで仮の山札で進めて比べる。同じ1,536シードの A20H で、[ウォッチャーの第3幕進出は477件から957件、心臓撃破は0件から3件](experiments/deep-battles/README.md)になった。撃破数の差は、この組の比較だけではまだ偶然の範囲に入る。既定ではオフ。
+`--strategy deep` を指定すると、ディフェクトとウォッチャーの戦闘で、候補の手をそれぞれ戦闘の終わりまで仮の山札で進めて比べる。同じ1,536シードの A20H で、[ウォッチャーの第3幕進出は477件から957件、心臓撃破は0件から3件](experiments/deep-battles/README.md)になった。撃破数の差は、この組の比較だけではまだ偶然の範囲に入る。ディフェクトの第3幕進出は1,024シードで209件から330件に増えたが、心臓撃破は両方0件。既定ではオフ。1ランにCPU 1コアで40〜50秒かかる。
 
 ```sh
 uv run --locked python -m stsbot.a20 heart --character watcher --strategy deep --seed 770032 --start 893
