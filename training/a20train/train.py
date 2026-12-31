@@ -25,6 +25,7 @@ from .common import (
     load_public,
     make_env,
     masked,
+    replace,
     save,
     summary,
     to_device,
@@ -181,7 +182,10 @@ class Trainer:
                 print("--value-lr was added or dropped: the optimizer starts afresh", flush=True)
         starts = self.dir / "starts.json.gz"
         self.store = Store(
-            args.character, starts if args.resume and starts.exists() else args.starts
+            args.character,
+            args.starts,
+            starts if args.resume and starts.exists() else None,
+            own_share=args.own_share,
         )
         if args.decks:
             local = self.dir / "decks.jsonl"  # read again for every game: keep it on this machine
@@ -195,6 +199,7 @@ class Trainer:
             n, int
         )  # the floor a practice game started on, 0 for a run from Neow
         self.label = [""] * n
+        self.drawn = [None] * n
         self.actions = [[] for _ in range(n)]
         self.seeds = np.array(self.env.episode_seeds(), dtype=np.uint64)
         self.stored = [set() for _ in range(n)]
@@ -247,7 +252,7 @@ class Trainer:
 
     def start(self, i, slot):
         """Env i has a new game in `slot`. Swap in a practice start while their share is short."""
-        self.practice[i] = 0
+        self.practice[i], self.drawn[i] = 0, None
         self.actions[i] = []
         self.stored[i] = set()
         if (self.practice > 0).sum() < self.a.practice * self.a.envs:
@@ -258,7 +263,7 @@ class Trainer:
             else:
                 drawn = self.store.draw(self.rng, WEIGHTS)
                 if drawn:
-                    self.practice[i], episode = drawn
+                    self.practice[i], episode, self.drawn[i] = drawn
                     self.put(i, episode, slot)
             self.label[i] = f"{'deck' if given else ''}{self.practice[i]}"
 
@@ -328,6 +333,8 @@ class Trainer:
                         won = floor > past or stats[i, self.reward.outcome] == self.reward.victory
                         self.drills.setdefault(self.label[i], deque(maxlen=500)).append(bool(won))
                         self.fresh_drills.append((self.label[i], bool(won), heart))
+                        if self.drawn[i]:
+                            self.store.note(self.drawn[i], won)
                     else:
                         self.runs.append({"floor": floor, "heart_killed": heart})
                         self.fresh.append(self.runs[-1])
@@ -367,7 +374,7 @@ class Trainer:
         for g, lr in zip(self.opt.param_groups, (a.lr, a.value_lr)):
             g["lr"] = lr * (1 - 0.9 * done) * min(1.0, (self.updates + 1) / 10)
         self.net.train()
-        sums, count, stop = torch.zeros(5, device=d), 0, False
+        sums, count, stop, steps = torch.zeros(5, device=d), 0, False, 0
         n = len(rows)
         size = min(a.batch, n)
         for _ in range(a.epochs):
@@ -411,6 +418,7 @@ class Trainer:
                     stop = True  # the policy has already moved far enough from the one that played
                     break
                 self.opt.step()
+                steps += 1
                 with torch.no_grad():
                     for e, p in zip(self.ema.parameters(), self.net.parameters()):
                         e.lerp_(p, 1 - a.ema)
@@ -424,7 +432,7 @@ class Trainer:
         return {
             "policy_loss": s[0], "value_loss": s[1], "entropy": s[2], "kl": s[3], "clipped": s[4],
             "explained": 1 - old / max(spread, 1e-9), "return": float(returns.mean()),
-            "stopped": stop, "warmup": warm, "rows": n,
+            "stopped": stop, "steps": steps, "warmup": warm, "rows": n,
         }  # fmt: skip
 
     def checkpoint(self, name="last.pt"):
@@ -452,7 +460,7 @@ class Trainer:
             ]
             temp = self.dir / "games.tmp"
             temp.write_text(json.dumps(rows), encoding="utf8")
-            os.replace(temp, self.dir / "games.json")
+            replace(temp, self.dir / "games.json")
 
     def log(self, row):
         with open(self.dir / "log.jsonl", "a", encoding="utf8") as f:
@@ -573,6 +581,12 @@ def parser():
     )
     p.add_argument("--starts", type=Path, help="practice starts written by a20train.snapshots")
     p.add_argument("--practice", type=float, default=0.25, help="share of the games started late")
+    p.add_argument(
+        "--own-share",
+        type=float,
+        default=0.5,
+        help="share of the practice from bosses this training reached itself, not from --starts",
+    )
     p.add_argument(
         "--decks", type=Path, help="engine scenarios to practise too, e.g. with winners' decks"
     )

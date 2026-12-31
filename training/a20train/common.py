@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -98,11 +99,22 @@ def load_public(net, name):
         net.v[-1].bias.zero_()
 
 
+def replace(temp, path):
+    """Put a finished file in place. On Windows this fails while anyone reads the old one: try again."""
+    for left in reversed(range(60)):
+        try:
+            return os.replace(temp, path)
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(0.5)
+
+
 def save(path, record):
     path = Path(path)
     temp = path.with_suffix(".tmp")
     torch.save(record, temp)
-    os.replace(temp, path)
+    replace(temp, path)
 
 
 def load(path, device):
