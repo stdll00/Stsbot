@@ -45,6 +45,7 @@ class HeartBeam:
     characters = ("watcher",)
     depth = 12
     carry_width = 6
+    hp_filter = None
 
     def __init__(self, game, mode):
         if game.character not in self.characters:
@@ -196,6 +197,13 @@ class HeartBeam:
             done = out["terminated"] > 0
             # Meditate and Vault can cross a boundary without an END_TURN action.
             boundary = s[:, 9] > turn + ahead
+            if self.hp_filter is not None:
+                # Only prune states we would expand again. Keep terminal evidence
+                # for each opening, even when two lines finish at different HP.
+                expandable = valid & ~(won | done | (boundary & final))
+                if depth + 1 == self.depth:
+                    expandable &= boundary
+                valid[self.hp_filter(out, batch, samples, expandable)] = False
             scores, partial, incoming = self._values(out)
             bucket = self._bucket(out, scores)
             scores[won] = 5000 - depth - 100 * ahead
