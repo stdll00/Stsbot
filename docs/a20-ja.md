@@ -82,6 +82,7 @@ uv run --locked python -m stsbot.a20 eval runs/a20/defect/search/bc.npz runs/a20
 | `--strategy specialist` | キャラ別にオーブ、スタンス、毒やパワーを評価し、デッキと経路の選択も調整 |
 | `--strategy adaptive` | 通常の初期デッキでの攻略用。序盤の HP とイベント選択を重視し、Act 2 以降は `ascent` を基にポーション、取り巻き、アーティファクト、回復可否を評価。3 キャラの `heart` の既定 |
 | `--strategy ascent` | 3 キャラでネオーのボスレリック交換を選び、デッキと終盤の戦闘を調整。[心臓撃破の再現と未使用シードでの検証](../experiments/characters/ascent/README.md) |
+| `--strategy deep` | ディフェクトとウォッチャーの戦闘で、候補の手を複数の仮の山札で戦闘の終わりまで進めて比べる。戦闘以外は変えない。重みは `keyed.npz` を使う。1ランにCPU 1コアで平均40〜50秒かかる。[比較結果](../experiments/deep-battles/README.md) |
 | `--strategy auto`（`eval` の既定） | tactical・specialist・paired の重みは rules、従来の student は basic |
 
 比較結果と各シードの再現方法は[実験記録](../experiments/characters/README.md)を参照。
