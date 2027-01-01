@@ -395,3 +395,31 @@ def test_the_one_step_bias_is_the_plain_one():
         seen = torch.isfinite(plain)
         torch.testing.assert_close(quick[seen], plain[seen])
         assert (quick[~seen] < -9000).all()
+
+
+def test_a_second_training_waits_for_the_card(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(common.torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(common.tempfile, "gettempdir", lambda: str(tmp_path))
+    first, waits = common.claim_gpu("cuda"), []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        if len(waits) == 2:
+            first.close()
+
+    monkeypatch.setattr(common.time, "sleep", sleep)
+    second = common.claim_gpu("auto")
+    assert second and len(waits) == 2
+    assert capsys.readouterr().out.count("waiting") == 1
+    assert common.claim_gpu("cpu") is None
+    second.close()
+
+
+def test_pytorch_may_not_reserve_the_whole_card(monkeypatch):
+    shares = []
+    monkeypatch.setattr(common.torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(common.torch.cuda, "set_per_process_memory_fraction", shares.append)
+    assert common.device_of("cuda").type == "cuda"
+    assert shares == [common.GPU_SHARE] and common.GPU_SHARE < 0.9
+    common.device_of("cpu")
+    assert len(shares) == 1

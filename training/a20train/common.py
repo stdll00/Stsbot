@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -11,6 +12,9 @@ import torch
 from sts_env import EVAL_BIT, VecEnv, eval_seed  # noqa: F401
 
 CHARACTERS = ("defect", "watcher", "silent", "ironclad")
+# The share of the card PyTorch may reserve. It keeps freed memory for later, and passes of ever new
+# lengths let that grow past the card. Windows then moves it to main memory: ten times slower, no error.
+GPU_SHARE = 0.8
 ENC = "meta=1,acts=1,final=1,paths=1,history=1,gold=1,route=1"
 # mlp: a stand-in for today's small networks. t128: about 3M weights. t256: the public networks' size.
 ARCHS = {
@@ -170,6 +174,39 @@ def load_net(path, env, device, amp=False, raw=False):
     return net.to(device).eval(), tables, record
 
 
+def hold(path):
+    """A lock on this file for as long as this process lives; None when another one has it."""
+    f = open(path, "a+")  # noqa: SIM115
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return None
+    return f
+
+
+def claim_gpu(name):
+    """Wait until no other training on this machine uses the card: two at once take far longer than in turn."""
+    if name == "cpu" or not torch.cuda.is_available():
+        return None
+    card = "".join(c for c in os.environ.get("CUDA_VISIBLE_DEVICES", "") if c.isalnum())
+    path, told = Path(tempfile.gettempdir()) / f"a20train-gpu{card}.lock", False
+    while (held := hold(path)) is None:
+        if not told:
+            print("Another training is using the GPU: waiting for it to end", flush=True)
+            told = True
+        time.sleep(10)
+    return held
+
+
 def device_of(name):
     if name == "auto":
         name = "cuda" if torch.cuda.is_available() else "cpu"
@@ -177,6 +214,7 @@ def device_of(name):
         raise SystemExit("This PyTorch sees no CUDA device")
     if name == "cuda":
         torch.backends.cuda.matmul.allow_tf32 = True
+        torch.cuda.set_per_process_memory_fraction(GPU_SHARE)
     return torch.device(name)
 
 

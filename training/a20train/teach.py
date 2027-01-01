@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-from .common import dump, summary
+from .common import dump, hold, summary
 
 BASELINE = Path(__file__).parents[1] / "baselines/stsbot-endgame-88001.jsonl"
 
@@ -30,21 +30,7 @@ class Failed(Exception):
 
 def lock(folder):
     """Held as long as this process lives: two of them would teach two networks into one file."""
-    f = open(folder / "lock", "a+")  # noqa: SIM115
-    try:
-        if os.name == "nt":
-            import msvcrt
-
-            f.seek(0)
-            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        f.close()
-        return None
-    return f
+    return hold(folder / "lock")
 
 
 def read(path):

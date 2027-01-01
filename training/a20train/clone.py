@@ -22,6 +22,7 @@ from .common import (
     ARCHS,
     CHARACTERS,
     build,
+    claim_gpu,
     device_of,
     fast16,
     fast_bias,
@@ -338,4 +339,6 @@ def parser():
 
 
 if __name__ == "__main__":
-    Cloner(parser().parse_args()).run()
+    a = parser().parse_args()
+    card = claim_gpu(a.device)  # held until the program ends
+    Cloner(a).run()

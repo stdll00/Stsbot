@@ -19,6 +19,7 @@ from .common import (
     CHARACTERS,
     Greedy,
     build,
+    claim_gpu,
     device_of,
     fast16,
     fast_bias,
@@ -723,7 +724,9 @@ def parser():
 
 
 def main():
-    Trainer(parser().parse_args()).run()
+    a = parser().parse_args()
+    card = claim_gpu(a.device)  # noqa: F841 - held until the program ends
+    Trainer(a).run()
 
 
 if __name__ == "__main__":
