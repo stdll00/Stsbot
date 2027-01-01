@@ -21,6 +21,7 @@ from .common import (
     build,
     device_of,
     fast16,
+    fast_bias,
     load,
     load_public,
     make_env,
@@ -117,6 +118,22 @@ def scaled(adv, choice, floor=None):
     return out
 
 
+def passes(cost, batch, budget):
+    """Split a batch for the GPU by length, each pass within `budget`, padding included.
+
+    The gradient of a batch is a sum over its rows, so any split gives the same one. Rows of one
+    length waste no padding, and short ones go many at a time: fewer passes, each a few thousand
+    calls from Python to the GPU, whatever its size.
+    """
+    order = batch[cost[batch].argsort(descending=True)]
+    most, parts, at = cost[order].tolist(), [], 0
+    while at < len(order):
+        size = max(1, int(budget // most[at]))
+        parts.append(order[at : at + size])
+        at += size
+    return parts
+
+
 class Trainer:
     def __init__(self, args):
         self.a = args
@@ -150,6 +167,8 @@ class Trainer:
                 self.net.load_state_dict(self.known(args.init))
             else:
                 load_public(self.net, args.init)
+        if args.fast and self.device.type == "cuda":
+            fast_bias()
         if args.buckets and hasattr(self.net, "buckets"):
             self.net.buckets = args.buckets
         self.net.to(self.device)
@@ -290,6 +309,7 @@ class Trainer:
         logp, values, rewards = (np.zeros((T, n), np.float32) for _ in range(3))
         done, real = np.zeros((T, n), bool), np.zeros((T, n), bool)
         self.net.eval()
+        lengths = []
         if self.played:  # the last states of the rollout before are the first of this one
             for k in ring:
                 ring[k][0] = ring[k][T]
@@ -305,6 +325,7 @@ class Trainer:
             if len(rows):
                 x = to_device({k: ring[k][t] for k in self.keep}, self.keep, rows, self.device)
                 logits, v = self.net(x)
+                lengths.append(getattr(self.net, "last_lengths", None))
                 p = torch.log_softmax(masked(logits * a.sharpen, x["mask"]), -1)
                 u = torch.rand_like(p).clamp_(1e-9, 1 - 1e-7)
                 c = (p - torch.log(-torch.log(u))).argmax(-1)
@@ -345,7 +366,30 @@ class Trainer:
         x = to_device({k: ring[k][T] for k in self.keep}, self.keep, np.arange(n), self.device)
         last = self.net(x)[1].float().cpu().numpy()
         adv = advantages(rewards, done, real, values, last, a.gamma, a.lam)
+        # Tokens of every row that was asked, in the order `update` takes them. The MLP has none.
+        self.length = None if lengths[0] is None else torch.cat(lengths)
         return act, logp, adv, adv + values, real
+
+    def splitter(self, n):
+        """How `update` cuts a batch into passes that fit the card."""
+        a, length = self.a, self.length
+        if length is None or len(length) != n or not a.fast:
+            return lambda net, batch: batch.split(a.micro)
+        # Memory by row: most of it grows with the tokens, the attention's biases with their square.
+        cost = length + length.float() ** 2 / 500
+        # What a pass of `micro` mixed rows takes: the network pads each of its buckets by itself.
+        k = max(1, min(self.net.buckets, a.micro // self.net.min_bucket))
+        most = [part.max() for part in cost.sort().values.tensor_split(k) if len(part)]
+        budget = a.micro * float(torch.stack(most).mean())
+
+        def split(net, batch):
+            buckets, net.buckets = net.buckets, 1  # one length already
+            try:
+                yield from passes(cost, batch, budget)
+            finally:
+                net.buckets = buckets
+
+        return split
 
     def update(self, act, logp, adv, returns, real):
         a, d = self.a, self.device
@@ -355,17 +399,17 @@ class Trainer:
         pick = lambda v: torch.from_numpy(v.reshape(-1)[rows]).to(d)
         act, logp, adv, returns = pick(act), pick(logp), pick(adv), pick(returns)
         choice = data["mask"].sum(1) > 1
+        split = self.splitter(len(rows))
         norm = scaled(adv, choice, data["scalars"][:, self.reward.floor] if a.scale_acts else None)
         first = None
         if self.anchor is not None:
             with torch.no_grad():
-                first = torch.cat(
-                    [
-                        torch.log_softmax(masked(self.anchor(x)[0] * a.sharpen, x["mask"]), -1)
-                        for part in torch.arange(len(rows), device=d).split(a.micro)
-                        for x in [{k: v[part] for k, v in data.items()}]
-                    ]
-                )
+                first = torch.empty(data["mask"].shape, device=d)
+                for part in split(self.anchor, torch.arange(len(rows), device=d)):
+                    x = {k: v[part] for k, v in data.items()}
+                    first[part] = torch.log_softmax(
+                        masked(self.anchor(x)[0] * a.sharpen, x["mask"]), -1
+                    )
         taught = bool(a.anchor) or (bool(a.init) and not a.init.endswith(".pt"))
         warm = taught and (self.team_round < a.warm_rounds if a.team else self.updates < a.warmup)
         for name, p in self.net.named_parameters():
@@ -382,7 +426,7 @@ class Trainer:
             for batch in order.tensor_split(max(1, round(n / size))):
                 self.opt.zero_grad(set_to_none=True)
                 kl_batch = 0.0
-                for part in batch.split(a.micro):
+                for part in split(self.net, batch):
                     obs = {k: v[part] for k, v in data.items()}
                     logits, v = self.net(obs)
                     p = torch.log_softmax(masked(logits * a.sharpen, obs["mask"]), -1)
@@ -420,8 +464,9 @@ class Trainer:
                 self.opt.step()
                 steps += 1
                 with torch.no_grad():
-                    for e, p in zip(self.ema.parameters(), self.net.parameters()):
-                        e.lerp_(p, 1 - a.ema)
+                    torch._foreach_lerp_(
+                        list(self.ema.parameters()), list(self.net.parameters()), 1 - a.ema
+                    )
                     for e, b in zip(self.ema.buffers(), self.net.buffers()):
                         e.copy_(b)
             if stop:
@@ -612,6 +657,13 @@ def parser():
     )
     p.add_argument(
         "--buckets", type=int, default=0, help="split passes by length: less padding (0: as built)"
+    )
+    p.add_argument(
+        "--fast",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="learn rows of similar length together, and on CUDA add the attention's biases in one step: "
+        "the same gradient up to rounding, in fewer and fuller calls to the GPU",
     )
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--lr", type=float, default=2.5e-4)

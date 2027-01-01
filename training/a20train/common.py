@@ -82,6 +82,46 @@ def build(arch, env, amp=False):
     return build_agent(args, env.schema(), env)
 
 
+def one_step_bias(block, same, src, sib, key_bias, intent):
+    """`Block.relation_bias` of Apotheosis as one 1x1 convolution in place of nine operations.
+
+    The idea and the measurement are Apotheosis' own (`sts_bridge.search_torch.convolved_bias`, MIT): the same
+    numbers, and a whole pass 1.3 times as fast on an RTX 4070. Hidden keys get -1e4 for -inf, since 0 * -inf is
+    no number: the softmax gives them 0 either way.
+    """
+    with torch.autocast(same.device.type, enabled=False):  # the plain form adds in 32 bits too
+        maps = getattr(same, "_maps", None)
+        if maps is None:  # every block of a pass reads the same relations
+            none = torch.zeros_like(same)
+            hidden = torch.isinf(key_bias).to(same.dtype).expand(same.shape)
+            maps = [same, src, none if sib is None else sib, none if intent is None else intent]
+            maps = same._maps = torch.cat([*maps, hidden], 1)
+        zero = torch.zeros_like(block.beta_same)
+        betas = [
+            block.beta_same,
+            block.beta_src,
+            zero if block.beta_sib is None else block.beta_sib,
+            block.beta_intent,
+            torch.full_like(zero, -1e4),
+        ]
+        return torch.nn.functional.conv2d(maps, torch.stack(betas, 1)[:, :, None, None])
+
+
+def fast_bias(device="cuda"):
+    """Use `one_step_bias` for tensors on this kind of device, in every network of the process."""
+    from sts_train.encoding.model import Block
+
+    if device == "cuda":  # else the convolution would round the biases
+        torch.backends.cudnn.allow_tf32 = False
+    plain = getattr(Block.relation_bias, "plain", Block.relation_bias)
+
+    def choose(block, same, *rest):
+        return (one_step_bias if same.device.type == device else plain)(block, same, *rest)
+
+    choose.plain = plain
+    Block.relation_bias = choose
+
+
 def load_public(net, name):
     """Start from a public v2.0.0 network. Values are relearned: ours has another reward."""
     path = apotheosis() / "models" / name / "agent.npz"
@@ -125,6 +165,8 @@ def load_net(path, env, device, amp=False, raw=False):
     record = load(path, device)
     net, tables = build(record["args"]["arch"], env, amp)
     net.load_state_dict(record["net" if raw else "ema"])
+    if device.type == "cuda":
+        fast_bias()
     return net.to(device).eval(), tables, record
 
 

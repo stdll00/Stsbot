@@ -139,6 +139,30 @@ def test_futures_do_not_depend_on_the_hidden_draw_order(character):
     assert not set(calls[0].tolist()) & {int(s) for s in games.env.episode_seeds()}
 
 
+@pytest.mark.parametrize("character", ["defect", "watcher"])
+def test_remembered_replies_are_what_the_student_says(character, monkeypatch):
+    """Each state is asked once. The answer and the reduced set of tables are the full ones."""
+    games, policy = fight(character, (3, 4))
+    search = policy.deep
+    asked, replies = [], search._replies
+
+    def check(states, out, rows):
+        found = replies(states, out, rows)
+        x = search.encode({k: out[k][rows] for k in games.schema.obs_tables})
+        scores = policy.model(x)[0]
+        slots = x.actions.numpy() == found[:, None]
+        assert slots.any(1).all()
+        picked = scores[torch.from_numpy(slots)]
+        torch.testing.assert_close(picked, scores.amax(1), rtol=0, atol=1e-4)
+        asked.append((len(states), sum(s in search.before for s in states)))
+        return found
+
+    monkeypatch.setattr(search, "_replies", check)
+    for _ in range(2):
+        games.step(policy.actions(np.ones(2, bool))[0])
+    assert sum(known for _, known in asked) > 0
+
+
 def test_the_policy_move_stays_without_a_clear_gain():
     policy = fight("defect")[1]
     pick = policy.deep._pick
