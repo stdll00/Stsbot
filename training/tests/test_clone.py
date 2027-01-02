@@ -140,6 +140,25 @@ def test_nothing_to_learn_from_is_an_error(records):
     assert len(rows.kept(3)) == 3
 
 
+def test_blocks_prepared_ahead_are_the_same_ones(records):
+    folder, _ = records
+    schema = make_env(1, 1, "watcher", 1).schema()
+
+    def games():
+        rng, files = np.random.default_rng(4), [str(folder / "a.jsonl")]
+        return clone.Games(files, schema, ["scalars", "mask"], "watcher", rng, runs=3)
+
+    plain, ahead = games(), games().blocks(64)
+    for _ in range(4):
+        obs, moves, value, keep = plain.block()
+        rows = np.array_split(plain.rng.permutation(keep), max(1, round(len(keep) / 64)))
+        obs2, moves2, value2, rows2 = next(ahead)
+        assert np.array_equal(obs["scalars"], obs2["scalars"])
+        assert np.array_equal(moves, moves2) and np.array_equal(value, value2)
+        assert all(np.array_equal(a, b) for a, b in zip(rows, rows2, strict=True))
+    ahead.close()
+
+
 @here
 def test_learns_the_moves_and_writes_a_team_start(records, tmp_path):
     folder, _ = records

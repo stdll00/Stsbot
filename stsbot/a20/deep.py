@@ -6,8 +6,11 @@ import numpy as np
 from sts_env import layout
 
 from .packed import PackedGreedy
+from .student import TABLES
 
 FIGHTS = ("COMBAT_TURN", "HAND_SELECT", "GRID_SELECT", "CARD_CHOICE")
+# What the student reads. Copying the other tables for every simulated move is wasted.
+READ = (*TABLES, "relics")
 BOSS_FLOORS = (16, 33, 50, 51, 55, 56)
 # Pool slots hold a full copy of the run (about 0.3 MB). Split larger batches.
 LINES = 2048
@@ -134,9 +137,13 @@ class DeepBattles:
         self.s = self.score.s
         self.kinds = [games.schema.code("decision_kind", k) for k in FIGHTS]
         self.moves = 0  # simulated moves, for benchmarks
+        # The student's answers by public state, from this call and the one before. The next
+        # decision of a turn plays many of the same lines again.
+        self.known, self.before = {}, {}
 
     def apply(self, obs, active, chosen, choices, logits):
         """Improve ``chosen`` in place for the slots that are in a fight."""
+        self.before, self.known = self.known, {}
         state = obs["scalars"]
         fight = np.isin(state[:, self.s["decision_kind"]], self.kinds)
         fight &= state[:, self.s["turn"]] > 0
@@ -236,8 +243,9 @@ class DeepBattles:
         score.start(obs["scalars"][rows], obs["monsters"][rows])
         values = np.zeros(len(roots))
         ids = np.arange(len(roots))
+        block = env.alloc_pool_block(len(roots))  # the engine writes whole rows: one is enough
         for depth in range(score.steps):
-            out = env.alloc_pool_block(len(ids))
+            out = {k: v[: len(ids)] for k, v in block.items()}
             if depth == 0:
                 lines = env.pool_expand(roots, moves, out)
                 env.pool_release(np.unique(roots))
@@ -259,10 +267,22 @@ class DeepBattles:
                 # Worlds that have not diverged yet, and orders of the same plays that
                 # meet again, show the student one public state. Evaluate it once.
                 public = _digest(out["hashes"][live[choose]])
-                _, first, back = np.unique(public, return_index=True, return_inverse=True)
-                x = self.encode({k: out[k][live[choose[first]]] for k in obs})
-                moves[choose] = x.engine_actions(self.greedy(x))[back]
+                states, first, back = np.unique(public, return_index=True, return_inverse=True)
+                moves[choose] = self._replies(states.tolist(), out, live[choose[first]])[back]
         return values
+
+    def _replies(self, states, out, rows):
+        """The student's move in each state, asked only where it has not answered yet."""
+        known, before = self.known, self.before
+        replies = [known.get(s, before.get(s, -1)) for s in states]
+        new = [k for k, move in enumerate(replies) if move < 0]
+        if new:
+            ask = rows[new]
+            x = self.encode({k: out[k][ask] for k in READ})
+            for k, move in zip(new, x.engine_actions(self.greedy(x)).tolist(), strict=True):
+                replies[k] = move
+        known.update(zip(states, replies, strict=True))
+        return np.array(replies)
 
 
 MIX = np.random.default_rng(0).integers(1, 2**63, 64, dtype=np.uint64) | np.uint64(1)

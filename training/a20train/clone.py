@@ -10,6 +10,7 @@ import gzip
 import json
 import signal
 import time
+from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from .common import (
     build,
     device_of,
     fast16,
+    fast_bias,
     load_public,
     make_env,
     masked,
@@ -147,6 +149,22 @@ class Games:
     def block(self):
         return self.replay([next(self.stream) for _ in range(self.n)])
 
+    def blocks(self, batch):
+        """Endless blocks with the order to learn them in. The next one is replayed while this one is learned."""
+
+        def make():
+            obs, moves, value, keep = self.block()
+            order = self.rng.permutation(keep)
+            return obs, moves, value, np.array_split(order, max(1, round(len(keep) / batch)))
+
+        with ThreadPoolExecutor(1) as pool:  # the engine and NumPy let go of Python while they work
+            ready = pool.submit(make)
+            while True:
+                block = ready.result()
+                ready = pool.submit(make)
+                yield block
+                del block  # free it before the next one is taken
+
 
 def hash_index(i):
     return ((int(i) * 2654435761) % 2**32) / 2**32
@@ -158,11 +176,14 @@ class Cloner:
         # A team member that is started again must not learn the same games again.
         again = [int(time.time())] if a.team else []
         self.rng = np.random.default_rng([a.seed, a.member, *again])
+        self.exam_rng = np.random.default_rng([a.seed, a.member, 1])  # the other one is a thread's
         torch.manual_seed(a.seed + a.member)
         env = make_env(1, 1, a.character, 1)
         self.net, self.tables = build(a.arch, env, fast16(self.device))
         if a.init:
             load_public(self.net, a.init)
+        if self.device.type == "cuda":
+            fast_bias()
         self.net.to(self.device)
         self.ema = copy.deepcopy(self.net).eval().requires_grad_(False)
         self.keep = with_mask(self.tables)
@@ -199,7 +220,7 @@ class Cloner:
             if not kept:
                 return None
             obs, moves, value, keep = self.games.replay(kept)
-            keep = np.sort(self.rng.choice(keep, min(rows, len(keep)), replace=False))
+            keep = np.sort(self.exam_rng.choice(keep, min(rows, len(keep)), replace=False))
             obs = {k: v[keep] for k, v in obs.items()}
             self.examined = obs, moves[keep], value[keep]
         obs, moves, value = self.examined
@@ -220,16 +241,15 @@ class Cloner:
         signal.signal(signal.SIGTERM, end)
         signal.signal(signal.SIGINT, end)
         sums, saved, first = np.zeros(3), begin, self.updates
+        blocks = self.games.blocks(a.batch)
         while (
             not stop
             and self.decisions < a.decisions
             and (not a.hours or time.time() - begin < a.hours * 3600)
         ):
-            obs = moves = value = keep = None  # free the last block before the next one is built
-            obs, moves, value, keep = self.games.block()
-            for rows in np.array_split(
-                self.rng.permutation(keep), max(1, round(len(keep) / a.batch))
-            ):
+            obs = moves = value = None  # free the last block before the next one is taken
+            obs, moves, value, batches = next(blocks)
+            for rows in batches:
                 for g in self.opt.param_groups:
                     g["lr"] = (
                         a.lr
@@ -270,6 +290,7 @@ class Cloner:
                 t0 = time.time()
                 if stop:
                     break
+        blocks.close()
         self.write(a.output)
 
     def write(self, path):

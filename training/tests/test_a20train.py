@@ -16,7 +16,7 @@ from a20train.common import (
     with_mask,
 )
 from a20train.snapshots import Store, first_steps, write
-from a20train.train import CROSSED, Rewards, Trainer, advantages, parser, scaled
+from a20train.train import CROSSED, Rewards, Trainer, advantages, parser, passes, scaled
 
 here = pytest.mark.skipif(
     "APOTHEOSIS" not in os.environ, reason="needs a checkout of Apotheosis v2.0.0"
@@ -334,3 +334,64 @@ def test_practice_results_go_to_their_start(tmp_path):
     played = [r for f in t.store.given.values() for r in f if r[2]]
     assert played and sum(r[2] for r in played) == sum(len(q) for q in t.drills.values())
     assert sum(r[3] for r in played) == sum(sum(q) for q in t.drills.values())
+
+
+def test_passes_take_every_row_once_and_keep_to_the_budget():
+    length = torch.tensor([30, 90, 10, 60, 60, 20, 90, 200])
+    batch = torch.tensor([7, 0, 1, 2, 4, 6, 5])
+    parts = passes(length, batch, 180)
+    assert sorted(torch.cat(parts).tolist()) == sorted(batch.tolist())
+    assert [len(p) for p in parts] == [1, 2, 3, 1]  # a row longer than the budget goes alone
+    assert all(len(p) == 1 or len(p) * int(length[p].max()) <= 180 for p in parts)
+
+
+@here
+def test_fast_learns_the_same_gradient_in_fewer_tokens(tmp_path, monkeypatch):
+    """Same games, same batch: sorted passes and the one-step bias change how it is computed, not what."""
+    from sts_train.encoding import model
+
+    found, tokens, pack = [], [0, 0], model.pack
+    for fast in (0, 1):
+
+        def count(*a, fast=fast):
+            tokens[fast] += a[-2] * a[-1]
+            return pack(*a)
+
+        more = ["--envs", "16", "--steps", "12", "--batch", "192", "--micro", "64", "--epochs", "1"]
+        a = args(tmp_path / str(fast), *more, "--fast" if fast else "--no-fast")
+        a.arch = "t128"
+        t = Trainer(a)
+        t.net.min_bucket = 32
+        batch = t.collect()
+        assert len(t.length) == batch[-1].sum()
+        monkeypatch.setattr(model, "pack", count)
+        monkeypatch.setattr(torch.nn.utils, "clip_grad_norm_", lambda p, _: torch.ones(()))
+        monkeypatch.setattr(t.opt, "step", lambda: None)
+        t.update(*batch)
+        monkeypatch.setattr(model, "pack", pack)
+        assert t.net.buckets == 4
+        found.append(
+            torch.cat([p.grad.flatten() for p in t.net.parameters() if p.grad is not None])
+        )
+    assert float((found[0] - found[1]).norm() / found[0].norm()) < 0.01  # 16-bit sums round
+    assert tokens[1] < tokens[0]
+
+
+@here
+def test_the_one_step_bias_is_the_plain_one():
+    from a20train.common import one_step_bias
+    from sts_train.encoding.model import Block
+
+    torch.manual_seed(0)
+    block = Block(64, 4)
+    for p in (block.beta_same, block.beta_src, block.beta_sib, block.beta_intent):
+        torch.nn.init.normal_(p)
+    same, src, sib, intent = (torch.rand(4, 3, 1, 9, 9) > 0.7).float()
+    hidden = torch.zeros(3, 1, 1, 9)
+    hidden[1, ..., 6:] = float("-inf")
+    for other in (intent, None):
+        plain = Block.relation_bias(block, same.clone(), src, sib, hidden, other)
+        quick = one_step_bias(block, same.clone(), src, sib, hidden, other)
+        seen = torch.isfinite(plain)
+        torch.testing.assert_close(quick[seen], plain[seen])
+        assert (quick[~seen] < -9000).all()

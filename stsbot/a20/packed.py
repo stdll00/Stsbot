@@ -1,8 +1,11 @@
 """The student's greedy choice without scoring the padding between legal moves."""
 
 import torch
+from torch.nn import functional as F
 
 from .student import Choices
+
+REWARD = 27 + 10  # the column of the card reward screen, see refinement.Draft
 
 
 class PackedGreedy:
@@ -57,6 +60,15 @@ class PackedGreedy:
         return picks
 
 
+def _common(layers, state):
+    """layers(state) without the columns that are zero in every row: cards and relics nobody has."""
+    first = layers[0]
+    used = state.any(0).nonzero().squeeze(1)
+    return layers[1:](
+        F.linear(state.index_select(1, used), first.weight.index_select(1, used), first.bias)
+    )
+
+
 def _mean(values, rows, counts):
     total = torch.zeros(len(counts), values.size(1))
     return total.index_add_(0, rows, values) / counts
@@ -73,9 +85,9 @@ def _refine(head, x, part, context, legal, counts):
     rows, moves, ids, choices, prior = part
     move = head.options(torch.cat((moves, head.emb(ids).flatten(1), choices / 10), 1))
     pooled = _mean(move, rows, counts)
-    state = head.actor(torch.cat((head.common(x.state), context / 10, pooled), 1))
+    state = head.actor(torch.cat((_common(head.common, x.state), context / 10, pooled), 1))
     change = head.delta(torch.cat((move, move * state[rows]), 1)).squeeze(1)
     scores = _spread(prior + change, legal)
-    if head.draft is not None:
+    if head.draft is not None and x.state[:, REWARD].any():  # it only moves card rewards
         scores = head.draft(x, scores).masked_fill(~legal, -1e9)
     return scores.argmax(1)
